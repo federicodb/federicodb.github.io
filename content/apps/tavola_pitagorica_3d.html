@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tavola Pitagorica 3D · Modello stampabile</title>
+    <meta name="description" content="Esplora la tavola pitagorica in 3D dove ogni colonna è alta (X·Y)/10, osserva la simmetria commutativa e la parabola dei quadrati sulla diagonale, ed esporta il modello in 3MF o STL per la stampa 3D.">
+    <meta name="keywords" content="Tavola pitagorica 3D, Moltiplicazione, Quadrati perfetti, Proprietà commutativa, Stampa 3D, 3MF, STL, MAT_K1:Insiemi numerici, MAT_K3:Geometria euclidea, IND_C3:Fabbricazione Digitale 3D, 1 EL, 2 EL, Biennio">
+    <meta name="allenamento" content="calcolo-somma-per-differenza, calcolo-quadrato-del-5, calcolo-raddoppia-e-dimezza, potenze, parabola">
+    <meta name="parole" content="numeri, potenze, calcolo-mentale, geometria, stampa-3d">
+    <meta name="date" content="2026-11-28">
+    <!-- miniatura catturata a mano (scena in uso), da non rigenerare con thumbnails.py -->
+    <meta name="miniatura" content="fissa">
+    <meta name="color-scheme" content="dark light">
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('orfini_theme') === 'light') {
+                    document.documentElement.classList.add('theme-light');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <link rel="stylesheet" href="../assets/fonts/inter-jetbrainsmono-2e17bd.css">
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      },
+      "integrity": {
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk",
+        "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js": "sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"
+      }
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: rgba(15, 23, 42, 0.84);
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --text: #f1f5f9;
+            --text-2: #94a3b8;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56, 189, 248, 0.18);
+            --warn: #fbbf24;
+            --ok: #34d399;
+            --btn-bg: rgba(30, 41, 59, 0.85);
+            --btn-hover: rgba(51, 65, 85, 0.95);
+            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+            color-scheme: dark;
+        }
+
+        html.theme-light {
+            --bg: #f1f5f9;
+            --panel: rgba(255, 255, 255, 0.9);
+            --panel-border: rgba(15, 23, 42, 0.12);
+            --text: #0f172a;
+            --text-2: #475569;
+            --accent: #0284c7;
+            --accent-soft: rgba(2, 132, 199, 0.12);
+            --warn: #b45309;
+            --ok: #059669;
+            --btn-bg: #e2e8f0;
+            --btn-hover: #cbd5e1;
+            color-scheme: light;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select { font-family: inherit; color: inherit; }
+        button { cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            touch-action: none;
+        }
+
+        .glass-panel {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .controls-panel {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 15;
+            width: min(330px, calc(100vw - 28px));
+            max-height: calc(100vh - 28px);
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .back-link {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+            background: var(--btn-bg);
+            color: var(--text);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .back-link:hover { background: var(--btn-hover); }
+
+        h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge-formula {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+            flex-shrink: 0;
+        }
+
+        .lead {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--text-2);
+        }
+
+        .field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .mono-val {
+            font-family: var(--mono);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        .seg-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .seg-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .btn {
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--panel-border);
+            background: var(--btn-bg);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .btn:hover { background: var(--btn-hover); }
+        .btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .btn.primary {
+            background: var(--accent);
+            color: #06131f;
+            border-color: transparent;
+        }
+        .btn.primary:hover { filter: brightness(1.08); }
+
+        .checks-col {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-top: 8px;
+            border-top: 1px solid var(--panel-border);
+            font-size: 12px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        /* Sezione Stampa 3D */
+        .print-box {
+            padding-top: 10px;
+            border-top: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .print-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-2);
+        }
+
+        .print-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .mini-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 11px;
+            color: var(--text-2);
+        }
+
+        .mini-field select {
+            background: var(--btn-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 7px;
+            padding: 5px 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .dims-note {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text-2);
+            background: var(--accent-soft);
+            border-radius: 8px;
+            padding: 6px 8px;
+            line-height: 1.4;
+        }
+        .dims-note.warn {
+            background: rgba(251, 191, 36, 0.16);
+            color: var(--warn);
+        }
+        #print-advice { font-family: var(--sans); }
+        #printer-fit.warn { color: var(--warn); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+        .insp-sym:empty { display: none; }
+        .insp-near { color: var(--warn); }
+
+        /* Ispettore in alto a destra */
+        .inspector-panel {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 15;
+            width: 245px;
+            padding: 14px;
+            transition: opacity 0.18s ease;
+            pointer-events: none;
+        }
+        .inspector-panel.hidden-insp { opacity: 0; }
+
+        .insp-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-2);
+        }
+
+        .insp-eq {
+            font-family: var(--mono);
+            font-size: 20px;
+            font-weight: 700;
+            margin: 4px 0 8px;
+        }
+
+        .insp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 11.5px;
+        }
+
+        .insp-cell {
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: var(--btn-bg);
+        }
+        .insp-cell span { display: block; color: var(--text-2); font-size: 11px; }
+        .insp-cell strong { font-family: var(--mono); font-size: 12.5px; }
+
+        .insp-sym {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--ok);
+            font-weight: 600;
+        }
+
+        .hint-pill {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            color: var(--text-2);
+            display: flex;
+            gap: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .controls-body { display: flex; flex-direction: column; gap: 12px; }
+        .panel-toggle { display: none; }
+        @media (max-width: 640px) {
+            .panel-toggle { display: inline-flex; padding: 6px 10px; font-size: 12px; }
+            .panel-toggle[aria-expanded="true"] { color: var(--accent); }
+            .controls-panel.compatto .controls-body { display: none; }
+            .controls-panel.compatto .badge-formula { display: none; }
+            .hint-pill { display: none; }
+            .inspector-panel { top: auto; bottom: 14px; right: 14px; width: 210px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <aside class="glass-panel controls-panel" aria-label="Controlli della tavola pitagorica">
+        <div class="panel-header">
+            <div class="title-row">
+                <a class="back-link" href="../../index.html" aria-label="Torna ai laboratori" title="Torna ai laboratori">←</a>
+                <h1>Tavola Pitagorica 3D</h1>
+            </div>
+            <span class="badge-formula">h = X·Y/10</span>
+            <button type="button" id="toggle-panel" class="btn panel-toggle" aria-expanded="true" aria-controls="controls-body">Comandi</button>
+        </div>
+        <div id="controls-body" class="controls-body">
+
+        <p class="lead">
+            Ogni colonna ha altezza pari a <strong>1/10 del prodotto</strong>. Osserva la simmetria rispetto alla diagonale dei quadrati.
+        </p>
+
+        <div class="field-row">
+            <div class="field-label">
+                <span>Dimensione griglia</span>
+                <span id="grid-size-val" class="mono-val">10 × 10</span>
+            </div>
+            <input type="range" id="grid-size-slider" min="5" max="20" value="10">
+        </div>
+
+        <div class="field-row">
+            <span class="field-label">Mappa cromatica</span>
+            <div class="seg-3">
+                <button type="button" id="theme-viridis" class="btn theme-btn active">Spettro</button>
+                <button type="button" id="theme-cyber" class="btn theme-btn">Neon</button>
+                <button type="button" id="theme-heat" class="btn theme-btn">Calore</button>
+            </div>
+        </div>
+
+        <div class="checks-col">
+            <label class="check-item">
+                <input type="checkbox" id="toggle-numbers" checked>
+                <span>Mostra numeri sulle colonne</span>
+            </label>
+            <label class="check-item">
+                <input type="checkbox" id="toggle-squares">
+                <span>Evidenzia quadrati perfetti (X = Y)</span>
+            </label>
+            <label class="check-item">
+                <input type="checkbox" id="toggle-symmetry" checked>
+                <span>Evidenzia cella simmetrica (Y × X)</span>
+            </label>
+            <label class="check-item" title="Sulla diagonale si accendono anche (n − 1) × (n + 1): valgono n² − 1">
+                <input type="checkbox" id="toggle-neighbors" checked>
+                <span>Vicine dei quadrati (n² − 1)</span>
+            </label>
+            <label class="check-item" title="Le celle con X > Y diventano trasparenti e non si stampano: le ricostruisce la proprietà commutativa">
+                <input type="checkbox" id="toggle-half">
+                <span>Solo metà (Y ≥ X)</span>
+            </label>
+        </div>
+
+        <div class="seg-2">
+            <button type="button" id="reset-camera-btn" class="btn">Ripristina vista</button>
+            <button type="button" id="toggle-page-theme" class="btn">Tema chiaro/scuro</button>
+        </div>
+
+        <div class="print-box">
+            <div class="print-head">
+                <span>Stampa 3D</span>
+                <span id="printer-fit">Entra nel piatto</span>
+            </div>
+            <label class="mini-field">
+                <span>Stampante</span>
+                <select id="print-printer">
+                    <option value="mini">Bambu Lab A1 mini · 180 mm</option>
+                    <option value="a1" selected>Bambu Lab A1 · 256 mm</option>
+                    <option value="p2s">Bambu Lab P2S · 256 mm</option>
+                </select>
+            </label>
+            <div class="print-grid">
+                <label class="mini-field">
+                    <span>Passo cella</span>
+                    <select id="print-step">
+                        <option value="8">8 mm</option>
+                        <option value="10" selected>10 mm</option>
+                        <option value="12">12 mm</option>
+                    </select>
+                </label>
+                <label class="mini-field">
+                    <span>Scala altezza</span>
+                    <select id="print-zscale">
+                        <option value="0.25">0,25× (bassa)</option>
+                        <option value="0.5">0,5× (compatta)</option>
+                        <option value="1" selected>1× (1 unità = 10 mm)</option>
+                        <option value="1.5">1,5×</option>
+                    </select>
+                </label>
+            </div>
+            <div id="print-dims" class="dims-note">Ingombro: 112 × 112 × 102 mm</div>
+            <div id="print-advice" class="dims-note" hidden></div>
+            <button type="button" id="btn-fit" class="btn" hidden>Adatta al piatto</button>
+            <div class="seg-2">
+                <button type="button" id="btn-export-3mf" class="btn primary">Esporta 3MF</button>
+                <button type="button" id="btn-export-stl" class="btn">Esporta STL</button>
+            </div>
+        </div>
+        </div>
+    </aside>
+
+    <div id="inspector-panel" class="glass-panel inspector-panel hidden-insp" aria-live="polite">
+        <div class="insp-kicker">Cella selezionata</div>
+        <div id="insp-equation" class="insp-eq">3 × 4 = 12</div>
+        <div class="insp-grid">
+            <div class="insp-cell"><span>Fattore X</span><strong id="insp-x">3</strong></div>
+            <div class="insp-cell"><span>Fattore Y</span><strong id="insp-y">4</strong></div>
+            <div class="insp-cell"><span>Prodotto</span><strong id="insp-prod">12</strong></div>
+            <div class="insp-cell"><span>Altezza</span><strong id="insp-height">1,2 u</strong></div>
+        </div>
+        <div id="insp-sym" class="insp-sym"></div>
+        <div id="insp-near" class="insp-sym insp-near"></div>
+    </div>
+
+    <div class="glass-panel hint-pill">
+        <span>Trascina: ruota</span>
+        <span>Rotella o due dita: zoom</span>
+        <span>Tocca o passa sopra: ispeziona</span>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        let scene, camera, renderer, controls;
+        let tableGroup, labelsGroup, baseMesh = null;
+        let raycaster, mouse;
+        let hoveredMesh = null, twinMesh = null, nearMeshes = [];
+        let cellMeshes = [];
+        let cellMap = new Map();
+        let needsRender = true;
+        const textureCache = new Map();
+
+        const state = {
+            gridSize: 10,
+            theme: 'viridis',
+            showNumbers: true,
+            highlightSquares: false,
+            showSymmetry: true,
+            showNeighbors: true,
+            half: false,
+            cellSize: 1.0,
+            cellGap: 0.12
+        };
+
+        function getBgHex() {
+            return document.documentElement.classList.contains('theme-light') ? 0xf1f5f9 : 0x0b1120;
+        }
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            const bg = getBgHex();
+            scene.background = new THREE.Color(bg);
+            scene.fog = new THREE.FogExp2(bg, 0.012);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+            controls.minDistance = 5;
+            controls.addEventListener('change', () => { needsRender = true; });
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(18, 36, 24);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 140;
+            const d = 32;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.28);
+            fillLight.position.set(-15, 12, -15);
+            scene.add(fillLight);
+
+            const gridHelper = new THREE.GridHelper(60, 60, 0x334155, 0x1e293b);
+            gridHelper.position.y = -0.01;
+            scene.add(gridHelper);
+
+            tableGroup = new THREE.Group();
+            labelsGroup = new THREE.Group();
+            scene.add(tableGroup);
+            scene.add(labelsGroup);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2(-999, -999);
+
+            fitCameraToGrid();
+        }
+
+        function fitCameraToGrid() {
+            const N = state.gridSize;
+            const maxH = (N * N) / 10;
+            const dist = Math.max(16, N * 1.65, maxH * 1.15);
+            camera.position.set(dist * 0.95, Math.max(14, maxH * 0.9 + N * 0.6), dist * 1.1);
+            controls.maxDistance = Math.max(60, dist * 2.5);
+            controls.target.set(0, Math.min(maxH * 0.25, 8), 0);
+            controls.update();
+            needsRender = true;
+        }
+
+        function getColorForValue(normalizedVal, theme) {
+            const color = new THREE.Color();
+            if (theme === 'viridis') {
+                color.setHSL(0.65 - normalizedVal * 0.52, 0.8, 0.45 + normalizedVal * 0.15);
+            } else if (theme === 'cyber') {
+                color.setHSL(0.82 - normalizedVal * 0.32, 0.9, 0.5);
+            } else {
+                color.setHSL(0.02 + normalizedVal * 0.13, 0.9, 0.35 + normalizedVal * 0.3);
+            }
+            return color;
+        }
+
+        function getNumberTexture(text, bgColorHex, textColor = '#ffffff', isHeader = false) {
+            const key = `${text}|${bgColorHex}|${textColor}|${isHeader}`;
+            if (textureCache.has(key)) return textureCache.get(key);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bgColorHex;
+            ctx.fillRect(0, 0, 128, 128);
+
+            ctx.strokeStyle = isHeader ? 'rgba(56, 189, 248, 0.55)' : 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(3, 3, 122, 122);
+
+            ctx.fillStyle = textColor;
+            const fontSize = text.toString().length >= 3 ? 44 : 56;
+            ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 64, 66);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = 4;
+            textureCache.set(key, texture);
+            return texture;
+        }
+
+        function disposeGroup(group) {
+            while (group.children.length > 0) {
+                const obj = group.children[0];
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    mats.forEach(m => m.dispose());
+                }
+                group.remove(obj);
+            }
+        }
+
+        function createHeaderTile(gridX, gridZ, label, offset, step) {
+            const tileGeo = new THREE.BoxGeometry(state.cellSize, 0.15, state.cellSize);
+            tileGeo.translate(0, 0.075, 0);
+            const tex = getNumberTexture(label, '#0f172a', '#38bdf8', true);
+            const sideMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+            const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 });
+            const mesh = new THREE.Mesh(tileGeo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+            mesh.position.set(gridX * step - offset, 0, gridZ * step - offset);
+            mesh.receiveShadow = true;
+            labelsGroup.add(mesh);
+        }
+
+        function generatePythagoreanTable() {
+            disposeGroup(tableGroup);
+            disposeGroup(labelsGroup);
+            cellMeshes = [];
+            cellMap.clear();
+            hoveredMesh = null;
+            twinMesh = null;
+            nearMeshes = [];
+
+            const N = state.gridSize;
+            const step = state.cellSize + state.cellGap;
+            const offset = ((N + 1) * step) / 2 - step / 2;
+            const maxProduct = N * N;
+
+            const baseWidth = (N + 1) * step + 0.6;
+            const baseGeo = new THREE.BoxGeometry(baseWidth, 0.2, baseWidth);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8, metalness: 0.2 });
+            baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.y = -0.1;
+            baseMesh.receiveShadow = true;
+            tableGroup.add(baseMesh);
+
+            createHeaderTile(0, 0, '×', offset, step);
+            for (let i = 1; i <= N; i++) {
+                createHeaderTile(i, 0, i.toString(), offset, step);
+                createHeaderTile(0, i, i.toString(), offset, step);
+            }
+
+            const boxGeo = new THREE.BoxGeometry(state.cellSize, 1, state.cellSize);
+            boxGeo.translate(0, 0.5, 0);
+
+            for (let x = 1; x <= N; x++) {
+                for (let y = 1; y <= N; y++) {
+                    const product = x * y;
+                    const cellHeight = product / 10.0;
+                    const normalizedVal = product / maxProduct;
+                    const baseColor = getColorForValue(normalizedVal, state.theme);
+                    const isSquare = x === y;
+
+                    const drawColor = (state.highlightSquares && isSquare)
+                        ? new THREE.Color(0xfbbf24)
+                        : baseColor;
+                    const hexColor = '#' + drawColor.getHexString();
+
+                    const sideMaterial = new THREE.MeshStandardMaterial({
+                        color: drawColor,
+                        roughness: 0.35,
+                        metalness: 0.15,
+                        emissive: new THREE.Color(0x000000),
+                        emissiveIntensity: 0
+                    });
+
+                    let topMaterial = sideMaterial;
+                    if (state.showNumbers) {
+                        const tex = getNumberTexture(product, hexColor, (state.highlightSquares && isSquare) ? '#0f172a' : '#ffffff', false);
+                        topMaterial = new THREE.MeshStandardMaterial({
+                            map: tex,
+                            roughness: 0.3,
+                            metalness: 0.1,
+                            emissive: new THREE.Color(0x000000),
+                            emissiveIntensity: 0
+                        });
+                    }
+
+                    const materials = [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial];
+                    // modalità metà: le celle con X > Y restano solo come sagoma trasparente
+                    if (state.half && x > y) {
+                        materials.forEach(mat => { mat.transparent = true; mat.opacity = 0.12; mat.depthWrite = false; });
+                    }
+                    const mesh = new THREE.Mesh(boxGeo, materials);
+                    mesh.position.set(x * step - offset, 0, y * step - offset);
+                    mesh.scale.y = cellHeight;
+                    mesh.castShadow = !(state.half && x > y);
+                    mesh.receiveShadow = true;
+                    mesh.userData = { x, y, product, height: cellHeight };
+
+                    tableGroup.add(mesh);
+                    cellMeshes.push(mesh);
+                    cellMap.set(`${x},${y}`, mesh);
+                }
+            }
+
+            updatePrintDims();
+            needsRender = true;
+        }
+
+        function setMeshEmissive(mesh, hex, intensity) {
+            if (!mesh || !Array.isArray(mesh.material)) return;
+            mesh.material.forEach(mat => {
+                mat.emissive.setHex(hex);
+                mat.emissiveIntensity = intensity;
+            });
+        }
+
+        function fmtIt(v) {
+            return v.toLocaleString('it-IT', { maximumFractionDigits: 2 });
+        }
+
+        function clearHighlights() {
+            if (hoveredMesh) setMeshEmissive(hoveredMesh, 0x000000, 0);
+            if (twinMesh) setMeshEmissive(twinMesh, 0x000000, 0);
+            nearMeshes.forEach(m => setMeshEmissive(m, 0x000000, 0));
+            hoveredMesh = null;
+            twinMesh = null;
+            nearMeshes = [];
+            needsRender = true;
+        }
+
+        function checkIntersections() {
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(cellMeshes);
+            const inspector = document.getElementById('inspector-panel');
+
+            if (intersects.length > 0) {
+                const obj = intersects[0].object;
+                if (hoveredMesh !== obj) {
+                    clearHighlights();
+
+                    hoveredMesh = obj;
+                    setMeshEmissive(hoveredMesh, 0x38bdf8, 0.5);
+
+                    const { x, y, product, height } = hoveredMesh.userData;
+                    twinMesh = (state.showSymmetry && x !== y) ? cellMap.get(`${y},${x}`) : null;
+                    if (twinMesh) setMeshEmissive(twinMesh, 0x34d399, 0.45);
+
+                    document.getElementById('insp-equation').textContent = `${x} × ${y} = ${product}`;
+                    document.getElementById('insp-x').textContent = x;
+                    document.getElementById('insp-y').textContent = y;
+                    document.getElementById('insp-prod').textContent = product;
+                    document.getElementById('insp-height').textContent = `${fmtIt(height)} u`;
+                    let symText = x === y
+                        ? 'Quadrato perfetto (sulla diagonale)'
+                        : (state.showSymmetry ? `Simmetrica: ${y} × ${x} = ${product} (stessa altezza)` : '');
+                    if (state.half && x > y) symText = `Non si stampa: è uguale a ${y} × ${x} = ${product}`;
+                    document.getElementById('insp-sym').textContent = symText;
+
+                    // (n − 1)(n + 1) = n² − 1: le celle accanto alla diagonale valgono un'unità meno del quadrato
+                    let nearText = '';
+                    if (state.showNeighbors) {
+                        if (x === y && x > 1 && x < state.gridSize) {
+                            const n = x;
+                            nearMeshes = [cellMap.get(`${n - 1},${n + 1}`), cellMap.get(`${n + 1},${n - 1}`)].filter(Boolean);
+                            nearText = `Accanto: ${n - 1} × ${n + 1} = ${n * n - 1} = ${n}² − 1`;
+                        } else if (Math.abs(x - y) === 2) {
+                            const n = (x + y) / 2;
+                            nearMeshes = [cellMap.get(`${n},${n}`)].filter(Boolean);
+                            nearText = `${x} × ${y} = ${n}² − 1 = ${n * n} − 1: somma per differenza`;
+                        }
+                        nearMeshes.forEach(m => setMeshEmissive(m, 0xfbbf24, 0.45));
+                    }
+                    document.getElementById('insp-near').textContent = nearText;
+
+                    inspector.classList.remove('hidden-insp');
+                    needsRender = true;
+                }
+            } else if (hoveredMesh) {
+                clearHighlights();
+                inspector.classList.add('hidden-insp');
+                needsRender = true;
+            }
+        }
+
+        /* ================= ESPORTAZIONE 3D (3MF & STL) ================= */
+        // Stampanti della scuola: stessi limiti di Tetracubi 3D e FullControl Studio
+        const PRINTERS = {
+            mini: { label: 'A1 mini', bed: 180, z: 180 },
+            a1:   { label: 'A1', bed: 256, z: 256 },
+            // P2S: zona esclusa di 18 × 28 mm in un angolo del piatto, quindi un quadrato entra fino a 238 mm
+            p2s:  { label: 'P2S', bed: 238, z: 256 }
+        };
+        const STEPS = [12, 10, 8];
+        const ZSCALES = [1.5, 1, 0.5, 0.25];
+
+        function computePrint(N, cellMm, zScale) {
+            const baseH = 2.0; // base unica da 2 mm
+            const margin = 2.0; // bordo attorno alla griglia
+            const sideMm = N * cellMm + margin * 2;
+            const maxColH = N * N * zScale; // altezza X·Y/10 unità, 1 unità = 10 mm a scala 1×
+            return { N, cellMm, zScale, baseH, margin, sideMm, totalH: baseH + maxColH };
+        }
+
+        function getPrintConfig() {
+            const cellMm = parseFloat(document.getElementById('print-step').value) || 10;
+            const zScale = parseFloat(document.getElementById('print-zscale').value) || 1;
+            return computePrint(state.gridSize, cellMm, zScale);
+        }
+
+        function currentPrinter() {
+            return PRINTERS[document.getElementById('print-printer').value] || PRINTERS.a1;
+        }
+
+        function fits(cfg, pr) {
+            return cfg.sideMm <= pr.bed && cfg.totalH <= pr.z;
+        }
+
+        // La combinazione più grande che entra: prima l'altezza, poi il passo
+        function bestFit(N, pr) {
+            for (const zScale of ZSCALES) {
+                for (const cellMm of STEPS) {
+                    const cfg = computePrint(N, cellMm, zScale);
+                    if (fits(cfg, pr)) return cfg;
+                }
+            }
+            return null;
+        }
+
+        function updatePrintDims() {
+            const cfg = getPrintConfig();
+            const pr = currentPrinter();
+            const dimsEl = document.getElementById('print-dims');
+            const fitEl = document.getElementById('printer-fit');
+            const advice = document.getElementById('print-advice');
+            const fitBtn = document.getElementById('btn-fit');
+            const ok = fits(cfg, pr);
+            dimsEl.textContent = `Ingombro: ${fmtIt(Math.round(cfg.sideMm))} × ${fmtIt(Math.round(cfg.sideMm))} × ${fmtIt(cfg.totalH)} mm`;
+            dimsEl.classList.toggle('warn', !ok);
+            fitEl.textContent = ok ? `Entra nella ${pr.label}` : `Non entra nella ${pr.label}`;
+            fitEl.classList.toggle('warn', !ok);
+            document.getElementById('btn-export-3mf').disabled = !ok;
+            document.getElementById('btn-export-stl').disabled = !ok;
+
+            if (ok) {
+                // avvisi di stampabilità (non bloccano l'export)
+                const note = [];
+                const colMin = cfg.zScale; // colonna 1 × 1 sopra la base, in mm
+                if (colMin < 1) note.push(`Le colonne più basse (1 × 1, 1 × 2) sono alte meno di 1 mm sopra la base: si distinguono appena.`);
+                const snella = (cfg.N * cfg.N * cfg.zScale) / (cfg.cellMm - 0.6);
+                if (snella > 12) note.push(`Le colonne centrali sono alte ${fmtIt(Math.round(snella))} volte la loro larghezza: possono oscillare. Con una scala più bassa o un passo più largo la stampa è più sicura.`);
+                advice.hidden = note.length === 0;
+                advice.textContent = note.join(' ');
+                fitBtn.hidden = true;
+                return;
+            }
+            const why = [];
+            if (cfg.totalH > pr.z) why.push(`troppo alta (massimo ${pr.z} mm)`);
+            if (cfg.sideMm > pr.bed) why.push(`troppo larga (massimo ${pr.bed} mm)`);
+            const best = bestFit(cfg.N, pr);
+            advice.hidden = false;
+            advice.textContent = best
+                ? `La tavola è ${why.join(' e ')}. Riduci la scala dell'altezza o il passo, oppure premi Adatta al piatto.`
+                : `La tavola è ${why.join(' e ')} anche con passo e altezza minimi: riduci la griglia.`;
+            fitBtn.hidden = !best;
+        }
+
+        function fitToPlate() {
+            const best = bestFit(state.gridSize, currentPrinter());
+            if (!best) return;
+            document.getElementById('print-step').value = String(best.cellMm);
+            document.getElementById('print-zscale').value = String(best.zScale);
+            updatePrintDims();
+        }
+
+        /* Mesh di stampa come campo di altezze su una griglia di rettangoli:
+           base, solchi e colonne sono un unico solido chiuso (ogni spigolo è condiviso da due
+           triangoli), senza volumi sovrapposti che lo slicer dovrebbe riparare. */
+        function buildPrintMeshData() {
+            const { N, cellMm, zScale, baseH, margin, sideMm } = getPrintConfig();
+            const gap = 0.6; // solco tra le celle (mm)
+
+            // linee di taglio lungo un asse (uguali per X e Y)
+            const cuts = [0];
+            const colAt = []; // per ogni rettangolo: numero della colonna (1..N) oppure 0
+            for (let k = 1; k <= N; k++) {
+                const a = margin + (k - 1) * cellMm + gap / 2;
+                const b = margin + k * cellMm - gap / 2;
+                colAt.push(0); cuts.push(a);
+                colAt.push(k); cuts.push(b);
+            }
+            colAt.push(0); cuts.push(sideMm);
+            const R = cuts.length - 1; // rettangoli per lato
+
+            const heightAt = (i, j) => {
+                if (i < 0 || j < 0 || i >= R || j >= R) return 0; // fuori dal pezzo
+                const x = colAt[i], y = colAt[j];
+                if (!x || !y) return baseH;
+                if (state.half && x > y) return baseH;
+                return baseH + x * y * zScale;
+            };
+
+            const verts = [];
+            const tris = [];
+            const index = new Map();
+            const v = (i, j, h) => {
+                const key = `${i},${j},${h.toFixed(4)}`;
+                let id = index.get(key);
+                if (id === undefined) {
+                    id = verts.length;
+                    verts.push([cuts[i], cuts[j], h]);
+                    index.set(key, id);
+                }
+                return id;
+            };
+
+            // quote presenti attorno a un vertice della griglia (servono per non lasciare giunzioni a T)
+            const levels = (i, j) => {
+                const set = new Set([0, heightAt(i - 1, j - 1), heightAt(i, j - 1), heightAt(i - 1, j), heightAt(i, j)]);
+                return [...set].sort((p, q) => p - q);
+            };
+
+            // parete verticale tra il vertice P e il vertice Q da quota lo a hi;
+            // con flip = false la normale è (Q − P) × ẑ
+            const wall = (pi, pj, qi, qj, lo, hi, flip) => {
+                const P = levels(pi, pj).filter(h => h >= lo && h <= hi).map(h => v(pi, pj, h));
+                const Q = levels(qi, qj).filter(h => h >= lo && h <= hi).map(h => v(qi, qj, h));
+                let a = 0, b = 0;
+                const add = (t) => tris.push(flip ? [t[0], t[2], t[1]] : t);
+                while (a < P.length - 1 || b < Q.length - 1) {
+                    const nextQ = b < Q.length - 1 ? verts[Q[b + 1]][2] : Infinity;
+                    const nextP = a < P.length - 1 ? verts[P[a + 1]][2] : Infinity;
+                    if (nextQ <= nextP) { add([P[a], Q[b], Q[b + 1]]); b++; }
+                    else { add([P[a], Q[b], P[a + 1]]); a++; }
+                }
+            };
+
+            for (let i = 0; i < R; i++) {
+                for (let j = 0; j < R; j++) {
+                    const h = heightAt(i, j);
+                    // faccia superiore (antioraria vista dall'alto) e inferiore
+                    const a = v(i, j, h), b = v(i + 1, j, h), c = v(i + 1, j + 1, h), d = v(i, j + 1, h);
+                    tris.push([a, b, c], [a, c, d]);
+                    const a0 = v(i, j, 0), b0 = v(i + 1, j, 0), c0 = v(i + 1, j + 1, 0), d0 = v(i, j + 1, 0);
+                    tris.push([a0, c0, b0], [a0, d0, c0]);
+                }
+            }
+            // pareti sui lati verticali (x costante): tra il rettangolo (i − 1, j) e (i, j)
+            for (let i = 0; i <= R; i++) {
+                for (let j = 0; j < R; j++) {
+                    const hl = heightAt(i - 1, j), hr = heightAt(i, j);
+                    if (hl === hr) continue;
+                    // P → Q lungo +y: normale +x, giusta se la parte alta è a sinistra
+                    wall(i, j, i, j + 1, Math.min(hl, hr), Math.max(hl, hr), hr > hl);
+                }
+            }
+            // pareti sui lati orizzontali (y costante): tra il rettangolo (i, j − 1) e (i, j)
+            for (let j = 0; j <= R; j++) {
+                for (let i = 0; i < R; i++) {
+                    const hb = heightAt(i, j - 1), ht = heightAt(i, j);
+                    if (hb === ht) continue;
+                    // P → Q lungo +x: normale −y, giusta se la parte alta è sopra (y maggiore)
+                    wall(i, j, i + 1, j, Math.min(hb, ht), Math.max(hb, ht), hb > ht);
+                }
+            }
+            return { verts, tris, N };
+        }
+
+        // ZIP minimalista per 3MF (identico a tetracubi_3d.html)
+        const enc = s => new TextEncoder().encode(s);
+        function crc32(u8) {
+            const t = [];
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                t[n] = c;
+            }
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < u8.length; i++) crc = t[(crc ^ u8[i]) & 255] ^ (crc >>> 8);
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+        async function deflateRaw(u8) {
+            if (typeof CompressionStream === 'undefined') return null;
+            try {
+                const stream = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+                return new Uint8Array(await new Response(stream).arrayBuffer());
+            } catch { return null; }
+        }
+        async function zipStore(files) {
+            const parts = [], central = [];
+            let offset = 0;
+            const d = new Date();
+            const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+            const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+            for (const f of files) {
+                const nameB = enc(f.name), crc = crc32(f.data), usize = f.data.length;
+                let data = f.data, method = 0;
+                const def = await deflateRaw(f.data);
+                if (def && def.length < usize) { data = def; method = 8; }
+                const csize = data.length;
+                const lh = new DataView(new ArrayBuffer(30));
+                lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, method, true);
+                lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+                lh.setUint32(14, crc, true); lh.setUint32(18, csize, true); lh.setUint32(22, usize, true);
+                lh.setUint16(26, nameB.length, true);
+                parts.push(new Uint8Array(lh.buffer), nameB, data);
+                const ch = new DataView(new ArrayBuffer(46));
+                ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+                ch.setUint16(10, method, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+                ch.setUint32(16, crc, true); ch.setUint32(20, csize, true); ch.setUint32(24, usize, true);
+                ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+                central.push(new Uint8Array(ch.buffer), nameB);
+                offset += 30 + nameB.length + csize;
+            }
+            const cdSize = central.reduce((s, p) => s + p.length, 0);
+            const eo = new DataView(new ArrayBuffer(22));
+            eo.setUint32(0, 0x06054b50, true);
+            eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+            eo.setUint32(12, cdSize, true); eo.setUint32(16, offset, true);
+            const all = [...parts, ...central, new Uint8Array(eo.buffer)];
+            const out = new Uint8Array(all.reduce((s, p) => s + p.length, 0));
+            let o = 0;
+            for (const p of all) { out.set(p, o); o += p.length; }
+            return out;
+        }
+
+        async function export3MF() {
+            const { verts, tris, N } = buildPrintMeshData();
+            const vx = verts.map(v => `<vertex x="${v[0].toFixed(3)}" y="${v[1].toFixed(3)}" z="${v[2].toFixed(3)}"/>`).join('');
+            const tx = tris.map(t => `<triangle v1="${t[0]}" v2="${t[1]}" v3="${t[2]}"/>`).join('');
+            const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Tavola Pitagorica 3D, Orfini Math Lab</metadata><metadata name="Title">Tavola Pitagorica ${N}x${N}</metadata><resources><object id="1" type="model"><metadata name="name">Tavola ${N}x${N}</metadata><mesh><vertices>${vx}</vertices><triangles>${tx}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`;
+            const ct = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
+            const rels = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
+            const bytes = await zipStore([
+                { name: '[Content_Types].xml', data: enc(ct) },
+                { name: '_rels/.rels', data: enc(rels) },
+                { name: '3D/3dmodel.model', data: enc(model) }
+            ]);
+            triggerDownload(new Blob([bytes], { type: 'model/3mf' }), `tavola_pitagorica_${N}x${N}.3mf`);
+        }
+
+        function exportSTL() {
+            const { verts, tris, N } = buildPrintMeshData();
+            const buf = new ArrayBuffer(84 + tris.length * 50);
+            const view = new DataView(buf);
+            view.setUint32(80, tris.length, true);
+            let off = 84;
+            for (const [i0, i1, i2] of tris) {
+                const a = verts[i0], b = verts[i1], c = verts[i2];
+                const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+                const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+                let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                const len = Math.hypot(nx, ny, nz) || 1;
+                view.setFloat32(off, nx / len, true);
+                view.setFloat32(off + 4, ny / len, true);
+                view.setFloat32(off + 8, nz / len, true);
+                off += 12;
+                for (const p of [a, b, c]) {
+                    view.setFloat32(off, p[0], true);
+                    view.setFloat32(off + 4, p[1], true);
+                    view.setFloat32(off + 8, p[2], true);
+                    off += 12;
+                }
+                view.setUint16(off, 0, true);
+                off += 2;
+            }
+            triggerDownload(new Blob([buf], { type: 'application/octet-stream' }), `tavola_pitagorica_${N}x${N}.stl`);
+        }
+
+        function triggerDownload(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+
+        function setupEventListeners() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                needsRender = true;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                checkIntersections();
+            });
+
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    mouse.x = (t.clientX / window.innerWidth) * 2 - 1;
+                    mouse.y = -(t.clientY / window.innerHeight) * 2 + 1;
+                    checkIntersections();
+                }
+            }, { passive: true });
+
+            document.getElementById('grid-size-slider').addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                state.gridSize = val;
+                document.getElementById('grid-size-val').textContent = `${val} × ${val}`;
+                generatePythagoreanTable();
+                fitCameraToGrid();
+            });
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.theme = btn.id.replace('theme-', '');
+                    generatePythagoreanTable();
+                });
+            });
+
+            document.getElementById('toggle-numbers').addEventListener('change', (e) => {
+                state.showNumbers = e.target.checked;
+                generatePythagoreanTable();
+            });
+
+            document.getElementById('toggle-squares').addEventListener('change', (e) => {
+                state.highlightSquares = e.target.checked;
+                generatePythagoreanTable();
+            });
+
+            document.getElementById('toggle-symmetry').addEventListener('change', (e) => {
+                state.showSymmetry = e.target.checked;
+                if (!state.showSymmetry && twinMesh) {
+                    setMeshEmissive(twinMesh, 0x000000, 0);
+                    twinMesh = null;
+                    needsRender = true;
+                }
+            });
+
+            document.getElementById('reset-camera-btn').addEventListener('click', fitCameraToGrid);
+
+            document.getElementById('toggle-neighbors').addEventListener('change', (e) => {
+                state.showNeighbors = e.target.checked;
+                clearHighlights();
+                document.getElementById('inspector-panel').classList.add('hidden-insp');
+            });
+            document.getElementById('toggle-half').addEventListener('change', (e) => {
+                state.half = e.target.checked;
+                generatePythagoreanTable();
+            });
+            ['print-printer', 'print-step', 'print-zscale'].forEach(id => {
+                document.getElementById(id).addEventListener('change', updatePrintDims);
+            });
+            document.getElementById('btn-fit').addEventListener('click', fitToPlate);
+
+            // telefono: il pannello parte chiuso, così si vede la tavola
+            const panel = document.querySelector('.controls-panel');
+            const toggle = document.getElementById('toggle-panel');
+            const setPanel = (open) => {
+                panel.classList.toggle('compatto', !open);
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.textContent = open ? 'Chiudi' : 'Comandi';
+            };
+            setPanel(!matchMedia('(max-width: 640px)').matches);
+            toggle.addEventListener('click', () => setPanel(panel.classList.contains('compatto')));
+
+            document.getElementById('toggle-page-theme').addEventListener('click', () => {
+                const isLight = document.documentElement.classList.toggle('theme-light');
+                try { localStorage.setItem('orfini_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+                const bg = getBgHex();
+                scene.background.setHex(bg);
+                scene.fog.color.setHex(bg);
+                needsRender = true;
+            });
+
+            document.getElementById('btn-export-3mf').addEventListener('click', export3MF);
+            document.getElementById('btn-export-stl').addEventListener('click', exportSTL);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const moved = controls.update();
+            if (moved || needsRender) {
+                renderer.render(scene, camera);
+                needsRender = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            generatePythagoreanTable();
+            setupEventListeners();
+            // gancio per i test automatici (tests/nuove_app.spec.js)
+            if (new URLSearchParams(location.search).has('test')) {
+                window.__tavola = { state, buildPrintMeshData, generatePythagoreanTable, updatePrintDims };
+            }
+            animate();
+        });
+    </script>
+</body>
+</html>

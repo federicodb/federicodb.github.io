@@ -18,6 +18,7 @@
             }
         } catch (e) { /* archivio del browser non disponibile */ }
     </script>
+    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
     <style>
         body {
             background: var(--om-fondo);
@@ -28,68 +29,227 @@
             justify-content: center;
             flex-direction: column;
             min-height: 100dvh;
-            text-align: center;
             padding: 24px 16px;
         }
+        ::selection { background: var(--om-accento); color: var(--om-su-accento); }
         :focus-visible {
             outline: 3px solid var(--om-fuoco);
             outline-offset: 2px;
             border-radius: 4px;
         }
-        /* su telefono il riquadro non deve allargare la pagina: le voci del menu vanno a capo */
-        .error-container {
-            width: 100%;
-            max-width: 600px;
-            min-width: 0;
+        [hidden] { display: none !important; }
+        .vh {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
         }
-        .error-nav { flex-wrap: wrap; }
+        .e404 {
+            width: 100%;
+            max-width: 1040px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* intestazione: il codice e il messaggio, poi subito la pista */
+        .e404-testa {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 8px 28px;
+        }
         .error-code {
-            font-family: var(--om-font-titoli, var(--font-heading));
-            font-size: 8rem;
-            line-height: 1;
-            color: var(--om-accento, var(--primary));
-            margin-bottom: 24px;
-            filter: drop-shadow(0 0 20px color-mix(in oklab, var(--om-accento) 28%, transparent));
+            font-family: var(--om-font-titoli);
+            font-size: clamp(3.5rem, 9vw, 6rem);
+            font-weight: 800;
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+            color: var(--om-accento);
+            margin: 0;
         }
         .error-title {
-            font-family: var(--om-font-titoli, var(--font-heading));
-            font-size: 2rem;
-            margin-bottom: 16px;
+            font-family: var(--om-font-titoli);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            line-height: 1.15;
+            margin: 0 0 6px;
             color: var(--om-testo);
+            text-wrap: balance;
         }
         .error-msg {
             color: var(--om-testo-2);
-            margin-bottom: 40px;
-            font-size: 1.1rem;
+            font-size: 1.0625rem;
+            line-height: 1.6;
+            margin: 0;
+            max-width: 60ch;
         }
-        .error-nav {
-            justify-content: center;
-            margin-bottom: 32px;
-            gap: 12px 20px;
+
+        /* la pista */
+        .pista {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            border: 1px solid var(--om-bordo);
+            border-radius: var(--om-raggio);
+            background: var(--om-superficie);
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
         }
+        .pista:focus-visible { outline-offset: 3px; border-radius: var(--om-raggio); }
+        .pista canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .mondo {
+            position: absolute; left: 0; top: 0; height: 200px;
+            transform-origin: 0 0;
+            pointer-events: none;
+        }
+        .ostacolo {
+            position: absolute; left: 0; top: 0;
+            white-space: nowrap;
+            line-height: 1;
+            will-change: transform;
+            transform: translate(-999px, 0);
+        }
+        .ostacolo .katex { font-size: 1em; }
+        .tabellone {
+            position: absolute; top: 10px; right: 14px;
+            display: flex; gap: 14px;
+            font-family: 'Space Mono', ui-monospace, monospace;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.95rem;
+            color: var(--om-testo-2);
+            pointer-events: none;
+        }
+        #punti { color: var(--om-testo); }
+        #punti.lampeggia { visibility: hidden; }
+        .stato {
+            position: absolute; left: 50%; top: 42%;
+            transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            text-align: center;
+            max-width: calc(100% - 32px);
+            padding: 14px 20px;
+            border: 1px solid var(--om-bordo);
+            border-radius: var(--om-raggio);
+            background: color-mix(in oklab, var(--om-superficie) 88%, transparent);
+            box-shadow: var(--om-ombra);
+        }
+        .stato[hidden] { display: none; }
+        .stato-titolo {
+            font-family: var(--om-font-titoli);
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--om-testo);
+        }
+        #stato-testo { margin: 0; color: var(--om-testo-2); font-size: 0.95rem; }
+        .pista[data-fase="fine"] .stato-titolo { color: var(--om-fuoco); }
+        .tasto-gioco {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 44px; padding: 8px 18px;
+            border: 1px solid var(--om-bordo-forte);
+            border-radius: 999px;
+            background: var(--om-superficie-2);
+            color: var(--om-testo);
+            font: 600 0.95rem var(--om-font);
+            cursor: pointer;
+            transition: border-color .15s, background .15s, color .15s;
+        }
+        .tasto-gioco:hover { border-color: var(--om-accento); color: var(--om-accento); }
+        .tasto-gioco.primario { background: var(--om-accento); color: var(--om-su-accento); border-color: transparent; margin-top: 4px; }
+        .tasto-gioco.primario:hover { color: var(--om-su-accento); filter: brightness(1.08); }
+        .tasto-gioco svg { width: 18px; height: 18px; flex: none; }
+        .tasto-gioco[aria-pressed="true"] { color: var(--om-accento); border-color: var(--om-accento); }
+
+        .gioco-barra {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px 16px;
+            margin-top: -8px;
+        }
+        .gioco-aiuto { margin: 0; color: var(--om-testo-2); font-size: 0.9rem; line-height: 1.6; }
+        kbd {
+            font: 600 0.8rem 'Space Mono', ui-monospace, monospace;
+            padding: 1px 6px;
+            border: 1px solid var(--om-bordo-forte);
+            border-bottom-width: 2px;
+            border-radius: var(--om-raggio-s);
+            color: var(--om-testo);
+        }
+        .tasti-tocco { display: none; gap: 10px; flex: 1 1 100%; }
+        .tasti-tocco .tasto-gioco { flex: 1; min-height: 56px; font-size: 1.05rem; touch-action: none; }
+        @media (any-pointer: coarse) {
+            .tasti-tocco { display: flex; }
+            .solo-tastiera { display: none; }
+        }
+
         .math-joke {
-            font-family: var(--font-code, ui-monospace, monospace);
             background: var(--om-superficie);
             border: 1px solid var(--om-bordo);
             padding: 12px 16px;
             border-radius: var(--om-raggio-s);
-            margin-bottom: 40px;
-            color: var(--om-accento);
+            color: var(--om-testo-2);
+            font-size: 1.0625rem;
+            align-self: flex-start;
+            max-width: 100%;
+            overflow-x: auto;
         }
-        html[data-effetti="ridotti"] .animate-in {
-            animation: none;
+        .math-joke .formula { color: var(--om-accento); margin-right: 6px; }
+        .error-nav { flex-wrap: wrap; justify-content: flex-start; gap: 12px 20px; }
+        .e404 > .main-cta-btn { align-self: flex-start; }
+
+        @media (max-width: 640px) {
+            .e404-testa { grid-template-columns: 1fr; }
+            .stato { padding: 8px 12px; gap: 2px; top: 40%; }
+            .stato-titolo { font-size: 1.1rem; }
+            #stato-testo { font-size: 0.85rem; }
+            .tabellone { font-size: 0.8rem; top: 6px; right: 10px; gap: 10px; }
+            .pista:not([data-fase="corsa"]) .tabellone { visibility: hidden; }
+            .error-code { font-size: 3.5rem; }
+            .gioco-aiuto { font-size: 0.85rem; }
+            .e404 > .main-cta-btn { align-self: stretch; }
         }
     </style>
 </head>
 <body>
-    <div class="error-container animate-in">
-        <div class="error-code">404</div>
-        <h1 class="error-title">Dominio non trovato</h1>
-        <p class="error-msg">La risorsa che stai cercando sembra essere un valore in cui la funzione non è definita.</p>
-        
-        <div class="math-joke">
-            lim (x &rarr; orfini_lab) f(x) = &infin; ma qui c'è un buco!
+    <main class="e404">
+        <header class="e404-testa">
+            <p class="error-code" aria-hidden="true">404</p>
+            <div>
+                <h1 class="error-title">Dominio non trovato</h1>
+                <p class="error-msg">La risorsa che stai cercando sembra essere un valore in cui la funzione non è definita.</p>
+            </div>
+        </header>
+
+        <section class="gioco" aria-labelledby="gioco-titolo">
+            <h2 id="gioco-titolo" class="vh">Minigioco: Fuori dominio</h2>
+            <div id="pista" class="pista" tabindex="0" role="application" data-fase="attesa"
+                aria-label="Fuori dominio: Spazio o freccia su per saltare, freccia giù per abbassarti, Esc per la pausa">
+                <canvas aria-hidden="true"></canvas>
+                <div class="mondo" aria-hidden="true"></div>
+                <div class="tabellone" aria-hidden="true"><span id="record"></span><span id="punti">00000</span></div>
+                <div id="stato-gioco" class="stato">
+                    <p id="stato-titolo" class="stato-titolo">Fuori dominio</p>
+                    <p id="stato-testo">Evita le formule. Premi Spazio o tocca la pista per partire.</p>
+                    <button type="button" id="riprova" class="tasto-gioco primario" hidden>Riprova</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="gioco-barra">
+            <p class="gioco-aiuto solo-tastiera"><kbd>Spazio</kbd> o <kbd>↑</kbd> salta, tieni premuto per saltare più in alto · <kbd>↓</kbd> abbassati · <kbd>Esc</kbd> pausa</p>
+            <div class="tasti-tocco">
+                <button type="button" id="tasto-salta" class="tasto-gioco">Salta</button>
+                <button type="button" id="tasto-giu" class="tasto-gioco">Abbassati</button>
+            </div>
+            <button type="button" id="suono" class="tasto-gioco" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+                <span>Suono spento</span>
+            </button>
         </div>
+        <p id="annuncio-gioco" class="vh" aria-live="polite"></p>
+
+        <p class="math-joke"><span class="formula" data-tex="\lim_{x \to \text{Orfini Lab}} f(x) = \infty">lim f(x) = ∞</span> ma qui c'è un buco!</p>
 
         <nav class="nav-links error-nav" aria-label="Sezioni del sito">
             <a href="/index.html" class="nav-link">Attività</a>
@@ -102,16 +262,23 @@
             <a href="/scuola.html" class="nav-link">La Scuola</a>
         </nav>
 
-        <a href="/index.html" class="main-cta-btn" style="display: inline-flex; margin: 0 auto;">
-            Torna alla Home
-        </a>
-    </div>
+        <a href="/index.html" class="main-cta-btn">Torna alla Home</a>
+    </main>
+    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+    <script defer src="/sito/gioco404.js"></script>
+    <script>
+        // la battuta: il limite disegnato da KaTeX
+        window.addEventListener('DOMContentLoaded', function () {
+            var el = document.querySelector('.math-joke .formula');
+            if (el && window.katex) { katex.render(el.dataset.tex, el, { throwOnError: false }); }
+        });
+    </script>
     <footer class="site-footer">
         <div class="container">
             <!-- COLOPHON_START -->
             <div class="jr-colophon">
                 <p><strong>Un diario di bordo.</strong> Orfini Math Lab raccoglie una sperimentazione didattica di matematica
-                    all'Istituto Professionale "E. Orfini" di Foligno: attività costruite, provate in classe, corrette. Ultimo aggiornamento: <time datetime="2026-11-23">23 novembre 2026</time>.</p>
+                    all'Istituto Professionale "E. Orfini" di Foligno: attività costruite, provate in classe, corrette. Ultimo aggiornamento: <time datetime="2026-11-28">28 novembre 2026</time>.</p>
                 <p>Fatto con strumenti open source, ed è a sua volta un progetto aperto: il codice è pubblico su GitHub.
                     Si può riusare e adattare citando l'autore, mai a scopo di lucro senza il suo permesso.</p>
                 <ul class="jr-badges" aria-label="Progetto aperto e licenze">

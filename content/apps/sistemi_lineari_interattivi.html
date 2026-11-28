@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemi Lineari · Analisi Grafica e Algebrica</title>
+    <meta name="description" content="Inserisci i coefficienti di un sistema lineare 2×2, osserva le rette sul piano cartesiano e confronta i quattro metodi risolutivi (sostituzione, confronto, riduzione, Cramer) con i determinanti.">
+    <meta name="keywords" content="Sistemi lineari, Rette nel piano cartesiano, Cramer, Sostituzione, Riduzione, Confronto, MAT_K1:Algebra, MAT_A3:Equazioni e Disequazioni, MAT_K3:Geometria analitica, 2 EL, 3 EL, Biennio">
+    <meta name="allenamento" content="sistemi-lineari, funzioni-lineari, retta-pendenza, rette-parallele">
+    <meta name="parole" content="retta, equazione, equazione-primo-grado">
+    <meta name="date" content="2026-11-28">
+    <!-- miniatura catturata a mano (scena in uso), da non rigenerare con thumbnails.py -->
+    <meta name="miniatura" content="fissa">
+    <meta name="color-scheme" content="dark light">
+
+    <script>
+        (function () {
+            try {
+                const t = localStorage.getItem('orfini_theme');
+                if (t === 'light') document.documentElement.classList.remove('dark');
+                else if (t === 'dark') document.documentElement.classList.add('dark');
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Font locali -->
+    <link rel="stylesheet" href="../assets/fonts/inter-jetbrainsmono-2e17bd.css">
+    <!-- KaTeX locale -->
+    <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+    <script src="../assets/vendor/katex/katex.min.js"></script>
+    <!-- Chart.js con SRI -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js?sw2"
+        integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
+        crossorigin="anonymous"></script>
+    <!-- Nerdamer con SRI -->
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2"
+        integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js?sw2"
+        integrity="sha384-Fe6m/6uHCTl86ItmvzSPYPzE16B0zARqm1Bo5Z8oKGHcnQnvkBe0hYavSadUjSqV"
+        crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --bg: #FAF9F6;
+            --card: #FFFFFF;
+            --card-soft: #F4F3EF;
+            --border: #E5E2DC;
+            --text: #1C1917;
+            --text-2: #57534E;
+            --muted: #78716C;
+            --btn-bg: #F5F5F4;
+            --btn-hover: #E7E5E4;
+            --accent-r: #E11D48;
+            --accent-r-soft: rgba(225, 29, 72, 0.1);
+            --accent-s: #0284C7;
+            --accent-s-soft: rgba(2, 132, 199, 0.1);
+            --accent-sol: #059669;
+            --accent-sol-soft: rgba(5, 150, 105, 0.1);
+            --accent-warn: #D97706;
+            --accent-warn-soft: rgba(217, 119, 6, 0.12);
+            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+            --serif: Georgia, 'Times New Roman', serif;
+            color-scheme: light;
+        }
+
+        html.dark {
+            --bg: #0C0E12;
+            --card: #14171F;
+            --card-soft: #1B1F2A;
+            --border: #242936;
+            --text: #F5F5F4;
+            --text-2: #A8A29E;
+            --muted: #9C9590;
+            --btn-bg: #1E2430;
+            --btn-hover: #2A3242;
+            --accent-r: #FB7185;
+            --accent-r-soft: rgba(251, 113, 133, 0.12);
+            --accent-s: #38BDF8;
+            --accent-s-soft: rgba(56, 189, 248, 0.12);
+            --accent-sol: #34D399;
+            --accent-sol-soft: rgba(52, 211, 153, 0.12);
+            --accent-warn: #FBBF24;
+            --accent-warn-soft: rgba(251, 191, 36, 0.12);
+            color-scheme: dark;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select { font-family: inherit; color: inherit; }
+        button { cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--accent-s); outline-offset: 2px; }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100dvh;
+        }
+
+        /* Header */
+        .topbar {
+            height: 50px;
+            flex-shrink: 0;
+            padding: 0 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 30;
+        }
+
+        .top-left, .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .back-link {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--btn-bg);
+            color: var(--text-2);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .back-link:hover { background: var(--btn-hover); color: var(--text); }
+
+        .brand-title {
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 0;
+        }
+
+        .sep-v {
+            width: 1px;
+            height: 16px;
+            background: var(--border);
+            display: none;
+        }
+
+        .presets-inline { display: none; gap: 6px; align-items: center; }
+
+        .btn-pill {
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--btn-bg);
+            color: var(--text-2);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .btn-pill:hover { background: var(--btn-hover); color: var(--text); }
+
+        /* Workspace */
+        .workspace {
+            flex: 1;
+            min-height: 0;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card {
+            border-radius: 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* Drawer */
+        .drawer {
+            position: absolute;
+            top: 10px;
+            bottom: 10px;
+            left: 10px;
+            width: min(320px, calc(100vw - 20px));
+            z-index: 25;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+        .drawer.closed-mobile {
+            transform: translateX(-110%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .drawer-scroll {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .eq-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .eq-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-family: var(--mono);
+            font-size: 13px;
+        }
+
+        .dot-r, .dot-s {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-r { background: var(--accent-r); }
+        .dot-s { background: var(--accent-s); }
+
+        .coeff-input {
+            width: 46px;
+            padding: 4px 2px;
+            text-align: center;
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 6px;
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+        .coeff-input.r { color: var(--accent-r); border-color: color-mix(in srgb, var(--accent-r) 40%, var(--border)); }
+        .coeff-input.s { color: var(--accent-s); border-color: color-mix(in srgb, var(--accent-s) 40%, var(--border)); }
+
+        .eq-sym { font-family: var(--serif); font-style: italic; font-size: 15px; }
+
+        .slider-box {
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .slider-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .param-select {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .slider-box input[type="range"] { width: 100%; accent-color: var(--accent-s); }
+
+        .presets-mobile {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .explicit-wrap {
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .explicit-pill {
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+        .explicit-pill.r { background: var(--accent-r-soft); border: 1px solid color-mix(in srgb, var(--accent-r) 25%, transparent); color: var(--accent-r); }
+        .explicit-pill.s { background: var(--accent-s-soft); border: 1px solid color-mix(in srgb, var(--accent-s) 25%, transparent); color: var(--accent-s); }
+
+        /* Graph section */
+        .graph-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        .legend-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 0;
+        }
+        .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+        .legend-line { width: 12px; height: 2px; border-radius: 2px; }
+
+        .dist-badge {
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--accent-r-soft);
+            color: var(--accent-r);
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+
+        .nav-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .nav-btn {
+            height: 28px;
+            min-width: 28px;
+            padding: 0 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--btn-bg);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .nav-btn:hover { background: var(--btn-hover); }
+        .nav-btn.p-btn {
+            background: var(--accent-sol-soft);
+            color: var(--accent-sol);
+            border-color: color-mix(in srgb, var(--accent-sol) 30%, transparent);
+        }
+
+        .canvas-wrap {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            border-radius: 12px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        #cartesianCanvas { touch-action: none; cursor: grab; width: 100%; height: 100%; display: block; }
+        #cartesianCanvas:active { cursor: grabbing; }
+
+        .coords-badge {
+            pointer-events: none;
+            position: absolute;
+            bottom: 30px;
+            right: 10px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-2);
+        }
+
+        /* Algebra section */
+        .algebra-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        .guess-box {
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px dashed var(--border);
+            background: var(--card);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .guess-q { font-size: 13px; font-weight: 600; color: var(--text); }
+        .guess-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .guess-opts .btn-pill { font-size: 13px; padding: 8px 12px; }
+        .guess-fb { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+        .guess-fb:empty { display: none; }
+        .guess-fb b.ok { color: var(--accent-sol); }
+        .guess-fb b.no { color: var(--accent-r); }
+        .btn-pill[aria-pressed="true"] { color: var(--accent-sol); border-color: color-mix(in srgb, var(--accent-sol) 55%, transparent); }
+        .veiled > * { visibility: hidden; }
+        .veiled { position: relative; }
+        .veiled::after {
+            content: "Scegli prima la tua risposta";
+            position: absolute; inset: 0;
+            display: grid; place-items: center;
+            font-size: 12px; font-weight: 600; color: var(--text-2);
+        }
+
+        .see-also { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+        .see-also a { color: var(--accent-s); text-underline-offset: 3px; }
+
+        .status-box {
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .status-box.det { background: var(--accent-sol-soft); border-color: color-mix(in srgb, var(--accent-sol) 35%, transparent); }
+        .status-box.imp { background: var(--accent-r-soft); border-color: color-mix(in srgb, var(--accent-r) 35%, transparent); }
+        .status-box.ind { background: var(--accent-warn-soft); border-color: color-mix(in srgb, var(--accent-warn) 35%, transparent); }
+
+        .status-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .status-box.det .status-title { color: var(--accent-sol); }
+        .status-box.imp .status-title { color: var(--accent-r); }
+        .status-box.ind .status-title { color: var(--accent-warn); }
+
+        .status-cond { margin-top: 4px; font-size: 13px; color: var(--text-2); overflow-x: auto; }
+        .sol-badge {
+            flex-shrink: 0;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .method-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            padding: 4px;
+            border-radius: 10px;
+            background: var(--card-soft);
+            flex-shrink: 0;
+        }
+        .m-tab {
+            padding: 6px 4px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-2);
+        }
+        .m-tab.active {
+            background: var(--card);
+            color: var(--text);
+            font-weight: 700;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .steps-area {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        /* Modal schema teorico */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            max-width: 580px;
+            width: 100%;
+            padding: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .modal-head h2 { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
+
+        .katex { font-size: 1.06em; }
+        .katex-display { margin: 0.25em 0 !important; }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* telefono: titolo su una riga, comandi sotto, scorrevoli se non bastano */
+        @media (max-width: 639px) {
+            .topbar { height: auto; flex-wrap: wrap; padding: 8px 12px; row-gap: 8px; }
+            .top-right { width: 100%; overflow-x: auto; scrollbar-width: none; }
+            .top-right .btn-pill { white-space: nowrap; flex-shrink: 0; }
+        }
+
+        @media (min-width: 640px) {
+            .presets-inline { display: flex; }
+            .presets-mobile { display: none; }
+            .sep-v { display: inline-block; }
+        }
+
+        @media (min-width: 1024px) {
+            .workspace {
+                grid-template-columns: 290px minmax(0, 1.15fr) minmax(0, 0.95fr);
+                padding: 12px;
+                gap: 12px;
+            }
+            .workspace.drawer-collapsed {
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            }
+            .drawer {
+                position: static;
+                width: auto;
+                box-shadow: none;
+            }
+            .drawer.closed-desktop { display: none; }
+            .close-mobile-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="top-left">
+                <a class="back-link" href="../../index.html" aria-label="Torna ai laboratori" title="Torna ai laboratori">←</a>
+                <h1 class="brand-title">Sistemi lineari</h1>
+                <span class="sep-v" aria-hidden="true"></span>
+                <div class="presets-inline">
+                    <button type="button" onclick="loadPreset(2, 1, 1, 1, 3, -7)" class="btn-pill">Incidenti</button>
+                    <button type="button" onclick="loadPreset(1, -2, 2, 1, -2, -3)" class="btn-pill">Parallele</button>
+                    <button type="button" onclick="loadPreset(2, -1, 1, 4, -2, 2)" class="btn-pill">Coincidenti</button>
+                    <button type="button" onclick="loadPreset(1, 5, 2, 3, 7, 8)" class="btn-pill">Frazioni</button>
+                </div>
+            </div>
+
+            <div class="top-right">
+                <button type="button" onclick="toggleGuessMode()" id="guessBtn" class="btn-pill" aria-pressed="false" title="Prima di vedere la soluzione, scegli tu che tipo di sistema è">Prima indovina</button>
+                <button type="button" onclick="toggleDrawer()" id="toggleControlsBtn" class="btn-pill" title="Mostra/Nascondi Parametri">Parametri</button>
+                <button type="button" onclick="toggleTheory()" class="btn-pill">Schema</button>
+                <button type="button" onclick="toggleTheme()" class="btn-pill" aria-label="Cambia tema">Tema</button>
+            </div>
+        </header>
+
+        <main class="workspace" id="workspaceGrid">
+            <aside id="controlDrawer" class="card drawer">
+                <div class="drawer-scroll">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span class="section-kicker">Sistema 2×2</span>
+                        <button type="button" onclick="toggleDrawer()" class="btn-pill close-mobile-btn" aria-label="Chiudi parametri">✕</button>
+                    </div>
+
+                    <div class="eq-box">
+                        <div class="eq-row">
+                            <span class="dot-r"></span>
+                            <input type="number" id="a1" value="2" step="any" oninput="updateAll(true)" class="coeff-input r" aria-label="Coefficiente a di r">
+                            <span class="eq-sym">x +</span>
+                            <input type="number" id="b1" value="1" step="any" oninput="updateAll(true)" class="coeff-input r" aria-label="Coefficiente b di r">
+                            <span class="eq-sym">y =</span>
+                            <input type="number" id="c1" value="1" step="any" oninput="updateAll(true)" class="coeff-input r" aria-label="Termine noto c di r">
+                        </div>
+                        <div class="eq-row">
+                            <span class="dot-s"></span>
+                            <input type="number" id="a2" value="1" step="any" oninput="updateAll(true)" class="coeff-input s" aria-label="Coefficiente a primo di s">
+                            <span class="eq-sym">x +</span>
+                            <input type="number" id="b2" value="3" step="any" oninput="updateAll(true)" class="coeff-input s" aria-label="Coefficiente b primo di s">
+                            <span class="eq-sym">y =</span>
+                            <input type="number" id="c2" value="-7" step="any" oninput="updateAll(true)" class="coeff-input s" aria-label="Termine noto c primo di s">
+                        </div>
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-head">
+                            <label>
+                                <select id="sel_p1" class="param-select" onchange="syncSliderSelect(1)">
+                                    <option value="a1" selected>Coeff. a (r)</option>
+                                    <option value="b1">Coeff. b (r)</option>
+                                    <option value="c1">Termine c (r)</option>
+                                </select>
+                            </label>
+                            <span id="val_p1" style="font-family:var(--mono)">2</span>
+                        </div>
+                        <input type="range" id="sl_p1" min="-10" max="10" step="0.5" value="2" oninput="onParamSlider(1, this.value)">
+                    </div>
+
+                    <div class="slider-box">
+                        <div class="slider-head">
+                            <label>
+                                <select id="sel_p2" class="param-select" onchange="syncSliderSelect(2)">
+                                    <option value="a2">Coeff. a' (s)</option>
+                                    <option value="b2">Coeff. b' (s)</option>
+                                    <option value="c2" selected>Termine c' (s)</option>
+                                </select>
+                            </label>
+                            <span id="val_p2" style="font-family:var(--mono)">-7</span>
+                        </div>
+                        <input type="range" id="sl_p2" min="-12" max="12" step="0.5" value="-7" oninput="onParamSlider(2, this.value)">
+                    </div>
+
+                    <div class="presets-mobile">
+                        <button type="button" onclick="loadPreset(2, 1, 1, 1, 3, -7)" class="btn-pill">Incidenti</button>
+                        <button type="button" onclick="loadPreset(1, -2, 2, 1, -2, -3)" class="btn-pill">Parallele</button>
+                        <button type="button" onclick="loadPreset(2, -1, 1, 4, -2, 2)" class="btn-pill">Coincidenti</button>
+                        <button type="button" onclick="loadPreset(1, 5, 2, 3, 7, 8)" class="btn-pill">Frazioni</button>
+                    </div>
+                </div>
+
+                <div class="explicit-wrap">
+                    <div class="section-kicker">Forma Esplicita</div>
+                    <div id="latexExplicitR" class="explicit-pill r"></div>
+                    <div id="latexExplicitS" class="explicit-pill s"></div>
+                </div>
+            </aside>
+
+            <section id="graphSection" class="card">
+                <div class="graph-head">
+                    <div class="legend-inline">
+                        <span class="legend-item" style="color:var(--accent-r)"><span class="legend-line" style="background:var(--accent-r)"></span> r</span>
+                        <span class="legend-item" style="color:var(--accent-s)"><span class="legend-line" style="background:var(--accent-s)"></span> s</span>
+                        <span id="distanceBadge" class="dist-badge" hidden></span>
+                    </div>
+
+                    <div class="nav-btns">
+                        <button type="button" onclick="zoomView(0.75)" class="nav-btn" title="Ingrandisci">+</button>
+                        <button type="button" onclick="zoomView(1.33)" class="nav-btn" title="Riduci">−</button>
+                        <button type="button" onclick="centerOnIntersection()" id="btnCenterP" class="nav-btn p-btn" title="Centra su P">P</button>
+                        <button type="button" onclick="resetView()" class="nav-btn" title="Ripristina vista">Origine</button>
+                    </div>
+                </div>
+
+                <div class="canvas-wrap">
+                    <canvas id="cartesianCanvas"></canvas>
+                    <div id="viewportCoords" class="coords-badge">O(0; 0)</div>
+                </div>
+            </section>
+
+            <section id="algebraSection" class="algebra-col">
+                <div id="guessBox" class="guess-box" hidden>
+                    <div class="guess-q">Guarda le rette e i coefficienti: il sistema è…</div>
+                    <div class="guess-opts" role="group" aria-label="Scegli il tipo di sistema">
+                        <button type="button" class="btn-pill" onclick="makeGuess('determinato')">Determinato</button>
+                        <button type="button" class="btn-pill" onclick="makeGuess('impossibile')">Impossibile</button>
+                        <button type="button" class="btn-pill" onclick="makeGuess('indeterminato')">Indeterminato</button>
+                    </div>
+                    <div id="guessFeedback" class="guess-fb" role="status" aria-live="polite"></div>
+                </div>
+
+                <div id="statusBox" class="status-box det">
+                    <div style="min-width:0">
+                        <div id="statusTitle" class="status-title">Determinato · Incidenti</div>
+                        <div id="statusCondition" class="status-cond"></div>
+                    </div>
+                    <div id="solutionLatex" class="sol-badge"></div>
+                </div>
+
+                <div class="card" id="stepsCard" style="flex:1; gap:10px;">
+                    <div class="method-tabs" role="tablist" aria-label="Metodo risolutivo">
+                        <button type="button" onclick="setMethod('sostituzione')" id="btn-sostituzione" class="m-tab active">Sostituzione</button>
+                        <button type="button" onclick="setMethod('confronto')" id="btn-confronto" class="m-tab">Confronto</button>
+                        <button type="button" onclick="setMethod('riduzione')" id="btn-riduzione" class="m-tab">Riduzione</button>
+                        <button type="button" onclick="setMethod('cramer')" id="btn-cramer" class="m-tab">Cramer</button>
+                    </div>
+
+                    <div id="stepsArea" class="steps-area"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="theoryOverlay" class="modal-overlay" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Criterio dei Rapporti</h2>
+                <button type="button" onclick="toggleTheory()" class="btn-pill">Chiudi</button>
+            </div>
+            <div id="theoryLatexBody" style="overflow-x:auto"></div>
+            <p class="see-also">Per allenarti: nella Quest <a href="../../allenamento/#/lezione/sistemi-lineari/1">Sistemi lineari</a> e <a href="../../allenamento/#/lezione/rette-parallele/1">Rette parallele</a>; la retta in gioco con <a href="math_bubble_equazione_della_retta.html">Math Bubble</a> e <a href="math_pool_retta_pianocartesiano.html">Math Pool</a>; i sistemi di disequazioni in <a href="disequazioni_frazionarie_vs_sistemi.html">Frazionaria o sistema?</a></p>
+        </div>
+    </div>
+
+    <script>
+        let activeMethod = 'sostituzione';
+        let chartInstance = null;
+        let drawerOpen = window.innerWidth >= 1024;
+        let viewState = { cx: 0, cy: 0, halfSpan: 7 };
+        let lastIntersection = null;
+
+        function applyDrawerState() {
+            const drawer = document.getElementById('controlDrawer');
+            const ws = document.getElementById('workspaceGrid');
+            if (window.innerWidth < 1024) {
+                drawer.classList.remove('closed-desktop');
+                drawer.classList.toggle('closed-mobile', !drawerOpen);
+                ws.classList.remove('drawer-collapsed');
+            } else {
+                drawer.classList.remove('closed-mobile');
+                drawer.classList.toggle('closed-desktop', !drawerOpen);
+                ws.classList.toggle('drawer-collapsed', !drawerOpen);
+            }
+            if (chartInstance) {
+                chartInstance.resize();
+                renderGraphOnly();
+            }
+        }
+
+        function toggleDrawer() {
+            drawerOpen = !drawerOpen;
+            applyDrawerState();
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('orfini_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            updateAll(false);
+        }
+
+        /* ---- Prima indovina: la classificazione resta coperta finché non si sceglie ---- */
+        const guess = { on: false, key: null, done: false, status: null, degTitle: null };
+        const GUESS_WHY = {
+            determinato: 'le rette hanno pendenze diverse e si incontrano in un solo punto P.',
+            impossibile: 'le rette hanno la stessa pendenza ma non si sovrappongono: nessun punto in comune.',
+            indeterminato: 'le due equazioni descrivono la stessa retta: ogni suo punto è una soluzione.'
+        };
+        const GUESS_NAME = { determinato: 'determinato', impossibile: 'impossibile', indeterminato: 'indeterminato' };
+
+        function applyGuess(key, status, degTitle) {
+            if (key !== guess.key) {
+                guess.key = key;
+                guess.done = false;
+                document.getElementById('guessFeedback').textContent = '';
+            }
+            guess.status = status;
+            guess.degTitle = degTitle;
+            const veil = guess.on && !guess.done;
+            document.getElementById('guessBox').hidden = !guess.on;
+            document.getElementById('statusBox').classList.toggle('veiled', veil);
+            document.getElementById('stepsCard').classList.toggle('veiled', veil);
+            if (veil) document.getElementById('btnCenterP').hidden = true;
+            document.querySelectorAll('.guess-opts button').forEach(b => { b.disabled = guess.done; });
+        }
+
+        function makeGuess(choice) {
+            if (!guess.on || guess.done) return;
+            guess.done = true;
+            const ok = choice === guess.status;
+            const why = guess.degTitle
+                ? 'una delle equazioni non è una retta (0x + 0y = c): guarda il riquadro qui sotto.'
+                : GUESS_WHY[guess.status];
+            document.getElementById('guessFeedback').innerHTML = ok
+                ? `<b class="ok">Giusto.</b> È ${GUESS_NAME[guess.status]}: ${why}`
+                : `<b class="no">Non proprio:</b> è ${GUESS_NAME[guess.status]}, perché ${why}`;
+            updateAll(false);
+        }
+
+        function toggleGuessMode() {
+            guess.on = !guess.on;
+            guess.done = false;
+            guess.key = null;
+            document.getElementById('guessBtn').setAttribute('aria-pressed', guess.on);
+            updateAll(false);
+        }
+
+        function renderTex(elementId, texString, displayMode = true) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                katex.render(texString, el, { displayMode, throwOnError: false });
+            } catch (e) {
+                el.textContent = texString;
+            }
+        }
+
+        function toLatexFrac(num, den = 1) {
+            if (den === 0) return "\\nexists";
+            if (num === 0) return "0";
+            try {
+                const raw = nerdamer(`(${num})/(${den})`).toString();
+                if (raw.includes('/')) {
+                    const isNeg = raw.startsWith('-');
+                    const clean = raw.replace('-', '');
+                    const [n, d] = clean.split('/');
+                    return `${isNeg ? '-' : ''}\\dfrac{${n}}{${d}}`;
+                }
+                return raw;
+            } catch (e) {
+                const val = num / den;
+                return Number.isInteger(val) ? val.toString() : val.toFixed(2);
+            }
+        }
+
+        function exprToLatex(exprStr) {
+            try {
+                // niente puntino tra coefficiente e lettera: -2x, non -2·x
+                return nerdamer(exprStr).toTeX().replace(/\\frac\{/g, '\\dfrac{').replace(/\\cdot\s*(?=[xy]\b)/g, '');
+            } catch (e) {
+                return exprStr;
+            }
+        }
+
+        function texTerm(coeff, sym, first = false) {
+            if (coeff === 0) return "";
+            const sign = coeff < 0 ? "-" : (first ? "" : "+");
+            const absC = Math.abs(coeff);
+            const cTex = (absC === 1 && sym) ? "" : toLatexFrac(absC);
+            return `${sign}${cTex}${sym}`;
+        }
+
+        function texEq(a, b, c) {
+            let lhs = texTerm(a, "x", true) + texTerm(b, "y", a === 0);
+            if (!lhs) lhs = "0";
+            return `${lhs} = ${toLatexFrac(c)}`;
+        }
+
+        function syncSliderSelect(slot) {
+            const paramId = document.getElementById(`sel_p${slot}`).value;
+            const val = parseFloat(document.getElementById(paramId).value) || 0;
+            const sl = document.getElementById(`sl_p${slot}`);
+            sl.value = Math.max(parseFloat(sl.min), Math.min(parseFloat(sl.max), val));
+            document.getElementById(`val_p${slot}`).textContent = val;
+        }
+
+        function onParamSlider(slot, val) {
+            const paramId = document.getElementById(`sel_p${slot}`).value;
+            document.getElementById(paramId).value = val;
+            updateAll(false);
+        }
+
+        function loadPreset(a1, b1, c1, a2, b2, c2) {
+            document.getElementById('a1').value = a1;
+            document.getElementById('b1').value = b1;
+            document.getElementById('c1').value = c1;
+            document.getElementById('a2').value = a2;
+            document.getElementById('b2').value = b2;
+            document.getElementById('c2').value = c2;
+            updateAll(true);
+        }
+
+        function setMethod(m) {
+            activeMethod = m;
+            document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${m}`).classList.add('active');
+            updateAll(false);
+        }
+
+        function zoomView(factor, focusX = viewState.cx, focusY = viewState.cy) {
+            const newSpan = Math.max(0.5, Math.min(150, viewState.halfSpan * factor));
+            const actualFactor = newSpan / viewState.halfSpan;
+            viewState.cx = focusX + (viewState.cx - focusX) * actualFactor;
+            viewState.cy = focusY + (viewState.cy - focusY) * actualFactor;
+            viewState.halfSpan = newSpan;
+            renderGraphOnly();
+        }
+
+        function resetView() {
+            viewState.cx = 0;
+            viewState.cy = 0;
+            viewState.halfSpan = 7;
+            renderGraphOnly();
+        }
+
+        function centerOnIntersection() {
+            if (lastIntersection) {
+                viewState.cx = lastIntersection.x;
+                viewState.cy = lastIntersection.y;
+                viewState.halfSpan = Math.max(5, Math.min(viewState.halfSpan, 8));
+                renderGraphOnly();
+            } else {
+                resetView();
+            }
+        }
+
+        function updateAll(autoFrame = false) {
+            const a1 = parseFloat(document.getElementById('a1').value) || 0;
+            const b1 = parseFloat(document.getElementById('b1').value) || 0;
+            const c1 = parseFloat(document.getElementById('c1').value) || 0;
+            const a2 = parseFloat(document.getElementById('a2').value) || 0;
+            const b2 = parseFloat(document.getElementById('b2').value) || 0;
+            const c2 = parseFloat(document.getElementById('c2').value) || 0;
+
+            syncSliderSelect(1);
+            syncSliderSelect(2);
+
+            const D = a1 * b2 - a2 * b1;
+            const Dx = c1 * b2 - c2 * b1;
+            const Dy = a1 * c2 - a2 * c1;
+
+            let status = 'determinato';
+            let xNum = null, yNum = null;
+            let xTex = "", yTex = "";
+
+            const deg1 = (a1 === 0 && b1 === 0);
+            const deg2 = (a2 === 0 && b2 === 0);
+
+            // Casi degeneri: 0x + 0y = c non è una retta (mai vera se c ≠ 0, sempre vera se c = 0)
+            let degTitle = null, degCond = null, degSol = null;
+            if (deg1 || deg2) {
+                const falsa1 = deg1 && c1 !== 0, falsa2 = deg2 && c2 !== 0;
+                status = (falsa1 || falsa2) ? 'impossibile' : 'indeterminato';
+                if (falsa1 || falsa2) {
+                    const [lbl, c] = falsa1 ? ['r', c1] : ['s', c2];
+                    degTitle = 'Impossibile · Equazione mai vera';
+                    degCond = `${lbl}:\\; 0x + 0y = ${toLatexFrac(c)} \\;\\text{mai vera}`;
+                } else if (deg1 && deg2) {
+                    degTitle = 'Indeterminato · Tutto il piano';
+                    degCond = `0x + 0y = 0 \\;\\text{sempre vera}`;
+                    degSol = `\\infty^2 \\text{ sol.}`;
+                } else {
+                    const [lbl, altra] = deg1 ? ['r', 's'] : ['s', 'r'];
+                    degTitle = 'Indeterminato · Resta una sola retta';
+                    degCond = `${lbl}:\\; 0 = 0 \\;\\Rightarrow\\; \\text{ogni punto di } ${altra}`;
+                }
+            } else if (Math.abs(D) > 1e-9) {
+                status = 'determinato';
+                xNum = Dx / D;
+                yNum = Dy / D;
+                xTex = toLatexFrac(Dx, D);
+                yTex = toLatexFrac(Dy, D);
+            } else {
+                status = (Math.abs(Dx) > 1e-9 || Math.abs(Dy) > 1e-9) ? 'impossibile' : 'indeterminato';
+            }
+
+            lastIntersection = (status === 'determinato' && xNum !== null) ? { x: xNum, y: yNum } : null;
+
+            const getExpTex = (lbl, a, b, c) => {
+                if (b !== 0) return `${lbl}:\\; y = ${exprToLatex(`(${c} - ${a}*x)/(${b})`)}`;
+                if (a !== 0) return `${lbl}:\\; x = ${toLatexFrac(c, a)}`;
+                return `${lbl}:\\; 0 = ${toLatexFrac(c)}`;
+            };
+            renderTex('latexExplicitR', getExpTex('r', a1, b1, c1), false);
+            renderTex('latexExplicitS', getExpTex('s', a2, b2, c2), false);
+
+            const box = document.getElementById('statusBox');
+            const title = document.getElementById('statusTitle');
+            const distBadge = document.getElementById('distanceBadge');
+            const btnP = document.getElementById('btnCenterP');
+
+            if (status === 'determinato') {
+                box.className = 'status-box det';
+                title.textContent = 'Determinato · Incidenti';
+                renderTex('statusCondition', `D = ${toLatexFrac(D)} \\neq 0`, false);
+                renderTex('solutionLatex', `P\\left(${xTex}\\,;\\,${yTex}\\right)`, false);
+                distBadge.hidden = true;
+                btnP.hidden = false;
+                if (autoFrame) {
+                    viewState.cx = Math.abs(xNum) > 4 ? xNum * 0.6 : 0;
+                    viewState.cy = Math.abs(yNum) > 4 ? yNum * 0.6 : 0;
+                    viewState.halfSpan = Math.max(7, Math.ceil(Math.max(Math.abs(xNum), Math.abs(yNum)) + 3));
+                }
+            } else if (status === 'impossibile') {
+                box.className = 'status-box imp';
+                title.textContent = degTitle || 'Impossibile · Parallele distinte';
+                renderTex('statusCondition', degCond || `D = 0 \\;\\land\\; (D_x \\neq 0 \\lor D_y \\neq 0)`, false);
+                renderTex('solutionLatex', `S = \\varnothing`, false);
+                btnP.hidden = true;
+                distBadge.hidden = true;
+                const norm1 = Math.hypot(a1, b1);
+                if (norm1 > 0) {
+                    const ratio = (Math.abs(a1) > 1e-9) ? (a2 / a1) : (b2 / b1);
+                    if (Math.abs(ratio) > 1e-9) {
+                        const dist = Math.abs(c1 - (c2 / ratio)) / norm1;
+                        distBadge.textContent = `d(r,s) = ${dist.toFixed(2)}`;
+                        distBadge.hidden = false;
+                        if (autoFrame) {
+                            viewState.cx = 0;
+                            viewState.cy = 0;
+                            viewState.halfSpan = dist < 1 ? Math.max(2, Math.ceil(dist * 6)) : 7;
+                        }
+                    }
+                }
+            } else {
+                box.className = 'status-box ind';
+                title.textContent = degTitle || 'Indeterminato · Coincidenti';
+                renderTex('statusCondition', degCond || `D = D_x = D_y = 0`, false);
+                renderTex('solutionLatex', degSol || `\\infty^1 \\text{ sol.}`, false);
+                distBadge.hidden = true;
+                btnP.hidden = true;
+                if (autoFrame) {
+                    viewState.cx = 0;
+                    viewState.cy = 0;
+                    viewState.halfSpan = 7;
+                }
+            }
+
+            window._currentSys = { a1, b1, c1, a2, b2, c2, status, xNum, yNum, deg: deg1 || deg2 };
+            applyGuess([a1, b1, c1, a2, b2, c2].join('|'), status, degTitle);
+            renderGraphOnly();
+            renderLatexSteps(a1, b1, c1, a2, b2, c2, status, D, Dx, Dy, xTex, yTex);
+        }
+
+        function renderGraphOnly() {
+            if (!window._currentSys) return;
+            const { a1, b1, c1, a2, b2, c2, status, xNum, yNum, deg } = window._currentSys;
+            const coincidenti = status === 'indeterminato' && !deg;
+            const canvas = document.getElementById('cartesianCanvas');
+            const ctx = canvas.getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const aspect = (rect.height > 0) ? (rect.width / rect.height) : 1;
+
+            const halfY = viewState.halfSpan;
+            const halfX = viewState.halfSpan * aspect;
+
+            const xMin = viewState.cx - halfX;
+            const xMax = viewState.cx + halfX;
+            const yMin = viewState.cy - halfY;
+            const yMax = viewState.cy + halfY;
+
+            document.getElementById('viewportCoords').textContent = `C(${viewState.cx.toFixed(1)}; ${viewState.cy.toFixed(1)}) · ×${(7 / viewState.halfSpan).toFixed(1)}`;
+
+            const padX = halfX * 1.5;
+            const padY = halfY * 1.5;
+            const getLine = (a, b, c) => {
+                if (b !== 0) {
+                    const lx1 = xMin - padX, lx2 = xMax + padX;
+                    return [{ x: lx1, y: (c - a * lx1) / b }, { x: lx2, y: (c - a * lx2) / b }];
+                }
+                if (a !== 0) return [{ x: c / a, y: yMin - padY }, { x: c / a, y: yMax + padY }];
+                return [];
+            };
+
+            const colR = isDark ? '#FB7185' : '#E11D48';
+            const colS = isDark ? '#38BDF8' : '#0284C7';
+            const colP = isDark ? '#34D399' : '#059669';
+
+            const datasets = [
+                {
+                    label: 'r',
+                    data: getLine(a1, b1, c1),
+                    borderColor: colR,
+                    backgroundColor: 'rgba(225, 29, 72, 0.08)',
+                    borderWidth: coincidenti ? 5 : 2.5,
+                    pointRadius: 0,
+                    showLine: true,
+                    fill: (status === 'impossibile' && !deg) ? 1 : false
+                },
+                {
+                    label: 's',
+                    data: getLine(a2, b2, c2),
+                    borderColor: colS,
+                    backgroundColor: colS,
+                    borderWidth: 2.5,
+                    borderDash: coincidenti ? [8, 6] : [],
+                    pointRadius: 0,
+                    showLine: true
+                }
+            ];
+
+            if (status === 'determinato' && xNum !== null) {
+                datasets.push({
+                    label: 'P',
+                    data: [{ x: xNum, y: yNum }],
+                    borderColor: isDark ? '#0C0E12' : '#FFFFFF',
+                    backgroundColor: colP,
+                    borderWidth: 2.5,
+                    pointRadius: 6.5,
+                    pointHoverRadius: 8.5,
+                    showLine: false
+                });
+            }
+
+            const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+            const axisColor = isDark ? 'rgba(255,255,255,0.42)' : 'rgba(0,0,0,0.42)';
+            const tickColor = isDark ? '#94A3B8' : '#64748B';
+
+            if (chartInstance) {
+                chartInstance.data.datasets = datasets;
+                chartInstance.options.scales.x.min = xMin;
+                chartInstance.options.scales.x.max = xMax;
+                chartInstance.options.scales.y.min = yMin;
+                chartInstance.options.scales.y.max = yMax;
+                chartInstance.options.scales.x.grid.color = (c) => Math.abs(c.tick?.value) < 1e-6 ? axisColor : gridColor;
+                chartInstance.options.scales.x.grid.lineWidth = (c) => Math.abs(c.tick?.value) < 1e-6 ? 1.8 : 1;
+                chartInstance.options.scales.y.grid.color = (c) => Math.abs(c.tick?.value) < 1e-6 ? axisColor : gridColor;
+                chartInstance.options.scales.y.grid.lineWidth = (c) => Math.abs(c.tick?.value) < 1e-6 ? 1.8 : 1;
+                chartInstance.options.scales.x.ticks.color = tickColor;
+                chartInstance.options.scales.y.ticks.color = tickColor;
+                chartInstance.update('none');
+                return;
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: { datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1E293B' : '#0F172A',
+                            titleFont: { family: 'JetBrains Mono', size: 11 },
+                            bodyFont: { family: 'JetBrains Mono', size: 11 },
+                            callbacks: {
+                                label: (c) => c.dataset.label === 'P'
+                                    ? `P(${c.parsed.x.toFixed(2)}; ${c.parsed.y.toFixed(2)})`
+                                    : `${c.dataset.label}: (${c.parsed.x.toFixed(1)}; ${c.parsed.y.toFixed(1)})`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: xMin,
+                            max: xMax,
+                            grid: {
+                                color: (c) => Math.abs(c.tick?.value) < 1e-6 ? axisColor : gridColor,
+                                lineWidth: (c) => Math.abs(c.tick?.value) < 1e-6 ? 1.8 : 1
+                            },
+                            ticks: { color: tickColor, maxTicksLimit: 10, font: { family: 'JetBrains Mono', size: 10 } }
+                        },
+                        y: {
+                            type: 'linear',
+                            min: yMin,
+                            max: yMax,
+                            grid: {
+                                color: (c) => Math.abs(c.tick?.value) < 1e-6 ? axisColor : gridColor,
+                                lineWidth: (c) => Math.abs(c.tick?.value) < 1e-6 ? 1.8 : 1
+                            },
+                            ticks: { color: tickColor, maxTicksLimit: 10, font: { family: 'JetBrains Mono', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function setupCanvasNavigation() {
+            const canvas = document.getElementById('cartesianCanvas');
+            let isDragging = false;
+            let dragStart = { x: 0, y: 0, cx: 0, cy: 0 };
+            let initialPinchDist = null;
+            let initialPinchSpan = null;
+
+            canvas.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isDragging = true;
+                dragStart = { x: e.clientX, y: e.clientY, cx: viewState.cx, cy: viewState.cy };
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging || !chartInstance) return;
+                const area = chartInstance.chartArea;
+                if (!area) return;
+                const scaleX = (chartInstance.scales.x.max - chartInstance.scales.x.min) / (area.right - area.left);
+                const scaleY = (chartInstance.scales.y.max - chartInstance.scales.y.min) / (area.bottom - area.top);
+                viewState.cx = dragStart.cx - (e.clientX - dragStart.x) * scaleX;
+                viewState.cy = dragStart.cy + (e.clientY - dragStart.y) * scaleY;
+                renderGraphOnly();
+            });
+
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (!chartInstance) return;
+                const rect = canvas.getBoundingClientRect();
+                const dataX = chartInstance.scales.x.getValueForPixel(e.clientX - rect.left);
+                const dataY = chartInstance.scales.y.getValueForPixel(e.clientY - rect.top);
+                zoomView(e.deltaY < 0 ? 0.85 : 1.18, dataX, dataY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, cx: viewState.cx, cy: viewState.cy };
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                    initialPinchSpan = viewState.halfSpan;
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!chartInstance) return;
+                if (e.touches.length === 1 && isDragging) {
+                    const area = chartInstance.chartArea;
+                    if (!area) return;
+                    const scaleX = (chartInstance.scales.x.max - chartInstance.scales.x.min) / (area.right - area.left);
+                    const scaleY = (chartInstance.scales.y.max - chartInstance.scales.y.min) / (area.bottom - area.top);
+                    viewState.cx = dragStart.cx - (e.touches[0].clientX - dragStart.x) * scaleX;
+                    viewState.cy = dragStart.cy + (e.touches[0].clientY - dragStart.y) * scaleY;
+                    renderGraphOnly();
+                } else if (e.touches.length === 2 && initialPinchDist) {
+                    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+                    if (dist > 0) {
+                        viewState.halfSpan = Math.max(0.5, Math.min(150, initialPinchSpan * (initialPinchDist / dist)));
+                        renderGraphOnly();
+                    }
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', () => {
+                isDragging = false;
+                initialPinchDist = null;
+            });
+        }
+
+        function renderLatexSteps(a1, b1, c1, a2, b2, c2, status, D, Dx, Dy, xTex, yTex) {
+            let tex = "";
+            const eq1 = texEq(a1, b1, c1);
+            const eq2 = texEq(a2, b2, c2);
+
+            if (activeMethod === 'cramer') {
+                tex = `
+                    \\begin{aligned}
+                    D &= \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${toLatexFrac(D)} \\\\[6pt]
+                    D_x &= \\begin{vmatrix} ${toLatexFrac(c1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(c2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${toLatexFrac(Dx)} \\\\[6pt]
+                    D_y &= \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(c1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(c2)} \\end{vmatrix} = ${toLatexFrac(Dy)}
+                    \\end{aligned}
+                `;
+                if (status === 'determinato') {
+                    tex += `\\\\[10pt] x = \\dfrac{D_x}{D} = \\dfrac{${toLatexFrac(Dx)}}{${toLatexFrac(D)}} = ${xTex}, \\quad y = \\dfrac{D_y}{D} = \\dfrac{${toLatexFrac(Dy)}}{${toLatexFrac(D)}} = ${yTex}`;
+                } else {
+                    tex += `\\\\[10pt] D = 0 \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ soluzioni}'}`;
+                }
+            } else if (activeMethod === 'sostituzione') {
+                if (b1 !== 0) {
+                    const exprY = exprToLatex(`(${c1} - ${a1}*x)/(${b1})`);
+                    const subExpanded = exprToLatex(`${a2}*x + ${b2}*((${c1} - ${a1}*x)/(${b1}))`);
+                    tex = `
+                        \\begin{cases}
+                        y = ${exprY} \\\\[4pt]
+                        ${texTerm(a2, 'x', true)} + ${toLatexFrac(b2)}\\left(${exprY}\\right) = ${toLatexFrac(c2)}
+                        \\end{cases}
+                        \\\\[8pt]
+                        \\implies ${subExpanded} = ${toLatexFrac(c2)}
+                    `;
+                    if (status === 'determinato') {
+                        tex += `\\\\[8pt] \\implies \\begin{cases} x = ${xTex} \\\\[4pt] y = ${yTex} \\end{cases}`;
+                    } else {
+                        tex += `\\\\[8pt] \\implies ${status === 'impossibile' ? '0 = k \\neq 0 \\;(\\text{Impossibile})' : '0 = 0 \\;(\\text{Indeterminato})'}`;
+                    }
+                } else if (a1 !== 0) {
+                    const xVal = toLatexFrac(c1, a1);
+                    tex = `
+                        \\begin{cases} x = ${xVal} \\\\[4pt] ${texTerm(a2, `\\left(${xVal}\\right)`, true)} ${texTerm(b2, 'y')} = ${toLatexFrac(c2)} \\end{cases}
+                        \\\\[8pt]
+                        \\implies ${status === 'determinato' ? `x = ${xTex},\\; y = ${yTex}` : (status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}')}
+                    `;
+                } else {
+                    tex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases} \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                }
+            } else if (activeMethod === 'confronto') {
+                if (b1 !== 0 && b2 !== 0) {
+                    const y1 = exprToLatex(`(${c1} - ${a1}*x)/(${b1})`);
+                    const y2 = exprToLatex(`(${c2} - ${a2}*x)/(${b2})`);
+                    tex = `\\begin{cases} y = ${y1} \\\\[4pt] y = ${y2} \\end{cases} \\\\[8pt] ${y1} = ${y2}`;
+                    tex += status === 'determinato'
+                        ? `\\\\[8pt] \\implies \\begin{cases} x = ${xTex} \\\\[4pt] y = ${yTex} \\end{cases}`
+                        : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                } else if (a1 !== 0 && a2 !== 0) {
+                    // con una retta verticale si confrontano le x
+                    const x1 = exprToLatex(`(${c1} - ${b1}*y)/(${a1})`);
+                    const x2 = exprToLatex(`(${c2} - ${b2}*y)/(${a2})`);
+                    tex = `\\text{con } b = 0 \\text{ o } b' = 0 \\text{ si confrontano le } x \\\\[6pt]`;
+                    tex += `\\begin{cases} x = ${x1} \\\\[4pt] x = ${x2} \\end{cases} \\\\[8pt] ${x1} = ${x2}`;
+                    tex += status === 'determinato'
+                        ? `\\\\[8pt] \\implies \\begin{cases} y = ${yTex} \\\\[4pt] x = ${xTex} \\end{cases}`
+                        : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                } else {
+                    tex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases} \\\\[6pt] \\text{qui il confronto non serve: usa la sostituzione}`;
+                }
+            } else if (activeMethod === 'riduzione') {
+                // si elimina la y; se nessuna delle due equazioni ha la y si elimina la x
+                const elimX = b1 === 0 && b2 === 0;
+                const m1 = elimX ? a2 : b2, m2 = elimX ? -a1 : -b1;
+                const na1 = a1 * m1, nb1 = b1 * m1, nc1 = c1 * m1;
+                const na2 = a2 * m2, nb2 = b2 * m2, nc2 = c2 * m2;
+                const sumA = elimX ? nb1 + nb2 : na1 + na2, sumC = nc1 + nc2;
+                tex = `
+                    \\begin{cases}
+                    ${texEq(na1, nb1, nc1)} \\\\[4pt]
+                    ${texEq(na2, nb2, nc2)}
+                    \\end{cases}
+                    \\\\[8pt]
+                    \\overline{\\quad ${texTerm(sumA, elimX ? 'y' : 'x', true) || '0'} = ${toLatexFrac(sumC)} \\quad}
+                `;
+                tex += status === 'determinato'
+                    ? `\\\\[8pt] \\implies x = ${xTex}, \\quad y = ${yTex}`
+                    : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+            }
+
+            renderTex('stepsArea', tex, true);
+        }
+
+        function toggleTheory() {
+            const ov = document.getElementById('theoryOverlay');
+            if (ov.hidden) {
+                ov.hidden = false;
+                const theoryTex = `
+                    \\begin{cases} ax + by = c \\\\ a'x + b'y = c' \\end{cases}
+                    \\\\[10pt]
+                    \\begin{array}{lll}
+                    \\dfrac{a}{a'} \\neq \\dfrac{b}{b'} & \\iff D \\neq 0 & \\text{Determinato (Incidenti)} \\\\[8pt]
+                    \\dfrac{a}{a'} = \\dfrac{b}{b'} \\neq \\dfrac{c}{c'} & \\iff D = 0, D_x \\neq 0 & \\text{Impossibile (Parallele)} \\\\[8pt]
+                    \\dfrac{a}{a'} = \\dfrac{b}{b'} = \\dfrac{c}{c'} & \\iff D = D_x = D_y = 0 & \\text{Indeterminato (Coincidenti)}
+                    \\end{array}
+                `;
+                renderTex('theoryLatexBody', theoryTex, true);
+            } else {
+                ov.hidden = true;
+            }
+        }
+
+        window.addEventListener('resize', applyDrawerState);
+        window.addEventListener('DOMContentLoaded', () => {
+            setupCanvasNavigation();
+            applyDrawerState();
+            updateAll(true);
+        });
+    </script>
+</body>
+</html>

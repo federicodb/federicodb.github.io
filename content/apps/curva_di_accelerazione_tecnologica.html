@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<title>Accelerazione Tecnologica</title>
+<meta name="description" content="Dalla scheggiatura della selce all'intelligenza artificiale: 14 salti tecnologici in un racconto e in scala log-log, con la retta di regressione che cambia se si escludono delle tappe.">
+<meta name="keywords" content="Accelerazione tecnologica, Scala logaritmica, Legge di potenza, Regressione lineare, Esponenziali, Grafici, MAT_K2:Funzioni elementari, MAT_K4:Dati e previsioni, 3 EL, 4 EL, 5 EL">
+<meta name="allenamento" content="logaritmi, esponenziali, notazione-scientifica">
+<meta name="parole" content="logaritmo, funzione, modelli, intelligenza-artificiale">
+<meta name="date" content="2026-11-28">
+<!-- miniatura catturata a mano (scena in uso), da non rigenerare con thumbnails.py -->
+<meta name="miniatura" content="fissa">
+<script>(function () { try { if (localStorage.getItem('orfini_theme') === 'light') document.documentElement.classList.add('theme-light'); } catch (e) {} })();</script>
+<link rel="stylesheet" href="../assets/fonts/inter-jetbrainsmono-2e17bd.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js?sw2" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+
+<style>
+  :root{
+    --bg:#000; --surface:#09090b; --line:#161618; --line-2:#26262a;
+    --text:#f4f4f5; --text-soft:#d4d4d8; --muted:#a1a1aa; --dim:#8b8b94;
+    --cyan:#22d3ee; --emerald:#34d399; --pink:#f472b6; --amber:#fbbf24;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --sans:'Inter',system-ui,-apple-system,sans-serif;
+    color-scheme:dark;
+  }
+  html.theme-light{
+    --bg:#f4f6f9; --surface:#ffffff; --line:#dde3ec; --line-2:#cbd5e1;
+    --text:#0f172a; --text-soft:#334155; --muted:#475569; --dim:#56627a;
+    --cyan:#0e7490; --emerald:#047857; --pink:#be185d; --amber:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0}
+  [hidden]{display:none!important}
+  html,body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+  body{min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--cyan);color:#000}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
+  .mono{font-family:var(--mono)}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:9px}
+
+  /* ---------- Header ---------- */
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .back{width:34px;height:34px;border:1px solid var(--line-2);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-weight:700;flex-shrink:0;transition:color .15s,border-color .15s}
+  .back:hover{color:var(--text);border-color:var(--muted)}
+  .bar{max-width:1480px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .brand{display:flex;gap:11px;align-items:center;min-width:0}
+  h1{font-size:clamp(15px,1.5vw,19px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1 span{color:var(--dim);font-weight:400}
+  .controls{display:flex;gap:6px;align-items:center;flex-shrink:0}
+  .btn{height:34px;min-width:34px;padding:0 11px;border:1px solid var(--line-2);border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);transition:color .15s,border-color .15s,background .15s}
+  .btn:hover{color:var(--text);border-color:#3f3f46}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn[aria-pressed="true"]{color:var(--cyan);border-color:rgba(34,211,238,.5)}
+  .btn.primary{background:var(--cyan);color:#000;border-color:transparent;padding:0 15px}
+  .btn.primary:hover{background:#67e8f9}
+  .btn.primary.playing{background:var(--amber)}
+  .btn svg{width:15px;height:15px;flex-shrink:0}
+  .progress{height:2px;background:var(--line)}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#71717a,var(--cyan) 50%,var(--pink) 80%,var(--emerald));transition:width .6s cubic-bezier(.2,.7,.2,1)}
+
+  main{max-width:1480px;width:100%;margin:0 auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+
+  /* ---------- Era cards (cliccabili) ---------- */
+  .eras{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .era{text-align:left;padding:12px 14px 13px;border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:14px;position:relative;overflow:hidden;transition:border-color .25s,background .25s}
+  .era:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+  .era.active{border-color:color-mix(in srgb,var(--c) 50%,transparent);background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--c) 11%,transparent),transparent 62%)}
+  .era .k{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+  .era .v{font:800 clamp(18px,1.9vw,24px) var(--mono);margin-top:6px;letter-spacing:-.02em}
+  .era .v small{font:400 11px var(--sans);color:var(--dim);letter-spacing:0}
+  .era p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+  /* ---------- Stage ---------- */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;flex:1;min-height:0}
+  .panel{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--surface)}
+  .chart-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .group{display:flex;align-items:center;gap:6px}
+  .glabel{font:600 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+  .seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:10px;gap:2px;flex-wrap:wrap}
+  .seg button{padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--dim);white-space:nowrap;transition:color .15s,background .15s}
+  .seg button:hover{color:var(--text)}
+  .seg button[aria-pressed="true"]{background:#18181b;color:var(--text)}
+  .seg button.ai[aria-pressed="true"]{color:var(--emerald)}
+  .chart-box{position:relative;flex:1;min-height:clamp(300px,50vh,640px)}
+  .chart-note{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:8px;line-height:1.45}
+  .chart-note b{color:var(--muted);font-weight:600}
+  #fit{font-family:var(--mono);color:var(--pink)}
+
+  /* Timeline strip */
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin;position:relative}
+  .chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px 7px;border:1px solid var(--line);border-radius:10px;font-size:11.5px;font-weight:600;color:var(--muted);transition:color .2s,border-color .2s,opacity .3s;position:relative}
+  .chip .y{font:600 11px var(--mono);color:var(--dim)}
+  .chip::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--c);transform:scaleX(0);transition:transform .3s}
+  .chip:hover{color:var(--text)}
+  .chip.active{border-color:color-mix(in srgb,var(--c) 60%,transparent);color:var(--text)}
+  .chip.active::after{transform:scaleX(1)}
+  .chip.pending{opacity:.28}
+  .chip.out{opacity:.45}
+  .chip.excl{opacity:.5;text-decoration:line-through;text-decoration-color:var(--pink)}
+  .fit-wrap{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  #fitInfo{color:var(--dim)}
+  .link-btn{color:var(--cyan);font-size:11px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .excl-btn{align-self:flex-start}
+  .excl-btn[aria-pressed="true"]{color:var(--pink);border-color:color-mix(in srgb,var(--pink) 55%,transparent)}
+  .ins-body.is-excl .ins-title{text-decoration:line-through;text-decoration-color:var(--pink)}
+
+  /* Inspector */
+  .inspector{display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;--c:var(--cyan);border-color:color-mix(in srgb,var(--c) 35%,var(--line));transition:border-color .4s}
+  .inspector::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 60% at 100% 0%,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%);transition:background .4s}
+  .ins-body{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+  .ins-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .badge{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);white-space:nowrap}
+  .ins-year{font:700 13px var(--mono);color:var(--text);text-align:right}
+  .ins-year small{display:block;color:var(--dim);font-size:11px;font-weight:600;margin-top:2px}
+  .ins-step{font:600 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+  .ins-title{font-size:clamp(18px,1.55vw,22px);font-weight:700;line-height:1.22;letter-spacing:-.015em}
+  .ins-desc{font-size:13.5px;line-height:1.6;color:var(--text-soft)}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .metric{border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+  .metric .l{font:600 11px/1.3 var(--mono);text-transform:uppercase;color:var(--dim);letter-spacing:.05em}
+  .metric .n{font:800 17px var(--mono);margin-top:5px;color:var(--c);letter-spacing:-.02em}
+  .metric .s{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.35}
+  .impact{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .impact b{display:block;font:600 11px var(--mono);text-transform:uppercase;color:var(--c);margin-bottom:3px;letter-spacing:.05em}
+  .nav{margin-top:auto;display:flex;gap:6px;position:relative;z-index:1}
+  .nav .btn{flex:1}
+  .fade{animation:fade .45s cubic-bezier(.2,.7,.2,1)}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* Takeaways */
+  .takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .take{border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .take h3{font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .take h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c);flex-shrink:0}
+  .take p{font-size:12px;color:var(--muted);line-height:1.6}
+  .take strong{color:var(--text);font-weight:600}
+  .keys{font-size:12px;color:var(--dim);text-align:center;line-height:2}
+  .see a{color:var(--cyan);text-underline-offset:3px}
+  kbd{border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;color:var(--muted);font:600 11px var(--mono)}
+
+  /* Modalità presentazione (schermo intero) */
+  body.present main{max-width:none;padding-top:12px}
+  body.present .eras,body.present .takeaways,body.present .keys{display:none}
+  body.present .stage{grid-template-columns:minmax(0,1fr) 400px}
+  body.present .chart-box{min-height:0}
+  body.present .ins-desc{font-size:15px}
+  body.present .ins-title{font-size:24px}
+
+  @media (max-width:1100px){
+    .stage,body.present .stage{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .eras{grid-template-columns:1fr 1fr}
+    .takeaways{grid-template-columns:1fr}
+    .lbl,h1 span{display:none}
+    .bar{flex-wrap:wrap;row-gap:8px}
+    .brand{flex:1 1 100%}
+    .controls{flex:1 1 100%;justify-content:flex-end}
+    .chart-box{min-height:320px}
+    .bar{padding:9px 12px}
+    main{padding:12px 12px 18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <a class="back" href="../../index.html" aria-label="Torna ai laboratori" title="Torna ai laboratori">←</a>
+      <h1>Accelerazione tecnologica <span>· Dalla selce all'intelligenza artificiale</span></h1>
+    </div>
+    <div class="controls">
+      <button class="btn" id="themeBtn" title="Cambia tema chiaro/scuro">Tema</button>
+      <button class="btn" id="soundBtn" aria-pressed="false" title="Feedback audio (M)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.5 8.5a5 5 0 010 7M18.4 5.6a9 9 0 010 12.8M5.6 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.6l4.7-4.7c.6-.6 1.7-.2 1.7.7v14c0 .9-1.1 1.3-1.7.7L5.6 15z"/></svg>
+        <span class="lbl">Audio</span>
+      </button>
+      <button class="btn" id="fsBtn" title="Schermo intero (F)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span class="lbl">Presenta</span>
+      </button>
+      <button class="btn primary" id="playBtn" title="Avvia / pausa (Spazio)">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20"/></svg>
+        <span id="playText">Avvia</span>
+      </button>
+    </div>
+  </div>
+  <div class="progress"><i id="progress"></i></div>
+</header>
+
+<main>
+
+  <!-- Le quattro ere: cliccando si cambia finestra temporale -->
+  <section class="eras" aria-label="Compressione del tempo tra un salto e l'altro">
+    <button class="era" data-epoch="all" style="--c:#a1a1aa">
+      <div class="k">Preistoria</div>
+      <div class="v">~2 mln <small>di anni</small></div>
+      <p>Dalla selce al controllo del fuoco: una stasi lunghissima.</p>
+    </button>
+    <button class="era" data-epoch="modern" style="--c:var(--amber)">
+      <div class="k">Rivoluzioni industriali</div>
+      <div class="v" style="color:#fcd34d">~110 <small>anni</small></div>
+      <p>Dal vapore alla rete elettrica: un cambiamento nell'arco di una vita.</p>
+    </button>
+    <button class="era" data-epoch="digital" style="--c:#38bdf8">
+      <div class="k">Era digitale · Moore</div>
+      <div class="v" style="color:#7dd3fc">~2 <small>anni</small></div>
+      <p>Raddoppio dei transistor su un chip: dai mainframe allo smartphone.</p>
+    </button>
+    <button class="era" data-epoch="ai" style="--c:var(--emerald)">
+      <div class="k">IA generativa · 2022 → oggi</div>
+      <div class="v" style="color:#6ee7b7">Mesi</div>
+      <p>Tra una tappa e l'altra passano mesi. È presto per dire quali conteranno davvero.</p>
+    </button>
+  </section>
+
+  <section class="stage">
+
+    <div class="panel chart-panel">
+      <div class="toolbar">
+        <div class="group">
+          <span class="glabel">Finestra</span>
+          <div class="seg" id="epochSeg">
+            <button data-epoch="all">Tutta la storia</button>
+            <button data-epoch="modern">1750 →</button>
+            <button data-epoch="digital">1940 →</button>
+            <button data-epoch="ai" class="ai">2022 →</button>
+          </div>
+        </div>
+        <div class="group">
+          <span class="glabel">Vista</span>
+          <div class="seg" id="viewSeg">
+            <button data-view="narrative" title="Racconto con un indice illustrativo, non misurato (V)">Racconto</button>
+            <button data-view="loglog" title="Dati reali in scala log-log (V)">Dati log-log</button>
+          </div>
+        </div>
+        <div class="group">
+          <span class="glabel">Asse X</span>
+          <div class="seg" id="scaleSeg">
+            <button data-scale="log" title="Scala logaritmica (L)">Log</button>
+            <button data-scale="linear" title="Scala lineare (L)">Lineare</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box"><canvas id="chart" aria-label="Grafico dell'accelerazione tecnologica" role="img"></canvas></div>
+
+      <div class="chart-note">
+        <span id="axisNote"></span>
+        <span class="fit-wrap"><span id="fit"></span><span id="fitInfo"></span><button class="link-btn" id="resetExcl" type="button" hidden>Rimetti tutte le tappe</button></span>
+      </div>
+
+      <nav class="strip" id="strip" aria-label="Tappe"></nav>
+    </div>
+
+    <aside class="panel inspector" id="inspector" aria-live="polite">
+      <div class="ins-body" id="insBody">
+        <div class="ins-head">
+          <span class="badge" id="iBadge"></span>
+          <div class="ins-year" id="iYear"></div>
+        </div>
+        <div class="ins-step" id="iStep"></div>
+        <h2 class="ins-title" id="iTitle"></h2>
+        <p class="ins-desc" id="iDesc"></p>
+        <div class="metrics">
+          <div class="metric">
+            <div class="l">Distanza dal salto precedente</div>
+            <div class="n" id="iGap"></div>
+            <div class="s" id="iGapS"></div>
+          </div>
+          <div class="metric">
+            <div class="l">Compressione</div>
+            <div class="n" id="iRatio"></div>
+            <div class="s" id="iRatioS"></div>
+          </div>
+        </div>
+        <div class="impact"><b>Impatto</b><span id="iImpact"></span></div>
+        <button class="btn excl-btn" id="exclBtn" type="button" aria-pressed="false" hidden>Escludi dalla retta</button>
+      </div>
+      <div class="nav">
+        <button class="btn" id="prevBtn">← Precedente</button>
+        <button class="btn" id="nextBtn">Successiva →</button>
+      </div>
+    </aside>
+
+  </section>
+
+  <section class="takeaways">
+    <div class="take" style="--c:var(--cyan)">
+      <h3>1. Una retta in scala log-log</h3>
+      <p>Nella vista <strong>Dati log-log</strong> gli intervalli tra un salto e l'altro si allineano quasi su una retta: è la firma di una <strong>legge di potenza</strong>. Passando ai logaritmi, una potenza diventa una retta.</p>
+    </div>
+    <div class="take" style="--c:var(--emerald)">
+      <h3>2. Chi sceglie le tappe sceglie la retta</h3>
+      <p>Le tappe le ha scelte una persona. Nei <strong>Dati log-log</strong> apri una tappa e premi <strong>Escludi dalla retta</strong>: cambiano gli intervalli, la pendenza e R². Prova con le tre tappe dal 2022, le più vicine e le più incerte.</p>
+    </div>
+    <div class="take" style="--c:var(--amber)">
+      <h3>3. Il bias della linearità</h3>
+      <p>Tendiamo a prevedere il futuro prolungando in linea retta il passato recente. Prova a passare l'asse X da <strong>Log</strong> a <strong>Lineare</strong>: quasi tutta la storia della tecnologia si schiaccia in un punto.</p>
+    </div>
+  </section>
+
+  <p class="keys">
+    <kbd>Spazio</kbd> avvia/pausa · <kbd>←</kbd> <kbd>→</kbd> tappe · <kbd>1</kbd>–<kbd>4</kbd> finestre ·
+    <kbd>V</kbd> vista · <kbd>L</kbd> scala · <kbd>X</kbd> escludi tappa · <kbd>F</kbd> presenta · <kbd>M</kbd> audio
+  </p>
+  <p class="keys see">Per allenarti: <a href="scale_logaritmiche.html">Esploratore di scale logaritmiche</a> · nella Quest <a href="../../allenamento/#/lezione/logaritmi/1">Logaritmi</a>, <a href="../../allenamento/#/lezione/esponenziali/1">Esponenziali</a> e <a href="../../allenamento/#/lezione/notazione-scientifica/1">Notazione scientifica</a></p>
+
+</main>
+
+<script>
+/* ============================================================
+   DATI — date approssimative; l'indice "pace" è illustrativo (vista Racconto).
+   ============================================================ */
+const NOW = new Date();
+const NOW_Y = NOW.getFullYear() + (NOW - new Date(NOW.getFullYear(), 0, 1)) / (365.25 * 864e5);
+
+const M = [
+  { short:"Selce", year:-2600000, yearLabel:"~2,6 mln di anni fa", cat:"Preistoria", color:"#a1a1aa", pace:1,
+    title:"I primi strumenti in pietra",
+    impact:"Estensione fisica della mano: taglio, caccia, difesa.",
+    desc:"Con l'industria olduvaiana la tecnologia nasce come utensile meccanico elementare. Le tecniche restano quasi immutate per decine di migliaia di generazioni." },
+  { short:"Fuoco", year:-400000, yearLabel:"~400.000 a.C.", cat:"Preistoria", color:"#f97316", pace:3,
+    title:"Energia termica controllata",
+    impact:"Cottura del cibo, protezione dai predatori, socialità dopo il tramonto.",
+    desc:"La prima forma di energia non biologica governata dall'uomo. L'uso abituale e sistematico del fuoco si afferma intorno a 400.000 anni fa." },
+  { short:"Agricoltura", year:-9500, yearLabel:"~9.500 a.C.", cat:"Neolitico", color:"#84cc16", pace:5,
+    title:"La rivoluzione neolitica",
+    impact:"Surplus alimentare, villaggi stabili, specializzazione del lavoro.",
+    desc:"Nella Mezzaluna Fertile si passa dalla raccolta alla coltivazione: nascono la sedentarietà e le prime società complesse." },
+  { short:"Ruota", year:-3500, yearLabel:"~3.500 a.C.", cat:"Età del Bronzo", color:"#10b981", pace:8,
+    title:"Meccanica del movimento",
+    impact:"Trasporto di carichi pesanti, commercio, tornio del vasaio.",
+    desc:"La ruota moltiplica la trazione animale grazie all'attrito volvente e crea le prime reti logistiche tra città-stato." },
+  { short:"Scrittura", year:-3200, yearLabel:"~3.200 a.C.", cat:"Civiltà antiche", color:"#eab308", pace:12,
+    title:"Esternalizzazione della memoria",
+    impact:"Contabilità, leggi scritte, trasmissione del sapere nel tempo.",
+    desc:"In Mesopotamia il cuneiforme separa il pensiero dal supporto biologico: un'informazione può sopravvivere al suo autore e viaggiare intatta." },
+  { short:"Stampa", year:1450, yearLabel:"1450", cat:"Rinascimento", color:"#06b6d4", pace:24,
+    title:"Riproduzione industriale del testo",
+    impact:"Alfabetizzazione, circolazione delle idee, rivoluzione scientifica.",
+    desc:"Gutenberg abbatte di ordini di grandezza il costo di una copia: le scoperte scientifiche circolano e si alimentano a vicenda." },
+  { short:"Vapore", year:1769, yearLabel:"1769", cat:"1ª Riv. industriale", color:"#f59e0b", pace:38,
+    title:"Emancipazione dalla forza muscolare",
+    impact:"Fabbriche, ferrovie, nascita dell'economia moderna.",
+    desc:"La macchina di Watt converte il carbone in lavoro meccanico in modo efficiente, sostituendo muscolo umano e animale." },
+  { short:"Elettricità", year:1882, yearLabel:"1882", cat:"2ª Riv. industriale", color:"#fbbf24", pace:50,
+    title:"Energia distribuita in rete",
+    impact:"Illuminazione continua, motori elettrici, fabbriche a ciclo continuo.",
+    desc:"Con le prime centrali elettriche l'energia viaggia lungo fili di rame fino a case e industrie." },
+  { short:"ENIAC", year:1946, yearLabel:"1946", cat:"Era digitale", color:"#818cf8", pace:62,
+    title:"Il calcolo elettronico",
+    impact:"Migliaia di operazioni al secondo senza intervento umano.",
+    desc:"Le macchine passano dall'elaborare energia all'elaborare simboli e logica: nasce l'informatica moderna." },
+  { short:"Web", year:1991, yearLabel:"1991", cat:"Era dell'informazione", color:"#38bdf8", pace:74,
+    title:"Il World Wide Web",
+    impact:"Accesso globale e quasi gratuito all'informazione.",
+    desc:"Sopra Internet nasce l'ipertesto globale: la conoscenza diventa consultabile da tutto il pianeta. La diffusione di massa arriva a metà anni '90." },
+  { short:"Smartphone", year:2007.5, yearLabel:"2007", cat:"Mobile & cloud", color:"#a855f7", pace:82,
+    title:"Calcolo ubiquo, sempre connesso",
+    impact:"Miliardi di persone con sensori, GPS e fotocamera in tasca.",
+    desc:"Il computer tascabile genera ogni giorno enormi quantità di dati: il carburante del deep learning." },
+  { short:"Chatbot", year:2022.92, yearLabel:"Nov 2022", cat:"IA generativa", color:"#22d3ee", pace:88,
+    title:"Chiedere al computer a parole",
+    impact:"Circa 100 milioni di utenti nei primi due mesi, secondo le stime di inizio 2023.",
+    desc:"I modelli linguistici diventano di uso comune: si scrive, si riassume e si programma scrivendo una richiesta in italiano. Le risposte vanno controllate, perché il modello può sbagliare con sicurezza." },
+  { short:"Multimodale", year:2024.5, yearLabel:"2024", cat:"IA generativa", color:"#f472b6", pace:94,
+    title:"Immagini, voce e calcoli più lunghi",
+    impact:"Si fotografa un esercizio e se ne parla a voce.",
+    desc:"I modelli leggono immagini e ascoltano la voce; alcuni spendono più calcolo su una domanda prima di rispondere e sbagliano meno in matematica e programmazione. Gli errori diminuiscono, non spariscono." },
+  { short:"Agenti", year:2025.3, yearLabel:"2025", cat:"IA generativa", color:"#34d399", pace:100,
+    title:"Programmi che portano a termine compiti",
+    impact:"Aprono programmi, cercano, provano e correggono in più passaggi.",
+    desc:"Oltre a rispondere, alcuni sistemi usano il computer per arrivare in fondo a un compito. È la tappa più recente: troppo vicina per sapere quanto peserà nella storia." }
+];
+M.forEach((m, i) => {
+  m.i = i;
+  m.ago = Math.max(NOW_Y - m.year, 0.05);
+  m.gap = i ? m.year - M[i - 1].year : null;
+});
+const LAST = M.length - 1;
+
+const EPOCHS = {
+  all:     { from: -Infinity },
+  modern:  { from: 1750 },
+  digital: { from: 1940 },
+  ai:      { from: 2022 }
+};
+
+/* ============================================================
+   FORMATTAZIONE
+   ============================================================ */
+const nf1 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+function sig2(y) { const p = 10 ** (Math.floor(Math.log10(y)) - 1); return Math.round(y / p) * p; }
+function fmtDur(y) {
+  if (y >= 1e6) return nf1.format(y / 1e6) + ' mln di anni';
+  if (y >= 1000) return '~' + nf0.format(sig2(y)) + ' anni';
+  if (y >= 2) return nf0.format(Math.round(y)) + ' anni';
+  return Math.max(1, Math.round(y * 12)) + ' mesi';
+}
+function fmtTick(v) {
+  if (v >= 1e6) return nf1.format(v / 1e6) + ' mln';
+  if (v >= 1e3) return nf1.format(v / 1e3) + 'k';
+  if (v >= 1) return nf1.format(v);
+  return Math.round(v * 12) + ' mesi';
+}
+
+/* ============================================================
+   STATO
+   ============================================================ */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = {
+  epoch: 'all', view: 'narrative', xScale: 'log',
+  selected: 0, reveal: LAST, playing: false, step: null, timer: null, sound: false,
+  excluded: new Set()  // tappe tolte dalla regressione (solo vista log-log)
+};
+const $ = id => document.getElementById(id);
+
+function inEpoch() { return M.filter(m => m.year >= EPOCHS[state.epoch].from); }
+function visible() { return inEpoch().filter(m => m.i <= state.reveal); }
+/* Tappa precedente tra quelle non escluse: togliere una tappa allunga l'intervallo della successiva */
+function prevKept(i) {
+  for (let j = i - 1; j >= 0; j--) if (!state.excluded.has(j)) return M[j];
+  return null;
+}
+function toPoints(list) {
+  if (state.view !== 'loglog') return list.map(m => ({ x: m.ago, y: m.pace, m }));
+  return list.filter(m => !state.excluded.has(m.i)).flatMap(m => {
+    const p = prevKept(m.i);
+    return p ? [{ x: m.ago, y: m.year - p.year, m }] : [];
+  });
+}
+
+/* Regressione lineare in log-log: log Δt = a + b·log(anni fa) */
+function fitLog(pts) {
+  if (pts.length < 3) return null;
+  const X = pts.map(p => Math.log10(p.x)), Y = pts.map(p => Math.log10(p.y));
+  const n = X.length, mx = X.reduce((s, v) => s + v, 0) / n, my = Y.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (X[i] - mx) * (Y[i] - my); sxx += (X[i] - mx) ** 2; syy += (Y[i] - my) ** 2; }
+  const b = sxy / sxx, a = my - b * mx;
+  return { a, b, r2: (sxy * sxy) / (sxx * syy) };
+}
+
+/* ============================================================
+   GRAFICO
+   ============================================================ */
+function ranges() {
+  const pts = toPoints(inEpoch());
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const xMin = Math.min(...xs), xMax = Math.max(...xs);
+  const x = state.xScale === 'log' ? { min: xMin / 1.8, max: xMax * 1.8 } : { min: 0, max: xMax * 1.04 };
+  const y = state.view === 'loglog'
+    ? { min: Math.min(...ys) / 3, max: Math.max(...ys) * 3 }
+    : { min: 0, max: 108 };
+  return { x, y };
+}
+
+function logTicks(scale) {
+  const decades = Math.log10(scale.max / scale.min);
+  const mant = decades <= 2.2 ? [1, 2, 5] : [1];
+  const t = [];
+  for (let e = Math.floor(Math.log10(scale.min)); e <= Math.ceil(Math.log10(scale.max)); e++) {
+    for (const k of mant) { const v = k * 10 ** e; if (v >= scale.min && v <= scale.max) t.push({ value: v }); }
+  }
+  scale.ticks = t;
+}
+
+const PACE_LABELS = { 0: 'Stasi', 25: 'Lento', 50: '1 salto / generazione', 75: 'Ritmo annuale', 100: 'Mesi' };
+const PACE_LABELS_CORTE = { 0: 'Stasi', 25: 'Lento', 50: 'Generazioni', 75: 'Anni', 100: 'Mesi' };
+
+/* Plugin: alone, linea guida ed etichetta sul punto selezionato */
+const focusPlugin = {
+  id: 'focus',
+  afterDatasetsDraw(ch) {
+    const ds = ch.data.datasets[0];
+    const idx = ds.data.findIndex(p => p.m.i === state.selected);
+    if (idx < 0) return;
+    const el = ch.getDatasetMeta(0).data[idx];
+    if (!el || !isFinite(el.x) || !isFinite(el.y)) return;
+    const m = ds.data[idx].m, { ctx, chartArea: a } = ch;
+    ctx.save();
+    ctx.strokeStyle = m.color + '88'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(el.x, el.y + 10); ctx.lineTo(el.x, a.bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    const g = ctx.createRadialGradient(el.x, el.y, 0, el.x, el.y, 30);
+    g.addColorStop(0, m.color + '55'); g.addColorStop(1, m.color + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(el.x, el.y, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '700 12px "Inter", sans-serif';
+    const label = m.short, w = ctx.measureText(label).width + 16;
+    let lx = Math.min(Math.max(el.x - w / 2, a.left + 2), a.right - w - 2);
+    let ly = el.y - 38; if (ly < a.top + 2) ly = el.y + 16;
+    const isLight = document.documentElement.classList.contains('theme-light');
+    ctx.fillStyle = isLight ? '#ffffff' : '#000'; ctx.strokeStyle = m.color; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(lx, ly, w, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isLight ? '#0f172a' : '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(label, lx + 8, ly + 11.5);
+    ctx.restore();
+  }
+};
+
+let chart;
+function buildChart() {
+  if (chart) chart.destroy();
+  const isLight = document.documentElement.classList.contains('theme-light');
+  const r = ranges(), logX = state.xScale === 'log', ll = state.view === 'loglog';
+  const grid = { color: isLight ? '#e2e8f0' : '#141416', drawTicks: false };
+  const tickFont = { size: 11, family: 'JetBrains Mono' };
+
+  chart = new Chart($('chart'), {
+    type: 'line',
+    data: {
+      datasets: [{
+        data: toPoints(visible()),
+        borderWidth: 3,
+        tension: ll ? 0 : 0.25,
+        fill: !ll,
+        borderColor: c => {
+          const { ctx, chartArea: a } = c.chart; if (!a) return '#22d3ee';
+          const g = ctx.createLinearGradient(a.left, 0, a.right, 0);
+          g.addColorStop(0, '#52525b'); g.addColorStop(.5, '#0ea5e9'); g.addColorStop(.82, '#ec4899'); g.addColorStop(1, '#22c55e');
+          return g;
+        },
+        backgroundColor: c => {
+          const { ctx, chartArea: a } = c.chart; if (!a) return 'transparent';
+          const g = ctx.createLinearGradient(0, a.top, 0, a.bottom);
+          g.addColorStop(0, 'rgba(34,197,94,.20)'); g.addColorStop(.4, 'rgba(6,182,212,.09)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          return g;
+        },
+        pointBackgroundColor: c => c.raw && c.raw.m.i === state.selected ? '#fff' : (c.raw ? c.raw.m.color : '#fff'),
+        pointBorderColor: c => c.raw && c.raw.m.i === state.selected ? c.raw.m.color : '#000',
+        pointBorderWidth: c => c.raw && c.raw.m.i === state.selected ? 3 : 2,
+        pointRadius: c => c.raw && c.raw.m.i === state.selected ? 8 : 5,
+        pointHoverRadius: 9,
+        pointHitRadius: 14
+      }, {
+        data: [], borderColor: 'rgba(244,114,182,.75)', borderDash: [6, 5], borderWidth: 1.5,
+        pointRadius: 0, pointHitRadius: 0, fill: false, tension: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: reduced ? 0 : 750, easing: 'easeOutQuart' },
+      interaction: { mode: 'nearest', intersect: false },
+      layout: { padding: { top: 30, right: 12 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          filter: i => i.datasetIndex === 0,
+          backgroundColor: isLight ? '#ffffff' : '#000', borderColor: isLight ? '#cbd5e1' : '#27272a', borderWidth: 1,
+          titleColor: isLight ? '#0e7490' : '#22d3ee', bodyColor: isLight ? '#1e293b' : '#e4e4e7', padding: 10, cornerRadius: 8, displayColors: false,
+          titleFont: { size: 12, weight: 'bold', family: 'Inter' },
+          bodyFont: { size: 11, family: 'Inter' },
+          callbacks: {
+            title: c => `${c[0].raw.m.short} · ${c[0].raw.m.yearLabel}`,
+            label: c => {
+              const m = c.raw.m;
+              return ll
+                ? [`Distanza dal salto precedente: ${fmtDur(c.raw.y)}`, `Quanto tempo fa: ${fmtDur(m.ago)}`]
+                : [m.cat, `Indice illustrativo: ${m.pace}/100`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: logX ? 'logarithmic' : 'linear', reverse: true,
+          min: r.x.min, max: r.x.max,
+          afterBuildTicks: logX ? logTicks : undefined,
+          grid, border: { display: false },
+          ticks: { color: isLight ? '#475569' : '#8b8b94', font: tickFont, maxRotation: 0, autoSkipPadding: 14, padding: 8, callback: v => fmtTick(v) },
+          title: { display: true, color: isLight ? '#0369a1' : '#38bdf8', font: { size: 11, weight: '600', family: 'Inter' },
+                   text: `Anni fa · scala ${logX ? 'logaritmica' : 'lineare'}  →  oggi` }
+        },
+        y: ll ? {
+          type: 'logarithmic', min: r.y.min, max: r.y.max, afterBuildTicks: logTicks,
+          grid, border: { display: false },
+          ticks: { color: isLight ? '#475569' : '#a1a1aa', font: tickFont, padding: 8, callback: v => fmtTick(v) },
+          title: { display: true, color: isLight ? '#be185d' : '#f472b6', font: { size: 11, weight: '600', family: 'Inter' },
+                   text: 'Anni dal salto precedente (log)' }
+        } : {
+          type: 'linear', min: r.y.min, max: r.y.max,
+          grid, border: { display: false },
+          afterBuildTicks: s => { s.ticks = [0, 25, 50, 75, 100].map(v => ({ value: v })); },
+          ticks: { color: isLight ? '#475569' : '#a1a1aa', font: { size: 11, family: 'Inter' }, padding: 8, callback: v => (innerWidth < 640 ? PACE_LABELS_CORTE : PACE_LABELS)[v] ?? '' },
+          title: { display: true, color: isLight ? '#047857' : '#22c55e', font: { size: 11, weight: '600', family: 'Inter' },
+                   text: innerWidth < 640 ? 'Ritmo (indice illustrativo)' : 'Ritmo dell\'innovazione (indice illustrativo, non misurato)' }
+        }
+      },
+      onClick: (e) => {
+        const els = chart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true).filter(x => x.datasetIndex === 0);
+        if (els.length) { endPlayback(); select(chart.data.datasets[0].data[els[0].index].m.i); }
+      },
+      onHover: (e, els) => { e.native.target.style.cursor = els.some(x => x.datasetIndex === 0) ? 'pointer' : 'default'; }
+    },
+    plugins: [focusPlugin]
+  });
+  refreshFit();
+  updateNotes();
+}
+
+function refreshData(mode) {
+  if (!chart) return;
+  chart.data.datasets[0].data = toPoints(visible());
+  refreshFit();
+  chart.update(mode);
+}
+
+/* Numero all'italiana dentro KaTeX: la virgola decimale va tra graffe */
+function texNum(v, d = 2) {
+  return v.toFixed(d).replace('.', '{,}');
+}
+function drawTex(el, tex) {
+  if (window.katex) katex.render(tex, el, { throwOnError: false });
+  else el.textContent = '';
+}
+function refreshFit() {
+  const ds = chart.data.datasets[1];
+  const fitEl = $('fit'), info = $('fitInfo');
+  $('resetExcl').hidden = state.view !== 'loglog' || state.excluded.size === 0;
+  if (state.view !== 'loglog') { ds.data = []; fitEl.textContent = ''; info.textContent = ''; return; }
+  const pts = chart.data.datasets[0].data, f = fitLog(pts);
+  if (!f) {
+    ds.data = []; fitEl.textContent = '';
+    info.textContent = 'Servono almeno 3 intervalli per tracciare la retta.';
+    return;
+  }
+  const { min, max } = chart.options.scales.x;
+  const xa = Math.max(min, 0.05), xb = max;
+  ds.data = [xa, xb].map(x => ({ x, y: 10 ** (f.a + f.b * Math.log10(x)) }));
+  const sa = f.a < 0 ? '-' : '+';
+  drawTex(fitEl, `\\log_{10}\\Delta t = ${texNum(f.b)}\\,\\log_{10} t ${sa} ${texNum(Math.abs(f.a))} \\qquad R^2 = ${texNum(f.r2)}`);
+  info.textContent = `retta su ${pts.length} intervalli` + (state.excluded.size ? `, ${state.excluded.size} ${state.excluded.size === 1 ? 'tappa esclusa' : 'tappe escluse'}` : '');
+}
+
+function updateNotes() {
+  $('axisNote').innerHTML = state.view === 'loglog'
+    ? '<b>Dati log-log:</b> ogni punto è l\'intervallo reale dal salto precedente. Una pendenza vicina a 1 vuol dire che ogni salto arriva in una frazione costante del tempo trascorso.'
+    : '<b>Racconto:</b> l\'asse Y è un indice illustrativo, non una misura. I dati veri sono nella vista «Dati log-log». Date approssimative.';
+}
+
+/* ============================================================
+   UI: strip, inspector, segmenti
+   ============================================================ */
+const strip = $('strip');
+M.forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', m.color); b.dataset.i = m.i;
+  b.innerHTML = `${m.short}<span class="y">${m.yearLabel.replace(' di anni fa', '')}</span>`;
+  b.addEventListener('click', () => { endPlayback(); select(m.i); });
+  strip.appendChild(b);
+});
+
+function syncChips() {
+  const from = EPOCHS[state.epoch].from;
+  strip.querySelectorAll('.chip').forEach(c => {
+    const i = +c.dataset.i;
+    c.classList.toggle('active', i === state.selected);
+    c.classList.toggle('pending', i > state.reveal);
+    c.classList.toggle('out', M[i].year < from);
+    c.classList.toggle('excl', state.view === 'loglog' && state.excluded.has(i));
+  });
+  const act = strip.querySelector('.chip.active');
+  if (act) strip.scrollTo({ left: act.offsetLeft - strip.clientWidth / 2 + act.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+}
+
+function syncSegments() {
+  document.querySelectorAll('#epochSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.epoch === state.epoch));
+  document.querySelectorAll('.era').forEach(b => b.classList.toggle('active', b.dataset.epoch === state.epoch));
+  document.querySelectorAll('#viewSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  document.querySelectorAll('#scaleSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.scale === state.xScale));
+}
+
+function renderInspector(m) {
+  $('inspector').style.setProperty('--c', m.color);
+  $('iBadge').textContent = m.cat;
+  const quando = /fa$/.test(m.yearLabel) ? '' : `<small>${m.ago < 1 ? 'meno di un anno fa' : '≈ ' + fmtDur(m.ago) + ' fa'}</small>`;
+  $('iYear').innerHTML = `${m.yearLabel}${quando}`;
+  $('iStep').textContent = `TAPPA ${String(m.i + 1).padStart(2, '0')} / ${M.length}`;
+  $('iTitle').textContent = m.title;
+  $('iDesc').textContent = m.desc;
+  $('iImpact').textContent = m.impact;
+
+  const ll = state.view === 'loglog';
+  const prev = ll ? prevKept(m.i) : M[m.i - 1];
+  const gap = prev ? m.year - prev.year : null;
+  if (gap) { $('iGap').textContent = fmtDur(gap); $('iGapS').textContent = `dopo «${prev.short}»`; }
+  else { $('iGap').textContent = '—'; $('iGapS').textContent = 'punto di partenza'; }
+
+  const prev2 = prev ? (ll ? prevKept(prev.i) : M[prev.i - 1]) : null;
+  const prevGap = prev2 ? prev.year - prev2.year : null;
+  if (gap && prevGap) {
+    const r = prevGap / gap;
+    const f = v => v >= 10 ? nf0.format(Math.round(v)) : nf1.format(v);
+    if (r >= 1) { $('iRatio').textContent = '×' + f(r); $('iRatioS').textContent = 'più rapido del salto precedente'; }
+    else { $('iRatio').textContent = '÷' + f(1 / r); $('iRatioS').textContent = 'più lento: i dati reali sono rumorosi'; }
+  } else { $('iRatio').textContent = '—'; $('iRatioS').textContent = 'serve un salto precedente'; }
+
+  const ex = $('exclBtn'), out = state.excluded.has(m.i);
+  ex.hidden = !ll;
+  ex.setAttribute('aria-pressed', out);
+  ex.textContent = out ? 'Rimetti nella retta' : 'Escludi dalla retta';
+  $('insBody').classList.toggle('is-excl', ll && out);
+
+  const body = $('insBody');
+  body.classList.remove('fade'); void body.offsetWidth; body.classList.add('fade');
+
+  const list = inEpoch(), pos = list.findIndex(x => x.i === m.i);
+  $('prevBtn').disabled = pos <= 0;
+  $('nextBtn').disabled = pos === list.length - 1;
+}
+
+/* ============================================================
+   AZIONI
+   ============================================================ */
+function select(i) {
+  if (M[i].year < EPOCHS[state.epoch].from) { state.epoch = 'all'; syncSegments(); buildChart(); }
+  state.selected = i;
+  renderInspector(M[i]);
+  syncChips();
+  $('progress').style.width = (i / LAST * 100) + '%';
+  if (chart) chart.update('none');
+  beep(i);
+}
+
+function setEpoch(k) {
+  endPlayback();
+  state.epoch = k; syncSegments(); buildChart();
+  const list = inEpoch();
+  select(list.some(m => m.i === state.selected) ? state.selected : list[0].i);
+}
+function setView(v) { state.view = v; syncSegments(); buildChart(); select(state.selected); }
+function setScale(s) { state.xScale = s; syncSegments(); buildChart(); }
+
+function toggleExclude(i = state.selected) {
+  if (state.view !== 'loglog') return;
+  endPlayback();
+  if (state.excluded.has(i)) state.excluded.delete(i); else state.excluded.add(i);
+  buildChart(); select(i);
+}
+function resetExcluded() { state.excluded.clear(); buildChart(); select(state.selected); }
+
+function step(dir) {
+  endPlayback();
+  const list = inEpoch(), pos = list.findIndex(m => m.i === state.selected);
+  const next = list[pos + dir]; if (next) select(next.i);
+}
+
+/* ---------- Riproduzione progressiva ---------- */
+function setPlayUI(on) {
+  $('playBtn').classList.toggle('playing', on);
+  $('playText').textContent = on ? 'Pausa' : (state.step != null ? 'Riprendi' : 'Avvia');
+  $('playIcon').innerHTML = on
+    ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+    : '<polygon points="6 4 20 12 6 20"/>';
+}
+function play() {
+  if (state.epoch !== 'all') { state.epoch = 'all'; syncSegments(); buildChart(); }
+  if (state.step == null) { state.step = 0; state.reveal = 0; refreshData(); select(0); }
+  state.playing = true; setPlayUI(true); schedule();
+}
+function schedule() {
+  clearTimeout(state.timer);
+  state.timer = setTimeout(() => {
+    if (!state.playing) return;
+    if (state.step >= LAST) { finish(); return; }
+    state.step++; state.reveal = state.step;
+    refreshData(); select(state.step);
+    schedule();
+  }, state.step >= 10 ? 3800 : 2600);
+}
+function pause() { state.playing = false; clearTimeout(state.timer); setPlayUI(false); }
+function finish() { state.playing = false; state.step = null; state.reveal = LAST; clearTimeout(state.timer); setPlayUI(false); refreshData(); syncChips(); }
+function endPlayback() { if (state.step != null || state.playing) finish(); }
+
+/* ---------- Audio (Web Audio API, nessuna libreria) ---------- */
+let ac = null;
+function beep(i) {
+  if (!state.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = 220 * 2 ** (2 * i / LAST);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.55);
+  } catch (e) {}
+}
+function toggleSound() {
+  state.sound = !state.sound;
+  $('soundBtn').setAttribute('aria-pressed', state.sound);
+  if (state.sound) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); beep(state.selected); }
+}
+
+/* ---------- Schermo intero ---------- */
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject())
+      .catch(() => document.body.classList.toggle('present'));
+  } else document.exitFullscreen();
+}
+document.addEventListener('fullscreenchange', () => {
+  document.body.classList.toggle('present', !!document.fullscreenElement);
+  setTimeout(() => chart && chart.resize(), 50);
+});
+
+/* ============================================================
+   EVENTI
+   ============================================================ */
+$('playBtn').addEventListener('click', () => state.playing ? pause() : play());
+$('prevBtn').addEventListener('click', () => step(-1));
+$('nextBtn').addEventListener('click', () => step(1));
+$('soundBtn').addEventListener('click', toggleSound);
+$('exclBtn').addEventListener('click', () => toggleExclude());
+$('resetExcl').addEventListener('click', resetExcluded);
+$('fsBtn').addEventListener('click', toggleFullscreen);
+$('themeBtn').addEventListener('click', () => {
+  const isLight = document.documentElement.classList.toggle('theme-light');
+  try { localStorage.setItem('orfini_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+  buildChart();
+});
+document.querySelectorAll('[data-epoch]').forEach(b => b.addEventListener('click', () => setEpoch(b.dataset.epoch)));
+document.querySelectorAll('#viewSeg button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('#scaleSeg button').forEach(b => b.addEventListener('click', () => setScale(b.dataset.scale)));
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); state.playing ? pause() : play(); }
+  else if (k === 'arrowright') { e.preventDefault(); step(1); }
+  else if (k === 'arrowleft') { e.preventDefault(); step(-1); }
+  else if (k === 'home') { endPlayback(); select(inEpoch()[0].i); }
+  else if (k === 'end') { endPlayback(); const l = inEpoch(); select(l[l.length - 1].i); }
+  else if (k === 'f') toggleFullscreen();
+  else if (k === 'm') toggleSound();
+  else if (k === 'v') setView(state.view === 'loglog' ? 'narrative' : 'loglog');
+  else if (k === 'x') toggleExclude();
+  else if (k === 'l') setScale(state.xScale === 'log' ? 'linear' : 'log');
+  else if (['1', '2', '3', '4'].includes(k)) setEpoch(['all', 'modern', 'digital', 'ai'][+k - 1]);
+});
+
+/* ============================================================
+   AVVIO
+   ============================================================ */
+syncSegments();
+buildChart();
+select(0);
+</script>
+</body>
+</html>

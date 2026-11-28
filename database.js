@@ -4,6 +4,217 @@
 
 const db = [
     {
+        "title": "Tavola Pitagorica 3D · Modello stampabile",
+        "excerpt": "Esplora la tavola pitagorica in 3D dove ogni colonna è alta (X·Y)/10, osserva la simmetria commutativa e la parabola dei quadrati sulla diagonale, ed esporta il modello in 3MF o STL per la stampa 3D.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "3 MF",
+            "BIENNIO",
+            "IND_C3:FABBRICAZIONE DIGITALE 3D",
+            "MAT_K1:INSIEMI NUMERICI",
+            "MAT_K3:GEOMETRIA EUCLIDEA",
+            "MOLTIPLICAZIONE",
+            "PROPRIETÀ COMMUTATIVA",
+            "QUADRATI PERFETTI",
+            "STAMPA 3D",
+            "STL",
+            "TAVOLA PITAGORICA 3D"
+        ],
+        "date": "2026-11-28",
+        "url": "content/apps/tavola_pitagorica_3d.html",
+        "type": "app",
+        "icon": "🧊",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/tavola_pitagorica_3d.webp",
+        "allenamento": [
+            {
+                "id": "calcolo-somma-per-differenza",
+                "titolo": "Simmetrici attorno a un numero tondo",
+                "url": "allenamento/#/lezione/calcolo-somma-per-differenza/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "calcolo-quadrato-del-5",
+                "titolo": "Quadrati che finiscono per 5",
+                "url": "allenamento/#/lezione/calcolo-quadrato-del-5/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "calcolo-raddoppia-e-dimezza",
+                "titolo": "Raddoppia e dimezza",
+                "url": "allenamento/#/lezione/calcolo-raddoppia-e-dimezza/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "potenze",
+                "titolo": "Proprietà delle potenze",
+                "url": "allenamento/#/lezione/potenze/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "parabola",
+                "titolo": "La parabola",
+                "url": "allenamento/#/lezione/parabola/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            }
+        ],
+        "scheda": "schede/tavola_pitagorica_3d.html",
+        "journal": [
+            {
+                "titolo": "Tavola Pitagorica 3D: moltiplicazioni che diventano un plastico",
+                "url": "journal/2026-11-28-tavola-pitagorica-3d-stampabile/",
+                "data": "2026-11-28"
+            }
+        ]
+    },
+    {
+        "title": "Accelerazione Tecnologica",
+        "excerpt": "Dalla scheggiatura della selce all'intelligenza artificiale: 14 salti tecnologici in un racconto e in scala log-log, con la retta di regressione che cambia se si escludono delle tappe.",
+        "tags": [
+            "3 EL",
+            "4 EL",
+            "5 EL",
+            "ACCELERAZIONE TECNOLOGICA",
+            "ESPONENZIALI",
+            "GRAFICI",
+            "LEGGE DI POTENZA",
+            "MAT_K2:FUNZIONI ELEMENTARI",
+            "MAT_K4:DATI E PREVISIONI",
+            "REGRESSIONE LINEARE",
+            "SCALA LOGARITMICA"
+        ],
+        "date": "2026-11-28",
+        "url": "content/apps/curva_di_accelerazione_tecnologica.html",
+        "type": "app",
+        "icon": "🧩",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/curva_di_accelerazione_tecnologica.webp",
+        "allenamento": [
+            {
+                "id": "logaritmi",
+                "titolo": "Logaritmi",
+                "url": "allenamento/#/lezione/logaritmi/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_A3"
+                ]
+            },
+            {
+                "id": "esponenziali",
+                "titolo": "Esponenziali",
+                "url": "allenamento/#/lezione/esponenziali/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "notazione-scientifica",
+                "titolo": "Notazione scientifica",
+                "url": "allenamento/#/lezione/notazione-scientifica/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/curva_di_accelerazione_tecnologica.html",
+        "journal": [
+            {
+                "titolo": "Accelerazione tecnologica: dalla scala lineare al grafico log-log",
+                "url": "journal/2026-11-28-accelerazione-tecnologica-e-scale-logaritmiche/",
+                "data": "2026-11-28"
+            }
+        ]
+    },
+    {
+        "title": "Sistemi Lineari · Analisi Grafica e Algebrica",
+        "excerpt": "Inserisci i coefficienti di un sistema lineare 2×2, osserva le rette sul piano cartesiano e confronta i quattro metodi risolutivi (sostituzione, confronto, riduzione, Cramer) con i determinanti.",
+        "tags": [
+            "2 EL",
+            "3 EL",
+            "BIENNIO",
+            "CONFRONTO",
+            "CRAMER",
+            "MAT_A3:EQUAZIONI E DISEQUAZIONI",
+            "MAT_A3:RISOLVERE EQUAZIONI, DISEQUAZIONI E SISTEMI",
+            "MAT_K1:ALGEBRA",
+            "MAT_K3:GEOMETRIA ANALITICA",
+            "RETTE NEL PIANO CARTESIANO",
+            "RIDUZIONE",
+            "SISTEMI LINEARI",
+            "SOSTITUZIONE"
+        ],
+        "date": "2026-11-28",
+        "url": "content/apps/sistemi_lineari_interattivi.html",
+        "type": "app",
+        "icon": "📈",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/sistemi_lineari_interattivi.webp",
+        "allenamento": [
+            {
+                "id": "sistemi-lineari",
+                "titolo": "Sistemi lineari",
+                "url": "allenamento/#/lezione/sistemi-lineari/1",
+                "mat": [
+                    "MAT_A3",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "funzioni-lineari",
+                "titolo": "Funzioni lineari",
+                "url": "allenamento/#/lezione/funzioni-lineari/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_A2"
+                ]
+            },
+            {
+                "id": "retta-pendenza",
+                "titolo": "Pendenza di una retta",
+                "url": "allenamento/#/lezione/retta-pendenza/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_K2"
+                ]
+            },
+            {
+                "id": "rette-parallele",
+                "titolo": "Rette parallele e perpendicolari",
+                "url": "allenamento/#/lezione/rette-parallele/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_A2"
+                ]
+            }
+        ],
+        "scheda": "schede/sistemi_lineari_interattivi.html",
+        "journal": [
+            {
+                "titolo": "Sistemi lineari: due rette sul piano e quattro metodi a confronto",
+                "url": "journal/2026-11-28-sistemi-lineari-analisi-grafica-e-algebrica/",
+                "data": "2026-11-28"
+            }
+        ]
+    },
+    {
         "title": "Proporzionalità diretta e inversa",
         "excerpt": "Laboratorio sulla proporzionalità: sposta il punto, raddoppia x e prevedi che cosa fa y. Rapporto costante (diretta, con k positivo o negativo), prodotto costante (inversa) e il tranello della quota fissa, con casi reali della vita di tutti i giorni e dei laboratori.",
         "tags": [
