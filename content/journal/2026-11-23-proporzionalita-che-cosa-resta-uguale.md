@@ -47,3 +47,5 @@ A coppie, sui telefoni, ognuno sceglie un caso del proprio laboratorio e spiega 
 - **"Scende, quindi è inversa"** è l'errore più frequente: conta che cosa resta uguale, non la direzione.
 - **La quota fissa** fa sembrare proporzionale ciò che non lo è: provate sempre il doppio.
 - **Nell'inversa il conto si fa con il prodotto**: $3$ operai in $8$ ore fanno $24$ ore di lavoro, quindi $6$ operai impiegano $4$ ore, non $16$.
+
+Per vederlo in movimento c'è la [spiegazione animata](/content/apps/proporzionalita_diretta_inversa_spiegazione.html), una scena per legame più il test del raddoppio; dall'app, **Spiegami questo legame** apre la scena del legame scelto.

@@ -1,0 +1,75 @@
+// @ts-check
+// Spiegazioni animate di Tavola pitagorica 3D, Sistemi lineari e Proporzionalità:
+// il pulsante apre la finestra con la scena giusta, Esc la chiude, ?embed=1#scena parte da quella scena.
+const { test, expect } = require('@playwright/test');
+
+test.use({ launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
+
+function sorveglia(page) {
+  const errori = [];
+  page.on('pageerror', (e) => errori.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errori.push('console: ' + m.text()); });
+  return errori;
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('orfini_cookie_consent', JSON.stringify({ necessary: true, analytics: false, functional: false, timestamp: '2026-01-01' })); } catch (e) { /* */ }
+  });
+});
+
+const SCENE = {
+  tavola_pitagorica_3d: ['intro', 'altezza', 'simmetria', 'diagonale', 'stampa', 'end'],
+  sistemi_lineari_interattivi: ['intro', 'grafico', 'casi', 'sostituzione', 'confronto', 'riduzione', 'cramer', 'end'],
+  proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end']
+};
+
+for (const [app, scene] of Object.entries(SCENE)) {
+  test(`${app}: ogni scena si apre dal suo indirizzo`, async ({ page }) => {
+    const errori = sorveglia(page);
+    await page.goto(`/content/apps/${app}_spiegazione.html?test`);
+    await page.waitForFunction(() => !!window.__spiegazione);
+    const ids = await page.evaluate(() => window.__spiegazione.SC.map((s) => s.id));
+    expect(ids).toEqual(scene);
+    for (const id of scene.slice(1)) {
+      await page.goto(`/content/apps/${app}_spiegazione.html?embed=1&test&s=${id}#${id}`);
+      await page.waitForFunction(() => !!window.__spiegazione);
+      // la scena corrente è quella chiesta: lo dice il capitolo attivo
+      await expect(page.locator('.chap[aria-current="true"]')).toHaveCount(1);
+      const attivo = await page.locator('.chap[aria-current="true"]').textContent();
+      const atteso = await page.evaluate((x) => window.__spiegazione.SC.find((s) => s.id === x).label, id);
+      expect(attivo).toBe(atteso);
+    }
+    expect(errori).toEqual([]);
+  });
+}
+
+test('Sistemi: Spiegami questo metodo apre la scena del metodo scelto, Esc chiude', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/content/apps/sistemi_lineari_interattivi.html');
+  await page.locator('#btn-cramer').click();
+  await page.getByRole('button', { name: '▶ Spiegami questo metodo' }).click();
+  await expect(page.locator('#explain')).toBeVisible();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'sistemi_lineari_interattivi_spiegazione.html?embed=1#cramer');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#explain')).toBeHidden();
+  await page.getByRole('button', { name: '▶ Spiegami', exact: true }).click();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'sistemi_lineari_interattivi_spiegazione.html?embed=1');
+});
+
+test('Proporzionalità: Spiegami questo legame segue il legame scelto', async ({ page }) => {
+  await page.goto('/content/apps/proporzionalita_diretta_inversa.html');
+  await page.locator('.mode[data-mode="i"]').click();
+  await page.getByRole('button', { name: '▶ Spiegami questo legame' }).click();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'proporzionalita_diretta_inversa_spiegazione.html?embed=1#i');
+  await page.locator('#explainClose').click();
+  await expect(page.locator('#explain')).toBeHidden();
+});
+
+test('Tavola: il pulsante del pannello apre la spiegazione intera', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/content/apps/tavola_pitagorica_3d.html');
+  await page.getByRole('button', { name: '▶ Spiegami come funziona' }).click();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'tavola_pitagorica_3d_spiegazione.html?embed=1');
+  await expect(page.frameLocator('#explainFrame').locator('canvas')).toBeVisible();
+});

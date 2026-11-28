@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Proporzionalità diretta e inversa in un minuto</title>
+<meta name="description" content="Animazione di un minuto: rapporto costante, prodotto costante e quota fissa, con il test del raddoppio (Orfini Math Lab).">
+<link href="/content/assets/fonts/atkinsonhyperlegible-bricolagegrotesque-817534.css" rel="stylesheet">
+<style>
+/* Stessa grafica dell'app: fondo scuro, colori e font del laboratorio. Schermo 16:9, comandi, sottotitolo, testo completo. */
+:root{
+  --bg:#000000; --panel:#0b0b0e; --panel2:#131318; --line:rgba(255,255,255,.12);
+  --fg:#ececf1; --muted:#a2a2ad; --accent:hsl(190, 100%, 45%); --on-accent:#00161c;
+  --title:'Bricolage Grotesque','Atkinson Hyperlegible',sans-serif; --body:'Atkinson Hyperlegible',system-ui,sans-serif; --mono:'Atkinson Hyperlegible',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%}
+::selection{background:var(--accent);color:var(--on-accent)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.back{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;color:var(--fg);text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.screen{border-radius:20px;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--bg);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font-family:var(--body);font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;
+  background:var(--panel2);color:var(--fg);cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.chap:focus-visible,.ts:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.play{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:118px}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px}
+.chap{font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chap::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chap[aria-current="true"]{border-color:var(--c);background:rgba(255,255,255,.06)}
+.caption{margin:0;min-height:3.2em;font-size:clamp(17px,2.2vw,20px);line-height:1.45;font-weight:500;max-width:72ch}
+.caption b{color:var(--accent);font-weight:700}
+section.tx{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
+.txlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px}
+.txlist li{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ts{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--on-accent);background:var(--c);border:0;border-radius:8px;padding:2px 8px;cursor:pointer}
+.txlist strong{font-family:var(--title);font-size:18px}
+.txlist p{margin:0;color:var(--muted);max-width:60ch}
+.txlist b{color:var(--fg)}
+.cta{display:inline-block;align-self:flex-start;text-decoration:none;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin:0}
+/* modalità incorporata (?embed): solo schermo e comandi */
+.embed header,.embed section.tx,.embed .hint,.embed .cta{display:none}
+.embed .wrap{padding-block:12px;gap:12px}
+.embed .caption{min-height:0;font-size:17px}
+@media (max-width:560px){.btn{font-size:15px;padding:8px 14px}.play{min-width:100px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
+    <h1>Proporzionalità: <span>che cosa resta uguale?</span></h1>
+    <p class="lead">Diretta, inversa o con la quota fissa: per riconoscerle non basta vedere se y sale o scende. Bisogna guardare che cosa resta uguale.</p>
+  </header>
+
+  <div class="screen">
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: proporzionalità diretta, inversa e lineare con quota fissa, e il test del raddoppio"></canvas>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="60" step="0.1" value="3" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:03 / 1:00</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/proporzionalita_diretta_inversa.html">Apri il laboratorio</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+const W = 1280, H = 720;
+const TITLE = "'Bricolage Grotesque','Atkinson Hyperlegible',sans-serif", BODY = "'Atkinson Hyperlegible',system-ui,sans-serif", MONO = "'Atkinson Hyperlegible',system-ui,sans-serif";
+const BG = '#000000', PANEL = '#0b0b0e', PANEL2 = '#131318', FG = '#ececf1', MUT = '#a2a2ad', ACC = '#00bfe6', ON_ACC = '#00161c', CD = '#38bdf8', CI = '#fbbf24', CN = '#c4b5fd', OK = '#34d399', WARN = '#fbbf24', BAD = '#fb7185';
+
+/* ---------- helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (u, a, b) => clamp((u - a) / (b - a));
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+let S = 1, BASE = 1;
+const A = a => { ctx.globalAlpha = BASE * clamp(a); };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function line(x1, y1, x2, y2, col, w = 2, dash) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+function T(s, x, y, size, col, o = {}) {
+  ctx.font = `${o.w || 600} ${size}px ${o.f || BODY}`;
+  ctx.textAlign = o.al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+  ctx.fillText(s, x, y);
+}
+function TW(s, size, f = BODY, w = 600) { ctx.font = `${w} ${size}px ${f}`; return ctx.measureText(s).width; }
+function pop(x, y, p, fn, rot = 0) {
+  if (p <= 0) return;
+  const s = back(Math.min(p, 1));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const keep = BASE; BASE = keep * Math.min(1, p * 2.5); A(1); fn(); BASE = keep;
+  ctx.restore(); A(1);
+}
+function fade(p, fn) { if (p <= 0) return; const keep = BASE; BASE = keep * clamp(p); A(1); fn(); BASE = keep; A(1); }
+function box(x, y, w, h, fill, stroke, r = 16) { rr(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } }
+function tag(s, x, y, col, size = 22, al = 'center') {
+  const w = TW(s, size, BODY, 700) + 22, h = size + 16;
+  const lx = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x;
+  box(lx, y - h / 2, w, h, PANEL, col, 10); T(s, lx + w / 2, y + 1, size, col, { w: 700 });
+}
+/* righe di una formula che compaiono una dopo l'altra */
+function steps(list, x, y, gap, u, size = 30) {
+  list.forEach((s, i) => {
+    const p = prog(u, s.t, s.t + .5);
+    if (p <= 0) return;
+    fade(p, () => {
+      if (s.lab) T(s.lab, x, y + i * gap - size * .9, 21, MUT, { al: 'left', w: 600 });
+      T(s.f, x + (1 - eo(p)) * 20, y + i * gap + 8, size, s.col || FG, { al: 'left', f: s.mono ? MONO : BODY, w: s.w || 600 });
+    });
+  });
+}
+
+/* ---------- Proporzionalità diretta e inversa: che cosa resta uguale ---------- */
+const INTRO_FRAME = 3.4;
+const SCENES = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: ACC,
+    cap: 'Quando x cambia, anche y cambia. La domanda giusta è un\'altra: <b>che cosa resta uguale?</b>' },
+  { id: 'd', label: 'Diretta', chip: 'Diretta · resta uguale il rapporto', a: 5, b: 18, c: CD,
+    cap: 'Con y = 2x, se x raddoppia anche y raddoppia. Il rapporto <b>y : x = 2</b> non cambia mai, e i punti stanno su una retta che passa per l\'origine.' },
+  { id: 'i', label: 'Inversa', chip: 'Inversa · resta uguale il prodotto', a: 18, b: 31, c: CI,
+    cap: 'Con x · y = 12, se x raddoppia y si dimezza. I rettangoli cambiano forma ma hanno sempre <b>area 12</b>: i punti stanno su un\'iperbole.' },
+  { id: 'n', label: 'Lineare', chip: 'Lineare · c\'è una quota fissa', a: 31, b: 44, c: CN,
+    cap: 'Con y = 2x + 3, da x = 1 a x = 2 la y passa da 5 a 7: <b>non raddoppia</b>. Colpa della quota fissa: la retta non passa per l\'origine. Né diretta né inversa.' },
+  { id: 'prevedi', label: 'Prevedi', chip: 'Il test del raddoppio', a: 44, b: 55, c: OK,
+    cap: 'Prima di guardare, prevedi: se x raddoppia, y raddoppia (diretta), si dimezza (inversa) o nessuna delle due? 3 operai in 8 ore: con 6 operai bastano <b>4 ore</b>.' },
+  { id: 'end', label: 'Riepilogo', a: 55, b: 60, c: ACC,
+    cap: 'Diretta: rapporto costante. Inversa: prodotto costante. Quota fissa: né l\'una né l\'altra. Ora tocca a te: <b>sposta il punto</b> e prevedi.' }
+];
+
+function assi(o, kx, ky, w, h, alfa = 1) {
+  A(alfa);
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+  for (let i = 1; i * kx <= w; i++) { ctx.beginPath(); ctx.moveTo(o.x + i * kx, o.y); ctx.lineTo(o.x + i * kx, o.y - h); ctx.stroke(); }
+  for (let j = 1; j * ky <= h; j++) { ctx.beginPath(); ctx.moveTo(o.x, o.y - j * ky); ctx.lineTo(o.x + w, o.y - j * ky); ctx.stroke(); }
+  line(o.x, o.y, o.x + w + 10, o.y, MUT, 2); line(o.x, o.y, o.x, o.y - h - 10, MUT, 2);
+  T('x', o.x + w + 26, o.y, 22, MUT, { f: TITLE, w: 700 }); T('y', o.x, o.y - h - 28, 22, MUT, { f: TITLE, w: 700 });
+  A(1);
+}
+function curva(o, kx, ky, f, x0, x1, col, p, w = 4) {
+  if (p <= 0) return;
+  ctx.beginPath();
+  const n = 120, xe = lerp(x0, x1, p);
+  for (let k = 0; k <= n; k++) { const x = lerp(x0, xe, k / n); const X = o.x + x * kx, Y = o.y - f(x) * ky; ctx[k ? 'lineTo' : 'moveTo'](X, Y); }
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+}
+function punto(o, kx, ky, x, y, col, p, r = 9) { pop(o.x + x * kx, o.y - y * ky, p, () => { circ(0, 0, r); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.stroke(); }); }
+/* tabella x | y | colonna calcolata */
+function tabella(x, y, righe, terza, col, u, t0) {
+  const cw = [110, 110, 170], rh = 52;
+  box(x, y, cw[0] + cw[1] + cw[2], rh * (righe.length + 1), PANEL, null, 14);
+  T('x', x + cw[0] / 2, y + rh / 2, 24, MUT, { f: TITLE, w: 700 });
+  T('y', x + cw[0] + cw[1] / 2, y + rh / 2, 24, MUT, { f: TITLE, w: 700 });
+  T(terza, x + cw[0] + cw[1] + cw[2] / 2, y + rh / 2, 22, col, { f: TITLE, w: 700 });
+  righe.forEach((r, i) => {
+    const p = prog(u, t0 + i * .7, t0 + i * .7 + .4);
+    fade(p, () => {
+      const yy = y + rh * (i + 1.5);
+      T(r[0], x + cw[0] / 2, yy, 26, FG, { w: 700 });
+      T(r[1], x + cw[0] + cw[1] / 2, yy, 26, FG, { w: 700 });
+      T(r[2], x + cw[0] + cw[1] + cw[2] / 2, yy, 24, r[3] || col, { w: 700 });
+    });
+  });
+}
+/* il test del raddoppio sulla tabella: due righe evidenziate e la regola sotto */
+function raddoppio(x, y, nRighe, ri, rj, col, testo, p) {
+  if (p <= 0) return;
+  const rh = 52, w = 390;
+  fade(p, () => {
+    [ri, rj].forEach(r => { rr(x + 4, y + rh * (r + 1) + 3, w - 8, rh - 6, 10); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke(); });
+    T(testo, x + w / 2, y + rh * (nRighe + 1) + 36, 26, col, { w: 800 });
+  });
+}
+function sIntro(u) {
+  pop(640, 240, prog(u, 0, .7), () => T('Che cosa resta uguale?', 0, 0, 68, FG, { f: TITLE, w: 800 }));
+  const R = [{ t: 'Diretta', s: 'y : x = k', c: CD }, { t: 'Inversa', s: 'x · y = k', c: CI }, { t: 'Lineare', s: 'y = mx + q', c: CN }];
+  R.forEach((r, i) => pop(640 + (i - 1) * 330, 450, prog(u, .9 + i * .3, 1.5 + i * .3), () => {
+    box(-140, -70, 280, 140, PANEL, r.c, 20);
+    T(r.t, 0, -22, 34, r.c, { f: TITLE, w: 800 }); T(r.s, 0, 26, 28, FG, { w: 700 });
+  }));
+}
+
+function sDiretta(u) {
+  const o = { x: 120, y: 640 }, kx = 62, ky = 36, w = 7.2 * kx, h = 14 * ky;
+  assi(o, kx, ky, w, h);
+  curva(o, kx, ky, x => 2 * x, 0, 7, CD, eo(prog(u, 4.2, 5.6)));
+  [[1, 2], [2, 4], [3, 6], [6, 12]].forEach(([x, y], i) => punto(o, kx, ky, x, y, CD, prog(u, .8 + i * .7, 1.3 + i * .7)));
+  pop(o.x, o.y, prog(u, 5, 5.5), () => { circ(0, 0, 9); ctx.strokeStyle = CD; ctx.lineWidth = 3; ctx.stroke(); });
+  fade(prog(u, 5.4, 6), () => T('passa per l\'origine', o.x + 150, o.y - 28, 22, CD, { al: 'left' }));
+  tabella(700, 150, [['1', '2', '2 : 1 = 2'], ['2', '4', '4 : 2 = 2'], ['3', '6', '6 : 3 = 2'], ['6', '12', '12 : 6 = 2']], 'y : x', CD, u, .8);
+  raddoppio(700, 150, 4, 2, 3, OK, 'x · 2  →  y · 2   (3 → 6, 6 → 12)', prog(u, 6.6, 7.2));
+  pop(910, 580, prog(u, 8, 8.6), () => T('y = 2x    rapporto costante', 0, 0, 34, CD, { f: TITLE, w: 800 }));
+  fade(prog(u, 9.4, 10), () => T('con k negativo (y = −2x) è ancora diretta: la retta scende', 910, 640, 21, MUT));
+}
+
+function sInversa(u) {
+  const o = { x: 120, y: 640 }, kx = 40, ky = 40, w = 12.5 * kx, h = 12.5 * ky;
+  assi(o, kx, ky, w, h);
+  // rettangoli di area 12 che cambiano forma
+  const R = [[2, 6], [3, 4], [4, 3], [6, 2]];
+  const fase = clamp((u - 1) / 1.6, 0, R.length - 1 + .999);
+  const k = Math.floor(fase), q = eio(fase - k);
+  const a = R[k], b = R[Math.min(k + 1, R.length - 1)];
+  const rx = lerp(a[0], b[0], u < 7.6 ? q : 0), ry = 12 / rx;
+  if (u > .6) fade(prog(u, .6, 1.2), () => {
+    A(.22); ctx.fillStyle = CI; ctx.fillRect(o.x, o.y - ry * ky, rx * kx, ry * ky); A(1);
+    ctx.strokeStyle = CI; ctx.lineWidth = 2; ctx.strokeRect(o.x, o.y - ry * ky, rx * kx, ry * ky);
+    T('area 12', o.x + rx * kx / 2, o.y - ry * ky / 2, 26, FG, { w: 800 });
+  });
+  curva(o, kx, ky, x => 12 / x, 1, 12, CI, eo(prog(u, 6.6, 8)));
+  [[1, 12], [2, 6], [3, 4], [4, 3], [6, 2], [12, 1]].forEach(([x, y], i) => punto(o, kx, ky, x, y, CI, prog(u, 6.6 + i * .2, 7 + i * .2)));
+  tabella(700, 150, [['2', '6', '2 · 6 = 12'], ['3', '4', '3 · 4 = 12'], ['4', '3', '4 · 3 = 12'], ['6', '2', '6 · 2 = 12']], 'x · y', CI, u, 1);
+  raddoppio(700, 150, 4, 0, 2, BAD, 'x · 2  →  y : 2   (2 → 6, 4 → 3)', prog(u, 8.4, 9));
+  pop(910, 580, prog(u, 9.4, 10), () => T('x · y = 12    prodotto costante', 0, 0, 34, CI, { f: TITLE, w: 800 }));
+}
+
+function sLineare(u) {
+  const o = { x: 120, y: 640 }, kx = 62, ky = 30, w = 7.2 * kx, h = 17 * ky;
+  assi(o, kx, ky, w, h);
+  curva(o, kx, ky, x => 2 * x, 0, 7, CD, prog(u, .4, 1.4), 2);
+  fade(prog(u, .8, 1.4), () => T('y = 2x', o.x + 6.4 * kx, o.y - 14 * ky - 22, 20, CD));
+  curva(o, kx, ky, x => 2 * x + 3, 0, 7, CN, eo(prog(u, 1.4, 2.8)));
+  // la quota fissa: lo scalino all'origine
+  fade(prog(u, 2.8, 3.4), () => {
+    line(o.x + 6, o.y, o.x + 6, o.y - 3 * ky, WARN, 5);
+    T('q = 3', o.x + 22, o.y - 1.5 * ky, 24, WARN, { al: 'left', w: 800 });
+  });
+  punto(o, kx, ky, 1, 5, CN, prog(u, 3.6, 4.1)); punto(o, kx, ky, 2, 7, CN, prog(u, 4.4, 4.9));
+  tabella(700, 150, [['1', '5', '5 : 1 = 5'], ['2', '7', '7 : 2 = 3,5', BAD], ['4', '11', '11 : 4 = 2,75', BAD]], 'y : x', CN, u, 3.6);
+  raddoppio(700, 150, 3, 0, 1, BAD, 'x · 2  →  y non raddoppia (5 → 7)', prog(u, 6, 6.6));
+  pop(910, 520, prog(u, 7.4, 8), () => T('y = 2x + 3    né diretta né inversa', 0, 0, 32, CN, { f: TITLE, w: 800 }));
+  fade(prog(u, 8.6, 9.2), () => {
+    box(690, 570, 440, 100, PANEL, CN, 16);
+    T('abbonamento: 30 € + 20 € al mese', 910, 600, 22, FG, { w: 700 });
+    T('1 mese 50 €, 2 mesi 70 € (non 100)', 910, 640, 22, MUT, { w: 600 });
+  });
+}
+
+function sPrevedi(u) {
+  T('x raddoppia: che cosa fa y?', 640, 120, 40, FG, { f: TITLE, w: 800 });
+  const C = [
+    { t: 'Diretta', r: 'y · 2', c: CD, s: '3 → 6 · 6 → 12' },
+    { t: 'Inversa', r: 'y : 2', c: CI, s: '2 → 6 · 4 → 3' },
+    { t: 'Lineare', r: 'né · 2 né : 2', c: CN, s: '1 → 5 · 2 → 7' }
+  ];
+  C.forEach((c, i) => {
+    const x = 640 + (i - 1) * 380;
+    pop(x, 280, prog(u, .4 + i * .3, 1 + i * .3), () => {
+      box(-165, -90, 330, 180, PANEL, c.c, 20);
+      T(c.t, 0, -50, 30, c.c, { f: TITLE, w: 800 });
+      T('?', 0, 6, 44, MUT, { w: 800 });
+    });
+    const rv = prog(u, 2.2 + i * .6, 2.6 + i * .6);
+    if (rv > 0) fade(rv, () => {
+      box(x - 155, 248, 310, 84, BG, null, 10);
+      T(c.r, x, 300, 34, c.c, { w: 800 });
+      T(c.s, x, 345, 20, MUT, { w: 600 });
+    });
+  });
+  // problema degli operai
+  fade(prog(u, 5, 5.6), () => {
+    box(150, 440, 980, 210, PANEL, OK, 20);
+    T('3 operai finiscono un lavoro in 8 ore. E 6 operai?', 640, 482, 28, FG, { w: 700 });
+  });
+  const per = (n, x, y, col, p) => { for (let i = 0; i < n; i++) pop(x + i * 44, y, prog(p, i * .08, .3 + i * .08), () => { circ(0, -14, 10); ctx.fillStyle = col; ctx.fill(); rr(-12, -2, 24, 26, 8); ctx.fill(); }); };
+  per(3, 260, 560, CI, prog(u, 5.6, 6.6));
+  fade(prog(u, 6, 6.6), () => T('3 · 8 = 24 ore-operaio', 520, 570, 26, FG, { al: 'left', f: TITLE, w: 700 }));
+  per(6, 260, 620, OK, prog(u, 7, 8));
+  fade(prog(u, 7.6, 8.2), () => T('24 : 6 = 4 ore    (non 16!)', 560, 628, 28, OK, { al: 'left', f: TITLE, w: 800 }));
+}
+
+function sEnd(u) {
+  const R = [
+    { t: 'Diretta', s: 'resta uguale y : x', f: 'y = kx', c: CD },
+    { t: 'Inversa', s: 'resta uguale x · y', f: 'y = k / x', c: CI },
+    { t: 'Quota fissa', s: 'non resta uguale niente dei due', f: 'y = mx + q', c: CN }
+  ];
+  R.forEach((r, i) => pop(640, 160 + i * 130, prog(u, .1 + i * .35, .7 + i * .35), () => {
+    box(-360, -52, 720, 104, PANEL, r.c, 20);
+    T(r.t, -330, -14, 30, r.c, { al: 'left', f: TITLE, w: 800 });
+    T(r.s, -330, 24, 22, MUT, { al: 'left' });
+    T(r.f, 330, 2, 34, FG, { al: 'right', w: 800 });
+  }));
+  pop(640, 600, prog(u, 1.4, 2), () => T('Ora tocca a te: sposta il punto e prevedi!', 0, 0, 40, FG, { f: TITLE, w: 800 }));
+}
+
+const FN = { intro: sIntro, d: sDiretta, i: sInversa, n: sLineare, prevedi: sPrevedi, end: sEnd };
+
+
+const SC = SCENES;
+const TOTAL = SC[SC.length - 1].b;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t = INTRO_FRAME, playing = false, speed = 1, lastTs = null, curScene = -1, stopAt = null;
+/* ?embed → aperta da dentro l'app; #<scena> → parte da quella scena e si ferma a fine scena */
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+(() => {
+  const k = SC.findIndex(s => s.id === location.hash.slice(1));
+  if (k >= 0) { t = SC[k].a + .01; if (EMBED) { playing = !reduce; stopAt = SC[k].b; } }
+  else if (EMBED) { t = 0; playing = !reduce; }
+})();
+const finish = () => { if (EMBED && window.parent !== window) window.parent.postMessage({ type: 'spiegazione-finita' }, location.origin); };
+const sceneAt = tt => { for (let i = SC.length - 1; i >= 0; i--) if (tt >= SC[i].a) return i; return 0; };
+
+function draw() {
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  if (typeof sfondo === 'function') sfondo(reduce ? 0 : performance.now() / 1000);
+  const i = sceneAt(t), sc = SC[i], u = t - sc.a;
+  let f = 1; if (i > 0) f = Math.min(f, prog(u, 0, .35)); if (i < SC.length - 1) f = Math.min(f, prog(sc.b - t, 0, .35));
+  BASE = f; A(1);
+  FN[sc.id](u);
+  BASE = f; A(1);
+  if (sc.chip) { const w = TW(sc.chip, 22, BODY, 700) + 40; box(32, 28, w, 46, PANEL, sc.c, 23); circ(52, 51, 7); ctx.fillStyle = sc.c; ctx.fill(); T(sc.chip, 66, 52, 22, FG, { al: 'left', w: 700 }); }
+  BASE = 1; ctx.globalAlpha = 1;
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const playB = $('play'), seek = $('seek'), timeEl = $('time'), cap = $('cap'), speedB = $('speed');
+seek.max = TOTAL;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const chapBtns = SC.map(sc => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chap'; b.style.setProperty('--c', sc.c);
+  b.textContent = sc.label; b.addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; }); $('chaps').appendChild(b); return b;
+});
+SC.forEach(sc => {
+  const li = document.createElement('li'); li.style.setProperty('--c', sc.c);
+  li.innerHTML = `<button type="button" class="ts">${fmt(sc.a)}</button><strong>${sc.label}</strong><p>${sc.cap}</p>`;
+  li.querySelector('.ts').addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  $('tx').appendChild(li);
+});
+function toggle() { stopAt = null; if (!playing && t >= TOTAL - .05) t = 0; playing = !playing; }
+playB.addEventListener('click', toggle);
+cv.addEventListener('click', toggle);
+speedB.addEventListener('click', () => { speed = speed === 1 ? .75 : speed === .75 ? .5 : 1; speedB.textContent = String(speed).replace('.', ',') + '×'; });
+let dragging = false;
+seek.addEventListener('input', () => { dragging = true; t = +seek.value; });
+seek.addEventListener('change', () => { dragging = false; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && EMBED && window.parent !== window) { window.parent.postMessage({ type: 'spiegazione-chiudi' }, location.origin); return; }
+  if (e.target.closest('input,button') && e.code === 'Space') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') t = Math.min(TOTAL - .01, t + 5);
+  if (e.code === 'ArrowLeft') t = Math.max(0, t - 5);
+});
+function ui() {
+  const ended = t >= TOTAL - .05;
+  playB.textContent = playing ? '❚❚ Pausa' : ended ? '↺ Rivedi' : '▶ Play';
+  if (!dragging) seek.value = t.toFixed(1);
+  timeEl.textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
+  const i = sceneAt(t);
+  if (i !== curScene) { curScene = i; cap.innerHTML = SC[i].cap; chapBtns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false')); }
+}
+function loop(ts) {
+  if (playing && lastTs != null) {
+    t += Math.min(.1, (ts - lastTs) / 1000) * speed;
+    if (stopAt != null && t >= stopAt - .02) { t = stopAt - .02; playing = false; stopAt = null; finish(); }
+    if (t >= TOTAL) { t = TOTAL - .01; playing = false; finish(); }
+  }
+  lastTs = ts; draw(); ui(); requestAnimationFrame(loop);
+}
+function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || W; S = cw / W * dpr; cv.width = Math.round(W * S); cv.height = Math.round(H * S); draw(); }
+new ResizeObserver(fit).observe(cv);
+fit(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(fit);
+// gancio per i test automatici
+if (/[?&]test\b/.test(location.search)) window.__spiegazione = { SC, vai: (x) => { t = x; playing = false; } };
+})();
+</script>
+</body>
+</html>

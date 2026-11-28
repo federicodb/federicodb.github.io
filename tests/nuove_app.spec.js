@@ -168,8 +168,36 @@ test.describe('Sistemi lineari', () => {
     await page.goto(URL);
     await imposta(page, [1, 0, 2, 1, 1, 5]);
     await page.locator('#btn-confronto').click();
-    await expect(page.locator('#stepsArea')).toContainText('si confrontano le');
+    await expect(page.locator('#stepsArea')).toContainText('Una retta è verticale');
     await expect(page.locator('#stepsArea .katex-error')).toHaveCount(0);
+  });
+
+  test('passaggi numerati e senza errori in ogni metodo, anche con Nuovo sistema', async ({ page }) => {
+    const errori = sorveglia(page);
+    await page.goto(URL);
+    const sistemi = [[2, 1, 1, 1, 3, -7], [1, -2, 2, 1, -2, -3], [2, -1, 1, 4, -2, 2], [1, 5, 2, 3, 7, 8], [0, 2, 4, 3, 0, 9], [1, 0, 2, 1, 1, 5]];
+    for (const m of ['sostituzione', 'confronto', 'riduzione', 'cramer']) {
+      await page.locator('#btn-' + m).click();
+      for (const v of sistemi) {
+        await imposta(page, v);
+        await expect(page.locator('#stepsArea .passi li').first()).toBeVisible();
+        expect(await page.locator('.katex-error').count(), `${m} ${v}`).toBe(0);
+      }
+    }
+    // la verifica finale c'è quando il sistema è determinato
+    await page.locator('#btn-sostituzione').click();
+    await imposta(page, [2, 1, 1, 1, 3, -7]);
+    await expect(page.locator('#stepsArea')).toContainText('Verifica');
+    // Nuovo sistema: coefficienti piccoli, soluzione intera se determinato
+    for (let i = 0; i < 30; i++) {
+      const s = await page.evaluate(() => { window.nuovoSistema(); return window._currentSys; });
+      expect(Math.max(...[s.a1, s.b1, s.a2, s.b2].map(Math.abs))).toBeLessThanOrEqual(15);
+      if (s.status === 'determinato') {
+        expect(Number.isInteger(s.xNum) && Number.isInteger(s.yNum)).toBe(true);
+      }
+      expect(await page.locator('.katex-error').count()).toBe(0);
+    }
+    expect(errori).toEqual([]);
   });
 
   test('Prima indovina copre la soluzione finché non si sceglie', async ({ page }) => {

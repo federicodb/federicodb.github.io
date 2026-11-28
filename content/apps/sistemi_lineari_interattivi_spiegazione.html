@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<meta name="robots" content="noindex">
+<title>Sistemi lineari in un minuto</title>
+<meta name="description" content="Animazione di un minuto: due rette e il loro punto comune, i tre casi di un sistema 2×2 e i metodi di sostituzione, confronto, riduzione e Cramer (Orfini Math Lab).">
+<link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
+<style>
+/* Stessa grafica dell'app: fondo scuro, colori e font del laboratorio. Schermo 16:9, comandi, sottotitolo, testo completo. */
+:root{
+  --bg:#0c0e12; --panel:#14171f; --panel2:#1e2430; --line:rgba(255,255,255,.12);
+  --fg:#f5f5f4; --muted:#a8a29e; --accent:#34d399; --on-accent:#04140d;
+  --title:'Inter',system-ui,-apple-system,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%}
+::selection{background:var(--accent);color:var(--on-accent)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.back{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;color:var(--fg);text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.screen{border-radius:20px;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--bg);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font-family:var(--body);font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;
+  background:var(--panel2);color:var(--fg);cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.chap:focus-visible,.ts:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.play{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:118px}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px}
+.chap{font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chap::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chap[aria-current="true"]{border-color:var(--c);background:rgba(255,255,255,.06)}
+.caption{margin:0;min-height:3.2em;font-size:clamp(17px,2.2vw,20px);line-height:1.45;font-weight:500;max-width:72ch}
+.caption b{color:var(--accent);font-weight:700}
+section.tx{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
+.txlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px}
+.txlist li{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ts{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--on-accent);background:var(--c);border:0;border-radius:8px;padding:2px 8px;cursor:pointer}
+.txlist strong{font-family:var(--title);font-size:18px}
+.txlist p{margin:0;color:var(--muted);max-width:60ch}
+.txlist b{color:var(--fg)}
+.cta{display:inline-block;align-self:flex-start;text-decoration:none;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin:0}
+/* modalità incorporata (?embed): solo schermo e comandi */
+.embed header,.embed section.tx,.embed .hint,.embed .cta{display:none}
+.embed .wrap{padding-block:12px;gap:12px}
+.embed .caption{min-height:0;font-size:17px}
+@media (max-width:560px){.btn{font-size:15px;padding:8px 14px}.play{min-width:100px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
+    <h1>Sistemi lineari <span>in un minuto</span></h1>
+    <p class="lead">Due equazioni, due rette: il punto in comune è la soluzione. Poi quattro strade per trovarlo, sempre sullo stesso sistema.</p>
+  </header>
+
+  <div class="screen">
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: due rette che si incontrano, i tre casi di un sistema lineare e i quattro metodi risolutivi"></canvas>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="60" step="0.1" value="3" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:03 / 1:00</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/sistemi_lineari_interattivi.html">Apri Sistemi lineari</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+const W = 1280, H = 720;
+const TITLE = "Inter,system-ui,sans-serif", BODY = "Inter,system-ui,sans-serif", MONO = "'JetBrains Mono',ui-monospace,monospace";
+const BG = '#0c0e12', PANEL = '#14171f', PANEL2 = '#1e2430', FG = '#f5f5f4', MUT = '#a8a29e', SOL = '#34d399', ON_ACC = '#04140d', R = '#fb7185', SB = '#38bdf8', WARN = '#fbbf24', PINK = '#f472b6', ACC = '#c4b5fd';
+
+/* ---------- helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (u, a, b) => clamp((u - a) / (b - a));
+const eo = p => 1 - Math.pow(1 - p, 3);
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+let S = 1, BASE = 1;
+const A = a => { ctx.globalAlpha = BASE * clamp(a); };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function line(x1, y1, x2, y2, col, w = 2, dash) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+function T(s, x, y, size, col, o = {}) {
+  ctx.font = `${o.w || 600} ${size}px ${o.f || BODY}`;
+  ctx.textAlign = o.al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+  ctx.fillText(s, x, y);
+}
+function TW(s, size, f = BODY, w = 600) { ctx.font = `${w} ${size}px ${f}`; return ctx.measureText(s).width; }
+function pop(x, y, p, fn, rot = 0) {
+  if (p <= 0) return;
+  const s = back(Math.min(p, 1));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const keep = BASE; BASE = keep * Math.min(1, p * 2.5); A(1); fn(); BASE = keep;
+  ctx.restore(); A(1);
+}
+function fade(p, fn) { if (p <= 0) return; const keep = BASE; BASE = keep * clamp(p); A(1); fn(); BASE = keep; A(1); }
+function box(x, y, w, h, fill, stroke, r = 16) { rr(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } }
+function tag(s, x, y, col, size = 22, al = 'center') {
+  const w = TW(s, size, BODY, 700) + 22, h = size + 16;
+  const lx = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x;
+  box(lx, y - h / 2, w, h, PANEL, col, 10); T(s, lx + w / 2, y + 1, size, col, { w: 700 });
+}
+/* righe di una formula che compaiono una dopo l'altra */
+function steps(list, x, y, gap, u, size = 30) {
+  list.forEach((s, i) => {
+    const p = prog(u, s.t, s.t + .5);
+    if (p <= 0) return;
+    fade(p, () => {
+      if (s.lab) T(s.lab, x, y + i * gap - size * .9, 21, MUT, { al: 'left', w: 600 });
+      T(s.f, x + (1 - eo(p)) * 20, y + i * gap + 8, size, s.col || FG, { al: 'left', f: s.mono ? MONO : BODY, w: s.w || 600 });
+    });
+  });
+}
+
+/* ---------- Sistemi lineari: piano cartesiano, casi, quattro metodi ---------- */
+const INTRO_FRAME = 3.4;
+/* sistema di riferimento: r: 2x + y = 1, s: x + 3y = −7 → P(2; −3) */
+const SCENES = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: SOL,
+    cap: 'Un sistema lineare 2 × 2 sono <b>due rette</b>. Risolverlo vuol dire trovare i punti che stanno su tutte e due.' },
+  { id: 'grafico', label: 'Grafico', chip: 'Due rette, un punto', a: 5, b: 16, c: SOL,
+    cap: 'r: 2x + y = 1 e s: x + 3y = −7 hanno pendenze diverse e si tagliano in un punto: <b>P(2; −3)</b>. Le linee tratteggiate leggono x e y sugli assi.' },
+  { id: 'casi', label: 'Tre casi', chip: 'Determinato · impossibile · indeterminato', a: 16, b: 27, c: WARN,
+    cap: 'Pendenze diverse: un punto, il sistema è <b>determinato</b>. Stessa pendenza e rette distinte: nessun punto, <b>impossibile</b>. La stessa retta: infiniti punti, <b>indeterminato</b>.' },
+  { id: 'sostituzione', label: 'Sostituzione', chip: 'Sostituzione', a: 27, b: 38, c: R,
+    cap: 'Dalla prima <b>y = −2x + 1</b>. Al posto di y nella seconda: x + 3(−2x + 1) = −7, cioè −5x + 3 = −7, quindi x = 2 e poi y = −3.' },
+  { id: 'confronto', label: 'Confronto', chip: 'Confronto', a: 38, b: 46, c: SB,
+    cap: 'Si ricava y da tutte e due e si uguagliano: <b>−2x + 1 = (−7 − x) ÷ 3</b>. Moltiplicando per 3: −6x + 3 = −7 − x, quindi x = 2.' },
+  { id: 'riduzione', label: 'Riduzione', chip: 'Riduzione', a: 46, b: 54, c: PINK,
+    cap: 'Prima equazione per 3, seconda per −1: la y ha coefficienti opposti. Sommando membro a membro <b>5x = 10</b>, quindi x = 2.' },
+  { id: 'cramer', label: 'Cramer', chip: 'Cramer', a: 54, b: 64, c: ACC,
+    cap: 'D = 2 · 3 − 1 · 1 = 5, Dx = 10, Dy = −15. Poi <b>x = Dx ÷ D = 2</b> e <b>y = Dy ÷ D = −3</b>. Con D = 0 il sistema non è determinato.' },
+  { id: 'end', label: 'Riepilogo', a: 64, b: 69, c: SOL,
+    cap: 'Quattro strade, una sola risposta: <b>P(2; −3)</b>, e la verifica nelle due equazioni. Con <b>Nuovo sistema</b> e <b>Prima indovina</b> tocca a te.' }
+];
+
+/* piano cartesiano: o = { x, y } origine in pixel, k pixel per unità, box = area visibile */
+function piano(o, k, bx, alfa = 1) {
+  A(alfa);
+  box(bx.x, bx.y, bx.w, bx.h, PANEL, null, 14);
+  ctx.save(); rr(bx.x, bx.y, bx.w, bx.h, 14); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+  for (let x = o.x % k; x < bx.x + bx.w; x += k) { if (x < bx.x) continue; ctx.beginPath(); ctx.moveTo(x, bx.y); ctx.lineTo(x, bx.y + bx.h); ctx.stroke(); }
+  for (let y = o.y % k; y < bx.y + bx.h; y += k) { if (y < bx.y) continue; ctx.beginPath(); ctx.moveTo(bx.x, y); ctx.lineTo(bx.x + bx.w, y); ctx.stroke(); }
+  line(bx.x, o.y, bx.x + bx.w, o.y, 'rgba(255,255,255,.45)', 2);
+  line(o.x, bx.y, o.x, bx.y + bx.h, 'rgba(255,255,255,.45)', 2);
+  ctx.restore(); A(1);
+}
+/* retta a x + b y = c, disegnata fino alla frazione p della sua lunghezza */
+function retta(o, k, bx, a, b, c, col, p = 1, w = 4, dash) {
+  if (p <= 0) return;
+  let P1, P2;
+  if (b !== 0) { const xa = (bx.x - o.x) / k, xb = (bx.x + bx.w - o.x) / k; P1 = [xa, (c - a * xa) / b]; P2 = [xb, (c - a * xb) / b]; }
+  else { const ya = (o.y - bx.y) / k, yb = (o.y - bx.y - bx.h) / k; P1 = [c / a, ya]; P2 = [c / a, yb]; }
+  const X = v => o.x + v * k, Y = v => o.y - v * k;
+  ctx.save(); rr(bx.x, bx.y, bx.w, bx.h, 14); ctx.clip();
+  line(X(P1[0]), Y(P1[1]), X(lerp(P1[0], P2[0], p)), Y(lerp(P1[1], P2[1], p)), col, w, dash);
+  ctx.restore();
+}
+function puntoP(o, k, x, y, p, etichetta = true) {
+  if (p <= 0) return;
+  const X = o.x + x * k, Y = o.y - y * k;
+  fade(p, () => {
+    line(X, Y, X, o.y, SOL, 2.5, [7, 7]); line(X, Y, o.x, Y, SOL, 2.5, [7, 7]);
+    A(.18); circ(X, Y, 30); ctx.fillStyle = SOL; ctx.fill(); A(1);
+    circ(X, Y, 11); ctx.fillStyle = SOL; ctx.fill(); ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.stroke();
+    if (etichetta) {
+      tag('2', X, o.y - 22, SOL, 20); tag('−3', o.x - 32, Y, SOL, 20);
+      tag('P(2; −3)', X + 26, Y - 40, SOL, 26, 'left');
+    }
+  });
+}
+function sistemaTesto(x, y, size = 32, p = 1) {
+  fade(p, () => {
+    T('{', x - 6, y + size * .62, size * 2.6, MUT, { f: BODY, w: 300 });
+    T('2x + y = 1', x + 26, y, size, R, { al: 'left', f: MONO, w: 700 });
+    T('x + 3y = −7', x + 26, y + size * 1.3, size, SB, { al: 'left', f: MONO, w: 700 });
+  });
+}
+
+function sIntro(u) {
+  const o = { x: 920, y: 330 }, k = 34, bx = { x: 680, y: 120, w: 520, h: 480 };
+  piano(o, k, bx, prog(u, 0, .6));
+  retta(o, k, bx, 2, 1, 1, R, eo(prog(u, .6, 1.8)));
+  retta(o, k, bx, 1, 3, -7, SB, eo(prog(u, 1.2, 2.4)));
+  puntoP(o, k, 2, -3, prog(u, 2.4, 3), false);
+  pop(330, 250, prog(u, 0, .7), () => { T('Sistemi', 0, -40, 70, FG, { f: TITLE, w: 800 }); T('lineari', 0, 34, 70, SOL, { f: TITLE, w: 800 }); });
+  sistemaTesto(190, 420, 34, prog(u, 1, 1.6));
+}
+
+function sGrafico(u) {
+  const o = { x: 520, y: 300 }, k = 46, bx = { x: 120, y: 100, w: 740, h: 560 };
+  piano(o, k, bx);
+  for (let v = -8; v <= 7; v++) if (v) { const X = o.x + v * k; if (X > bx.x + 10 && X < bx.x + bx.w - 10) T(String(v).replace('-', '−'), X, o.y + 20, 18, MUT, { f: MONO }); }
+  retta(o, k, bx, 2, 1, 1, R, eo(prog(u, .4, 2)));
+  retta(o, k, bx, 1, 3, -7, SB, eo(prog(u, 1.6, 3.2)));
+  puntoP(o, k, 2, -3, prog(u, 3.6, 4.4));
+  steps([
+    { t: .6, lab: 'retta r', f: '2x + y = 1', mono: true, col: R },
+    { t: 1.8, lab: 'retta s', f: 'x + 3y = −7', mono: true, col: SB },
+    { t: 4.6, lab: 'si incontrano in', f: 'P(2; −3)', mono: true, col: SOL, w: 800 },
+    { t: 6.4, lab: 'pendenze diverse', f: 'm = −2  ≠  m = −1/3', mono: true, col: MUT }
+  ], 900, 190, 110, u, 32);
+}
+
+function mini(cx, nome, sotto, col, linee, p, punto) {
+  const bx = { x: cx - 175, y: 170, w: 350, h: 330 }, o = { x: cx, y: 335 }, k = 26;
+  fade(p, () => {
+    piano(o, k, bx);
+    linee.forEach(([a, b, c, cl, dash, w], i) => retta(o, k, bx, a, b, c, cl, eo(prog(p, .3 + i * .2, 1)), w || 4, dash));
+    if (punto) { circ(o.x + punto[0] * k, o.y - punto[1] * k, 10); ctx.fillStyle = SOL; ctx.fill(); }
+    T(nome, cx, 540, 28, col, { w: 800 });
+    T(sotto, cx, 580, 22, MUT, { f: MONO, w: 600 });
+  });
+}
+function sCasi(u) {
+  mini(240, 'Determinato', 'D ≠ 0 · un punto', SOL, [[2, 1, 1, R], [1, 3, -7, SB]], prog(u, .2, 2.4), u > 2 ? [2, -3] : null);
+  mini(640, 'Impossibile', 'D = 0 · nessun punto', R, [[1, -2, 2, R], [1, -2, -3, SB]], prog(u, 2.8, 5));
+  mini(1040, 'Indeterminato', 'D = Dx = Dy = 0 · infiniti', WARN, [[2, -1, 1, R, null, 9], [4, -2, 2, SB, [12, 10], 4]], prog(u, 5.4, 7.6));
+  fade(prog(u, 8.2, 8.8), () => T('Conta la pendenza: diversa, uguale, o la stessa retta', 640, 650, 26, FG));
+}
+
+function sSostituzione(u) {
+  sistemaTesto(110, 200, 30, 1);
+  steps([
+    { t: .8, lab: '1 · ricavo y dalla prima', f: 'y = −2x + 1', mono: true, col: R },
+    { t: 2.6, lab: '2 · sostituisco nella seconda', f: 'x + 3(−2x + 1) = −7', mono: true, col: SB },
+    { t: 4.6, lab: '3 · semplifico', f: '−5x + 3 = −7  →  x = 2', mono: true },
+    { t: 6.6, lab: '4 · torno alla prima', f: 'y = 1 − 2 · 2 = −3', mono: true },
+    { t: 8.4, lab: 'soluzione', f: 'P(2; −3)', mono: true, col: SOL, w: 800 }
+  ], 520, 150, 106, u, 32);
+  // freccia: la y si sposta dentro la seconda equazione
+  const pf = prog(u, 2.6, 3.4);
+  if (pf > 0 && u < 5) fade(1 - prog(u, 4.2, 5), () => {
+    const x = lerp(700, 640, eo(pf)), y = lerp(158, 260, eo(pf));
+    tag('y', x, y, R, 22);
+  });
+}
+
+function sConfronto(u) {
+  sistemaTesto(110, 200, 30, 1);
+  steps([
+    { t: .6, lab: 'y dalla prima', f: 'y = −2x + 1', mono: true, col: R },
+    { t: 1.6, lab: 'y dalla seconda', f: 'y = (−7 − x) ÷ 3', mono: true, col: SB },
+    { t: 3, lab: 'le due y sono uguali', f: '−2x + 1 = (−7 − x) ÷ 3', mono: true },
+    { t: 4.6, lab: 'moltiplico per 3', f: '−6x + 3 = −7 − x  →  x = 2', mono: true, col: SOL, w: 800 }
+  ], 520, 170, 112, u, 32);
+}
+
+function sRiduzione(u) {
+  sistemaTesto(110, 200, 30, 1);
+  steps([
+    { t: .5, lab: 'prima equazione · 3', f: '6x + 3y = 3', mono: true, col: R },
+    { t: 1.5, lab: 'seconda equazione · (−1)', f: '−x − 3y = 7', mono: true, col: SB }
+  ], 560, 170, 100, u, 32);
+  const ps = prog(u, 2.8, 3.4);
+  if (ps > 0) fade(ps, () => {
+    line(560, 380, 940, 380, FG, 3);
+    T('+', 530, 300, 34, MUT, { f: MONO, w: 700 });
+  });
+  steps([
+    { t: 3.6, lab: 'sommo: la y sparisce', f: '5x = 10  →  x = 2', mono: true, col: SOL, w: 800 }
+  ], 560, 440, 100, u, 34);
+  fade(prog(u, 5.4, 6), () => T('3y − 3y = 0', 1080, 315, 26, PINK, { f: MONO, w: 700 }));
+}
+
+function det(x, y, a, b, c, d, col, p) {
+  fade(p, () => {
+    line(x, y - 46, x, y + 46, col, 3); line(x + 130, y - 46, x + 130, y + 46, col, 3);
+    T(a, x + 36, y - 22, 28, FG, { f: MONO, w: 700 }); T(b, x + 96, y - 22, 28, FG, { f: MONO, w: 700 });
+    T(c, x + 36, y + 24, 28, FG, { f: MONO, w: 700 }); T(d, x + 96, y + 24, 28, FG, { f: MONO, w: 700 });
+  });
+}
+function sCramer(u) {
+  sistemaTesto(110, 200, 30, 1);
+  T('D =', 520, 210, 30, ACC, { al: 'left', f: MONO, w: 700 });
+  det(600, 210, '2', '1', '1', '3', ACC, prog(u, .4, 1));
+  fade(prog(u, 1.4, 2), () => T('= 2·3 − 1·1 = 5', 750, 210, 28, FG, { al: 'left', f: MONO, w: 700 }));
+  fade(prog(u, 2.6, 3.2), () => T('Dx =', 520, 350, 30, R, { al: 'left', f: MONO, w: 700 }));
+  det(620, 350, '1', '1', '−7', '3', R, prog(u, 2.6, 3.2));
+  fade(prog(u, 3.4, 4), () => T('= 1·3 − (−7)·1 = 10', 770, 350, 26, FG, { al: 'left', f: MONO, w: 700 }));
+  fade(prog(u, 4.4, 5), () => T('Dy =', 520, 490, 30, SB, { al: 'left', f: MONO, w: 700 }));
+  det(620, 490, '2', '1', '1', '−7', SB, prog(u, 4.4, 5));
+  fade(prog(u, 5.2, 5.8), () => T('= 2·(−7) − 1·1 = −15', 770, 490, 26, FG, { al: 'left', f: MONO, w: 700 }));
+  pop(800, 625, prog(u, 6.6, 7.2), () => T('x = 10 ÷ 5 = 2     y = −15 ÷ 5 = −3', 0, 0, 32, SOL, { f: MONO, w: 800 }));
+  fade(prog(u, 2.6, 3.2), () => { T('al posto della colonna', 110, 340, 21, MUT, { al: 'left', w: 500 }); T('di x, poi di y,', 110, 370, 21, MUT, { al: 'left', w: 500 }); T('i termini noti', 110, 400, 21, MUT, { al: 'left', w: 500 }); });
+}
+
+function sEnd(u) {
+  const R_ = [
+    { t: 'Sostituzione', c: R }, { t: 'Confronto', c: SB }, { t: 'Riduzione', c: PINK }, { t: 'Cramer', c: ACC }
+  ];
+  R_.forEach((r, i) => pop(250 + i * 260, 170, prog(u, .1 + i * .2, .6 + i * .2), () => { box(-115, -36, 230, 72, PANEL, r.c, 36); T(r.t, 0, 2, 26, r.c, { w: 800 }); }));
+  pop(640, 320, prog(u, 1, 1.6), () => T('→  P(2; −3)', 0, 0, 58, SOL, { f: MONO, w: 800 }));
+  fade(prog(u, 1.6, 2.2), () => T('verifica: 2·2 + (−3) = 1 ✓    2 + 3·(−3) = −7 ✓', 640, 410, 26, FG, { f: MONO, w: 600 }));
+  pop(640, 560, prog(u, 2.4, 3), () => {
+    box(-330, -36, 300, 72, SOL, null, 36); T('Nuovo sistema', -180, 2, 26, ON_ACC, { w: 800 });
+    box(30, -36, 300, 72, PANEL, SOL, 36); T('Prima indovina', 180, 2, 26, SOL, { w: 800 });
+  });
+}
+
+const FN = { intro: sIntro, grafico: sGrafico, casi: sCasi, sostituzione: sSostituzione, confronto: sConfronto, riduzione: sRiduzione, cramer: sCramer, end: sEnd };
+
+
+const SC = SCENES;
+const TOTAL = SC[SC.length - 1].b;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t = INTRO_FRAME, playing = false, speed = 1, lastTs = null, curScene = -1, stopAt = null;
+/* ?embed → aperta da dentro l'app; #<scena> → parte da quella scena e si ferma a fine scena */
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+(() => {
+  const k = SC.findIndex(s => s.id === location.hash.slice(1));
+  if (k >= 0) { t = SC[k].a + .01; if (EMBED) { playing = !reduce; stopAt = SC[k].b; } }
+  else if (EMBED) { t = 0; playing = !reduce; }
+})();
+const finish = () => { if (EMBED && window.parent !== window) window.parent.postMessage({ type: 'spiegazione-finita' }, location.origin); };
+const sceneAt = tt => { for (let i = SC.length - 1; i >= 0; i--) if (tt >= SC[i].a) return i; return 0; };
+
+function draw() {
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  if (typeof sfondo === 'function') sfondo(reduce ? 0 : performance.now() / 1000);
+  const i = sceneAt(t), sc = SC[i], u = t - sc.a;
+  let f = 1; if (i > 0) f = Math.min(f, prog(u, 0, .35)); if (i < SC.length - 1) f = Math.min(f, prog(sc.b - t, 0, .35));
+  BASE = f; A(1);
+  FN[sc.id](u);
+  BASE = f; A(1);
+  if (sc.chip) { const w = TW(sc.chip, 22, BODY, 700) + 40; box(32, 28, w, 46, PANEL, sc.c, 23); circ(52, 51, 7); ctx.fillStyle = sc.c; ctx.fill(); T(sc.chip, 66, 52, 22, FG, { al: 'left', w: 700 }); }
+  BASE = 1; ctx.globalAlpha = 1;
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const playB = $('play'), seek = $('seek'), timeEl = $('time'), cap = $('cap'), speedB = $('speed');
+seek.max = TOTAL;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const chapBtns = SC.map(sc => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chap'; b.style.setProperty('--c', sc.c);
+  b.textContent = sc.label; b.addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; }); $('chaps').appendChild(b); return b;
+});
+SC.forEach(sc => {
+  const li = document.createElement('li'); li.style.setProperty('--c', sc.c);
+  li.innerHTML = `<button type="button" class="ts">${fmt(sc.a)}</button><strong>${sc.label}</strong><p>${sc.cap}</p>`;
+  li.querySelector('.ts').addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  $('tx').appendChild(li);
+});
+function toggle() { stopAt = null; if (!playing && t >= TOTAL - .05) t = 0; playing = !playing; }
+playB.addEventListener('click', toggle);
+cv.addEventListener('click', toggle);
+speedB.addEventListener('click', () => { speed = speed === 1 ? .75 : speed === .75 ? .5 : 1; speedB.textContent = String(speed).replace('.', ',') + '×'; });
+let dragging = false;
+seek.addEventListener('input', () => { dragging = true; t = +seek.value; });
+seek.addEventListener('change', () => { dragging = false; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && EMBED && window.parent !== window) { window.parent.postMessage({ type: 'spiegazione-chiudi' }, location.origin); return; }
+  if (e.target.closest('input,button') && e.code === 'Space') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') t = Math.min(TOTAL - .01, t + 5);
+  if (e.code === 'ArrowLeft') t = Math.max(0, t - 5);
+});
+function ui() {
+  const ended = t >= TOTAL - .05;
+  playB.textContent = playing ? '❚❚ Pausa' : ended ? '↺ Rivedi' : '▶ Play';
+  if (!dragging) seek.value = t.toFixed(1);
+  timeEl.textContent = `${fmt(t)} / ${fmt(TOTAL)}`;
+  const i = sceneAt(t);
+  if (i !== curScene) { curScene = i; cap.innerHTML = SC[i].cap; chapBtns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false')); }
+}
+function loop(ts) {
+  if (playing && lastTs != null) {
+    t += Math.min(.1, (ts - lastTs) / 1000) * speed;
+    if (stopAt != null && t >= stopAt - .02) { t = stopAt - .02; playing = false; stopAt = null; finish(); }
+    if (t >= TOTAL) { t = TOTAL - .01; playing = false; finish(); }
+  }
+  lastTs = ts; draw(); ui(); requestAnimationFrame(loop);
+}
+function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || W; S = cw / W * dpr; cv.width = Math.round(W * S); cv.height = Math.round(H * S); draw(); }
+new ResizeObserver(fit).observe(cv);
+fit(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(fit);
+// gancio per i test automatici
+if (/[?&]test\b/.test(location.search)) window.__spiegazione = { SC, vai: (x) => { t = x; playing = false; } };
+})();
+</script>
+</body>
+</html>

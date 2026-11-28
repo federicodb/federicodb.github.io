@@ -182,6 +182,8 @@
             transition: background 0.15s, color 0.15s;
         }
         .btn-pill:hover { background: var(--btn-hover); color: var(--text); }
+        .btn-pill.spiega { color: var(--accent-s); border-color: color-mix(in srgb, var(--accent-s) 45%, var(--border)); }
+        .spiega-metodo { align-self: flex-start; flex-shrink: 0; }
 
         /* Workspace */
         .workspace {
@@ -213,7 +215,7 @@
             left: 10px;
             width: min(320px, calc(100vw - 20px));
             z-index: 25;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 12px;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
             transition: transform 0.25s ease, opacity 0.2s ease;
@@ -512,11 +514,34 @@
             flex: 1;
             min-height: 0;
             overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 4px;
+            padding: 4px 2px;
         }
+        .passi { list-style: none; margin: 0; padding: 0; counter-reset: passo; display: flex; flex-direction: column; gap: 14px; }
+        .passi li {
+            counter-increment: passo;
+            display: grid;
+            grid-template-columns: 26px minmax(0, 1fr);
+            column-gap: 10px;
+            align-items: start;
+        }
+        .passi li::before {
+            content: counter(passo);
+            grid-row: span 2;
+            width: 24px; height: 24px; border-radius: 50%;
+            display: grid; place-items: center;
+            font: 700 12px var(--mono);
+            color: var(--text-2);
+            border: 1px solid var(--border);
+            background: var(--card-soft);
+        }
+        .passi li.fine::before { background: var(--accent-sol); border-color: transparent; color: var(--card); }
+        .passi p { margin: 2px 0 2px; font-size: 13px; line-height: 1.4; color: var(--text-2); }
+        .passo-formula { overflow-x: auto; overflow-y: hidden; font-size: 1.08em; }
+        .passo-formula .katex-display { margin: 0 !important; text-align: left; }
+        .passo-formula .katex-display.fleqn > .katex { padding-left: 0; }
+        .passi li.fine .passo-formula { color: var(--accent-sol); }
+        .presets-mobile .nuovo { grid-column: span 2; justify-content: center; }
+        .btn-pill.nuovo { color: var(--accent-sol); border-color: color-mix(in srgb, var(--accent-sol) 45%, var(--border)); }
 
         /* Modal schema teorico */
         .modal-overlay {
@@ -571,7 +596,7 @@
 
         @media (min-width: 1024px) {
             .workspace {
-                grid-template-columns: 290px minmax(0, 1.15fr) minmax(0, 0.95fr);
+                grid-template-columns: 300px minmax(0, 1fr) minmax(380px, 0.72fr);
                 padding: 12px;
                 gap: 12px;
             }
@@ -586,6 +611,34 @@
             .drawer.closed-desktop { display: none; }
             .close-mobile-btn { display: none; }
         }
+
+        /* LIM e schermi grandi: tutto un po' più grande */
+        @media (min-width: 1600px) {
+            .workspace { grid-template-columns: 340px minmax(0, 1fr) minmax(440px, 0.72fr); }
+            .eq-row { font-size: 15px; }
+            .coeff-input { width: 56px; font-size: 16px; padding: 6px 2px; }
+            .eq-sym { font-size: 18px; }
+            .explicit-pill { font-size: 16px; }
+            .status-title { font-size: 13px; }
+            .status-cond, .sol-badge { font-size: 16px; }
+            .m-tab { font-size: 14px; padding: 8px 4px; }
+            .passi p { font-size: 15px; }
+            .passo-formula { font-size: 1.3em; }
+            .passi li::before { width: 28px; height: 28px; font-size: 14px; }
+            .passi li { grid-template-columns: 30px minmax(0, 1fr); }
+        }
+
+    /* ---- Spiegami: la spiegazione animata in una finestra sopra l'app ---- */
+    .explain{position:fixed;inset:0;z-index:999;display:grid;place-items:center;
+      padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+      background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
+    .explain[hidden]{display:none}
+    .explain-box{position:relative;width:min(1000px,100%);height:min(88vh,820px);border-radius:20px;overflow:hidden;
+      background:#0b0b0e;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+    .explain-box iframe{width:100%;height:100%;border:0;display:block}
+    .explain-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+      background:#1f2937;color:#fff;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+    .explain-close:hover{background:#374151}
     </style>
 </head>
 <body>
@@ -596,6 +649,7 @@
                 <h1 class="brand-title">Sistemi lineari</h1>
                 <span class="sep-v" aria-hidden="true"></span>
                 <div class="presets-inline">
+                    <button type="button" onclick="nuovoSistema()" class="btn-pill nuovo">Nuovo sistema</button>
                     <button type="button" onclick="loadPreset(2, 1, 1, 1, 3, -7)" class="btn-pill">Incidenti</button>
                     <button type="button" onclick="loadPreset(1, -2, 2, 1, -2, -3)" class="btn-pill">Parallele</button>
                     <button type="button" onclick="loadPreset(2, -1, 1, 4, -2, 2)" class="btn-pill">Coincidenti</button>
@@ -604,6 +658,7 @@
             </div>
 
             <div class="top-right">
+                <button type="button" class="btn-pill spiega" data-explain="">▶ Spiegami</button>
                 <button type="button" onclick="toggleGuessMode()" id="guessBtn" class="btn-pill" aria-pressed="false" title="Prima di vedere la soluzione, scegli tu che tipo di sistema è">Prima indovina</button>
                 <button type="button" onclick="toggleDrawer()" id="toggleControlsBtn" class="btn-pill" title="Mostra/Nascondi Parametri">Parametri</button>
                 <button type="button" onclick="toggleTheory()" class="btn-pill">Schema</button>
@@ -667,6 +722,7 @@
                     </div>
 
                     <div class="presets-mobile">
+                        <button type="button" onclick="nuovoSistema()" class="btn-pill nuovo">Nuovo sistema</button>
                         <button type="button" onclick="loadPreset(2, 1, 1, 1, 3, -7)" class="btn-pill">Incidenti</button>
                         <button type="button" onclick="loadPreset(1, -2, 2, 1, -2, -3)" class="btn-pill">Parallele</button>
                         <button type="button" onclick="loadPreset(2, -1, 1, 4, -2, 2)" class="btn-pill">Coincidenti</button>
@@ -731,6 +787,7 @@
                     </div>
 
                     <div id="stepsArea" class="steps-area"></div>
+                    <button type="button" class="btn-pill spiega spiega-metodo" data-explain="metodo">▶ Spiegami questo metodo</button>
                 </div>
             </section>
         </main>
@@ -747,6 +804,12 @@
         </div>
     </div>
 
+  <div class="explain" id="explain" hidden role="dialog" aria-modal="true" aria-label="Spiegazione animata">
+    <div class="explain-box">
+      <button class="explain-close" id="explainClose" type="button" aria-label="Chiudi spiegazione">✕</button>
+      <iframe id="explainFrame" title="Spiegazione animata dei sistemi lineari" allow="fullscreen"></iframe>
+    </div>
+  </div>
     <script>
         let activeMethod = 'sostituzione';
         let chartInstance = null;
@@ -1050,10 +1113,98 @@
                 }
             }
 
-            window._currentSys = { a1, b1, c1, a2, b2, c2, status, xNum, yNum, deg: deg1 || deg2 };
+            const testoFrazione = (n, d) => {
+                try { return nerdamer(`(${n})/(${d})`).toString().replace(/-/g, '\u2212'); }
+                catch (e) { return String(+(n / d).toFixed(2)).replace('-', '\u2212').replace('.', ','); }
+            };
+            const xTxt = status === 'determinato' && xNum !== null ? testoFrazione(Dx, D) : '';
+            const yTxt = status === 'determinato' && yNum !== null ? testoFrazione(Dy, D) : '';
+            window._currentSys = { a1, b1, c1, a2, b2, c2, status, xNum, yNum, xTxt, yTxt, deg: deg1 || deg2 };
             applyGuess([a1, b1, c1, a2, b2, c2].join('|'), status, degTitle);
             renderGraphOnly();
             renderLatexSteps(a1, b1, c1, a2, b2, c2, status, D, Dx, Dy, xTex, yTex);
+        }
+
+        /* Intersezione in evidenza: alone, proiezioni tratteggiate sugli assi, valori sugli assi, etichetta P */
+        const puntoP = {
+            id: 'puntoP',
+            beforeDatasetsDraw(chart) {
+                const P = posizioneP(chart);
+                if (!P) return;
+                const { ctx, chartArea: a } = chart;
+                ctx.save();
+                ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
+                ctx.strokeStyle = P.col; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.moveTo(P.px, P.py); ctx.lineTo(P.px, P.y0);
+                ctx.moveTo(P.px, P.py); ctx.lineTo(P.x0, P.py); ctx.stroke();
+                ctx.setLineDash([]); ctx.globalAlpha = 0.16; ctx.fillStyle = P.col;
+                ctx.beginPath(); ctx.arc(P.px, P.py, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.px, P.py, 14, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+            },
+            afterDatasetsDraw(chart) {
+                const P = posizioneP(chart);
+                if (!P) return;
+                const { ctx } = chart;
+                const css = getComputedStyle(document.documentElement);
+                const fondo = css.getPropertyValue('--card').trim();
+                const pill = (testo, x, y, allinea, forte) => {
+                    ctx.font = `${forte ? 700 : 600} ${forte ? 15 : 12}px Inter, system-ui, sans-serif`;
+                    const w = ctx.measureText(testo).width + (forte ? 16 : 10), h = forte ? 26 : 20;
+                    let lx = allinea === 'centro' ? x - w / 2 : allinea === 'destra' ? x - w : x;
+                    lx = Math.max(P.a.left + 2, Math.min(lx, P.a.right - w - 2));
+                    const ly = Math.max(P.a.top + 2, Math.min(y - h / 2, P.a.bottom - h - 2));
+                    ctx.fillStyle = fondo; ctx.strokeStyle = P.col; ctx.lineWidth = forte ? 2 : 1;
+                    ctx.beginPath(); ctx.roundRect(lx, ly, w, h, 7); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = P.col; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+                    ctx.fillText(testo, lx + (forte ? 8 : 5), ly + h / 2 + 0.5);
+                };
+                ctx.save();
+                // valori sugli assi, dove finiscono le proiezioni
+                if (Math.abs(P.py - P.y0) > 24) pill(P.xTxt, P.px, P.y0 + (P.py < P.y0 ? 14 : -14), 'centro', false);
+                if (Math.abs(P.px - P.x0) > 30) pill(P.yTxt, P.x0 + (P.px > P.x0 ? -6 : 6), P.py, P.px > P.x0 ? 'destra' : 'sinistra', false);
+                // etichetta del punto, sopra a destra (o dove c'è spazio)
+                const destra = P.px < P.a.right - 140;
+                pill(`P(${P.xTxt}; ${P.yTxt})`, P.px + (destra ? 18 : -18), P.py - 26, destra ? 'sinistra' : 'destra', true);
+                ctx.restore();
+            }
+        };
+
+        function posizioneP(chart) {
+            const S = window._currentSys;
+            if (!S || S.status !== 'determinato' || S.xNum === null) return null;
+            if (guess.on && !guess.done) return null; // in «Prima indovina» il punto c'è, i valori no
+            const a = chart.chartArea, sx = chart.scales.x, sy = chart.scales.y;
+            if (!a || !sx || !sy) return null;
+            const px = sx.getPixelForValue(S.xNum), py = sy.getPixelForValue(S.yNum);
+            if (px < a.left || px > a.right || py < a.top || py > a.bottom) return null;
+            const x0 = Math.max(a.left, Math.min(a.right, sx.getPixelForValue(0)));
+            const y0 = Math.max(a.top, Math.min(a.bottom, sy.getPixelForValue(0)));
+            const col = getComputedStyle(document.documentElement).getPropertyValue('--accent-sol').trim();
+            return { px, py, x0, y0, a, col, xTxt: S.xTxt, yTxt: S.yTxt };
+        }
+
+        /* Nuovo sistema: coefficienti piccoli e soluzione intera, da risolvere a mente.
+           Ogni tanto escono rette parallele o coincidenti. */
+        function nuovoSistema() {
+            const r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+            const nz = (lo, hi) => { let v = 0; while (v === 0) v = r(lo, hi); return v; };
+            const caso = Math.random();
+            for (let i = 0; i < 200; i++) {
+                const a1 = nz(-5, 5), b1 = nz(-5, 5), x0 = r(-5, 5), y0 = r(-5, 5);
+                const c1 = a1 * x0 + b1 * y0;
+                if (caso < 0.15 || caso < 0.25) {
+                    const k = [2, -2, 3, -1][r(0, 3)];
+                    const c2 = caso < 0.15 ? k * c1 + nz(-4, 4) : k * c1; // parallele distinte, poi coincidenti
+                    if (Math.abs(c1) > 20 || Math.abs(c2) > 30) continue;
+                    return loadPreset(a1, b1, c1, k * a1, k * b1, c2);
+                }
+                const a2 = nz(-5, 5), b2 = nz(-5, 5);
+                if (a1 * b2 - a2 * b1 === 0) continue;
+                const c2 = a2 * x0 + b2 * y0;
+                if (Math.abs(c1) > 25 || Math.abs(c2) > 25) continue;
+                return loadPreset(a1, b1, c1, a2, b2, c2);
+            }
         }
 
         function renderGraphOnly() {
@@ -1121,9 +1272,9 @@
                     data: [{ x: xNum, y: yNum }],
                     borderColor: isDark ? '#0C0E12' : '#FFFFFF',
                     backgroundColor: colP,
-                    borderWidth: 2.5,
-                    pointRadius: 6.5,
-                    pointHoverRadius: 8.5,
+                    borderWidth: 3,
+                    pointRadius: 8,
+                    pointHoverRadius: 10,
                     showLine: false
                 });
             }
@@ -1150,6 +1301,7 @@
 
             chartInstance = new Chart(ctx, {
                 type: 'scatter',
+                plugins: [puntoP],
                 data: { datasets },
                 options: {
                     responsive: true,
@@ -1265,70 +1417,82 @@
             });
         }
 
+        /* Passaggi: elenco numerato, ogni passo una frase e una formula, allineati a sinistra */
+        function par(v) {
+            const t = toLatexFrac(v);
+            return v < 0 ? `\\left(${t}\\right)` : t;
+        }
+
+        function passiVerifica(a1, b1, c1, a2, b2, c2, xNum, yNum) {
+            const riga = (a, b, c) => {
+                const parti = [];
+                if (a !== 0) parti.push(`${a === 1 ? '' : a === -1 ? '-' : toLatexFrac(a) + '\\cdot '}${par(xNum)}`);
+                if (b !== 0) parti.push(`${parti.length ? (b < 0 ? '-' : '+') : (b < 0 ? '-' : '')}${Math.abs(b) === 1 ? '' : toLatexFrac(Math.abs(b)) + '\\cdot '}${par(yNum)}`);
+                return `${parti.join(' ') || '0'} = ${toLatexFrac(c)} \\;\\checkmark`;
+            };
+            return { t: 'Verifica: sostituisco P nelle due equazioni', tex: `\\begin{aligned} &${riga(a1, b1, c1)} \\\\ &${riga(a2, b2, c2)} \\end{aligned}` };
+        }
+
+        function esito(status, xTex, yTex, falso) {
+            if (status === 'determinato') return { t: 'Soluzione', tex: `x = ${xTex}, \\quad y = ${yTex}`, fine: true };
+            if (status === 'impossibile') return { t: 'Si arriva a un’uguaglianza falsa: nessuna soluzione', tex: `${falso || '0 = k \\neq 0'} \\quad\\Rightarrow\\quad S = \\varnothing`, fine: true };
+            return { t: 'Si arriva a un’uguaglianza sempre vera: infinite soluzioni', tex: `0 = 0 \\quad\\Rightarrow\\quad \\infty^1 \\text{ soluzioni}`, fine: true };
+        }
+
         function renderLatexSteps(a1, b1, c1, a2, b2, c2, status, D, Dx, Dy, xTex, yTex) {
-            let tex = "";
+            const passi = [];
             const eq1 = texEq(a1, b1, c1);
             const eq2 = texEq(a2, b2, c2);
+            const deg = (a1 === 0 && b1 === 0) || (a2 === 0 && b2 === 0);
+            const { xNum, yNum } = window._currentSys || {};
 
-            if (activeMethod === 'cramer') {
-                tex = `
-                    \\begin{aligned}
-                    D &= \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${toLatexFrac(D)} \\\\[6pt]
-                    D_x &= \\begin{vmatrix} ${toLatexFrac(c1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(c2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${toLatexFrac(Dx)} \\\\[6pt]
-                    D_y &= \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(c1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(c2)} \\end{vmatrix} = ${toLatexFrac(Dy)}
-                    \\end{aligned}
-                `;
+            if (deg) {
+                passi.push({ t: 'Il sistema', tex: `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}` });
+                passi.push({ t: 'Una equazione non contiene incognite: 0x + 0y = c non è una retta', tex: status === 'impossibile' ? 'S = \\varnothing' : '\\text{soluzioni: i punti dell’altra equazione}', fine: true });
+            } else if (activeMethod === 'cramer') {
+                passi.push({ t: 'Determinante dei coefficienti', tex: `D = \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${par(a1)}\\cdot${par(b2)} - ${par(a2)}\\cdot${par(b1)} = ${toLatexFrac(D)}` });
+                passi.push({ t: 'Al posto della colonna di x, poi di y, metto i termini noti', tex: `D_x = \\begin{vmatrix} ${toLatexFrac(c1)} & ${toLatexFrac(b1)} \\\\ ${toLatexFrac(c2)} & ${toLatexFrac(b2)} \\end{vmatrix} = ${toLatexFrac(Dx)} \\qquad D_y = \\begin{vmatrix} ${toLatexFrac(a1)} & ${toLatexFrac(c1)} \\\\ ${toLatexFrac(a2)} & ${toLatexFrac(c2)} \\end{vmatrix} = ${toLatexFrac(Dy)}` });
                 if (status === 'determinato') {
-                    tex += `\\\\[10pt] x = \\dfrac{D_x}{D} = \\dfrac{${toLatexFrac(Dx)}}{${toLatexFrac(D)}} = ${xTex}, \\quad y = \\dfrac{D_y}{D} = \\dfrac{${toLatexFrac(Dy)}}{${toLatexFrac(D)}} = ${yTex}`;
+                    passi.push({ t: 'D ≠ 0: divido', tex: `\\begin{aligned} x &= \\dfrac{D_x}{D} = \\dfrac{${toLatexFrac(Dx)}}{${toLatexFrac(D)}} = ${xTex} \\\\[4pt] y &= \\dfrac{D_y}{D} = \\dfrac{${toLatexFrac(Dy)}}{${toLatexFrac(D)}} = ${yTex} \\end{aligned}`, fine: true });
                 } else {
-                    tex += `\\\\[10pt] D = 0 \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ soluzioni}'}`;
+                    passi.push({ t: status === 'impossibile' ? 'D = 0, ma Dx o Dy no: nessuna soluzione' : 'D = Dx = Dy = 0: infinite soluzioni', tex: status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ soluzioni}', fine: true });
                 }
             } else if (activeMethod === 'sostituzione') {
                 if (b1 !== 0) {
                     const exprY = exprToLatex(`(${c1} - ${a1}*x)/(${b1})`);
-                    const subExpanded = exprToLatex(`${a2}*x + ${b2}*((${c1} - ${a1}*x)/(${b1}))`);
-                    tex = `
-                        \\begin{cases}
-                        y = ${exprY} \\\\[4pt]
-                        ${texTerm(a2, 'x', true)} + ${toLatexFrac(b2)}\\left(${exprY}\\right) = ${toLatexFrac(c2)}
-                        \\end{cases}
-                        \\\\[8pt]
-                        \\implies ${subExpanded} = ${toLatexFrac(c2)}
-                    `;
+                    passi.push({ t: 'Ricavo y dalla prima equazione', tex: `y = ${exprY}` });
+                    passi.push({ t: 'Sostituisco nella seconda', tex: `${texTerm(a2, 'x', true) || '0'} ${b2 < 0 ? '-' : '+'} ${Math.abs(b2) === 1 ? '' : toLatexFrac(Math.abs(b2))}\\left(${exprY}\\right) = ${toLatexFrac(c2)}` });
                     if (status === 'determinato') {
-                        tex += `\\\\[8pt] \\implies \\begin{cases} x = ${xTex} \\\\[4pt] y = ${yTex} \\end{cases}`;
+                        passi.push({ t: 'Semplifico e ricavo x', tex: `${exprToLatex(`${a2}*x + ${b2}*((${c1} - ${a1}*x)/(${b1}))`)} = ${toLatexFrac(c2)} \\;\\Rightarrow\\; x = ${xTex}` });
+                        const num = a1 === 0 ? toLatexFrac(c1) : `${toLatexFrac(c1)} ${a1 < 0 ? '+' : '-'} ${Math.abs(a1) === 1 ? '' : toLatexFrac(Math.abs(a1)) + '\\cdot '}${par(xNum)}`;
+                        const sost = b1 === 1 ? num : `\\dfrac{${num}}{${toLatexFrac(b1)}}`;
+                        passi.push({ t: 'Torno alla prima per y', tex: `y = ${sost} = ${yTex}` });
+                        passi.push(esito(status, xTex, yTex));
                     } else {
-                        tex += `\\\\[8pt] \\implies ${status === 'impossibile' ? '0 = k \\neq 0 \\;(\\text{Impossibile})' : '0 = 0 \\;(\\text{Indeterminato})'}`;
+                        passi.push(esito(status, xTex, yTex, `${toLatexFrac(b2 * c1, b1)} = ${toLatexFrac(c2)}`));
                     }
                 } else if (a1 !== 0) {
                     const xVal = toLatexFrac(c1, a1);
-                    tex = `
-                        \\begin{cases} x = ${xVal} \\\\[4pt] ${texTerm(a2, `\\left(${xVal}\\right)`, true)} ${texTerm(b2, 'y')} = ${toLatexFrac(c2)} \\end{cases}
-                        \\\\[8pt]
-                        \\implies ${status === 'determinato' ? `x = ${xTex},\\; y = ${yTex}` : (status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}')}
-                    `;
-                } else {
-                    tex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases} \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                    passi.push({ t: 'La prima equazione dà subito x', tex: `x = ${xVal}` });
+                    passi.push({ t: 'Sostituisco nella seconda', tex: `${texTerm(a2, `\\left(${xVal}\\right)`, true)} ${texTerm(b2, 'y')} = ${toLatexFrac(c2)}` });
+                    passi.push(esito(status, xTex, yTex));
                 }
             } else if (activeMethod === 'confronto') {
                 if (b1 !== 0 && b2 !== 0) {
                     const y1 = exprToLatex(`(${c1} - ${a1}*x)/(${b1})`);
                     const y2 = exprToLatex(`(${c2} - ${a2}*x)/(${b2})`);
-                    tex = `\\begin{cases} y = ${y1} \\\\[4pt] y = ${y2} \\end{cases} \\\\[8pt] ${y1} = ${y2}`;
-                    tex += status === 'determinato'
-                        ? `\\\\[8pt] \\implies \\begin{cases} x = ${xTex} \\\\[4pt] y = ${yTex} \\end{cases}`
-                        : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                    passi.push({ t: 'Ricavo y da tutte e due le equazioni', tex: `\\begin{cases} y = ${y1} \\\\ y = ${y2} \\end{cases}` });
+                    passi.push({ t: 'Le due espressioni devono essere uguali', tex: `${y1} = ${y2}` });
+                    passi.push(esito(status, xTex, yTex));
                 } else if (a1 !== 0 && a2 !== 0) {
-                    // con una retta verticale si confrontano le x
                     const x1 = exprToLatex(`(${c1} - ${b1}*y)/(${a1})`);
                     const x2 = exprToLatex(`(${c2} - ${b2}*y)/(${a2})`);
-                    tex = `\\text{con } b = 0 \\text{ o } b' = 0 \\text{ si confrontano le } x \\\\[6pt]`;
-                    tex += `\\begin{cases} x = ${x1} \\\\[4pt] x = ${x2} \\end{cases} \\\\[8pt] ${x1} = ${x2}`;
-                    tex += status === 'determinato'
-                        ? `\\\\[8pt] \\implies \\begin{cases} y = ${yTex} \\\\[4pt] x = ${xTex} \\end{cases}`
-                        : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                    passi.push({ t: 'Una retta è verticale (b = 0): ricavo x da tutte e due', tex: `\\begin{cases} x = ${x1} \\\\ x = ${x2} \\end{cases}` });
+                    passi.push({ t: 'Le due espressioni devono essere uguali', tex: `${x1} = ${x2}` });
+                    passi.push(esito(status, xTex, yTex));
                 } else {
-                    tex = `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases} \\\\[6pt] \\text{qui il confronto non serve: usa la sostituzione}`;
+                    passi.push({ t: 'Qui il confronto non serve: una equazione ha solo x, l’altra solo y', tex: `\\begin{cases} ${eq1} \\\\ ${eq2} \\end{cases}` });
+                    passi.push(esito(status, xTex, yTex));
                 }
             } else if (activeMethod === 'riduzione') {
                 // si elimina la y; se nessuna delle due equazioni ha la y si elimina la x
@@ -1337,20 +1501,33 @@
                 const na1 = a1 * m1, nb1 = b1 * m1, nc1 = c1 * m1;
                 const na2 = a2 * m2, nb2 = b2 * m2, nc2 = c2 * m2;
                 const sumA = elimX ? nb1 + nb2 : na1 + na2, sumC = nc1 + nc2;
-                tex = `
-                    \\begin{cases}
-                    ${texEq(na1, nb1, nc1)} \\\\[4pt]
-                    ${texEq(na2, nb2, nc2)}
-                    \\end{cases}
-                    \\\\[8pt]
-                    \\overline{\\quad ${texTerm(sumA, elimX ? 'y' : 'x', true) || '0'} = ${toLatexFrac(sumC)} \\quad}
-                `;
-                tex += status === 'determinato'
-                    ? `\\\\[8pt] \\implies x = ${xTex}, \\quad y = ${yTex}`
-                    : `\\\\[8pt] \\implies ${status === 'impossibile' ? 'S = \\varnothing' : '\\infty^1 \\text{ sol.}'}`;
+                const via = elimX ? 'x' : 'y';
+                passi.push({ t: `Moltiplico la prima per ${toLatexFrac(m1).replace(/\\dfrac\{(\w+)\}\{(\w+)\}/, '$1/$2')} e la seconda per ${toLatexFrac(m2).replace(/\\dfrac\{(\w+)\}\{(\w+)\}/, '$1/$2')}: la ${via} ha coefficienti opposti`, tex: `\\begin{cases} ${texEq(na1, nb1, nc1)} \\\\ ${texEq(na2, nb2, nc2)} \\end{cases}` });
+                passi.push({ t: `Sommo membro a membro: la ${via} sparisce`, tex: `${texTerm(sumA, elimX ? 'y' : 'x', true) || '0'} = ${toLatexFrac(sumC)}` });
+                passi.push(esito(status, xTex, yTex));
             }
 
-            renderTex('stepsArea', tex, true);
+            if (status === 'determinato' && !deg && xNum !== null && xNum !== undefined) passi.push(passiVerifica(a1, b1, c1, a2, b2, c2, xNum, yNum));
+            renderPassi(passi);
+        }
+
+        function renderPassi(passi) {
+            const area = document.getElementById('stepsArea');
+            const ol = document.createElement('ol');
+            ol.className = 'passi';
+            for (const p of passi) {
+                const li = document.createElement('li');
+                if (p.fine) li.className = 'fine';
+                const t = document.createElement('p');
+                t.textContent = p.t;
+                const f = document.createElement('div');
+                f.className = 'passo-formula';
+                try { katex.render(p.tex, f, { displayMode: true, fleqn: true, throwOnError: false }); }
+                catch (e) { f.textContent = ''; }
+                li.append(t, f);
+                ol.appendChild(li);
+            }
+            area.replaceChildren(ol);
         }
 
         function toggleTheory() {
@@ -1371,6 +1548,45 @@
                 ov.hidden = true;
             }
         }
+
+
+        /* ---- Spiegami: apre la spiegazione animata; scena '' = tutta, oppure l'id di una scena ---- */
+        function openExplainer(scena = '') {
+            document.getElementById('explainFrame').src = 'sistemi_lineari_interattivi_spiegazione.html?embed=1' + (scena ? '#' + scena : '');
+            document.getElementById('explain').hidden = false;
+            document.getElementById('explainClose').focus();
+        }
+        function closeExplainer() {
+            document.getElementById('explain').hidden = true;
+            document.getElementById('explainFrame').src = 'about:blank';
+        }
+        document.getElementById('explainClose').addEventListener('click', closeExplainer);
+        document.getElementById('explain').addEventListener('click', e => { if (e.target.id === 'explain') closeExplainer(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('explain').hidden) closeExplainer(); });
+        // niente chiusura automatica: si chiude con ✕, clic fuori o Esc (anche premuto dentro l'animazione)
+        window.addEventListener('message', e => {
+            if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === document.getElementById('explainFrame').contentWindow) closeExplainer();
+        });
+        // finestra aperta: il resto della pagina è inerte; alla chiusura il focus torna al pulsante
+        (() => {
+            const box = document.getElementById('explain'); if (!box) return;
+            let opener = null; const prev = new Map();
+            document.addEventListener('focusin', e => { if (box.hidden && !box.contains(e.target)) opener = e.target; });
+            document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-explain]'); if (b) opener = b; }, true);
+            new MutationObserver(() => {
+                if (!box.hidden) {
+                    for (let n = box; n && n !== document.body; n = n.parentElement)
+                        for (const s of n.parentElement ? n.parentElement.children : []) if (s !== n && !prev.has(s) && s.tagName !== 'SCRIPT') { prev.set(s, s.inert); s.inert = true; }
+                } else {
+                    prev.forEach((v, s) => { s.inert = v; }); prev.clear();
+                    if (opener && document.contains(opener) && opener.focus) opener.focus();
+                }
+            }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+        })();
+        document.addEventListener('click', e => {
+            const b = e.target.closest('[data-explain]');
+            if (b) openExplainer(b.dataset.explain === 'metodo' ? activeMethod : b.dataset.explain);
+        });
 
         window.addEventListener('resize', applyDrawerState);
         window.addEventListener('DOMContentLoaded', () => {

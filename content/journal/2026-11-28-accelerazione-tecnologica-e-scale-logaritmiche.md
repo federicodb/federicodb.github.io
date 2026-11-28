@@ -3,7 +3,7 @@ titolo: Accelerazione tecnologica: dalla scala lineare al grafico log-log
 data: 2026-11-28
 descrizione: Quattordici salti tecnologici dalla scheggiatura della selce all'intelligenza artificiale per confrontare scala lineare e logaritmica sull'asse del tempo e leggere una legge di potenza nei dati reali.
 attivita: curva_di_accelerazione_tecnologica
-copertina: media/accelerazione-loglog.png
+copertina: media/accelerazione-racconto.png
 ---
 
 ## Cosa è

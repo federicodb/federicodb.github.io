@@ -393,6 +393,19 @@
             .hint-pill { display: none; }
             .inspector-panel { top: auto; bottom: 14px; right: 14px; width: 210px; }
         }
+
+    /* ---- Spiegami: la spiegazione animata in una finestra sopra l'app ---- */
+    .explain{position:fixed;inset:0;z-index:999;display:grid;place-items:center;
+      padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+      background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
+    .explain[hidden]{display:none}
+    .explain-box{position:relative;width:min(1000px,100%);height:min(88vh,820px);border-radius:20px;overflow:hidden;
+      background:#0b0b0e;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+    .explain-box iframe{width:100%;height:100%;border:0;display:block}
+    .explain-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+      background:#1f2937;color:#fff;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+    .explain-close:hover{background:#374151}
+        .btn.spiega { width: 100%; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--panel-border)); }
     </style>
 </head>
 <body>
@@ -457,6 +470,7 @@
             <button type="button" id="reset-camera-btn" class="btn">Ripristina vista</button>
             <button type="button" id="toggle-page-theme" class="btn">Tema chiaro/scuro</button>
         </div>
+        <button type="button" class="btn spiega" data-explain="">▶ Spiegami come funziona</button>
 
         <div class="print-box">
             <div class="print-head">
@@ -606,14 +620,27 @@
             fitCameraToGrid();
         }
 
+        // vista di partenza dall'alto, dall'angolo del «×»: 1 × 1 davanti, si leggono i numeri sulle colonne
         function fitCameraToGrid() {
             const N = state.gridSize;
             const maxH = (N * N) / 10;
-            const dist = Math.max(16, N * 1.65, maxH * 1.15);
-            camera.position.set(dist * 0.95, Math.max(14, maxH * 0.9 + N * 0.6), dist * 1.1);
-            controls.maxDistance = Math.max(60, dist * 2.5);
-            controls.target.set(0, Math.min(maxH * 0.25, 8), 0);
+            const d = Math.max(16, N * 1.65, maxH * 1.15) * 1.02;
+            camera.position.set(-1.1 * d, 1.35 * d, -0.45 * d);
+            controls.maxDistance = Math.max(60, d * 2.5);
+            controls.target.set(0, Math.min(maxH * 0.3, 9), 0);
             controls.update();
+            centraFuoriPannello();
+            needsRender = true;
+        }
+
+        // su schermo largo la scena si sposta a destra del pannello dei comandi
+        function centraFuoriPannello() {
+            const w = window.innerWidth, h = window.innerHeight;
+            const panel = document.querySelector('.controls-panel');
+            const aperto = panel && !panel.classList.contains('compatto') && w > 900;
+            const sposta = aperto ? -(panel.offsetWidth + 14) / 2 : 0;
+            camera.setViewOffset(w, h, sposta, 0, w, h);
+            camera.updateProjectionMatrix();
             needsRender = true;
         }
 
@@ -1138,8 +1165,8 @@
         function setupEventListeners() {
             window.addEventListener('resize', () => {
                 camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
+                centraFuoriPannello();
                 needsRender = true;
             });
 
@@ -1219,7 +1246,8 @@
                 toggle.textContent = open ? 'Chiudi' : 'Comandi';
             };
             setPanel(!matchMedia('(max-width: 640px)').matches);
-            toggle.addEventListener('click', () => setPanel(panel.classList.contains('compatto')));
+            centraFuoriPannello();
+            toggle.addEventListener('click', () => { setPanel(panel.classList.contains('compatto')); centraFuoriPannello(); });
 
             document.getElementById('toggle-page-theme').addEventListener('click', () => {
                 const isLight = document.documentElement.classList.toggle('theme-light');
@@ -1243,16 +1271,62 @@
             }
         }
 
+
+        /* ---- Spiegami: apre la spiegazione animata; scena '' = tutta, oppure l'id di una scena ---- */
+        function openExplainer(scena = '') {
+            document.getElementById('explainFrame').src = 'tavola_pitagorica_3d_spiegazione.html?embed=1' + (scena ? '#' + scena : '');
+            document.getElementById('explain').hidden = false;
+            document.getElementById('explainClose').focus();
+        }
+        function closeExplainer() {
+            document.getElementById('explain').hidden = true;
+            document.getElementById('explainFrame').src = 'about:blank';
+        }
+        document.getElementById('explainClose').addEventListener('click', closeExplainer);
+        document.getElementById('explain').addEventListener('click', e => { if (e.target.id === 'explain') closeExplainer(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('explain').hidden) closeExplainer(); });
+        // niente chiusura automatica: si chiude con ✕, clic fuori o Esc (anche premuto dentro l'animazione)
+        window.addEventListener('message', e => {
+            if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === document.getElementById('explainFrame').contentWindow) closeExplainer();
+        });
+        // finestra aperta: il resto della pagina è inerte; alla chiusura il focus torna al pulsante
+        (() => {
+            const box = document.getElementById('explain'); if (!box) return;
+            let opener = null; const prev = new Map();
+            document.addEventListener('focusin', e => { if (box.hidden && !box.contains(e.target)) opener = e.target; });
+            document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-explain]'); if (b) opener = b; }, true);
+            new MutationObserver(() => {
+                if (!box.hidden) {
+                    for (let n = box; n && n !== document.body; n = n.parentElement)
+                        for (const s of n.parentElement ? n.parentElement.children : []) if (s !== n && !prev.has(s) && s.tagName !== 'SCRIPT') { prev.set(s, s.inert); s.inert = true; }
+                } else {
+                    prev.forEach((v, s) => { s.inert = v; }); prev.clear();
+                    if (opener && document.contains(opener) && opener.focus) opener.focus();
+                }
+            }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+        })();
+        document.addEventListener('click', e => {
+            const b = e.target.closest('[data-explain]');
+            if (b) openExplainer(b.dataset.explain);
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             initThreeJS();
             generatePythagoreanTable();
             setupEventListeners();
             // gancio per i test automatici (tests/nuove_app.spec.js)
             if (new URLSearchParams(location.search).has('test')) {
-                window.__tavola = { state, buildPrintMeshData, generatePythagoreanTable, updatePrintDims };
+                window.__tavola = { state, buildPrintMeshData, generatePythagoreanTable, updatePrintDims,
+                    camera: ([kx, ky, kz]) => { const d = Math.max(16, state.gridSize * 1.65); camera.position.set(kx * d, ky * d, kz * d); controls.target.set(0, 1.5, 0); controls.update(); needsRender = true; } };
             }
             animate();
         });
     </script>
+  <div class="explain" id="explain" hidden role="dialog" aria-modal="true" aria-label="Spiegazione animata">
+    <div class="explain-box">
+      <button class="explain-close" id="explainClose" type="button" aria-label="Chiudi spiegazione">✕</button>
+      <iframe id="explainFrame" title="Spiegazione animata della tavola pitagorica 3D" allow="fullscreen"></iframe>
+    </div>
+  </div>
 </body>
 </html>
