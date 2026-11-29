@@ -71,6 +71,33 @@ test.describe('Tavola pitagorica 3D', () => {
     });
   }
 
+
+  // volume atteso, calcolato a parte su una griglia da 0,5 mm (tutti i tagli cadono su multipli di 0,5 mm):
+  // colonne alte x·y mm sopra la base da 2 mm; tra due colonne un solco largo 1 mm, pieno fino a 1 mm
+  // sotto la cima della più bassa; verso il bordo niente solco
+  function volumeAtteso(N, meta) {
+    const c = 10, M = 2, base = 2, res = 0.5, side = N * c + 2 * M, n = side / res;
+    const info = (pos) => {
+      const p = pos - M;
+      if (p < 0 || p >= N * c) return null;
+      const k = Math.floor(p / c) + 1, r = p - (k - 1) * c;
+      if (r < 0.5 && k > 1) return [k - 1, k];
+      if (r > c - 0.5 && k < N) return [k, k + 1];
+      return [k];
+    };
+    const hc = (x, y) => (meta && x > y ? base : base + x * y);
+    let v = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const a = info((i + 0.5) * res), b = info((j + 0.5) * res);
+      let h;
+      if (!a || !b) h = base;
+      else if (a.length === 1 && b.length === 1) h = hc(a[0], b[0]);
+      else { const hs = []; for (const x of a) for (const y of b) hs.push(hc(x, y)); h = Math.max(base, Math.min(...hs) - 1); }
+      v += h * res * res;
+    }
+    return v;
+  }
+
   test('la mesh di stampa è un solido chiuso con il volume giusto', async ({ page }) => {
     const errori = sorveglia(page);
     await apri(page);
@@ -80,10 +107,8 @@ test.describe('Tavola pitagorica 3D', () => {
     expect(m.degeneri).toBe(0);
     expect(m.componenti).toBe(1);
     expect(m.eulero).toBe(2);
-    // 10×10, passo 10 mm, solco 0,6 mm, base 2 mm, scala 1×: base + Σ x·y · (9,4 mm)²
-    const sommaProdotti = 55 * 55;
-    const atteso = 104 * 104 * 2 + sommaProdotti * 9.4 * 9.4;
-    expect(Math.abs(m.volume - atteso) / atteso).toBeLessThan(1e-6);
+    // 10×10, passo 10 mm, scala 1×: il volume della mesh coincide con quello calcolato a parte
+    expect(Math.abs(m.volume - volumeAtteso(10, false))).toBeLessThan(1e-3);
     expect(errori).toEqual([]);
   });
 
@@ -93,10 +118,11 @@ test.describe('Tavola pitagorica 3D', () => {
     const m = await analizza(page);
     expect(m.senzaOpposto).toBe(0);
     expect(m.doppi).toBe(0);
+    expect(m.componenti).toBe(1);
     let somma = 0;
     for (let x = 1; x <= 10; x++) for (let y = x; y <= 10; y++) somma += x * y;
-    const atteso = 104 * 104 * 2 + somma * 9.4 * 9.4;
-    expect(Math.abs(m.volume - atteso) / atteso).toBeLessThan(1e-6);
+    expect(somma).toBe(1705);
+    expect(Math.abs(m.volume - volumeAtteso(10, true))).toBeLessThan(1e-3);
   });
 
   test('nessuna combinazione produce parti isolate o buchi', async ({ page }) => {

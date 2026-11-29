@@ -961,30 +961,42 @@
         }
 
         /* Mesh di stampa come campo di altezze su una griglia di rettangoli:
-           base, solchi e colonne sono un unico solido chiuso (ogni spigolo è condiviso da due
+           base e colonne sono un unico solido chiuso (ogni spigolo è condiviso da due
            triangoli), senza volumi sovrapposti che lo slicer dovrebbe riparare. */
         function buildPrintMeshData() {
             const { N, cellMm, zScale, baseH, margin, sideMm } = getPrintConfig();
-            const gap = 0.6; // solco tra le celle (mm)
-
-            // linee di taglio lungo un asse (uguali per X e Y)
+            // Colonne unite, con un leggero solco di 1 mm tra l'una e l'altra che simula la separazione:
+            // la striscia tra due colonne è piena fino a 1 mm sotto la cima della più bassa.
+            // Così a ogni strato la sezione è un'unica figura e lo slicer fa le pareti solo sul contorno;
+            // le colonne si staccano solo nell'ultimo millimetro, dove serve a vedere il solco.
+            const SOLCO_L = 1.0, SOLCO_P = 1.0; // larghezza e profondità del solco (mm)
+            // linee di taglio lungo un asse (uguali per X e Y); per ogni rettangolo: colonna k,
+            // oppure striscia tra le colonne kA e kB (0 e N + 1 sono il bordo della base)
             const cuts = [0];
-            const colAt = []; // per ogni rettangolo: numero della colonna (1..N) oppure 0
+            const info = [];
             for (let k = 1; k <= N; k++) {
-                const a = margin + (k - 1) * cellMm + gap / 2;
-                const b = margin + k * cellMm - gap / 2;
-                colAt.push(0); cuts.push(a);
-                colAt.push(k); cuts.push(b);
+                const a = margin + (k - 1) * cellMm + (k > 1 ? SOLCO_L / 2 : 0);
+                const b = margin + k * cellMm - (k < N ? SOLCO_L / 2 : 0);
+                if (k === 1) { info.push({ ks: [0, 1] }); cuts.push(a); }
+                info.push({ ks: [k], col: true }); cuts.push(b);
+                if (k < N) { info.push({ ks: [k, k + 1] }); cuts.push(margin + k * cellMm + SOLCO_L / 2); }
             }
-            colAt.push(0); cuts.push(sideMm);
+            info.push({ ks: [N, N + 1] }); cuts.push(sideMm);
             const R = cuts.length - 1; // rettangoli per lato
 
-            const heightAt = (i, j) => {
-                if (i < 0 || j < 0 || i >= R || j >= R) return 0; // fuori dal pezzo
-                const x = colAt[i], y = colAt[j];
-                if (!x || !y) return baseH;
+            const hCol = (x, y) => {
+                if (x < 1 || y < 1 || x > N || y > N) return null; // bordo
                 if (state.half && x > y) return baseH;
                 return baseH + x * y * zScale;
+            };
+            const heightAt = (i, j) => {
+                if (i < 0 || j < 0 || i >= R || j >= R) return 0; // fuori dal pezzo
+                const X = info[i], Y = info[j];
+                if (X.col && Y.col) return hCol(X.ks[0], Y.ks[0]);
+                const hs = [];
+                for (const x of X.ks) for (const y of Y.ks) hs.push(hCol(x, y));
+                if (hs.some(h => h === null)) return baseH; // verso il bordo niente solco
+                return Math.max(baseH, Math.min(...hs) - SOLCO_P);
             };
 
             const verts = [];

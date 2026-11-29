@@ -12,13 +12,13 @@ Un modello 3D della tavola pitagorica regolabile da $5 \times 5$ fino a $20 \tim
 
 Con **Solo metà ($Y \ge X$)** restano piene soltanto le colonne sopra la diagonale: le altre diventano sagome trasparenti, perché la proprietà commutativa le ricostruisce. Anche il modello da stampare perde quella metà, e usa meno filamento.
 
-Sotto ai controlli di vista c'è il pannello **Stampa 3D**: si scelgono la stampante (Bambu Lab A1 mini, A1 o P2S), il passo della cella ($8$, $10$ o $12\text{ mm}$) e la scala verticale (da $0{,}25\times$ a $1{,}5\times$). Se il modello non entra, l'app dice se è troppo alto o troppo largo, blocca l'export e propone **Adatta al piatto**. Il file `.3mf` per Bambu Studio o lo `.stl` è un solido unico e chiuso: base, solchi e colonne non si sovrappongono.
+Sotto ai controlli di vista c'è il pannello **Stampa 3D**: si scelgono la stampante (Bambu Lab A1 mini, A1 o P2S), il passo della cella ($8$, $10$ o $12\text{ mm}$) e la scala verticale (da $0{,}25\times$ a $1{,}5\times$). Se il modello non entra, l'app dice se è troppo alto o troppo largo, blocca l'export e propone **Adatta al piatto**. Il file `.3mf` per Bambu Studio o lo `.stl` è un solido unico e chiuso, con le colonne unite e separate solo da un leggero solco di $1\text{ mm}$: a ogni strato lo slicer vede una sola figura a gradini e stampa le pareti sul contorno, non attorno a ogni colonna.
 
 ## L'idea matematica: leggere le superfici dai numeri
 
 Sulla tavola piatta le tabelline sembrano tutte uguali. In tre dimensioni la forma cambia e racconta quattro proprietà diverse:
 
-- **Simmetria commutativa**: le colonne $(3, 8)$ e $(8, 3)$ hanno la stessa altezza ($2{,}4$ unità), perché $3 \cdot 8 = 8 \cdot 3$. La superficie è simmetrica rispetto alla diagonale.
+- **Simmetria commutativa**: le colonne $(3, 8)$ e $(8, 3)$ valgono entrambe $3 \cdot 8 = 8 \cdot 3 = 24$, quindi sono alte uguali: $24 \div 10 = 2{,}4$ unità nella vista 3D, $24\text{ mm}$ nel modello stampato a scala $1\times$. La superficie è simmetrica rispetto alla diagonale.
 - **Crescita lineare lungo una riga**: se si scorre una sola riga (per esempio la tabellina del $7$), ogni passo fa salire la colonna della stessa quantità ($\frac{7}{10}$). Gli scalini formano una scala dritta.
 - **Crescita quadratica sulla diagonale**: attivando *Evidenzia quadrati perfetti ($X = Y$)*, le colonne lungo la diagonale valgono $\frac{x^2}{10}$ e disegnano una **parabola**.
 - **Somma per differenza**: accanto alla diagonale, $(n-1)(n+1) = n^2 - 1$. Per esempio $6 \cdot 8 = 48$, una colonna appena più bassa di $7 \cdot 7 = 49$: è il trucco per calcolare a mente $19 \cdot 21 = 400 - 1$.
