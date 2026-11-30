@@ -169,16 +169,16 @@ function colore(n, luce = 0) {
   const h = (0.65 - n * 0.52) * 360, l = 45 + n * 15 + luce;
   return `hsl(${h}, 80%, ${l}%)`;
 }
-/* proiezione isometrica: x, y caselle (1..N), z altezza in pixel */
-function iso(o, x, y, z = 0) { return [o.x + (x - y) * o.cw, o.y + (x + y) * o.ch - z]; }
+/* proiezione isometrica: x, y caselle (1..N), (0,0) davanti in basso e (N,N) dietro in alto */
+function iso(o, x, y, z = 0) { return [o.x + (x - y) * o.cw, o.y - (x + y) * o.ch - z]; }
 function quad(pts, fill) { ctx.beginPath(); pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
 function colonna(o, x, y, z, n, alfa = 1, glow = null) {
   const g = 0.09;
   const x0 = x - 1 + g, x1 = x - g, y0 = y - 1 + g, y1 = y - g;
   A(alfa);
-  // facce visibili: davanti a destra (+x), davanti a sinistra (+y), sopra
-  quad([iso(o, x1, y0, 0), iso(o, x1, y1, 0), iso(o, x1, y1, z), iso(o, x1, y0, z)], colore(n, -14));
-  quad([iso(o, x0, y1, 0), iso(o, x1, y1, 0), iso(o, x1, y1, z), iso(o, x0, y1, z)], colore(n, -6));
+  // facce visibili: davanti a sinistra (-x), davanti a destra (-y), sopra
+  quad([iso(o, x0, y0, 0), iso(o, x0, y1, 0), iso(o, x0, y1, z), iso(o, x0, y0, z)], colore(n, -14));
+  quad([iso(o, x0, y0, 0), iso(o, x1, y0, 0), iso(o, x1, y0, z), iso(o, x0, y0, z)], colore(n, -6));
   quad([iso(o, x0, y0, z), iso(o, x1, y0, z), iso(o, x1, y1, z), iso(o, x0, y1, z)], glow || colore(n, 8));
   A(1);
 }
@@ -197,10 +197,10 @@ function etichette(o, N, hx = [], hy = [], alfa = 1) {
   }
   A(1);
 }
-/* disegna la tavola N × N, colonne alte p(x, y) ∈ [0,1] della loro altezza piena */
+/* disegna la tavola N × N dal fondo (2N) verso il davanti (2), colonne alte p(x, y) ∈ [0,1] */
 function tavola(o, N, kz, alt, opt = {}) {
   base(o, N);
-  for (let s = 2; s <= 2 * N; s++) for (let x = 1; x <= N; x++) {
+  for (let s = 2 * N; s >= 2; s--) for (let x = 1; x <= N; x++) {
     const y = s - x; if (y < 1 || y > N) continue;
     const pr = x * y, a = alt(x, y);
     if (a <= 0.001) continue;
@@ -216,7 +216,7 @@ function sfondo() {
 }
 
 function sIntro(u) {
-  const o = { x: 860, y: 250, cw: 26, ch: 15 };
+  const o = { x: 860, y: 575, cw: 26, ch: 15 };
   tavola(o, 10, 2.2, (x, y) => eo(prog(u, .3 + (x + y) * .06, 1.4 + (x + y) * .06)));
   etichette(o, 10, [], [], prog(u, 1, 1.6));
   pop(360, 270, prog(u, 0, .7), () => { T('Tavola', 0, -40, 66, FG, { f: TITLE, w: 800 }); T('pitagorica 3D', 0, 34, 66, ACC, { f: TITLE, w: 800 }); });
@@ -225,7 +225,7 @@ function sIntro(u) {
 }
 
 function sAltezza(u) {
-  const o = { x: 520, y: 175, cw: 30, ch: 17 }, kz = 4.2;
+  const o = { x: 520, y: 515, cw: 30, ch: 17 }, kz = 4.2;
   const sale = eo(prog(u, 2.2, 4.6));
   tavola(o, 10, kz, (x, y) => (x === 3 && y === 4 ? sale : 0.04), {
     alfa: (x, y) => (x === 3 && y === 4 ? 1 : 0.55),
@@ -255,7 +255,7 @@ function sAltezza(u) {
 }
 
 function sSimmetria(u) {
-  const o = { x: 560, y: 150, cw: 28, ch: 16 }, kz = 2.6;
+  const o = { x: 560, y: 470, cw: 28, ch: 16 }, kz = 2.6;
   const tutte = eo(prog(u, .2, 2));
   const coppia = eo(prog(u, 3, 5));
   const isCoppia = (x, y) => (x === 3 && y === 8) || (x === 8 && y === 3);
@@ -276,7 +276,7 @@ function sSimmetria(u) {
 }
 
 function sDiagonale(u) {
-  const o = { x: 430, y: 140, cw: 24, ch: 14 }, kz = 2.2;
+  const o = { x: 430, y: 560, cw: 24, ch: 14 }, kz = 2.2;
   const tutte = eo(prog(u, .2, 2.2));
   const vicine = u > 8.5;
   const isV = (x, y) => vicine && ((x === 6 && y === 8) || (x === 8 && y === 6));
