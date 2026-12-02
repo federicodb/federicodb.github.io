@@ -3327,7 +3327,14 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/insiemi004.html"
+        "scheda": "schede/insiemi004.html",
+        "journal": [
+            {
+                "titolo": "Insiemi, operazioni logiche e diagrammi di Venn",
+                "url": "journal/2026-12-02-insiemi-operazioni-e-diagrammi-di-venn/",
+                "data": "2026-12-02"
+            }
+        ]
     },
     {
         "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
