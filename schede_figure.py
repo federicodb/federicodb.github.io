@@ -911,5 +911,35 @@ def vaso_polare():
     return _svg(620, 236, "".join(out), "Uno strato del vaso in coordinate polari e il filo a elica visto di lato")
 
 
+def logica_tavola():
+    """ Tavola di verità essenziale dei connettivi ∧, ∨ e ⇒ per la scheda stampabile """
+    out = [
+        _rect(24, 16, 552, 174, "none", INK, 1.4),
+        _line(24, 52, 576, 52, INK, 1.4),
+        _line(110, 16, 110, 190, INK, 1.0),
+        _line(196, 16, 196, 190, INK, 1.0),
+        _line(322, 16, 322, 190, INK, 1.0),
+        _line(448, 16, 448, 190, INK, 1.0),
+    ]
+    headers = [(67, "p"), (153, "q"), (259, "p ∧ q (e)"), (385, "p ∨ q (o)"), (512, "p ⇒ q (se… allora)")]
+    for x, h in headers:
+        out.append(_t(x, 34, h, 13, weight=700, color=ACC if "⇒" not in h else ACC2))
+    rows = [
+        ("V", "V", "V", "V", "V"),
+        ("V", "F", "F", "V", "F"),
+        ("F", "V", "F", "V", "V"),
+        ("F", "F", "F", "F", "V"),
+    ]
+    for i, r in enumerate(rows):
+        y = 70 + i * 34
+        if i > 0:
+            out.append(_line(24, y - 17, 576, y - 17, "#d6d6d6", 1.0))
+        xs = [67, 153, 259, 385, 512]
+        for j, val in enumerate(r):
+            col = ACC2 if (i == 1 and j == 4) else (ACC if val == "V" and j >= 2 else INK)
+            out.append(_t(xs[j], y, val, 13, weight=700 if j >= 2 else 400, color=col))
+    return _svg(600, 206, "".join(out), "Tavola di verità dei connettivi congiunzione, disgiunzione e implicazione")
+
+
 FIGURE = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}

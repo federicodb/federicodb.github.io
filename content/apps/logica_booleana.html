@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Logic Lab: Proposizioni &amp; Tavole di Verità</title>
+    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
+    <script src="../assets/js/orfini-shared.js"></script>
+
+    <meta name="description" content="Costruisci proposizioni con ¬, ∧, ∨, ⇒ e ⇔, cambia i valori di verità in tempo reale, esplora la tavola di verità completa, il flusso del segnale e i casi reali di cittadinanza, DigComp e laboratorio.">
+    <meta name="keywords" content="Matematica, Logica, Proposizioni, Tavole di verità, Boole, DigComp, Cittadinanza, Comprensione del testo, Mat:Logica, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 3 EL, 4 EL, 5 EL, 1 GP, 2 GP">
+    <meta name="allenamento" content="logica-proposizioni, logica-contesti, insiemi-logica">
+    <meta name="parole" content="insiemi, algoritmi">
+    <meta name="date" content="2026-12-02">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
+    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0f1117;
+            --surface-2: #171a23;
+            --surface-3: #1f2430;
+            --border: rgba(255, 255, 255, 0.1);
+            --border-strong: rgba(255, 255, 255, 0.22);
+            --text: #eef1f6;
+            --muted: #9aa3b2;
+            --accent: #38bdf8;
+            --accent-dim: rgba(56, 189, 248, 0.16);
+            --true-col: #22c55e;
+            --true-bg: rgba(34, 197, 94, 0.14);
+            --false-col: #fb7185;
+            --false-bg: rgba(251, 113, 133, 0.14);
+            --warn: #f59e0b;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html, body {
+            margin: 0; padding: 0;
+            background: var(--bg); color: var(--text);
+            font-family: var(--sans); min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .app-shell { max-width: 1260px; margin: 0 auto; padding: 16px 16px 48px; }
+        .app-header {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .title-block h1 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.65rem); font-weight: 800; letter-spacing: -0.02em; }
+        .title-block h1 span { color: var(--accent); }
+        .title-block p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+        .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .orfini-back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(15, 23, 42, 0.85); color: #e2e8f0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 9999px;
+            padding: 6px 14px; font-size: 12px; font-weight: 600; text-decoration: none !important;
+        }
+        .segmented {
+            display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 999px; padding: 3px; gap: 2px;
+        }
+        .segmented button {
+            appearance: none; border: 0; background: transparent; color: var(--muted);
+            font-family: var(--sans); font-size: 0.8rem; font-weight: 600;
+            padding: 7px 13px; border-radius: 999px; cursor: pointer; min-height: 36px;
+        }
+        .segmented button[aria-pressed="true"] { background: var(--accent); color: #050507; }
+        .btn-explain {
+            appearance: none; border: 1px solid rgba(56, 189, 248, 0.45);
+            background: var(--accent-dim); color: #7dd3fc;
+            font-family: var(--sans); font-size: 0.82rem; font-weight: 700;
+            padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 38px;
+        }
+        .btn-explain:hover { background: var(--accent); color: #050507; }
+
+        .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
+        @media (max-width: 960px) {
+            .workspace { grid-template-columns: 1fr; }
+            .stage-column { order: -1; }
+        }
+        .panel-stack, .stage-column { display: flex; flex-direction: column; gap: 14px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 14px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .card-title { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+        .presets-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip-btn {
+            appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+            color: var(--text); font-family: var(--sans); font-size: 0.76rem; font-weight: 600;
+            padding: 6px 10px; border-radius: 999px; cursor: pointer; min-height: 34px;
+        }
+        .chip-btn:hover { border-color: var(--accent); background: var(--surface-3); }
+
+        .prop-list { display: flex; flex-direction: column; gap: 9px; }
+        .prop-row {
+            display: grid; grid-template-columns: 30px minmax(0, 1fr) 74px; gap: 8px; align-items: center;
+            background: #08090d; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px;
+        }
+        .prop-name { font-family: var(--mono); font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--accent); }
+        .prop-input {
+            background: transparent; border: 0; color: var(--text); font-family: var(--sans);
+            font-size: 0.86rem; width: 100%; min-width: 0;
+        }
+        .prop-input:focus { outline: none; }
+        .val-toggle {
+            appearance: none; border: 1px solid transparent; border-radius: 999px;
+            font-family: var(--mono); font-size: 0.76rem; font-weight: 800;
+            padding: 6px 8px; cursor: pointer; min-height: 32px;
+        }
+        .val-toggle[data-val="true"] { background: var(--true-bg); color: var(--true-col); border-color: rgba(34, 197, 94, 0.45); }
+        .val-toggle[data-val="false"] { background: var(--false-bg); color: var(--false-col); border-color: rgba(251, 113, 133, 0.45); }
+
+        .expr-box {
+            background: #08090d; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 10px 12px; min-height: 52px; display: flex; align-items: center; justify-content: center;
+            overflow-x: auto; margin-bottom: 10px;
+        }
+        .expr-box.has-error { border-color: rgba(251, 113, 133, 0.65); }
+        .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+        .key-btn {
+            appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+            color: var(--text); font-family: var(--mono); font-size: 0.96rem; font-weight: 700;
+            min-height: 44px; border-radius: var(--radius-sm); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .key-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+        .key-btn.op { background: var(--accent-dim); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+        .key-btn.danger { background: var(--false-bg); color: var(--false-col); border-color: rgba(251, 113, 133, 0.35); font-family: var(--sans); font-size: 0.8rem; }
+        .key-btn.span-2 { grid-column: span 2; }
+        .op-legend { margin-top: 8px; font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; }
+
+        .result-banner {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+        }
+        .result-pill {
+            font-family: var(--mono); font-weight: 800; font-size: 0.96rem;
+            padding: 6px 14px; border-radius: 999px;
+        }
+        .result-pill.is-true { background: var(--true-bg); color: var(--true-col); border: 1px solid rgba(34, 197, 94, 0.45); }
+        .result-pill.is-false { background: var(--false-bg); color: var(--false-col); border: 1px solid rgba(251, 113, 133, 0.45); }
+
+        .canvas-wrap {
+            width: 100%; height: 220px; background: radial-gradient(circle at 50% 45%, #0e131d 0%, #06070a 100%);
+            border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden;
+        }
+        #circuit-canvas { display: block; width: 100%; height: 100%; }
+
+        .table-wrap { overflow-x: auto; }
+        .truth-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.88rem; text-align: center; }
+        .truth-table th, .truth-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+        .truth-table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; background: var(--surface-2); }
+        .truth-table tr.active-row { background: rgba(56, 189, 248, 0.14); outline: 1px solid rgba(56, 189, 248, 0.45); }
+        .truth-table tr { cursor: pointer; }
+        .truth-table tr:hover { background: rgba(255, 255, 255, 0.04); }
+        .cell-t { color: var(--true-col); font-weight: 800; }
+        .cell-f { color: var(--false-col); font-weight: 800; }
+
+        .explain { position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.78); display: grid; place-items: center; padding: 16px; }
+        .explain-box { position: relative; width: min(1040px, 100%); height: min(82dvh, 680px); background: #0c0e12; border: 1px solid var(--border-strong); border-radius: 20px; overflow: hidden; }
+        .explain-box iframe { width: 100%; height: 100%; border: 0; }
+        .explain-close {
+            position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+            border: 1px solid var(--border-strong); background: rgba(15, 17, 23, 0.9); color: var(--text);
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+        }
+        @media (max-width: 640px) {
+            .app-shell { padding: 12px 12px 40px; }
+            .orfini-back-btn .orfini-back-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+<main class="app-shell">
+    <header class="app-header">
+        <div class="header-left">
+            <!-- ORFINI-BACK START -->
+            <a href="../../index.html" class="orfini-back-btn" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
+                <span aria-hidden="true">←</span>
+                <span class="orfini-back-text">Orfini Math Lab</span>
+            </a>
+            <!-- ORFINI-BACK END -->
+            <div class="title-block">
+                <h1>Logic Lab: <span>Proposizioni &amp; Tavole</span></h1>
+                <p>Dai significati delle frasi ai connettivi booleani, al flusso di segnale e alle tavole di verità.</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <div class="segmented" role="group" aria-label="Numero di proposizioni">
+                <button type="button" id="vars-2" aria-pressed="true">2 Proposizioni</button>
+                <button type="button" id="vars-3" aria-pressed="false">3 Proposizioni</button>
+            </div>
+            <button type="button" id="open-explain" class="btn-explain" data-explain>▶ Spiegami</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="panel-stack">
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Scenari trasversali</h2>
+                    <button type="button" id="random-btn" class="chip-btn">Casuale</button>
+                </div>
+                <div class="presets-row">
+                    <button type="button" class="chip-btn" data-scenario="bando">Cittadinanza (Bando)</button>
+                    <button type="button" class="chip-btn" data-scenario="digcomp">DigComp (Ricerca)</button>
+                    <button type="button" class="chip-btn" data-scenario="officina">Laboratorio (Sicurezza)</button>
+                    <button type="button" class="chip-btn" data-scenario="implicazione">Implicazione p ⇒ q</button>
+                    <button type="button" class="chip-btn" data-scenario="demorgan">De Morgan</button>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Proposizioni atomiche</h2>
+                    <span style="font-size:0.74rem; color:var(--muted);">Clicca VERO / FALSO</span>
+                </div>
+                <div class="prop-list">
+                    <div class="prop-row">
+                        <span class="prop-name">p</span>
+                        <input id="text-p" type="text" class="prop-input" value="Hai la media ≥ 8">
+                        <button type="button" id="val-p" class="val-toggle" data-val="true">VERO</button>
+                    </div>
+                    <div class="prop-row">
+                        <span class="prop-name">q</span>
+                        <input id="text-q" type="text" class="prop-input" value="Hai presentato l'ISEE in tempo">
+                        <button type="button" id="val-q" class="val-toggle" data-val="false">FALSO</button>
+                    </div>
+                    <div class="prop-row" id="row-r" hidden>
+                        <span class="prop-name">r</span>
+                        <input id="text-r" type="text" class="prop-input" value="Sei iscritto al biennio">
+                        <button type="button" id="val-r" class="val-toggle" data-val="true">VERO</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Espressione logica</h2>
+                    <span id="expr-status" style="font-size:0.75rem; font-family:var(--mono); color:var(--true-col);">Valida</span>
+                </div>
+                <div id="expr-display" class="expr-box" aria-live="polite"></div>
+                <div class="keypad">
+                    <button type="button" data-tok="p" class="key-btn">p</button>
+                    <button type="button" data-tok="q" class="key-btn">q</button>
+                    <button type="button" data-tok="r" id="key-r" class="key-btn" hidden>r</button>
+                    <button type="button" id="back-btn" class="key-btn" aria-label="Cancella ultimo simbolo">⌫</button>
+
+                    <button type="button" data-tok="¬" class="key-btn op" title="Negazione (NON)">¬</button>
+                    <button type="button" data-tok="∧" class="key-btn op" title="Congiunzione (E)">∧</button>
+                    <button type="button" data-tok="∨" class="key-btn op" title="Disgiunzione (O)">∨</button>
+                    <button type="button" data-tok="⊕" class="key-btn op" title="OR esclusivo (XOR)">⊕</button>
+
+                    <button type="button" data-tok="⇒" class="key-btn op" title="Implicazione (SE... ALLORA)">⇒</button>
+                    <button type="button" data-tok="⇔" class="key-btn op" title="Doppia implicazione (SE E SOLO SE)">⇔</button>
+                    <button type="button" data-tok="(" class="key-btn">(</button>
+                    <button type="button" data-tok=")" class="key-btn">)</button>
+
+                    <button type="button" id="clear-btn" class="key-btn danger span-2">Pulisci</button>
+                    <button type="button" id="negate-all-btn" class="key-btn span-2" style="font-family:var(--sans); font-size:0.78rem;">Nega tutto ¬(…)</button>
+                </div>
+                <div class="op-legend">
+                    <span><b>¬</b> non</span>
+                    <span><b>∧</b> e</span>
+                    <span><b>∨</b> o</span>
+                    <span><b>⇒</b> se… allora</span>
+                    <span><b>⇔</b> se e solo se</span>
+                </div>
+            </section>
+        </div>
+
+        <div class="stage-column">
+            <div class="result-banner">
+                <div>
+                    <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); font-weight:700;">Valore della proposizione composta</div>
+                    <div id="sentence-preview" style="font-size:0.9rem; margin-top:4px; color:var(--text);"></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="kind-badge" class="chip-btn" style="cursor:default;">Contingente</span>
+                    <span id="result-pill" class="result-pill is-true">VERO (1)</span>
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Flusso del segnale</h2>
+                    <span style="font-size:0.76rem; color:var(--muted);">Si aggiorna in tempo reale con p, q, r</span>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas id="circuit-canvas"></canvas>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Tavola di verità completa</h2>
+                    <span style="font-size:0.76rem; color:var(--muted);">Clicca una riga per provare quei valori</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="truth-table" id="truth-table"></table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div class="explain" id="explain" hidden role="dialog" aria-modal="true" aria-label="Spiegazione animata">
+    <div class="explain-box">
+        <button class="explain-close" id="explainClose" type="button" aria-label="Chiudi spiegazione">✕</button>
+        <iframe id="explainFrame" title="Spiegazione animata della logica booleana" allow="fullscreen"></iframe>
+    </div>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    const state = {
+        numVars: 2,
+        vals: { p: true, q: false, r: true },
+        texts: {
+            p: 'Hai la media ≥ 8',
+            q: "Hai presentato l'ISEE in tempo",
+            r: 'Sei iscritto al biennio'
+        },
+        tokens: ['p', '∧', 'q'],
+        seed: 7
+    };
+
+    const dom = {
+        exprDisplay: document.getElementById('expr-display'),
+        exprStatus: document.getElementById('expr-status'),
+        sentencePreview: document.getElementById('sentence-preview'),
+        resultPill: document.getElementById('result-pill'),
+        kindBadge: document.getElementById('kind-badge'),
+        truthTable: document.getElementById('truth-table'),
+        canvas: document.getElementById('circuit-canvas'),
+        rowR: document.getElementById('row-r'),
+        keyR: document.getElementById('key-r'),
+        textP: document.getElementById('text-p'),
+        textQ: document.getElementById('text-q'),
+        textR: document.getElementById('text-r'),
+        valP: document.getElementById('val-p'),
+        valQ: document.getElementById('val-q'),
+        valR: document.getElementById('val-r')
+    };
+
+    const ctx = dom.canvas.getContext('2d');
+
+    function evalTokens(tokens, env) {
+        if (!tokens.length) return { value: null, error: 'Espressione vuota' };
+        const prec = { '¬': 5, '∧': 4, '∨': 3, '⊕': 3, '⇒': 2, '⇔': 1 };
+        const rightAssoc = new Set(['¬', '⇒']);
+        const out = [], ops = [];
+        let expectOperand = true;
+
+        for (const t of tokens) {
+            if (['p', 'q', 'r'].includes(t)) {
+                if (!expectOperand) return { value: null, error: 'Manca un operatore prima di ' + t };
+                out.push(t);
+                expectOperand = false;
+            } else if (t === '¬') {
+                if (!expectOperand) return { value: null, error: '¬ va prima di una proposizione o (' };
+                ops.push(t);
+            } else if (t === '(') {
+                if (!expectOperand) return { value: null, error: 'Manca un operatore prima di (' };
+                ops.push(t);
+            } else if (t === ')') {
+                if (expectOperand) return { value: null, error: 'Parentesi vuota' };
+                while (ops.length && ops[ops.length - 1] !== '(') out.push(ops.pop());
+                if (!ops.length) return { value: null, error: 'Parentesi non bilanciate' };
+                ops.pop();
+                expectOperand = false;
+            } else if (prec[t]) {
+                if (expectOperand) return { value: null, error: 'Manca un operando prima di ' + t };
+                while (ops.length && ops[ops.length - 1] !== '(') {
+                    const top = ops[ops.length - 1];
+                    if ((rightAssoc.has(t) && prec[top] > prec[t]) || (!rightAssoc.has(t) && prec[top] >= prec[t])) {
+                        out.push(ops.pop());
+                    } else break;
+                }
+                ops.push(t);
+                expectOperand = true;
+            }
+        }
+        if (expectOperand) return { value: null, error: 'Espressione incompleta' };
+        while (ops.length) {
+            const op = ops.pop();
+            if (op === '(') return { value: null, error: 'Parentesi non bilanciate' };
+            out.push(op);
+        }
+
+        const st = [];
+        for (const tok of out) {
+            if (['p', 'q', 'r'].includes(tok)) {
+                st.push(Boolean(env[tok]));
+            } else if (tok === '¬') {
+                if (st.length < 1) return { value: null, error: 'Operando mancante per ¬' };
+                st.push(!st.pop());
+            } else {
+                if (st.length < 2) return { value: null, error: 'Operatore incompleto' };
+                const b = st.pop(), a = st.pop();
+                if (tok === '∧') st.push(a && b);
+                else if (tok === '∨') st.push(a || b);
+                else if (tok === '⊕') st.push(a !== b);
+                else if (tok === '⇒') st.push(!a || b);
+                else if (tok === '⇔') st.push(a === b);
+            }
+        }
+        if (st.length !== 1) return { value: null, error: 'Espressione non valida' };
+        return { value: st[0], error: null };
+    }
+
+    function tokensToTex(tokens) {
+        return tokens.map(t => ({
+            '¬': '\\neg ', '∧': '\\land', '∨': '\\lor', '⊕': '\\oplus', '⇒': '\\Rightarrow', '⇔': '\\Leftrightarrow'
+        }[t] || t)).join(' ');
+    }
+
+    function tokensToWords(tokens) {
+        return tokens.map(t => {
+            if (['p', 'q', 'r'].includes(t)) return `«${state.texts[t] || t}»`;
+            if (t === '¬') return 'NON';
+            if (t === '∧') return 'E';
+            if (t === '∨') return 'O';
+            if (t === '⊕') return 'O (esclusivo)';
+            if (t === '⇒') return '⇒ (allora)';
+            if (t === '⇔') return '⇔ (sse)';
+            return t;
+        }).join(' ');
+    }
+
+    function renderAll() {
+        // Aggiorna pulsanti V/F
+        for (const k of ['p', 'q', 'r']) {
+            const btn = dom['val' + k.toUpperCase()];
+            btn.dataset.val = String(state.vals[k]);
+            btn.textContent = state.vals[k] ? 'VERO' : 'FALSO';
+        }
+
+        // Espressione KaTeX
+        if (!state.tokens.length) {
+            dom.exprDisplay.innerHTML = '<span style="color:var(--muted); font-size:0.86rem;">Componi una formula dal tastierino</span>';
+        } else if (window.katex) {
+            window.katex.render(tokensToTex(state.tokens), dom.exprDisplay, { throwOnError: false });
+        } else {
+            dom.exprDisplay.textContent = state.tokens.join(' ');
+        }
+
+        const res = evalTokens(state.tokens, state.vals);
+        if (res.error) {
+            dom.exprDisplay.classList.add('has-error');
+            dom.exprStatus.textContent = res.error;
+            dom.exprStatus.style.color = 'var(--false-col)';
+            dom.resultPill.textContent = '—';
+            dom.resultPill.className = 'result-pill';
+            dom.kindBadge.textContent = 'Incompleta';
+            dom.sentencePreview.textContent = 'Completa l’espressione per vedere il risultato.';
+            dom.truthTable.innerHTML = '';
+            drawCircuit(null);
+            return;
+        }
+
+        dom.exprDisplay.classList.remove('has-error');
+        dom.exprStatus.textContent = 'Valida';
+        dom.exprStatus.style.color = 'var(--true-col)';
+        dom.sentencePreview.textContent = tokensToWords(state.tokens);
+        dom.resultPill.textContent = res.value ? 'VERO (1)' : 'FALSO (0)';
+        dom.resultPill.className = 'result-pill ' + (res.value ? 'is-true' : 'is-false');
+
+        // Tavola di verità completa
+        const vars = state.numVars === 3 ? ['p', 'q', 'r'] : ['p', 'q'];
+        const rowsCount = 1 << vars.length;
+        let trues = 0;
+        let thead = '<thead><tr>' + vars.map(v => `<th>${v}</th>`).join('') + '<th>Risultato</th></tr></thead>';
+        let tbody = '<tbody>';
+        for (let i = rowsCount - 1; i >= 0; i--) {
+            const env = {};
+            vars.forEach((v, idx) => { env[v] = Boolean((i >> (vars.length - 1 - idx)) & 1); });
+            const rowVal = evalTokens(state.tokens, env).value;
+            if (rowVal) trues++;
+            const isActive = vars.every(v => env[v] === state.vals[v]);
+            tbody += `<tr class="${isActive ? 'active-row' : ''}" data-row="${i}">` +
+                vars.map(v => `<td class="${env[v] ? 'cell-t' : 'cell-f'}">${env[v] ? 'V' : 'F'}</td>`).join('') +
+                `<td class="${rowVal ? 'cell-t' : 'cell-f'}">${rowVal ? 'VERO' : 'FALSO'}</td></tr>`;
+        }
+        tbody += '</tbody>';
+        dom.truthTable.innerHTML = thead + tbody;
+
+        dom.truthTable.querySelectorAll('tr[data-row]').forEach(tr => {
+            tr.addEventListener('click', () => {
+                const mask = Number(tr.dataset.row);
+                vars.forEach((v, idx) => { state.vals[v] = Boolean((mask >> (vars.length - 1 - idx)) & 1); });
+                renderAll();
+            });
+        });
+
+        dom.kindBadge.textContent = trues === rowsCount ? 'Tautologia (sempre vera)' : (trues === 0 ? 'Contraddizione (sempre falsa)' : `Contingente (${trues}/${rowsCount} V)`);
+        drawCircuit(res.value);
+    }
+
+    function drawCircuit(outVal) {
+        const rect = dom.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        dom.canvas.width = w * dpr;
+        dom.canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const vars = state.numVars === 3 ? ['p', 'q', 'r'] : ['p', 'q'];
+        const boxX = Math.round(w * 0.42), boxW = Math.round(w * 0.28), boxH = Math.round(h * 0.56);
+        const boxY = Math.round((h - boxH) / 2);
+
+        // Fili di ingresso p, q, (r)
+        vars.forEach((v, idx) => {
+            const y = Math.round(boxY + ((idx + 1) / (vars.length + 1)) * boxH);
+            const on = state.vals[v];
+            ctx.save();
+            ctx.strokeStyle = on ? '#22c55e' : '#fb7185';
+            ctx.lineWidth = on ? 3.5 : 2;
+            if (on) { ctx.shadowColor = 'rgba(34,197,94,0.65)'; ctx.shadowBlur = 10; }
+            ctx.beginPath();
+            ctx.moveTo(64, y);
+            ctx.lineTo(boxX, y);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = on ? 'rgba(34,197,94,0.18)' : 'rgba(251,113,133,0.16)';
+            ctx.strokeStyle = on ? '#22c55e' : '#fb7185';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(14, y - 15, 50, 30, 999);
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#eef1f6';
+            ctx.font = '800 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${v}:${on ? 'V' : 'F'}`, 39, y + 0.5);
+            ctx.restore();
+        });
+
+        // Blocco formula
+        ctx.save();
+        ctx.fillStyle = '#171a23';
+        ctx.strokeStyle = outVal === null ? 'rgba(255,255,255,0.2)' : (outVal ? '#22c55e' : '#fb7185');
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 14);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#eef1f6';
+        ctx.font = '700 14px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const exprTxt = state.tokens.join(' ').slice(0, 18) || '…';
+        ctx.fillText(exprTxt, boxX + boxW / 2, boxY + boxH / 2);
+        ctx.restore();
+
+        // Filo di uscita + lampada finale
+        const outY = boxY + boxH / 2;
+        const lampX = Math.min(w - 46, boxX + boxW + 64);
+        ctx.save();
+        ctx.strokeStyle = outVal === null ? '#64748b' : (outVal ? '#22c55e' : '#fb7185');
+        ctx.lineWidth = outVal ? 4 : 2;
+        if (outVal) { ctx.shadowColor = 'rgba(34,197,94,0.75)'; ctx.shadowBlur = 14; }
+        ctx.beginPath();
+        ctx.moveTo(boxX + boxW, outY);
+        ctx.lineTo(lampX - 24, outY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lampX, outY, 24, 0, Math.PI * 2);
+        ctx.fillStyle = outVal === null ? '#171a23' : (outVal ? 'rgba(34,197,94,0.28)' : 'rgba(251,113,133,0.20)');
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#eef1f6';
+        ctx.font = '800 14px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(outVal === null ? '?' : (outVal ? 'V' : 'F'), lampX, outY + 0.5);
+        ctx.restore();
+    }
+
+    const SCENARIOS = {
+        bando: {
+            n: 3,
+            texts: { p: 'Hai la media ≥ 8', q: "Hai presentato l'ISEE in tempo", r: 'Hai la frequenza regolare' },
+            vals: { p: true, q: false, r: true },
+            tokens: ['(', 'p', '∧', 'q', ')', '∧', 'r']
+        },
+        digcomp: {
+            n: 3,
+            texts: { p: 'Contiene "energia"', q: 'Contiene "solare"', r: 'Contiene "pubblicità"' },
+            vals: { p: true, q: true, r: false },
+            tokens: ['p', '∧', 'q', '∧', '¬', 'r']
+        },
+        officina: {
+            n: 3,
+            texts: { p: 'Riparo chiuso', q: 'Occhiali indossati', r: 'Arresto emergenza disinserito' },
+            vals: { p: true, q: true, r: true },
+            tokens: ['p', '∧', 'q', '∧', 'r']
+        },
+        implicazione: {
+            n: 2,
+            texts: { p: 'Piove', q: "Prendo l'ombrello", r: 'Esco a piedi' },
+            vals: { p: true, q: false, r: true },
+            tokens: ['p', '⇒', 'q']
+        },
+        demorgan: {
+            n: 2,
+            texts: { p: 'Studio matematica', q: 'Faccio gli esercizi', r: 'Ripasso' },
+            vals: { p: false, q: true, r: true },
+            tokens: ['¬', '(', 'p', '∧', 'q', ')']
+        }
+    };
+
+    function setNumVars(n) {
+        state.numVars = n;
+        document.getElementById('vars-2').setAttribute('aria-pressed', String(n === 2));
+        document.getElementById('vars-3').setAttribute('aria-pressed', String(n === 3));
+        dom.rowR.hidden = (n === 2);
+        dom.keyR.hidden = (n === 2);
+        if (n === 2 && state.tokens.includes('r')) state.tokens = ['p', '∧', 'q'];
+        renderAll();
+    }
+
+    document.getElementById('vars-2').addEventListener('click', () => setNumVars(2));
+    document.getElementById('vars-3').addEventListener('click', () => setNumVars(3));
+
+    for (const k of ['p', 'q', 'r']) {
+        dom['val' + k.toUpperCase()].addEventListener('click', () => {
+            state.vals[k] = !state.vals[k];
+            renderAll();
+        });
+        dom['text' + k.toUpperCase()].addEventListener('input', (e) => {
+            state.texts[k] = e.target.value;
+            renderAll();
+        });
+    }
+
+    document.querySelectorAll('[data-tok]').forEach(btn => {
+        btn.addEventListener('click', () => { state.tokens.push(btn.dataset.tok); renderAll(); });
+    });
+    document.getElementById('back-btn').addEventListener('click', () => { state.tokens.pop(); renderAll(); });
+    document.getElementById('clear-btn').addEventListener('click', () => { state.tokens = []; renderAll(); });
+    document.getElementById('negate-all-btn').addEventListener('click', () => {
+        if (!state.tokens.length) return;
+        state.tokens = ['¬', '(', ...state.tokens, ')'];
+        renderAll();
+    });
+
+    document.querySelectorAll('[data-scenario]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const sc = SCENARIOS[btn.dataset.scenario];
+            if (!sc) return;
+            state.texts = { ...sc.texts };
+            state.vals = { ...sc.vals };
+            state.tokens = [...sc.tokens];
+            dom.textP.value = sc.texts.p;
+            dom.textQ.value = sc.texts.q;
+            dom.textR.value = sc.texts.r;
+            setNumVars(sc.n);
+        });
+    });
+
+    document.getElementById('random-btn').addEventListener('click', () => {
+        state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+        const ops = ['∧', '∨', '⇒', '⇔', '⊕'];
+        const op = ops[state.seed % ops.length];
+        const neg = (state.seed >> 3) & 1;
+        state.tokens = neg ? ['¬', 'p', op, 'q'] : ['p', op, 'q'];
+        renderAll();
+    });
+
+    // Spiegami modal
+    function openExplainer(scena = '') {
+        document.getElementById('explainFrame').src = 'logica_booleana_spiegazione.html?embed=1' + (scena ? '#' + scena : '');
+        document.getElementById('explain').hidden = false;
+        document.getElementById('explainClose').focus();
+    }
+    function closeExplainer() {
+        document.getElementById('explain').hidden = true;
+        document.getElementById('explainFrame').src = 'about:blank';
+    }
+    document.getElementById('open-explain').addEventListener('click', () => openExplainer());
+    document.getElementById('explainClose').addEventListener('click', closeExplainer);
+    document.getElementById('explain').addEventListener('click', (e) => { if (e.target.id === 'explain') closeExplainer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('explain').hidden) closeExplainer(); });
+    window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi') closeExplainer();
+    });
+
+    window.addEventListener('resize', () => renderAll());
+    window.addEventListener('load', () => renderAll());
+    renderAll();
+})();
+</script>
+</body>
+</html>

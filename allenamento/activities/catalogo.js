@@ -38,6 +38,8 @@ import probabilita from './dati/probabilita.js';
 import combinatoria from './dati/combinatoria.js';
 import insiemiOperazioni from './insiemi/insiemi-operazioni.js';
 import insiemiLogica from './insiemi/insiemi-logica.js';
+import logicaProposizioni from './logica/proposizioni-connettivi.js';
+import logicaContesti from './logica/logica-contesti.js';
 import parabola from './funzioni/parabola.js';
 import esponenziali from './funzioni/esponenziali.js';
 import logaritmi from './funzioni/logaritmi.js';
@@ -66,6 +68,7 @@ export const areas = [
   { id: 'sistemi', title: 'Sistemi lineari', summary: 'Due equazioni, due incognite.', hue: 130, mat: 'MAT_A3', activities: [sistemi] },
   { id: 'geometria', title: 'Geometria', summary: 'Aree, solidi, Pitagora, trigonometria, rapporto aureo.', hue: 28, mat: 'MAT_K3', activities: [aree, pitagora, similitudine, solidi, trigonometria, aureo] },
   { id: 'insiemi', title: 'Insiemi e logica', summary: 'Diagrammi di Venn, operazioni tra insiemi, qualità e leggi di De Morgan.', hue: 198, mat: 'MAT_C2', activities: [insiemiOperazioni, insiemiLogica] },
+  { id: 'logica', title: 'Logica delle proposizioni', summary: 'Proposizioni, connettivi booleani, tavole di verità, comprensione del testo, DigComp e cittadinanza.', hue: 222, mat: 'MAT_C1', activities: [logicaProposizioni, logicaContesti] },
   { id: 'dati', title: 'Dati e previsioni', summary: 'Statistica, probabilità, combinatoria.', hue: 335, mat: 'MAT_K4', activities: [statistica, probabilita, combinatoria] },
   { id: 'funzioni', title: 'Funzioni e modelli', summary: 'Parabola, esponenziali, logaritmi, goniometria, scelte.', hue: 210, mat: 'MAT_K2', activities: [parabola, esponenziali, logaritmi, goniometria, studio, scelta] },
   { id: 'invalsi', title: 'Allenamento INVALSI', summary: 'Quesiti nello stile delle prove di seconda e quinta.', hue: 48, mat: 'MAT_C1–C4', activities: [invalsi10, invalsi13] },
@@ -124,6 +127,7 @@ export const PREREQ = {
   probabilita: ['frazioni', 'percentuali'],
   combinatoria: ['probabilita'],
   'insiemi-logica': ['insiemi-operazioni'],
+  'logica-contesti': ['logica-proposizioni'],
   parabola: ['equazioni-2', 'funzioni-lineari'],
   esponenziali: ['potenze'],
   logaritmi: ['esponenziali'],
@@ -177,6 +181,8 @@ export const PAROLE = {
   'combinatoria': ['probabilita'],
   'insiemi-operazioni': ['insiemi'],
   'insiemi-logica': ['insiemi'],
+  'logica-proposizioni': ['insiemi', 'algoritmi'],
+  'logica-contesti': ['insiemi', 'algoritmi'],
   'parabola': ['parabola'],
   'esponenziali': ['funzione', 'potenze'],
   'logaritmi': ['logaritmo'],

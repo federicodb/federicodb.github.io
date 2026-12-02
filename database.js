@@ -4,6 +4,75 @@
 
 const db = [
     {
+        "title": "Logic Lab: Proposizioni & Tavole di Verità",
+        "excerpt": "Costruisci proposizioni con ¬, ∧, ∨, ⇒ e ⇔, cambia i valori di verità in tempo reale, esplora la tavola di verità completa, il flusso del segnale e i casi reali di cittadinanza, DigComp e laboratorio.",
+        "tags": [
+            "1 EL",
+            "1 GP",
+            "2 EL",
+            "2 GP",
+            "3 EL",
+            "4 EL",
+            "5 EL",
+            "BOOLE",
+            "CITTADINANZA",
+            "COMPRENSIONE DEL TESTO",
+            "DIGCOMP",
+            "EU:STEM",
+            "LAB",
+            "LOGICA",
+            "MAT:LOGICA",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_C2:UTILIZZARE STRATEGIE DEL PENSIERO RAZIONALE PER AFFRONTARE SITUAZIONI PROBLEMATICHE IN CONTESTI REALI",
+            "PROPOSIZIONI",
+            "TAVOLE DI VERITÀ"
+        ],
+        "date": "2026-12-02",
+        "url": "content/apps/logica_booleana.html",
+        "type": "app",
+        "icon": "🔴",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/logica_booleana.webp",
+        "allenamento": [
+            {
+                "id": "logica-proposizioni",
+                "titolo": "Proposizioni, connettivi e tavole",
+                "url": "allenamento/#/lezione/logica-proposizioni/1",
+                "mat": [
+                    "MAT_C1",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "logica-contesti",
+                "titolo": "Logica: cittadinanza, DigComp e lavoro",
+                "url": "allenamento/#/lezione/logica-contesti/1",
+                "mat": [
+                    "MAT_C1",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "insiemi-logica",
+                "titolo": "Logica, qualità e regioni",
+                "url": "allenamento/#/lezione/insiemi-logica/1",
+                "mat": [
+                    "MAT_C1",
+                    "MAT_C2"
+                ]
+            }
+        ],
+        "scheda": "schede/logica_booleana.html",
+        "journal": [
+            {
+                "titolo": "Logica booleana delle proposizioni: dal testo alle tavole di verità",
+                "url": "journal/2026-12-02-logica-booleana-proposizioni-e-tavole-di-verita/",
+                "data": "2026-12-02"
+            }
+        ]
+    },
+    {
         "title": "Tavola Pitagorica 3D · Modello stampabile",
         "excerpt": "Esplora la tavola pitagorica in 3D dove ogni colonna è alta (X·Y)/10, osserva la simmetria commutativa e la parabola dei quadrati sulla diagonale, ed esporta il modello in 3MF o STL per la stampa 3D.",
         "tags": [
