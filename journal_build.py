@@ -685,7 +685,13 @@ def _scrivi_schede(items, note, verifiche, riforma, base_url):
     <link rel="stylesheet" href="{root}schede.css">
 </head>
 <body>
-    <nav class="sc-bar"><a href="{root}index.html">← Orfini Math Lab</a><button type="button" onclick="window.print()">Stampa o salva in PDF</button></nav>
+    <nav class="sc-bar">
+        <a href="{root}index.html">← Orfini Math Lab</a>
+        <div class="sc-bar-actions">
+            <a class="sc-app-link" href="{root}{html.escape(it['url'])}">Apri il laboratorio →</a>
+            <button type="button" onclick="window.print()">Stampa o salva in PDF</button>
+        </div>
+    </nav>
     <main class="sc-foglio">
         <header class="sc-testa">
             <div>
@@ -705,7 +711,7 @@ def _scrivi_schede(items, note, verifiche, riforma, base_url):
             <section class="sc-esercizi"><h2>Esercizi</h2>{esercizi}{righe_scrittura}</section>
             {f'<section class="sc-largo"><h2>Mettiti alla prova su carta</h2><p>Verifiche nell&#39;Archivio sugli stessi temi:</p><ul class="sc-list">{verif}</ul></section>' if verif else ''}
         </div>
-        {f'<p class="sc-soluzione"><b>Soluzioni.</b> {soluzioni}</p>' if soluzioni else ''}
+        {f'<div class="sc-sol-wrap"><button type="button" class="sc-sol-btn" onclick="var p=this.parentElement.querySelector(\'.sc-soluzione\');p.classList.toggle(\'sc-sol-dritta\');this.textContent=p.classList.contains(\'sc-sol-dritta\')?\'Capovolgi soluzioni\':\'Leggi soluzioni dritte\';">Leggi soluzioni dritte</button><p class="sc-soluzione"><b>Soluzioni.</b> {soluzioni}</p></div>' if soluzioni else ''}
         <footer class="sc-piede">{html.escape(url_app)} · Contenuti CC BY-NC-SA 4.0 · Prof. Federico De Benedictis</footer>
     </main>
     <script>

@@ -1,515 +1,2718 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
     <meta charset="UTF-8">
-    
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Logic Lab: Insiemi & Venn</title>
-    <!-- Shared Orfini Design System -->
+    <title>Logic Lab: Insiemi &amp; Venn</title>
     <link rel="stylesheet" href="../assets/style/orfini-shared.css">
     <script src="../assets/js/orfini-shared.js"></script>
 
-    <meta name="description" content="Modifica gli elementi di tre insiemi A, B e C, componi espressioni con unione, intersezione, differenza e differenza simmetrica e controlla sul diagramma di Venn quali elementi risultano inclusi.">
-    <meta name="keywords" content="Matematica, Logica, Insiemi, Diagrammi di Venn, Mat:Logica, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP">
+    <meta name="description"
+        content="Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, e verifica i risultati in tempo reale.">
+    <meta name="keywords"
+        content="Matematica, Logica, Insiemi, Diagrammi di Venn, Mat:Logica, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP">
     <meta name="allenamento" content="probabilita, statistica">
     <meta name="parole" content="insiemi">
     <meta name="date" content="2025-12-08">
 
-    <!-- 2. FIX MOBILE -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <!-- Tailwind CSS per lo styling -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <!-- Libreria p5.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js?sw2" integrity="sha384-bOv+b6RV+dlZvdQAx6+cJ+FK9ab8JCSVWyJ1JPhMVQjPW+4C8V2cOKK+qZDfnRnx" crossorigin="anonymous"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
-    
-    <style>
-        /* 3. CSS FULLSCREEN ROBUSTO */
-        html, body { margin: 0; padding: 0; }
+    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
 
-        /* Contenitore scrollabile interno */
-        #app-scroller {
-            height: 100%; width: 100%;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-bottom: 40px;
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0f1117;
+            --surface-2: #171a23;
+            --surface-3: #1f2430;
+            --border: rgba(255, 255, 255, 0.1);
+            --border-strong: rgba(255, 255, 255, 0.2);
+            --text: #eef1f6;
+            --muted: #9aa3b2;
+            --accent: #38bdf8;
+            --accent-dim: rgba(56, 189, 248, 0.16);
+            --set-a: #f87171;
+            --set-a-bg: rgba(248, 113, 113, 0.14);
+            --set-b: #34d399;
+            --set-b-bg: rgba(52, 211, 153, 0.14);
+            --set-c: #38bdf8;
+            --set-c-bg: rgba(56, 189, 248, 0.14);
+            --good: #22c55e;
+            --warn: #f59e0b;
+            --bad: #fb7185;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --mono: 'JetBrains Mono', ui-monospace, monospace;
+            --sans: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
-        #venn-container { cursor: crosshair; width: 100%; display: flex; justify-content: center; }
-        
-        textarea { resize: none; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
-        
-        .control-btn { transition: all 0.1s ease-in-out; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
-        .control-btn:active { transform: scale(0.95); filter: brightness(1.2); }
-        
-        /* Stile per lo switch custom */
-        .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #374151; transition: .4s; border-radius: 34px; }
-        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider { background-color: #4f46e5; }
-        input:checked + .slider:before { transform: translateX(22px); }
-    </style>
+        * {
+            box-sizing: border-box;
+        }
 
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
+        [hidden] {
+            display: none !important;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 16px 16px 48px;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .title-block h1 span {
+            color: var(--accent);
+        }
+
+        .title-block p {
+            margin: 2px 0 0;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Segmented controls */
+        .segmented {
+            display: inline-flex;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .segmented button {
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+            min-height: 36px;
+        }
+
+        .segmented button:hover {
+            color: var(--text);
+        }
+
+        .segmented button[aria-pressed="true"] {
+            background: var(--accent);
+            color: #050507;
+        }
+
+        .segmented button:active {
+            transform: scale(0.96);
+        }
+
+        /* Main layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 370px minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .stage-column {
+                order: -1;
             }
         }
-    </script>
 
+        @media (max-width: 640px) {
+            .app-shell {
+                padding: 12px 12px 40px;
+            }
+
+            .canvas-wrap {
+                height: clamp(290px, 44dvh, 380px);
+            }
+
+            .chip-btn,
+            .segmented button {
+                min-height: 40px;
+                padding: 8px 12px;
+            }
+        }
+
+        .panel-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        /* Presets bar */
+        .presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--accent);
+            background: var(--surface-3);
+        }
+
+        .chip-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Set inputs */
+        .sets-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .set-field {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .set-field[hidden] {
+            display: none;
+        }
+
+        .set-field-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .set-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .set-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .set-count {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        .set-input {
+            width: 100%;
+            background: #08090d;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 11px;
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.86rem;
+            line-height: 1.4;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .set-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .set-input[data-set="A"]:focus {
+            border-color: var(--set-a);
+            box-shadow: 0 0 0 3px var(--set-a-bg);
+        }
+
+        .set-input[data-set="B"]:focus {
+            border-color: var(--set-b);
+            box-shadow: 0 0 0 3px var(--set-b-bg);
+        }
+
+        .set-input[data-set="C"]:focus {
+            border-color: var(--set-c);
+            box-shadow: 0 0 0 3px var(--set-c-bg);
+        }
+
+        /* Expression builder */
+        .expr-display-wrap {
+            background: #08090d;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            margin-bottom: 10px;
+            gap: 6px;
+        }
+
+        .expr-display-wrap.has-error {
+            border-color: rgba(251, 113, 133, 0.6);
+        }
+
+        .expr-raw {
+            font-family: var(--mono);
+            font-size: 1.05rem;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .expr-placeholder {
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+        }
+
+        .key-btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.98rem;
+            font-weight: 700;
+            min-height: 44px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key-btn:hover {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+        }
+
+        .key-btn:active {
+            transform: scale(0.94);
+        }
+
+        .key-btn[hidden] {
+            display: none;
+        }
+
+        .key-btn.set-a {
+            background: var(--set-a-bg);
+            color: var(--set-a);
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+
+        .key-btn.set-b {
+            background: var(--set-b-bg);
+            color: var(--set-b);
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        .key-btn.set-c {
+            background: var(--set-c-bg);
+            color: var(--set-c);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .key-btn.op {
+            background: rgba(56, 189, 248, 0.1);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+
+        .key-btn.danger {
+            background: rgba(251, 113, 133, 0.12);
+            color: #fda4af;
+            border-color: rgba(251, 113, 133, 0.28);
+            font-family: var(--sans);
+            font-size: 0.78rem;
+        }
+
+        .key-btn.span-2 {
+            grid-column: span 2;
+        }
+
+        .op-legend {
+            margin-top: 8px;
+            font-size: 0.74rem;
+            color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+
+        /* Challenge panel */
+        .challenge-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .challenge-box[hidden] {
+            display: none;
+        }
+
+        .challenge-prompt {
+            background: #08090d;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+
+        .challenge-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            appearance: none;
+            border: 0;
+            background: var(--accent);
+            color: #050507;
+            font-family: var(--sans);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 10px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            min-height: 42px;
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            min-height: 42px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-3);
+        }
+
+        .challenge-feedback {
+            font-size: 0.86rem;
+            line-height: 1.45;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+        }
+
+        .challenge-feedback[hidden] {
+            display: none;
+        }
+
+        .challenge-feedback.ok {
+            background: rgba(34, 197, 94, 0.12);
+            border-color: rgba(34, 197, 94, 0.35);
+            color: #86efac;
+        }
+
+        .challenge-feedback.err {
+            background: rgba(251, 113, 133, 0.12);
+            border-color: rgba(251, 113, 133, 0.35);
+            color: #fecdd3;
+        }
+
+        /* Canvas stage */
+        .stage-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .stage-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .stage-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: clamp(360px, 54vh, 520px);
+            background: radial-gradient(circle at 50% 45%, #0e131d 0%, #06070a 100%);
+            touch-action: none;
+            user-select: none;
+        }
+
+        #venn-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #venn-canvas.dragging {
+            cursor: grabbing;
+        }
+
+        #venn-canvas.pointer {
+            cursor: pointer;
+        }
+
+        .stage-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            font-size: 0.74rem;
+            color: var(--muted);
+        }
+
+        .hint-pill {
+            background: rgba(10, 12, 18, 0.82);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            backdrop-filter: blur(6px);
+        }
+
+        /* Results & inclusion-exclusion bar */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 680px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .result-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-family: var(--mono);
+            font-size: 0.98rem;
+            color: var(--text);
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        .ie-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            min-width: 240px;
+        }
+
+        .ie-formula {
+            font-size: 0.9rem;
+            color: var(--text);
+            overflow-x: auto;
+        }
+
+        .ie-numbers {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            color: var(--accent);
+        }
+
+        /* Region inspector */
+        .inspector-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.84rem;
+        }
+
+        .inspector-bar strong {
+            color: var(--accent);
+            font-family: var(--mono);
+        }
+
+        /* Modalità Oggetti & Qualità */
+        .qualities-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .quality-row {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quality-tag {
+            font-family: var(--mono);
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-align: center;
+            padding: 4px 0;
+            border-radius: 6px;
+        }
+
+        .add-obj-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .objects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .obj-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            background: #08090d;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.84rem;
+        }
+
+        .obj-name {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .obj-toggles {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .q-toggle {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            font-weight: 800;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+        }
+
+        .q-toggle:active {
+            transform: scale(0.92);
+        }
+
+        .q-toggle[data-q="A"][aria-pressed="true"] {
+            background: var(--set-a-bg);
+            color: var(--set-a);
+            border-color: var(--set-a);
+        }
+
+        .q-toggle[data-q="B"][aria-pressed="true"] {
+            background: var(--set-b-bg);
+            color: var(--set-b);
+            border-color: var(--set-b);
+        }
+
+        .q-toggle[data-q="C"][aria-pressed="true"] {
+            background: var(--set-c-bg);
+            color: var(--set-c);
+            border-color: var(--set-c);
+        }
+
+        .q-toggle[hidden] {
+            display: none;
+        }
+
+        /* Back button */
+        .orfini-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+            padding: 6px 14px;
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.18s ease, background-color 0.18s ease;
+            line-height: 1.2;
+        }
+
+        .orfini-back-btn:hover {
+            background: rgba(30, 41, 59, 0.95);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 640px) {
+            .orfini-back-btn .orfini-back-text {
+                display: none;
+            }
+
+            .orfini-back-btn {
+                padding: 6px 10px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-
-    <!-- Wrapper Scrollabile -->
-    <div id="app-scroller">
-        <div class="container mx-auto p-4 max-w-6xl">
-            
-            <header class="flex justify-between items-center mb-6 border-b border-gray-800 pb-4">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div>
-                    <h1 class="text-2xl md:text-3xl font-bold text-on-background tracking-tight">Logic Lab <span class="text-cyan-400">Venn</span></h1>
-                    <p class="text-xs md:text-sm text-gray-400">Visualizzatore di Insiemi</p>
+    <main class="app-shell">
+        <header class="app-header">
+            <div class="header-left">
+                <!-- ORFINI-BACK START -->
+                <a href="../../index.html" class="orfini-back-btn" title="Torna a Orfini Math Lab"
+                    aria-label="Torna a Orfini Math Lab">
+                    <span aria-hidden="true">←</span>
+                    <span class="orfini-back-text">Orfini Math Lab</span>
+                </a>
+                <!-- ORFINI-BACK END -->
+                <div class="title-block">
+                    <h1>Logic Lab: <span>Insiemi &amp; Venn</span></h1>
+                    <p>Trascina insiemi ed elementi sul diagramma, componi operazioni e verifica le regioni.</p>
                 </div>
-                
-            </header>
+            </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                
-                <!-- Colonna Controlli -->
-                <div class="lg:col-span-1 space-y-6">
-                    
-                    <!-- Definizione Insiemi -->
-                    <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-xl shadow-lg">
-                        <div class="flex justify-between items-center mb-3">
-                             <h2 class="text-sm font-bold text-gray-300 uppercase tracking-wider">Definizione</h2>
-                             <button id="randomize-btn" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1 rounded transition border border-gray-700">🎲 Random</button>
+            <div class="header-controls">
+                <div class="segmented" role="group" aria-label="Tipo di contenuto">
+                    <button type="button" id="data-sets" aria-pressed="true">Insiemi</button>
+                    <button type="button" id="data-objects" aria-pressed="false">Oggetti e qualità</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Numero di insiemi">
+                    <button type="button" id="mode-2sets" aria-pressed="false">2 Insiemi</button>
+                    <button type="button" id="mode-3sets" aria-pressed="true">3 Insiemi</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Modalità di lavoro">
+                    <button type="button" id="tab-explore" aria-pressed="true">Esplora</button>
+                    <button type="button" id="tab-challenge" aria-pressed="false">Sfida</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <!-- Colonna sinistra: Controlli -->
+            <div class="panel-stack">
+                <!-- Preset & Casuale -->
+                <section class="card" aria-labelledby="presets-heading">
+                    <div class="card-head">
+                        <h2 id="presets-heading" class="card-title">Esempi rapidi</h2>
+                        <button type="button" id="randomize-btn" class="chip-btn">Casuale</button>
+                    </div>
+                    <div class="presets-row" id="presets-sets">
+                        <button type="button" class="chip-btn" data-preset="classe">Classe 25 (calcio/nuoto)</button>
+                        <button type="button" class="chip-btn" data-preset="numeri">Numeri 1–12</button>
+                        <button type="button" class="chip-btn" data-preset="demorgan">De Morgan</button>
+                        <button type="button" class="chip-btn" data-preset="simmetrica">Diff. simmetrica</button>
+                    </div>
+                    <div class="presets-row" id="presets-objects" hidden>
+                        <button type="button" class="chip-btn" data-obj-preset="carriera">Carriera (Don
+                            McMillan)</button>
+                        <button type="button" class="chip-btn" data-obj-preset="animali">Animali</button>
+                        <button type="button" class="chip-btn" data-obj-preset="officina">Officina</button>
+                        <button type="button" class="chip-btn" data-obj-preset="figure">Figure</button>
+                    </div>
+                </section>
+
+                <!-- Definizione insiemi -->
+                <section class="card" aria-labelledby="sets-heading">
+                    <div class="card-head">
+                        <h2 id="sets-heading" class="card-title">Insiemi e Universo</h2>
+                        <span class="set-count" id="universe-count">|U| = 0</span>
+                    </div>
+                    <div class="sets-form" id="sets-form">
+                        <div class="set-field">
+                            <div class="set-field-header">
+                                <label for="setA" class="set-badge" style="color: var(--set-a);">
+                                    <span class="set-dot" style="background: var(--set-a);"></span>
+                                    INSIEME A
+                                </label>
+                                <span class="set-count" id="countA">|A| = 0</span>
+                            </div>
+                            <input id="setA" data-set="A" type="text" class="set-input" value="1, 2, 3, 4, 10"
+                                placeholder="es. 1, 2, 3">
                         </div>
-                        <div class="space-y-3">
-                            <div class="relative">
-                                <label for="setA" class="absolute -top-2 left-2 px-1 bg-surface text-[10px] font-bold text-red-400">INSIEME A</label>
-                                <textarea id="setA" rows="1" class="w-full bg-black/50 border border-red-900/50 rounded-lg p-2 focus:border-red-500 focus:outline-none text-red-100" placeholder="1, 2, 3...">1, 2, 3, 4, 10</textarea>
+
+                        <div class="set-field">
+                            <div class="set-field-header">
+                                <label for="setB" class="set-badge" style="color: var(--set-b);">
+                                    <span class="set-dot" style="background: var(--set-b);"></span>
+                                    INSIEME B
+                                </label>
+                                <span class="set-count" id="countB">|B| = 0</span>
                             </div>
-                            <div class="relative">
-                                <label for="setB" class="absolute -top-2 left-2 px-1 bg-surface text-[10px] font-bold text-green-400">INSIEME B</label>
-                                <textarea id="setB" rows="1" class="w-full bg-black/50 border border-green-900/50 rounded-lg p-2 focus:border-green-500 focus:outline-none text-green-100" placeholder="3, 4, 5...">3, 4, 5, 6, 11</textarea>
+                            <input id="setB" data-set="B" type="text" class="set-input" value="3, 4, 5, 6, 11"
+                                placeholder="es. 3, 4, 5">
+                        </div>
+
+                        <div class="set-field" id="fieldC">
+                            <div class="set-field-header">
+                                <label for="setC" class="set-badge" style="color: var(--set-c);">
+                                    <span class="set-dot" style="background: var(--set-c);"></span>
+                                    INSIEME C
+                                </label>
+                                <span class="set-count" id="countC">|C| = 0</span>
                             </div>
-                            <div class="relative">
-                                <label for="setC" class="absolute -top-2 left-2 px-1 bg-surface text-[10px] font-bold text-blue-400">INSIEME C</label>
-                                <textarea id="setC" rows="1" class="w-full bg-black/50 border border-blue-900/50 rounded-lg p-2 focus:border-blue-500 focus:outline-none text-blue-100" placeholder="6, 7, 8...">4, 6, 7, 8, 12</textarea>
+                            <input id="setC" data-set="C" type="text" class="set-input" value="4, 6, 7, 8, 12"
+                                placeholder="es. 4, 6, 7">
+                        </div>
+
+                        <div class="set-field">
+                            <div class="set-field-header">
+                                <label for="setU" class="set-badge" style="color: var(--muted);">
+                                    ELEMENTI ESTERNI (in U)
+                                </label>
+                                <span class="set-count" id="countExt">0</span>
                             </div>
+                            <input id="setU" data-set="U" type="text" class="set-input" value="9"
+                                placeholder="es. 9, 13">
                         </div>
                     </div>
 
-                    <!-- Operazioni Logiche -->
-                    <div class="bg-gray-900/80 border border-gray-800 p-4 rounded-xl shadow-lg">
-                        <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">Espressione</h3>
-                        
-                        <!-- Display Espressione -->
-                        <div id="expression-display" class="bg-background border border-gray-700 p-3 rounded-lg shadow-inner text-xl text-center text-on-background font-mono min-h-[50px] flex items-center justify-center mb-4 overflow-x-auto whitespace-nowrap">A ∪ B</div>
-                        
-                        <!-- Tastierino -->
-                        <div class="grid grid-cols-4 gap-2 mb-2">
-                            <button data-token="A" class="control-btn bg-red-900/40 text-red-400 border border-red-900 hover:bg-red-900 p-3 rounded-lg">A</button>
-                            <button data-token="B" class="control-btn bg-green-900/40 text-green-400 border border-green-900 hover:bg-green-900 p-3 rounded-lg">B</button>
-                            <button data-token="C" class="control-btn bg-blue-900/40 text-blue-400 border border-blue-900 hover:bg-blue-900 p-3 rounded-lg">C</button>
-                            <button id="backspace-btn" class="control-btn bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 p-3 rounded-lg">⌫</button>
+                    <!-- Pannello Oggetti & Qualità -->
+                    <div id="objects-panel" hidden>
+                        <div class="qualities-grid">
+                            <div class="quality-row">
+                                <span class="quality-tag"
+                                    style="background: var(--set-a-bg); color: var(--set-a);">A</span>
+                                <input id="qualA" type="text" class="set-input" value="Ti piace" aria-label="Qualità A">
+                            </div>
+                            <div class="quality-row">
+                                <span class="quality-tag"
+                                    style="background: var(--set-b-bg); color: var(--set-b);">B</span>
+                                <input id="qualB" type="text" class="set-input" value="Sei bravo"
+                                    aria-label="Qualità B">
+                            </div>
+                            <div class="quality-row" id="qualRowC">
+                                <span class="quality-tag"
+                                    style="background: var(--set-c-bg); color: var(--set-c);">C</span>
+                                <input id="qualC" type="text" class="set-input" value="Ti pagano"
+                                    aria-label="Qualità C">
+                            </div>
                         </div>
-                        <div class="grid grid-cols-4 gap-2">
-                            <button data-token="∪" class="control-btn bg-indigo-900/40 text-indigo-300 border border-indigo-900 hover:bg-indigo-900 p-3 rounded-lg text-lg" title="Unione">∪</button>
-                            <button data-token="∩" class="control-btn bg-indigo-900/40 text-indigo-300 border border-indigo-900 hover:bg-indigo-900 p-3 rounded-lg text-lg" title="Intersezione">∩</button>
-                            <button data-token="\" class="control-btn bg-indigo-900/40 text-indigo-300 border border-indigo-900 hover:bg-indigo-900 p-3 rounded-lg text-lg" title="Differenza">\</button>
-                            <button data-token="Δ" class="control-btn bg-indigo-900/40 text-indigo-300 border border-indigo-900 hover:bg-indigo-900 p-3 rounded-lg text-lg" title="Diff. Simmetrica">Δ</button>
-                            
-                            <button data-token="(" class="control-btn bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-700 p-3 rounded-lg">(</button>
-                            <button data-token=")" class="control-btn bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-700 p-3 rounded-lg">)</button>
-                            <button id="clear-expr-btn" class="control-btn bg-red-900/20 text-red-500 border border-red-900 hover:bg-red-900/40 p-3 rounded-lg text-xs col-span-2 uppercase">Clear</button>
+                        <div class="add-obj-row">
+                            <input id="new-obj-input" type="text" class="set-input"
+                                placeholder="Nuovo oggetto (es. 🎸 Suonare)">
+                            <button type="button" id="add-obj-btn" class="chip-btn">+</button>
+                        </div>
+                        <div class="objects-list" id="objects-list"></div>
+                    </div>
+                </section>
+
+                <!-- Espressione (Modalità Esplora) -->
+                <section class="card" id="explore-panel" aria-labelledby="expr-heading">
+                    <div class="card-head">
+                        <h2 id="expr-heading" class="card-title">Espressione logica</h2>
+                        <span class="set-count" id="expr-status">Valida</span>
+                    </div>
+
+                    <div id="expression-display" class="expr-display-wrap" aria-live="polite">
+                        <span class="expr-raw">A ∪ B</span>
+                    </div>
+
+                    <div class="keypad">
+                        <button type="button" data-token="A" class="key-btn set-a">A</button>
+                        <button type="button" data-token="B" class="key-btn set-b">B</button>
+                        <button type="button" data-token="C" id="key-C" class="key-btn set-c">C</button>
+                        <button type="button" id="backspace-btn" class="key-btn" title="Cancella ultimo simbolo"
+                            aria-label="Cancella ultimo simbolo">⌫</button>
+
+                        <button type="button" data-token="∪" class="key-btn op" title="Unione (almeno uno)">∪</button>
+                        <button type="button" data-token="∩" class="key-btn op"
+                            title="Intersezione (tutti e due)">∩</button>
+                        <button type="button" data-token="\" class="key-btn op"
+                            title="Differenza (solo il primo)">\</button>
+                        <button type="button" data-token="Δ" class="key-btn op"
+                            title="Differenza simmetrica (uno solo)">Δ</button>
+
+                        <button type="button" data-token="'" class="key-btn op"
+                            title="Complemento rispetto a U">′</button>
+                        <button type="button" data-token="U" class="key-btn" title="Insieme Universo U">U</button>
+                        <button type="button" data-token="(" class="key-btn" title="Parentesi aperta">(</button>
+                        <button type="button" data-token=")" class="key-btn" title="Parentesi chiusa">)</button>
+
+                        <button type="button" id="clear-expr-btn" class="key-btn danger span-2">Pulisci</button>
+                        <button type="button" id="invert-expr-btn" class="key-btn span-2"
+                            style="font-family: var(--sans); font-size: 0.78rem;"
+                            title="Applica il complemento all'intera espressione">Complemento (…)'</button>
+                    </div>
+
+                    <div class="op-legend">
+                        <span><b>∪</b> unione</span>
+                        <span><b>∩</b> intersezione</span>
+                        <span><b>\</b> differenza</span>
+                        <span><b>Δ</b> diff. simm.</span>
+                        <span><b>′</b> complemento</span>
+                    </div>
+                </section>
+
+                <!-- Sfida (Modalità Sfida) -->
+                <section class="card challenge-box" id="challenge-panel" hidden aria-labelledby="challenge-heading">
+                    <div class="card-head">
+                        <h2 id="challenge-heading" class="card-title">Sfida sulle regioni</h2>
+                        <span class="set-count" id="challenge-score">0 risolte</span>
+                    </div>
+                    <div id="challenge-prompt" class="challenge-prompt">
+                        Clicca sul diagramma tutte le regioni che appartengono all'espressione indicata.
+                    </div>
+                    <div class="challenge-actions">
+                        <button type="button" id="challenge-check" class="btn-primary">Verifica</button>
+                        <button type="button" id="challenge-next" class="btn-secondary">Nuova sfida</button>
+                    </div>
+                    <div id="challenge-feedback" class="challenge-feedback" hidden aria-live="polite"></div>
+                </section>
+            </div>
+
+            <!-- Colonna destra: Diagramma elastico & Risultati -->
+            <div class="stage-column">
+                <section class="stage-card" aria-label="Diagramma di Venn interattivo">
+                    <div class="stage-toolbar">
+                        <div class="toolbar-group">
+                            <div class="segmented" role="group" aria-label="Visualizzazione nel diagramma">
+                                <button type="button" id="view-elements" aria-pressed="true">Elementi</button>
+                                <button type="button" id="view-counts" aria-pressed="false">Conteggi</button>
+                            </div>
+                            <button type="button" id="snap-btn" class="chip-btn"
+                                title="Riallinea i cerchi con molla">Riordina cerchi</button>
+                        </div>
+                        <div class="toolbar-group">
+                            <button type="button" id="add-elem-btn" class="chip-btn">+ Elemento</button>
                         </div>
                     </div>
+
+                    <div class="canvas-wrap">
+                        <canvas id="venn-canvas"></canvas>
+                        <div class="stage-hint">
+                            <span class="hint-pill" id="canvas-hint">Trascina i cerchi o le pillole · Clicca una regione
+                                per ispezionarla</span>
+                            <span class="hint-pill" id="canvas-hint">Trascina cerchi o pillole · Clicca una regione
+                                (Ctrl+clic per sommare)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Ispettore regione selezionata / hover -->
+                <div class="inspector-bar" id="region-inspector">
+                    <span>Regione: <strong id="insp-formula">—</strong></span>
+                    <span>Elementi: <strong id="insp-elements">passa o clicca sul diagramma</strong></span>
+                    <button type="button" id="clear-focus-btn" class="chip-btn" hidden>Mostra tutto</button>
                 </div>
 
-                <!-- Colonna Canvas & Risultati -->
-                <div class="lg:col-span-2 flex flex-col gap-4">
-                    
-                    <!-- Area Canvas -->
-                    <div class="relative bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden shadow-2xl">
-                        <div id="venn-container" class="w-full h-[400px]"></div>
-                        
-                        <!-- Toggle Overlay -->
-                        <div class="absolute top-4 right-4 bg-black/60 backdrop-blur px-3 py-2 rounded-full border border-gray-700 flex items-center gap-3">
-                            <span class="text-[10px] font-bold text-gray-400 uppercase">Elementi</span>
-                            <label class="switch">
-                                <input type="checkbox" id="display-mode-switch">
-                                <span class="slider"></span>
-                            </label>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase">Conta</span>
+                <!-- Risultato + Principio di Inclusione-Esclusione -->
+                <div class="results-grid">
+                    <section class="result-card" aria-live="polite">
+                        <div class="result-label">
+                            <span>Risultato dell'espressione</span>
+                            <span id="result-cardinality" style="font-family: var(--mono); color: var(--accent);">|R| =
+                                0</span>
                         </div>
-                    </div>
+                        <div id="result-set-display" class="result-value">{ }</div>
+                    </section>
 
-                    <!-- Risultato -->
-                    <div id="result-set-container" class="bg-surface border border-gray-800 p-4 rounded-xl shadow-lg flex flex-col md:flex-row gap-4 items-center">
-                         <div class="text-sm font-bold text-gray-500 uppercase tracking-widest md:w-32 text-center md:text-left flex-shrink-0">
-                             Risultato:
-                         </div>
-                        <div id="result-set-display" class="flex-grow font-mono text-on-background text-sm md:text-base break-all bg-black/30 p-2 rounded w-full text-center md:text-left min-h-[2rem] flex items-center">
-                            In attesa di calcolo...
-                        </div>
-                    </div>
+                    <section class="ie-card" id="ie-card">
+                        <div class="result-label"><span>Inclusione–Esclusione</span></div>
+                        <div class="ie-formula" id="ie-formula"></div>
+                        <div class="ie-numbers" id="ie-numbers"></div>
+                    </section>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
-        const sketch = (p) => {
-            let setsData = {}, hoveredRegion = null, expressionTokens = ['A', '∪', 'B'], lastError = null;
-            let circles = {}, baseSets = { A: new Set(), B: new Set(), C: new Set() };
-            let displayMode = 'elements';
-            const colors = {}; 
-            let blendingBuffer, maskBuffer;
+        (() => {
+            'use strict';
 
-            p.setup = () => {
-                const container = p.select('#venn-container');
-                // Altezza fissa ottimizzata, larghezza responsiva
-                p.createCanvas(container.width, 400).parent(container);
-                
-                blendingBuffer = p.createGraphics(p.width, p.height);
-                maskBuffer = p.createGraphics(p.width, p.height);
-                
-                colors.A = p.color(239, 68, 68);   // Red
-                colors.B = p.color(34, 197, 94);   // Green
-                colors.C = p.color(59, 130, 246);  // Blue
-                
-                p.selectAll('textarea').forEach(el => el.input(updateBaseSets));
-                p.selectAll('.control-btn').forEach(btn => btn.mousePressed(() => {
-                    const token = btn.attribute('data-token');
-                    if (token) { expressionTokens.push(token); evaluateAndDraw(); }
-                }));
-                p.select('#backspace-btn').mousePressed(() => { expressionTokens.pop(); evaluateAndDraw(); });
-                p.select('#clear-expr-btn').mousePressed(() => { expressionTokens = []; evaluateAndDraw(); });
-                p.select('#display-mode-switch').changed((e) => { displayMode = e.target.checked ? 'cardinality' : 'elements'; evaluateAndDraw(); });
-                p.select('#randomize-btn').mousePressed(randomizeSets);
-
-                p.windowResized = () => {
-                    p.resizeCanvas(container.width, 400);
-                    blendingBuffer.resize(p.width, p.height);
-                    maskBuffer.resize(p.width, p.height);
-                    calculateGeometries();
+            // PRNG deterministico Mulberry32
+            function mulberry32(seed) {
+                let a = seed >>> 0;
+                return function () {
+                    a |= 0; a = (a + 0x6D2B79F5) | 0;
+                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
                 };
+            }
 
-                calculateGeometries();
-                updateBaseSets();
+            const reducedMotion = () =>
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                localStorage.getItem('orfini_effetti') === 'ridotti';
+
+            // Stato applicazione
+            const state = {
+                dataMode: 'sets', // 'sets' | 'objects'
+                qualities: { A: 'Ti piace', B: 'Sei bravo', C: 'Ti pagano' },
+                numSets: 3, // 2 o 3
+                mode: 'explore', // 'explore' | 'challenge'
+                viewMode: 'elements', // 'elements' | 'counts'
+                expressionTokens: [],
+                baseSets: { A: new Set(), B: new Set(), C: new Set(), U_ext: new Set() },
+                seed: 42,
+                // Sfida
+                challenge: {
+                    targetExpr: ['A', '∩', 'B'],
+                    selectedRegions: new Set(),
+                    score: 0,
+                    idx: 0
+                },
+                // Interazione canvas
+                hoveredRegion: null,
+                selectedRegion: null,
+                focusedRegion: null,
+                focusedRegions: new Set(),
+                draggingCircle: null,
+                draggingPill: null,
+                pointer: { x: 0, y: 0, down: false, startX: 0, startY: 0, moved: false, prevX: 0, prevY: 0 },
+                pulse: { region: null, t: 0 }
             };
 
-            function randomizeSets() {
-                const getRandomSet = (min, max, count) => {
-                    const set = new Set();
-                    while(set.size < count) set.add(Math.floor(Math.random() * (max - min + 1)) + min);
-                    return [...set].sort((a,b)=>a-b).join(', ');
+            // Elementi DOM
+            const dom = {
+                canvas: document.getElementById('venn-canvas'),
+                setA: document.getElementById('setA'),
+                setB: document.getElementById('setB'),
+                setC: document.getElementById('setC'),
+                setU: document.getElementById('setU'),
+                fieldC: document.getElementById('fieldC'),
+                keyC: document.getElementById('key-C'),
+                countA: document.getElementById('countA'),
+                countB: document.getElementById('countB'),
+                countC: document.getElementById('countC'),
+                countExt: document.getElementById('countExt'),
+                universeCount: document.getElementById('universe-count'),
+                exprDisplay: document.getElementById('expression-display'),
+                exprStatus: document.getElementById('expr-status'),
+                resultDisplay: document.getElementById('result-set-display'),
+                resultCard: document.getElementById('result-cardinality'),
+                ieFormula: document.getElementById('ie-formula'),
+                ieNumbers: document.getElementById('ie-numbers'),
+                inspFormula: document.getElementById('insp-formula'),
+                inspElements: document.getElementById('insp-elements'),
+                clearFocusBtn: document.getElementById('clear-focus-btn'),
+                explorePanel: document.getElementById('explore-panel'),
+                challengePanel: document.getElementById('challenge-panel'),
+                challengePrompt: document.getElementById('challenge-prompt'),
+                challengeFeedback: document.getElementById('challenge-feedback'),
+                challengeScore: document.getElementById('challenge-score'),
+                canvasHint: document.getElementById('canvas-hint'),
+                setsForm: document.getElementById('sets-form'),
+                objectsPanel: document.getElementById('objects-panel'),
+                objectsList: document.getElementById('objects-list'),
+                presetsSets: document.getElementById('presets-sets'),
+                presetsObjects: document.getElementById('presets-objects'),
+                qualA: document.getElementById('qualA'),
+                qualB: document.getElementById('qualB'),
+                qualC: document.getElementById('qualC'),
+                qualRowC: document.getElementById('qualRowC'),
+                newObjInput: document.getElementById('new-obj-input')
+            };
+
+            const ctx = dom.canvas.getContext('2d');
+            const maskCanvas = document.createElement('canvas');
+            const maskCtx = maskCanvas.getContext('2d');
+
+            // Fisica elastica a membrana per i cerchi (il centro resta ancorato, il contorno si deforma)
+            const MEM_N = 32;
+            const makeCircle = (color, rgb) => ({
+                x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, r: 90,
+                ox: 0, oy: 0, ovx: 0, ovy: 0,
+                dr: new Float32Array(MEM_N), dvr: new Float32Array(MEM_N),
+                pullX: 0, pullY: 0, grabAngle: 0,
+                color, rgb
+            });
+            const circles = {
+                A: makeCircle('#f87171', [248, 113, 113]),
+                B: makeCircle('#34d399', [52, 211, 153]),
+                C: makeCircle('#38bdf8', [56, 189, 248])
+            };
+
+            // Opacità animata per ogni regione (spotlight)
+            const regionDim = {};
+            for (const r of ['U', 'A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC']) regionDim[r] = 1;
+
+            // Pillole degli elementi con fisica morbida
+            const pills = new Map(); // elem -> { label, region, x, y, vx, vy, w, h }
+
+            const ALL_REGIONS_3 = ['U', 'A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC'];
+            const ALL_REGIONS_2 = ['U', 'A', 'B', 'AB'];
+
+            function activeRegions() {
+                return state.numSets === 2 ? ALL_REGIONS_2 : ALL_REGIONS_3;
+            }
+
+            function regionFormulaText(key) {
+                const two = state.numSets === 2;
+                const map3 = {
+                    U: "(A ∪ B ∪ C)'",
+                    A: "A \\ (B ∪ C)",
+                    B: "B \\ (A ∪ C)",
+                    C: "C \\ (A ∪ B)",
+                    AB: "(A ∩ B) \\ C",
+                    AC: "(A ∩ C) \\ B",
+                    BC: "(B ∩ C) \\ A",
+                    ABC: "A ∩ B ∩ C"
                 };
-                const cnt = () => Math.floor(Math.random() * 5) + 3;
-                p.select('#setA').value(getRandomSet(1, 20, cnt()));
-                p.select('#setB').value(getRandomSet(1, 20, cnt()));
-                p.select('#setC').value(getRandomSet(1, 20, cnt()));
-                updateBaseSets();
-            }
-            
-            function updateBaseSets() {
-                const parse = (text) => text ? new Set(text.split(/[\s, \n]+/).map(s => s.trim()).filter(s => s.length > 0)) : new Set();
-                baseSets.A = parse(p.select('#setA').value());
-                baseSets.B = parse(p.select('#setB').value());
-                baseSets.C = parse(p.select('#setC').value());
-                evaluateAndDraw();
+                const map2 = {
+                    U: "(A ∪ B)'",
+                    A: "A \\ B",
+                    B: "B \\ A",
+                    AB: "A ∩ B"
+                };
+                return (two ? map2 : map3)[key] || key;
             }
 
-            function evaluateAndDraw() {
-                lastError = null;
-                p.select('#expression-display').html(expressionTokens.join(' ') || '&nbsp;');
+            function regionMembership(key) {
+                return {
+                    inA: key.includes('A'),
+                    inB: key.includes('B'),
+                    inC: key.includes('C')
+                };
+            }
 
-                const allElements = new Set([...baseSets.A, ...baseSets.B, ...baseSets.C]);
-                const regionElements = { A: [], B: [], C: [], AB: [], AC: [], BC: [], ABC: [] };
-                for (const element of allElements) {
-                    const inA = baseSets.A.has(element), inB = baseSets.B.has(element), inC = baseSets.C.has(element);
-                    if (inA && inB && inC) regionElements.ABC.push(element);
-                    else if (inA && inB) regionElements.AB.push(element);
-                    else if (inA && inC) regionElements.AC.push(element);
-                    else if (inB && inC) regionElements.BC.push(element);
-                    else if (inA) regionElements.A.push(element);
-                    else if (inB) regionElements.B.push(element);
-                    else if (inC) regionElements.C.push(element);
+            // Parser ed esecutore espressioni insiemistiche (supporta operatore unario suffisso ')
+            function evaluateExpressionOnUniverse(tokens, getSetFn) {
+                if (!tokens || tokens.length === 0) {
+                    return { result: new Set(), error: null };
                 }
-                setsData = Object.fromEntries(Object.entries(regionElements).map(([k, v]) => [k, { elements: v }]));
 
-                const { resultSet, error } = parseAndEvaluate(expressionTokens);
-                if (error) {
-                    lastError = error;
-                    p.select('#result-set-display').html(`<span style="color: #f87171;">${error}</span>`);
+                // Shunting-yard con operatore postfisso '
+                const prec = { "'": 3, '∩': 2, '∪': 1, '\\': 1, 'Δ': 1 };
+                const output = [];
+                const ops = [];
+                let expectOperand = true;
+
+                for (let i = 0; i < tokens.length; i++) {
+                    const t = tokens[i];
+                    if (['A', 'B', 'C', 'U'].includes(t)) {
+                        if (!expectOperand) return { result: new Set(), error: 'Manca un operatore prima di ' + t };
+                        output.push(t);
+                        expectOperand = false;
+                    } else if (t === '(') {
+                        if (!expectOperand) return { result: new Set(), error: 'Manca un operatore prima di (' };
+                        ops.push(t);
+                        expectOperand = true;
+                    } else if (t === ')') {
+                        if (expectOperand) return { result: new Set(), error: 'Parentesi vuota o operatore incompleto' };
+                        while (ops.length && ops[ops.length - 1] !== '(') output.push(ops.pop());
+                        if (!ops.length) return { result: new Set(), error: 'Parentesi non bilanciate' };
+                        ops.pop();
+                        expectOperand = false;
+                    } else if (t === "'") {
+                        if (expectOperand) return { result: new Set(), error: "L'operatore ′ va messo dopo un insieme o una parentesi" };
+                        while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[t]) {
+                            output.push(ops.pop());
+                        }
+                        ops.push(t);
+                        expectOperand = false;
+                    } else if (prec[t]) {
+                        if (expectOperand) return { result: new Set(), error: 'Manca un operando prima di ' + t };
+                        while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[t]) {
+                            output.push(ops.pop());
+                        }
+                        ops.push(t);
+                        expectOperand = true;
+                    }
+                }
+
+                if (expectOperand) return { result: new Set(), error: 'Espressione incompleta' };
+                while (ops.length) {
+                    const op = ops.pop();
+                    if (op === '(') return { result: new Set(), error: 'Parentesi non bilanciate' };
+                    output.push(op);
+                }
+
+                const univ = getSetFn('U');
+                const stack = [];
+                for (const tok of output) {
+                    if (['A', 'B', 'C', 'U'].includes(tok)) {
+                        stack.push(new Set(getSetFn(tok)));
+                    } else if (tok === "'") {
+                        if (stack.length < 1) return { result: new Set(), error: 'Operando mancante per ′' };
+                        const a = stack.pop();
+                        stack.push(new Set([...univ].filter(x => !a.has(x))));
+                    } else {
+                        if (stack.length < 2) return { result: new Set(), error: 'Operatore incompleto' };
+                        const b = stack.pop();
+                        const a = stack.pop();
+                        if (tok === '∪') stack.push(new Set([...a, ...b]));
+                        else if (tok === '∩') stack.push(new Set([...a].filter(x => b.has(x))));
+                        else if (tok === '\\') stack.push(new Set([...a].filter(x => !b.has(x))));
+                        else if (tok === 'Δ') stack.push(new Set([...[...a].filter(x => !b.has(x)), ...[...b].filter(x => !a.has(x))]));
+                    }
+                }
+
+                if (stack.length !== 1) return { result: new Set(), error: 'Espressione non valida' };
+                return { result: stack[0], error: null };
+            }
+
+            // Restituisce l'insieme di chiavi di regioni atomiche incluse logicamente
+            function evaluateLogicalRegions(tokens) {
+                const regs = activeRegions();
+                const getter = (name) => {
+                    if (name === 'U') return new Set(regs);
+                    if (name === 'A') return new Set(regs.filter(r => r.includes('A')));
+                    if (name === 'B') return new Set(regs.filter(r => r.includes('B')));
+                    if (name === 'C') return new Set(regs.filter(r => r.includes('C')));
+                    return new Set();
+                };
+                return evaluateExpressionOnUniverse(tokens, getter);
+            }
+
+            // Sintetizza l'espressione logica più pulita per un sottoinsieme di regioni
+            function synthesizeExpression(selectedSet) {
+                if (!selectedSet || selectedSet.size === 0) return [];
+                const regs = activeRegions();
+                const targetMask = regs.map(r => selectedSet.has(r) ? '1' : '0').join('');
+                const eq = (tokens) => {
+                    const { result, error } = evaluateLogicalRegions(tokens);
+                    if (error) return false;
+                    return regs.map(r => result.has(r) ? '1' : '0').join('') === targetMask;
+                };
+
+                const sets = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                const ops = ['∪', '∩', '\\', 'Δ'];
+                const candidates = [
+                    ['U'],
+                    ...sets.map(s => [s]),
+                    ...sets.map(s => [s, "'"])
+                ];
+                for (const x of sets) {
+                    for (const y of sets) {
+                        if (x === y) continue;
+                        for (const op of ops) {
+                            candidates.push([x, op, y]);
+                            candidates.push(['(', x, op, y, ')', "'"]);
+                            candidates.push([x, "'", op, y]);
+                            candidates.push([x, op, y, "'"]);
+                        }
+                    }
+                }
+                if (state.numSets === 3) {
+                    candidates.push(['A', '∪', 'B', '∪', 'C']);
+                    candidates.push(['(', 'A', '∪', 'B', '∪', 'C', ')', "'"]);
+                    candidates.push(['A', '∩', 'B', '∩', 'C']);
+                    candidates.push(['(', 'A', '∩', 'B', '∩', 'C', ')', "'"]);
+                    for (const x of sets) {
+                        const rest = sets.filter(s => s !== x);
+                        const y = rest[0], z = rest[1];
+                        for (const op1 of ops) {
+                            for (const op2 of ops) {
+                                candidates.push(['(', x, op1, y, ')', op2, z]);
+                                candidates.push([x, op1, '(', y, op2, z, ')']);
+                            }
+                        }
+                    }
+                }
+                for (const cand of candidates) {
+                    if (eq(cand)) return cand;
+                }
+
+                const atomTokens = {
+                    U: state.numSets === 2 ? ['(', 'A', '∪', 'B', ')', "'"] : ['(', 'A', '∪', 'B', '∪', 'C', ')', "'"],
+                    A: state.numSets === 2 ? ['A', '\\', 'B'] : ['A', '\\', '(', 'B', '∪', 'C', ')'],
+                    B: state.numSets === 2 ? ['B', '\\', 'A'] : ['B', '\\', '(', 'A', '∪', 'C', ')'],
+                    C: ['C', '\\', '(', 'A', '∪', 'B', ')'],
+                    AB: state.numSets === 2 ? ['A', '∩', 'B'] : ['(', 'A', '∩', 'B', ')', '\\', 'C'],
+                    AC: ['(', 'A', '∩', 'C', ')', '\\', 'B'],
+                    BC: ['(', 'B', '∩', 'C', ')', '\\', 'A'],
+                    ABC: ['A', '∩', 'B', '∩', 'C']
+                };
+                const parts = [...selectedSet].map(r => atomTokens[r]).filter(Boolean);
+                const out = [];
+                parts.forEach((p, idx) => {
+                    if (idx > 0) out.push('∪');
+                    if (parts.length > 1 && p.length > 1 && p[0] !== '(') out.push('(', ...p, ')');
+                    else out.push(...p);
+                });
+                return out;
+            }
+
+            function parseInputSet(val) {
+                if (!val) return new Set();
+                const sep = state.dataMode === 'objects' ? /[,\n;]+/ : /[\s,;]+/;
+                return new Set(val.split(sep).map(s => s.trim()).filter(Boolean));
+            }
+
+            function syncInputsFromDOM() {
+                state.baseSets.A = parseInputSet(dom.setA.value);
+                state.baseSets.B = parseInputSet(dom.setB.value);
+                state.baseSets.C = state.numSets === 3 ? parseInputSet(dom.setC.value) : new Set();
+                state.baseSets.U_ext = parseInputSet(dom.setU.value);
+                reconcileAll();
+            }
+
+            function writeSetsToDOM() {
+                const sortFn = (a, b) => String(a).localeCompare(String(b), 'it', { numeric: true });
+                dom.setA.value = [...state.baseSets.A].sort(sortFn).join(', ');
+                dom.setB.value = [...state.baseSets.B].sort(sortFn).join(', ');
+                dom.setC.value = [...state.baseSets.C].sort(sortFn).join(', ');
+                // U_ext contiene solo elementi non presenti in A, B, C
+                const unionABC = new Set([...state.baseSets.A, ...state.baseSets.B, ...state.baseSets.C]);
+                state.baseSets.U_ext = new Set([...state.baseSets.U_ext].filter(x => !unionABC.has(x)));
+                dom.setU.value = [...state.baseSets.U_ext].sort(sortFn).join(', ');
+                reconcileAll();
+            }
+
+            function getUniverse() {
+                return new Set([
+                    ...state.baseSets.A,
+                    ...state.baseSets.B,
+                    ...(state.numSets === 3 ? state.baseSets.C : []),
+                    ...state.baseSets.U_ext
+                ]);
+            }
+
+            function getRegionOfElement(el) {
+                const inA = state.baseSets.A.has(el);
+                const inB = state.baseSets.B.has(el);
+                const inC = state.numSets === 3 && state.baseSets.C.has(el);
+                if (inA && inB && inC) return 'ABC';
+                if (inA && inB) return 'AB';
+                if (inA && inC) return 'AC';
+                if (inB && inC) return 'BC';
+                if (inA) return 'A';
+                if (inB) return 'B';
+                if (inC) return 'C';
+                return 'U';
+            }
+
+            function moveElementToRegion(el, targetRegion) {
+                const { inA, inB, inC } = regionMembership(targetRegion);
+                if (inA) state.baseSets.A.add(el); else state.baseSets.A.delete(el);
+                if (inB) state.baseSets.B.add(el); else state.baseSets.B.delete(el);
+                if (state.numSets === 3) {
+                    if (inC) state.baseSets.C.add(el); else state.baseSets.C.delete(el);
+                }
+                if (targetRegion === 'U') state.baseSets.U_ext.add(el);
+                else state.baseSets.U_ext.delete(el);
+                writeSetsToDOM();
+            }
+
+            function getRegionElementsMap() {
+                const map = {};
+                for (const r of activeRegions()) map[r] = [];
+                for (const el of getUniverse()) {
+                    const r = getRegionOfElement(el);
+                    if (map[r]) map[r].push(el);
+                }
+                return map;
+            }
+
+            // Posizionamento geometrico dei cerchi
+            function layoutTargets(snapNow = false) {
+                const rect = dom.canvas.getBoundingClientRect();
+                const w = rect.width || 640;
+                const h = rect.height || 420;
+                const cx = w / 2;
+                const cy = h / 2;
+
+                if (state.numSets === 2) {
+                    const r = Math.min(w * 0.25, h * 0.36, 132);
+                    const off = r * 0.56;
+                    circles.A.r = r; circles.B.r = r;
+                    circles.A.tx = cx - off; circles.A.ty = cy;
+                    circles.B.tx = cx + off; circles.B.ty = cy;
                 } else {
-                    const sortedElements = [...resultSet].sort((a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}));
-                    p.select('#result-set-display').html(sortedElements.length ? `{ ${sortedElements.join(', ')} }` : '∅ (Insieme Vuoto)');
+                    const r = Math.min(w * 0.22, h * 0.29, 118);
+                    const offX = r * 0.6;
+                    const offY = r * 0.44;
+                    circles.A.r = r; circles.B.r = r; circles.C.r = r;
+                    circles.A.tx = cx - offX; circles.A.ty = cy - offY;
+                    circles.B.tx = cx + offX; circles.B.ty = cy - offY;
+                    circles.C.tx = cx; circles.C.ty = cy + offY * 1.45;
+                }
+
+                if (snapNow || circles.A.x === 0) {
+                    for (const k of ['A', 'B', 'C']) {
+                        circles[k].x = circles[k].tx;
+                        circles[k].y = circles[k].ty;
+                        circles[k].vx = 0;
+                        circles[k].vy = 0;
+                    }
                 }
             }
 
-            function parseAndEvaluate(tokens) {
-                if (tokens.length === 0) return { resultSet: new Set(), error: null };
-                const precedence = { '∪': 1, '∩': 2, '\\': 1, 'Δ': 1 };
-                const outputQueue = [], operatorStack = [];
-                for (const token of tokens) {
-                    if (['A', 'B', 'C'].includes(token)) { outputQueue.push(token); }
-                    else if (Object.keys(precedence).includes(token)) {
-                        while (operatorStack.length > 0 && operatorStack[operatorStack.length - 1] !== '(' && precedence[operatorStack[operatorStack.length - 1]] >= precedence[token]) {
-                            outputQueue.push(operatorStack.pop());
+            function resizeCanvas() {
+                const rect = dom.canvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = Math.max(280, Math.round(rect.width));
+                const h = Math.max(300, Math.round(rect.height));
+                dom.canvas.width = w * dpr;
+                dom.canvas.height = h * dpr;
+                maskCanvas.width = w * dpr;
+                maskCanvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                layoutTargets(false);
+            }
+
+            // Centroide dinamico di ogni regione (segue deformazione e pinch della membrana)
+            function getRawRegionAnchor(key) {
+                const rect = dom.canvas.getBoundingClientRect();
+                const w = rect.width || 640;
+                const h = rect.height || 420;
+                const a = circles.A, b = circles.B, c = circles.C;
+                const ax = a.x + a.ox, ay = a.y + a.oy;
+                const bx = b.x + b.ox, by = b.y + b.oy;
+                const cx = c.x + c.ox, cy = c.y + c.oy;
+                const apx = a.pullX * 0.18, apy = a.pullY * 0.18;
+                const bpx = b.pullX * 0.18, bpy = b.pullY * 0.18;
+                const cpx = c.pullX * 0.18, cpy = c.pullY * 0.18;
+
+                if (state.numSets === 2) {
+                    if (key === 'U') return { x: 46, y: 44 };
+                    if (key === 'A') return { x: ax - a.r * 0.42 + apx, y: ay + apy };
+                    if (key === 'B') return { x: bx + b.r * 0.42 + bpx, y: by + bpy };
+                    if (key === 'AB') return { x: (ax + bx) / 2 + (apx + bpx) * 0.5, y: (ay + by) / 2 + (apy + bpy) * 0.5 };
+                } else {
+                    if (key === 'U') return { x: 46, y: 44 };
+                    if (key === 'A') return { x: ax - a.r * 0.38 + apx, y: ay - a.r * 0.28 + apy };
+                    if (key === 'B') return { x: bx + b.r * 0.38 + bpx, y: by - b.r * 0.28 + bpy };
+                    if (key === 'C') return { x: cx + cpx, y: cy + c.r * 0.46 + cpy };
+                    if (key === 'AB') return { x: (ax + bx) / 2 + (apx + bpx) * 0.4, y: (ay + by) / 2 - a.r * 0.2 + (apy + bpy) * 0.4 };
+                    if (key === 'AC') return { x: (ax + cx) / 2 - a.r * 0.16 + (apx + cpx) * 0.4, y: (ay + cy) / 2 + a.r * 0.08 + (apy + cpy) * 0.4 };
+                    if (key === 'BC') return { x: (bx + cx) / 2 + b.r * 0.16 + (bpx + cpx) * 0.4, y: (by + cy) / 2 + b.r * 0.08 + (bpy + cpy) * 0.4 };
+                    if (key === 'ABC') return { x: (ax + bx + cx) / 3 + (apx + bpx + cpx) * 0.3, y: (ay + by + cy) / 3 + (apy + bpy + cpy) * 0.3 };
+                }
+                return { x: w / 2, y: h / 2 };
+            }
+
+            function getRegionAnchor(key) {
+                const pt = getRawRegionAnchor(key);
+                if (regionAtPoint(pt.x, pt.y) === key) return pt;
+                // Fallback: cerca un punto garantito dentro la regione deformata
+                for (let rad = 10; rad <= 110; rad += 14) {
+                    for (let i = 0; i < 12; i++) {
+                        const ang = (i / 12) * Math.PI * 2;
+                        const tx = pt.x + Math.cos(ang) * rad;
+                        const ty = pt.y + Math.sin(ang) * rad;
+                        if (regionAtPoint(tx, ty) === key) return { x: tx, y: ty };
+                    }
+                }
+                return pt;
+            }
+
+            function isPillStrictlyInRegion(px, py, p) {
+                if (regionAtPoint(px, py) !== p.region) return false;
+                const hx = Math.min(18, p.w * 0.32), hy = 7;
+                return regionAtPoint(px - hx, py) === p.region &&
+                    regionAtPoint(px + hx, py) === p.region &&
+                    regionAtPoint(px, py - hy) === p.region &&
+                    regionAtPoint(px, py + hy) === p.region;
+            }
+
+            function clampPillToRegion(p, w, h) {
+                p.x = Math.max(26 + p.w / 2, Math.min(w - 26 - p.w / 2, p.x));
+                p.y = Math.max(26 + p.h / 2, Math.min(h - 26 - p.h / 2, p.y));
+                if (isPillStrictlyInRegion(p.x, p.y, p)) return;
+                const anchor = getRegionAnchor(p.region);
+                if (regionAtPoint(anchor.x, anchor.y) !== p.region) return;
+                // Ricerca binaria lungo il segmento verso l'ancora interna
+                let lo = 0, hi = 1;
+                for (let step = 0; step < 6; step++) {
+                    const mid = (lo + hi) * 0.5;
+                    const tx = p.x + (anchor.x - p.x) * mid;
+                    const ty = p.y + (anchor.y - p.y) * mid;
+                    if (isPillStrictlyInRegion(tx, ty, p)) hi = mid;
+                    else lo = mid;
+                }
+                p.x = p.x + (anchor.x - p.x) * hi;
+                p.y = p.y + (anchor.y - p.y) * hi;
+                p.vx *= 0.4;
+                p.vy *= 0.4;
+            }
+
+            function syncPills() {
+                const univ = getUniverse();
+                // Rimuovi pillole non più nell'universo
+                for (const key of pills.keys()) {
+                    if (!univ.has(key)) pills.delete(key);
+                }
+                const regMap = getRegionElementsMap();
+                for (const [reg, items] of Object.entries(regMap)) {
+                    const anchor = getRegionAnchor(reg);
+                    items.forEach((el, idx) => {
+                        const angle = (idx / Math.max(1, items.length)) * Math.PI * 2;
+                        const spread = items.length > 1 ? 18 : 0;
+                        if (!pills.has(el)) {
+                            pills.set(el, {
+                                label: el,
+                                region: reg,
+                                x: anchor.x + Math.cos(angle) * spread,
+                                y: anchor.y + Math.sin(angle) * spread,
+                                vx: 0, vy: 0,
+                                w: Math.max(28, el.length * 8.5 + 16),
+                                h: 24
+                            });
+                        } else {
+                            const p = pills.get(el);
+                            p.region = reg;
+                            p.w = Math.max(28, el.length * 8.5 + 16);
                         }
-                        operatorStack.push(token);
-                    } else if (token === '(') { operatorStack.push(token); }
-                    else if (token === ')') {
-                        while (operatorStack.length > 0 && operatorStack[operatorStack.length - 1] !== '(') { outputQueue.push(operatorStack.pop()); }
-                        if (operatorStack.length === 0) return { resultSet: new Set(), error: "Parentesi non bilanciate" };
-                        operatorStack.pop();
-                    }
+                    });
                 }
-                while (operatorStack.length > 0) {
-                    const op = operatorStack.pop();
-                    if (op === '(') return { resultSet: new Set(), error: "Parentesi non bilanciate" };
-                    outputQueue.push(op);
-                }
-                const evalStack = [];
-                for (const token of outputQueue) {
-                    if (['A', 'B', 'C'].includes(token)) { evalStack.push(new Set(baseSets[token])); }
-                    else {
-                        if (evalStack.length < 2) return { resultSet: new Set(), error: "Operatore mancante" };
-                        const b = evalStack.pop(), a = evalStack.pop();
-                        let result;
-                        if (token === '∪') result = new Set([...a, ...b]);
-                        else if (token === '∩') result = new Set([...a].filter(x => b.has(x)));
-                        else if (token === '\\') result = new Set([...a].filter(x => !b.has(x)));
-                        else if (token === 'Δ') result = new Set([...[...a].filter(x => !b.has(x)), ...[...b].filter(x => !a.has(x))]);
-                        evalStack.push(result);
-                    }
-                }
-                if (evalStack.length !== 1) return { resultSet: new Set(), error: "Espressione incompleta" };
-                return { resultSet: evalStack[0], error: null };
             }
 
-            p.draw = () => {
-                if (p.width <= 0 || p.height <= 0) return;
-                p.background(0);
-                const { resultSet, error } = parseAndEvaluate(expressionTokens);
-                
-                if (!error && resultSet && resultSet.size > 0) {
-                    drawBlendedCircles(blendingBuffer);
-                    drawResultMask(maskBuffer, resultSet);
-                    let finalImage = blendingBuffer.get();
-                    finalImage.mask(maskBuffer);
-                    p.image(finalImage, 0, 0);
-                } else if (!error && resultSet) {
-                    // Draw outlines even if empty result
+            // Aggiorna UI formule, risultati e conteggi
+            function tokensToLatex(tokens) {
+                if (!tokens.length) return '';
+                return tokens.map(t => {
+                    if (t === '∪') return '\\cup';
+                    if (t === '∩') return '\\cap';
+                    if (t === '\\') return '\\setminus';
+                    if (t === 'Δ') return '\\Delta';
+                    if (t === "'") return "'";
+                    return t;
+                }).join(' ');
+            }
+
+            function renderKatexSafe(el, tex, fallbackText) {
+                if (window.katex && tex) {
+                    try {
+                        window.katex.render(tex, el, { throwOnError: false, displayMode: false });
+                        return;
+                    } catch (_) { /* fallback below */ }
                 }
-                
-                determineHoveredRegion();
-                drawCircleStrokes(); 
-                drawRegionContent(); 
-                drawTooltip();
+                el.textContent = fallbackText;
+            }
+
+            function reconcileAll() {
+                const univ = getUniverse();
+                dom.countA.textContent = `|A| = ${state.baseSets.A.size}`;
+                dom.countB.textContent = `|B| = ${state.baseSets.B.size}`;
+                dom.countC.textContent = `|C| = ${state.baseSets.C.size}`;
+                const unionABC = new Set([...state.baseSets.A, ...state.baseSets.B, ...(state.numSets === 3 ? state.baseSets.C : [])]);
+                const extCount = [...univ].filter(x => !unionABC.has(x)).length;
+                dom.countExt.textContent = String(extCount);
+                dom.universeCount.textContent = `|U| = ${univ.size}`;
+
+                syncPills();
+
+                // Espressione
+                if (state.expressionTokens.length === 0) {
+                    dom.exprDisplay.innerHTML = '<span class="expr-placeholder">Componi un’espressione con i tasti qui sotto</span>';
+                    dom.exprDisplay.classList.remove('has-error');
+                    dom.exprStatus.textContent = 'Nessuna';
+                    dom.exprStatus.style.color = 'var(--muted)';
+                    dom.resultDisplay.textContent = 'Nessuna espressione attiva — esplora le regioni o componi un’operazione';
+                    dom.resultCard.textContent = '|R| = —';
+                } else {
+                    const rawStr = state.expressionTokens.join(' ').replace(/ '/g, "'");
+                    const texStr = tokensToLatex(state.expressionTokens);
+                    renderKatexSafe(dom.exprDisplay, texStr, rawStr);
+
+                    const getter = (name) => {
+                        if (name === 'U') return univ;
+                        if (name === 'A') return state.baseSets.A;
+                        if (name === 'B') return state.baseSets.B;
+                        if (name === 'C') return state.numSets === 3 ? state.baseSets.C : new Set();
+                        return new Set();
+                    };
+                    const { result, error } = evaluateExpressionOnUniverse(state.expressionTokens, getter);
+                    if (error) {
+                        dom.exprDisplay.classList.add('has-error');
+                        dom.exprStatus.textContent = error;
+                        dom.exprStatus.style.color = 'var(--bad)';
+                        dom.resultDisplay.innerHTML = `<span style="color: var(--bad);">${error}</span>`;
+                        dom.resultCard.textContent = '—';
+                    } else {
+                        dom.exprDisplay.classList.remove('has-error');
+                        dom.exprStatus.textContent = 'Valida';
+                        dom.exprStatus.style.color = 'var(--good)';
+                        const sorted = [...result].sort((a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
+                        dom.resultDisplay.textContent = sorted.length ? `{ ${sorted.join(', ')} }` : '∅ (Insieme vuoto)';
+                        dom.resultCard.textContent = `|R| = ${sorted.length}`;
+                    }
+                }
+
+                // Inclusione-Esclusione live
+                const a = state.baseSets.A, b = state.baseSets.B, c = state.baseSets.C;
+                if (state.numSets === 2) {
+                    const ab = new Set([...a].filter(x => b.has(x)));
+                    const aub = new Set([...a, ...b]);
+                    renderKatexSafe(dom.ieFormula, '|A \\cup B| = |A| + |B| - |A \\cap B|', '|A ∪ B| = |A| + |B| − |A ∩ B|');
+                    dom.ieNumbers.textContent = `${aub.size} = ${a.size} + ${b.size} − ${ab.size}`;
+                } else {
+                    const aubuc = new Set([...a, ...b, ...c]);
+                    const ab = [...a].filter(x => b.has(x)).length;
+                    const ac = [...a].filter(x => c.has(x)).length;
+                    const bc = [...b].filter(x => c.has(x)).length;
+                    const abc = [...a].filter(x => b.has(x) && c.has(x)).length;
+                    renderKatexSafe(dom.ieFormula, '|A \\cup B \\cup C| = |A|+|B|+|C|-|A\\cap B|-|A\\cap C|-|B\\cap C|+|A\\cap B\\cap C|', '|A ∪ B ∪ C|');
+                    dom.ieNumbers.textContent = `${aubuc.size} = ${a.size} + ${b.size} + ${c.size} − ${ab} − ${ac} − ${bc} + ${abc}`;
+                }
+
+                updateInspector();
+                if (state.dataMode === 'objects') renderObjectsList();
+            }
+
+            function renderObjectsList() {
+                const univ = [...getUniverse()].sort((a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
+                dom.qualRowC.hidden = (state.numSets === 2);
+                dom.objectsList.innerHTML = '';
+                for (const item of univ) {
+                    const row = document.createElement('div');
+                    row.className = 'obj-item';
+
+                    const name = document.createElement('span');
+                    name.className = 'obj-name';
+                    name.textContent = item;
+                    row.appendChild(name);
+
+                    const toggles = document.createElement('div');
+                    toggles.className = 'obj-toggles';
+                    for (const q of ['A', 'B', 'C']) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'q-toggle';
+                        btn.dataset.q = q;
+                        btn.textContent = q;
+                        btn.hidden = (q === 'C' && state.numSets === 2);
+                        const active = state.baseSets[q].has(item);
+                        btn.setAttribute('aria-pressed', String(active));
+                        btn.title = `${item}: ${state.qualities[q] || q}`;
+                        btn.addEventListener('click', () => {
+                            if (state.baseSets[q].has(item)) state.baseSets[q].delete(item);
+                            else state.baseSets[q].add(item);
+                            writeSetsToDOM();
+                        });
+                        toggles.appendChild(btn);
+                    }
+                    row.appendChild(toggles);
+                    dom.objectsList.appendChild(row);
+                }
+            }
+
+            function updateInspector() {
+                const key = state.hoveredRegion || state.focusedRegion || state.selectedRegion;
+                dom.clearFocusBtn.hidden = !state.focusedRegion;
+                const firstFocus = state.focusedRegions.size === 1 ? [...state.focusedRegions][0] : null;
+                const key = state.hoveredRegion || firstFocus || state.selectedRegion;
+                dom.clearFocusBtn.hidden = (state.focusedRegions.size === 0);
+                if (state.focusedRegions.size > 1 && !state.hoveredRegion) {
+                    const labels = [...state.focusedRegions].map(regionFormulaText).join(' ∪ ');
+                    dom.inspFormula.textContent = `${state.focusedRegions.size} regioni (${labels})`;
+                    const map = getRegionElementsMap();
+                    const allItems = [...state.focusedRegions].flatMap(r => map[r] || []);
+                    dom.inspElements.textContent = allItems.length ? `{ ${allItems.join(', ')} } (${allItems.length})` : '∅ (vuota)';
+                    return;
+                }
+                if (!key) {
+                    dom.inspFormula.textContent = '—';
+                    dom.inspElements.textContent = 'passa o clicca sul diagramma';
+                    return;
+                }
+                const map = getRegionElementsMap();
+                const items = (map[key] || []).slice().sort((x, y) => String(x).localeCompare(String(y), 'it', { numeric: true }));
+                let label = regionFormulaText(key);
+                if (state.dataMode === 'objects') {
+                    const activeQ = ['A', 'B', 'C'].filter(q => (q !== 'C' || state.numSets === 3) && key.includes(q)).map(q => state.qualities[q] || q);
+                    label += activeQ.length ? ` · ${activeQ.join(' + ')}` : ' · nessuna qualità';
+                }
+                dom.inspFormula.textContent = label;
+                dom.inspElements.textContent = items.length ? `{ ${items.join(', ')} } (${items.length})` : '∅ (vuota)';
+            }
+
+            // Campiona la deformazione radiale della membrana all'angolo theta
+            function sampleRadius(c, theta) {
+                let a = theta % (Math.PI * 2);
+                if (a < 0) a += Math.PI * 2;
+                const f = (a / (Math.PI * 2)) * MEM_N;
+                const i0 = Math.floor(f) % MEM_N;
+                const i1 = (i0 + 1) % MEM_N;
+                const t = f - Math.floor(f);
+                return c.r + c.dr[i0] * (1 - t) + c.dr[i1] * t;
+            }
+
+            function isPointInCircle(px, py, c) {
+                const cx = c.x + c.ox, cy = c.y + c.oy;
+                const dx = px - cx, dy = py - cy;
+                const d = Math.hypot(dx, dy);
+                return d <= sampleRadius(c, Math.atan2(dy, dx));
+            }
+
+            function buildCirclePath(targetCtx, c) {
+                const cx = c.x + c.ox, cy = c.y + c.oy;
+                const pts = [];
+                for (let i = 0; i < MEM_N; i++) {
+                    const ang = (i / MEM_N) * Math.PI * 2;
+                    const rad = Math.max(c.r * 0.45, c.r + c.dr[i]);
+                    pts.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad });
+                }
+                targetCtx.beginPath();
+                const mid0x = (pts[MEM_N - 1].x + pts[0].x) * 0.5;
+                const mid0y = (pts[MEM_N - 1].y + pts[0].y) * 0.5;
+                targetCtx.moveTo(mid0x, mid0y);
+                for (let i = 0; i < MEM_N; i++) {
+                    const next = pts[(i + 1) % MEM_N];
+                    const mx = (pts[i].x + next.x) * 0.5;
+                    const my = (pts[i].y + next.y) * 0.5;
+                    targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+                }
+                targetCtx.closePath();
+            }
+
+            // Hit-test regioni
+            function regionAtPoint(px, py) {
+                const inA = isPointInCircle(px, py, circles.A);
+                const inB = isPointInCircle(px, py, circles.B);
+                const inC = state.numSets === 3 && isPointInCircle(px, py, circles.C);
+                if (inA && inB && inC) return 'ABC';
+                if (inA && inB) return 'AB';
+                if (inA && inC) return 'AC';
+                if (inB && inC) return 'BC';
+                if (inA) return 'A';
+                if (inB) return 'B';
+                if (inC) return 'C';
+                return 'U';
+            }
+
+            // Disegna una regione atomica su maskCtx usando clip/destination-out
+            function traceAtomicRegion(targetCtx, key, w, h) {
+                targetCtx.clearRect(0, 0, w, h);
+                const activeSets = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                const { inA, inB, inC } = regionMembership(key);
+                const inside = { A: inA, B: inB, C: inC };
+
+                const included = activeSets.filter(s => inside[s]);
+                const excluded = activeSets.filter(s => !inside[s]);
+
+                targetCtx.save();
+                if (included.length === 0) {
+                    targetCtx.fillStyle = '#fff';
+                    targetCtx.fillRect(14, 14, w - 28, h - 28);
+                } else {
+                    for (const s of included) {
+                        buildCirclePath(targetCtx, circles[s]);
+                        targetCtx.clip();
+                    }
+                    targetCtx.fillStyle = '#fff';
+                    targetCtx.fillRect(0, 0, w, h);
+                }
+
+                if (excluded.length > 0) {
+                    targetCtx.globalCompositeOperation = 'destination-out';
+                    for (const s of excluded) {
+                        buildCirclePath(targetCtx, circles[s]);
+                        targetCtx.fill();
+                    }
+                }
+                targetCtx.restore();
+            }
+
+            function regionColor(key, alpha = 0.36) {
+                if (key === 'U') return `rgba(148, 163, 184, ${alpha * 0.45})`;
+                const { inA, inB, inC } = regionMembership(key);
+                let r = 0, g = 0, b = 0, n = 0;
+                if (inA) { r += 248; g += 113; b += 113; n++; }
+                if (inB) { r += 52; g += 211; b += 153; n++; }
+                if (inC) { r += 56; g += 189; b += 248; n++; }
+                return `rgba(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}, ${alpha})`;
+            }
+
+            // Loop di fisica e rendering a 60fps
+            function tick() {
+                const rect = dom.canvas.getBoundingClientRect();
+                const w = rect.width || 640;
+                const h = rect.height || 420;
+                const fast = reducedMotion();
+                const activeKeys = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+
+                // 1. Molle accoppiate della membrana elastica (il centro resta ancorato agli elementi)
+                for (const k of activeKeys) {
+                    const c = circles[k];
+                    if (fast) {
+                        c.x = c.tx; c.y = c.ty; c.ox = 0; c.oy = 0; c.ovx = 0; c.ovy = 0;
+                        c.dr.fill(0); c.dvr.fill(0);
+                        continue;
+                    }
+
+                    c.x += (c.tx - c.x) * 0.2;
+                    c.y += (c.ty - c.y) * 0.2;
+
+                    const isDragged = state.draggingCircle === k;
+                    const targetOx = isDragged ? 18 * Math.tanh(c.pullX / 90) : 0;
+                    const targetOy = isDragged ? 18 * Math.tanh(c.pullY / 90) : 0;
+                    c.ovx = (c.ovx + (targetOx - c.ox) * 0.22) * 0.72;
+                    c.ovy = (c.ovy + (targetOy - c.oy) * 0.22) * 0.72;
+                    c.ox += c.ovx;
+                    c.oy += c.ovy;
+
+                    const pullMag = isDragged ? Math.hypot(c.pullX, c.pullY) : 0;
+                    for (let i = 0; i < MEM_N; i++) {
+                        const ang = (i / MEM_N) * Math.PI * 2;
+                        let targetDr = 0;
+                        if (isDragged && pullMag > 1) {
+                            const ux = Math.cos(ang), uy = Math.sin(ang);
+                            const proj = ux * c.pullX + uy * c.pullY;
+                            // Allunga nella direzione del tiro e stringe leggermente ai lati
+                            const align = proj / pullMag;
+                            const bulge = 0.58 * c.r * Math.tanh(pullMag / (c.r * 1.15));
+                            targetDr = align > 0
+                                ? bulge * Math.pow(align, 1.4)
+                                : -bulge * 0.24 * Math.abs(align);
+                        }
+                        const prev = c.dr[(i - 1 + MEM_N) % MEM_N];
+                        const next = c.dr[(i + 1) % MEM_N];
+                        const neighborSmooth = (prev + next - 2 * c.dr[i]) * 0.18;
+                        c.dvr[i] = (c.dvr[i] + (targetDr - c.dr[i]) * 0.24 + neighborSmooth) * 0.72;
+                    }
+                    for (let i = 0; i < MEM_N; i++) {
+                        c.dr[i] = Math.max(-c.r * 0.42, Math.min(c.r * 0.65, c.dr[i] + c.dvr[i]));
+                    }
+                }
+
+                // 2. Transizione fluida spotlight regioni
+                for (const r of activeRegions()) {
+                    const targetDim = (!state.focusedRegion || state.mode !== 'explore')
+                    const targetDim = (state.focusedRegions.size === 0 || state.mode !== 'explore')
+                        ? 1
+                        : (state.focusedRegion === r ? 1.0 : 0.16);
+                        : (state.focusedRegions.has(r) ? 1.0 : 0.16);
+                    regionDim[r] = fast ? targetDim : regionDim[r] + (targetDim - regionDim[r]) * 0.18;
+                }
+                if (state.pulse.region && state.pulse.t < 1) {
+                    state.pulse.t = fast ? 1 : Math.min(1, state.pulse.t + 0.045);
+                }
+
+                // 3. Attrazione morbida verso il centroide + repulsione multi-passaggio senza sovrapposizioni
+                const pillArr = [...pills.values()];
+                const regionCounters = {};
+                for (const p of pillArr) {
+                    if (state.draggingPill === p.label) continue;
+                    const anchor = getRegionAnchor(p.region);
+                    if (fast) {
+                        const idx = (regionCounters[p.region] = (regionCounters[p.region] || 0) + 1) - 1;
+                        const ang = idx * 2.39996;
+                        const rad = idx === 0 ? 0 : 18 + Math.sqrt(idx) * 14;
+                        p.x = anchor.x + Math.cos(ang) * rad;
+                        p.y = anchor.y + Math.sin(ang) * rad;
+                    } else {
+                        // Attrazione dolce per non schiacciare le pillole tra loro
+                        p.vx = (p.vx + (anchor.x - p.x) * 0.045) * 0.72;
+                        p.vy = (p.vy + (anchor.y - p.y) * 0.045) * 0.72;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                    }
+                }
+                if (!fast) {
+                    const pad = 7;
+                    for (let pass = 0; pass < 3; pass++) {
+                        for (let i = 0; i < pillArr.length; i++) {
+                            for (let j = i + 1; j < pillArr.length; j++) {
+                                const a = pillArr[i], b = pillArr[j];
+                                let dx = b.x - a.x;
+                                let dy = b.y - a.y;
+                                const minDx = (a.w + b.w) * 0.5 + pad;
+                                const minDy = (a.h + b.h) * 0.5 + pad;
+                                const ovX = minDx - Math.abs(dx);
+                                const ovY = minDy - Math.abs(dy);
+                                if (ovX > 0 && ovY > 0) {
+                                    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+                                        const ang = (i * 1.7 + j * 2.3);
+                                        dx = Math.cos(ang);
+                                        dy = Math.sin(ang);
+                                    }
+                                    let pushX = 0, pushY = 0;
+                                    if (ovX < ovY) {
+                                        pushX = (dx >= 0 ? 1 : -1) * ovX * 0.45;
+                                    } else {
+                                        pushY = (dy >= 0 ? 1 : -1) * ovY * 0.45;
+                                    }
+                                    if (state.draggingPill !== a.label) { a.x -= pushX; a.y -= pushY; }
+                                    if (state.draggingPill !== b.label) { b.x += pushX; b.y += pushY; }
+                                }
+                            }
+                        }
+                        for (const p of pillArr) {
+                            if (state.draggingPill === p.label) continue;
+                            clampPillToRegion(p, w, h);
+                        }
+                    }
+                } else {
+                    for (const p of pillArr) {
+                        if (state.draggingPill === p.label) continue;
+                        clampPillToRegion(p, w, h);
+                    }
+                }
+
+                drawScene(w, h);
+                requestAnimationFrame(tick);
+            }
+
+            function drawScene(w, h) {
+                ctx.clearRect(0, 0, w, h);
+                const hasFocus = Boolean(state.focusedRegion && state.mode === 'explore');
+                const hasFocus = state.focusedRegions.size > 0 && state.mode === 'explore';
+
+                // Cornice Universo U
+                ctx.save();
+                ctx.strokeStyle = hasFocus && state.focusedRegion !== 'U'
+                ctx.strokeStyle = hasFocus && !state.focusedRegions.has('U')
+                    ? 'rgba(255, 255, 255, 0.06)'
+                    : 'rgba(255, 255, 255, 0.18)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(14, 14, w - 28, h - 28, 14);
+                ctx.stroke();
+                ctx.fillStyle = hasFocus && state.focusedRegion !== 'U'
+                ctx.fillStyle = hasFocus && !state.focusedRegions.has('U')
+                    ? 'rgba(255, 255, 255, 0.2)'
+                    : 'rgba(255, 255, 255, 0.5)';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.fillText('U', 26, 34);
+                ctx.restore();
+
+                // Vista base senza espressione: blend additivo/screen dei cerchi sovrapposti
+                if (state.mode === 'explore' && state.expressionTokens.length === 0) {
+                    const setsList = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'screen';
+                    const baseA = hasFocus ? 0.11 : 0.28;
+                    for (const k of setsList) {
+                        const c = circles[k];
+                        buildCirclePath(ctx, c);
+                        ctx.fillStyle = `rgba(${c.rgb[0]}, ${c.rgb[1]}, ${c.rgb[2]}, ${baseA})`;
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                // Regioni evidenziate (in modalità Esplora: risultato logico; in Sfida: regioni selezionate)
+                let highlighted = new Set();
+                if (state.mode === 'explore') {
+                    const { result, error } = evaluateLogicalRegions(state.expressionTokens);
+                    if (!error) highlighted = result;
+                } else {
+                    highlighted = state.challenge.selectedRegions;
+                }
+
+                const regMap = getRegionElementsMap();
+
+                for (const key of activeRegions()) {
+                    const isLit = highlighted.has(key);
+                    const isHover = state.hoveredRegion === key;
+                    const isFocused = hasFocus && state.focusedRegion === key;
+                    const isFocused = hasFocus && state.focusedRegions.has(key);
+                    if (!isLit && !isHover && !isFocused) continue;
+
+                    const dim = regionDim[key] ?? 1;
+                    const baseAlpha = isFocused ? 0.65 : (isLit ? (isHover ? 0.55 : 0.42) : 0.12);
+                    const alpha = Math.max(0.05, baseAlpha * dim);
+
+                    traceAtomicRegion(maskCtx, key, w, h);
+                    maskCtx.save();
+                    maskCtx.globalCompositeOperation = 'source-in';
+                    maskCtx.fillStyle = (isLit || isFocused)
+                        ? regionColor(key, alpha)
+                        : `rgba(255, 255, 255, ${alpha})`;
+                    maskCtx.fillRect(0, 0, w, h);
+                    maskCtx.restore();
+
+                    ctx.save();
+                    if (isFocused) {
+                        ctx.shadowColor = regionColor(key, 0.9);
+                        ctx.shadowBlur = 24;
+                    }
+                    ctx.drawImage(maskCanvas, 0, 0, w, h);
+                    ctx.restore();
+
+                    // Se la regione è logicamente inclusa ma vuota, disegna un piccolo ∅
+                    if (isLit && (regMap[key] || []).length === 0 && state.mode === 'explore') {
+                        const anc = getRegionAnchor(key);
+                        ctx.save();
+                        ctx.globalAlpha = dim;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                        ctx.font = '600 13px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('∅', anc.x, anc.y);
+                        ctx.restore();
+                    }
+                }
+
+                // Onda di feedback al clic sulla regione
+                if (state.pulse.region && state.pulse.t < 1) {
+                    const anc = getRegionAnchor(state.pulse.region);
+                    const ease = 1 - Math.pow(1 - state.pulse.t, 3);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(anc.x, anc.y, 12 + ease * 52, 0, Math.PI * 2);
+                    ctx.strokeStyle = regionColor(state.pulse.region, (1 - state.pulse.t) * 0.75);
+                    ctx.lineWidth = 2.5 * (1 - state.pulse.t) + 0.5;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Bordi elastici dei cerchi A, B, C
+                const setsList = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                for (const k of setsList) {
+                    const c = circles[k];
+                    const isInFocus = !hasFocus || state.focusedRegion.includes(k);
+                    const isInFocus = !hasFocus || [...state.focusedRegions].some(r => r.includes(k));
+                    ctx.save();
+                    ctx.globalAlpha = isInFocus ? 1 : 0.28;
+                    buildCirclePath(ctx, c);
+                    if (state.draggingCircle === k) {
+                        ctx.shadowColor = c.color;
+                        ctx.shadowBlur = 16;
+                    }
+                    ctx.strokeStyle = c.color;
+                    ctx.lineWidth = state.draggingCircle === k ? 3.5 : 2.2;
+                    ctx.stroke();
+
+                    // Etichetta del cerchio
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = c.color;
+                    ctx.font = '800 15px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const labelY = k === 'C'
+                        ? c.y + c.oy + sampleRadius(c, Math.PI / 2) + 14
+                        : c.y + c.oy - sampleRadius(c, -Math.PI / 2) - 12;
+                    const circleText = state.dataMode === 'objects' && state.qualities[k]
+                        ? `${k} · ${state.qualities[k]}`
+                        : k;
+                    ctx.fillText(circleText, c.x + c.ox, Math.max(26, Math.min(h - 24, labelY)));
+                    ctx.restore();
+                }
+
+                // Contenuto: Pillole o Conteggi
+                if (state.viewMode === 'elements') {
+                    for (const p of pills.values()) {
+                        const isDrag = state.draggingPill === p.label;
+                        const isLit = highlighted.has(p.region);
+                        const dim = isDrag ? 1 : (regionDim[p.region] ?? 1);
+                        const isFocusedPill = hasFocus && state.focusedRegion === p.region;
+                        const isFocusedPill = hasFocus && state.focusedRegions.has(p.region);
+
+                        ctx.save();
+                        ctx.globalAlpha = isFocusedPill ? 1 : Math.max(0.22, dim);
+                        ctx.translate(p.x, p.y);
+                        if (isDrag) ctx.scale(1.08, 1.08);
+                        else if (isFocusedPill) ctx.scale(1.06, 1.06);
+
+                        if (isFocusedPill) {
+                            ctx.shadowColor = regionColor(p.region, 0.85);
+                            ctx.shadowBlur = 14;
+                        }
+                        ctx.fillStyle = isDrag ? '#38bdf8' : (isLit || isFocusedPill ? '#161b26' : '#0b0d13');
+                        ctx.strokeStyle = isDrag ? '#ffffff' : (isFocusedPill ? '#ffffff' : (isLit ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.2)'));
+                        ctx.lineWidth = (isDrag || isFocusedPill) ? 2 : 1.2;
+                        ctx.beginPath();
+                        ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 999);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = isDrag ? '#050507' : '#eef1f6';
+                        ctx.font = '700 12px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(p.label, 0, 0.5);
+                        ctx.restore();
+                    }
+                } else {
+                    for (const key of activeRegions()) {
+                        const count = (regMap[key] || []).length;
+                        const anc = getRegionAnchor(key);
+                        const dim = regionDim[key] ?? 1;
+                        const isFocused = hasFocus && state.focusedRegion === key;
+                        const isFocused = hasFocus && state.focusedRegions.has(key);
+                        ctx.save();
+                        ctx.globalAlpha = isFocused ? 1 : Math.max(0.22, dim);
+                        if (isFocused) {
+                            ctx.shadowColor = regionColor(key, 0.9);
+                            ctx.shadowBlur = 14;
+                        }
+                        ctx.fillStyle = (highlighted.has(key) || isFocused) ? '#ffffff' : 'rgba(255, 255, 255, 0.68)';
+                        ctx.font = `800 ${isFocused ? 26 : 22}px "JetBrains Mono", monospace`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(String(count), anc.x, anc.y);
+                        ctx.restore();
+                    }
+                }
+            }
+
+            // Eventi puntatore sul canvas (drag cerchi, drag pillole, click regioni)
+            function getLocalCoords(e) {
+                const r = dom.canvas.getBoundingClientRect();
+                return { x: e.clientX - r.left, y: e.clientY - r.top };
+            }
+
+            function findPillAt(x, y) {
+                if (state.viewMode !== 'elements') return null;
+                const arr = [...pills.values()].reverse();
+                for (const p of arr) {
+                    if (Math.abs(x - p.x) <= p.w / 2 + 4 && Math.abs(y - p.y) <= p.h / 2 + 4) {
+                        return p;
+                    }
+                }
+                return null;
+            }
+
+            function findCircleBorderAt(x, y) {
+                const list = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                for (const k of list) {
+                    const c = circles[k];
+                    const cx = c.x + c.ox, cy = c.y + c.oy;
+                    const dx = x - cx, dy = y - cy;
+                    const d = Math.hypot(dx, dy);
+                    const rad = sampleRadius(c, Math.atan2(dy, dx));
+                    if (Math.abs(d - rad) <= 22) return k;
+                }
+                return null;
+            }
+
+            function findClosestContainingCircle(x, y) {
+                const list = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+                let best = null, bestD = Infinity;
+                for (const k of list) {
+                    const c = circles[k];
+                    if (isPointInCircle(x, y, c)) {
+                        const d = Math.hypot(x - (c.x + c.ox), y - (c.y + c.oy));
+                        if (d < bestD) { bestD = d; best = k; }
+                    }
+                }
+                return best;
+            }
+
+            dom.canvas.addEventListener('pointerdown', (e) => {
+                const { x, y } = getLocalCoords(e);
+                state.pointer = { x, y, down: true, startX: x, startY: y, moved: false, prevX: x, prevY: y };
+                dom.canvas.setPointerCapture(e.pointerId);
+
+                const pill = findPillAt(x, y);
+                if (pill) {
+                    state.draggingPill = pill.label;
+                    state.dragOffset = { x: pill.x - x, y: pill.y - y };
+                    dom.canvas.classList.add('dragging');
+                    return;
+                }
+
+                const borderCircle = findCircleBorderAt(x, y);
+                if (borderCircle) {
+                    state.draggingCircle = borderCircle;
+                    dom.canvas.classList.add('dragging');
+                    return;
+                }
+
+                const innerCircle = findClosestContainingCircle(x, y);
+                if (innerCircle) {
+                    state.pendingCircle = innerCircle;
+                }
+            });
+
+            dom.canvas.addEventListener('pointermove', (e) => {
+                const { x, y } = getLocalCoords(e);
+                const dx = x - (state.pointer.prevX ?? x);
+                const dy = y - (state.pointer.prevY ?? y);
+                state.pointer.prevX = x;
+                state.pointer.prevY = y;
+                state.pointer.x = x;
+                state.pointer.y = y;
+
+                if (state.pointer.down && Math.hypot(x - state.pointer.startX, y - state.pointer.startY) > 4) {
+                    state.pointer.moved = true;
+                    if (state.pendingCircle && !state.draggingCircle) {
+                        state.draggingCircle = state.pendingCircle;
+                        state.pendingCircle = null;
+                        dom.canvas.classList.add('dragging');
+                    }
+                }
+
+                if (state.draggingPill) {
+                    const p = pills.get(state.draggingPill);
+                    if (p) {
+                        p.x = x + (state.dragOffset?.x || 0);
+                        p.y = y + (state.dragOffset?.y || 0);
+                        p.vx = dx * 0.4; p.vy = dy * 0.4;
+                    }
+                    state.hoveredRegion = regionAtPoint(x, y);
+                    updateInspector();
+                    return;
+                }
+
+                if (state.draggingCircle) {
+                    const c = circles[state.draggingCircle];
+                    c.pullX = x - state.pointer.startX;
+                    c.pullY = y - state.pointer.startY;
+                    // Gli altri cerchi reagiscono elasticamente con una leggera onda e trazione accoppiata
+                    if (!reducedMotion()) {
+                        for (const k of (state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'])) {
+                            if (k === state.draggingCircle) continue;
+                            const o = circles[k];
+                            o.ovx += dx * 0.035;
+                            o.ovy += dy * 0.035;
+                            for (let i = 0; i < MEM_N; i++) {
+                                const ang = (i / MEM_N) * Math.PI * 2;
+                                const proj = Math.cos(ang) * dx + Math.sin(ang) * dy;
+                                o.dvr[i] -= proj * 0.025;
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                state.hoveredRegion = regionAtPoint(x, y);
+                const overInteractive = findPillAt(x, y) || findCircleBorderAt(x, y);
+                dom.canvas.classList.toggle('pointer', Boolean(overInteractive));
+                updateInspector();
+            });
+
+            dom.canvas.addEventListener('pointerup', (e) => {
+                const { x, y } = getLocalCoords(e);
+                state.pendingCircle = null;
+                if (state.draggingPill && state.pointer.moved) {
+                    const targetReg = regionAtPoint(x, y);
+                    moveElementToRegion(state.draggingPill, targetReg);
+                    state.draggingPill = null;
+                } else if (state.draggingCircle && state.pointer.moved) {
+                    circles[state.draggingCircle].pullX = 0;
+                    circles[state.draggingCircle].pullY = 0;
+                    state.draggingCircle = null;
+                } else {
+                    if (state.draggingCircle) {
+                        circles[state.draggingCircle].pullX = 0;
+                        circles[state.draggingCircle].pullY = 0;
+                    }
+                    state.draggingPill = null;
+                    state.draggingCircle = null;
+                    const reg = regionAtPoint(x, y);
+                    state.selectedRegion = reg;
+                    if (state.mode === 'explore') {
+                        state.focusedRegion = (state.focusedRegion === reg) ? null : reg;
+                        if (e.ctrlKey || e.metaKey) {
+                            if (state.focusedRegions.has(reg)) state.focusedRegions.delete(reg);
+                            else state.focusedRegions.add(reg);
+                            state.expressionTokens = synthesizeExpression(state.focusedRegions);
+                            reconcileAll();
+                        } else {
+                            if (state.focusedRegions.size === 1 && state.focusedRegions.has(reg)) {
+                                state.focusedRegions.clear();
+                            } else {
+                                state.focusedRegions = new Set([reg]);
+                            }
+                        }
+                        state.pulse = { region: reg, t: 0 };
+                    } else if (state.mode === 'challenge') {
+                        if (state.challenge.selectedRegions.has(reg)) state.challenge.selectedRegions.delete(reg);
+                        else state.challenge.selectedRegions.add(reg);
+                    }
+                    updateInspector();
+                }
+                state.pointer.down = false;
+                dom.canvas.classList.remove('dragging');
+            });
+
+            dom.clearFocusBtn.addEventListener('click', () => {
+                state.focusedRegion = null;
+                state.focusedRegions.clear();
+                updateInspector();
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && state.focusedRegion) {
+                    state.focusedRegion = null;
+                    if (e.key === 'Escape' && state.focusedRegions.size > 0) {
+                        state.focusedRegions.clear();
+                        updateInspector();
+                    }
+                });
+
+            dom.canvas.addEventListener('pointerleave', () => {
+                state.hoveredRegion = null;
+                updateInspector();
+            });
+
+            // Gestione modalità 2 / 3 insiemi e Esplora / Sfida
+            function setNumSets(n) {
+                state.numSets = n;
+                document.getElementById('mode-2sets').setAttribute('aria-pressed', String(n === 2));
+                document.getElementById('mode-3sets').setAttribute('aria-pressed', String(n === 3));
+                dom.fieldC.hidden = (n === 2);
+                dom.keyC.hidden = (n === 2);
+                if (n === 2 && state.expressionTokens.includes('C')) {
+                    state.expressionTokens = ['A', '∪', 'B'];
+                }
+                layoutTargets(false);
+                reconcileAll();
+                if (state.mode === 'challenge') startNewChallenge(false);
+            }
+
+            function setMode(mode) {
+                state.mode = mode;
+                document.getElementById('tab-explore').setAttribute('aria-pressed', String(mode === 'explore'));
+                document.getElementById('tab-challenge').setAttribute('aria-pressed', String(mode === 'challenge'));
+                dom.explorePanel.hidden = (mode !== 'explore');
+                dom.challengePanel.hidden = (mode !== 'challenge');
+                dom.canvasHint.textContent = mode === 'challenge'
+                    ? 'Clicca sulle regioni del diagramma per selezionarle, poi premi Verifica'
+                    : 'Trascina i cerchi dal bordo o le pillole · Clicca una regione per ispezionarla';
+                if (mode === 'challenge') startNewChallenge(true);
+            }
+
+            // Sfide didattiche
+            const CHALLENGES_2 = [
+                ['A', '∩', 'B'],
+                ['A', '\\', 'B'],
+                ['B', '\\', 'A'],
+                ['A', 'Δ', 'B'],
+                ['(', 'A', '∪', 'B', ')', "'"],
+                ['A', "'", '∩', 'B']
+            ];
+            const CHALLENGES_3 = [
+                ['(', 'A', '∩', 'B', ')', '\\', 'C'],
+                ['A', '∩', 'B', '∩', 'C'],
+                ['(', 'A', '∪', 'B', ')', '\\', 'C'],
+                ['A', 'Δ', 'B'],
+                ['(', 'A', '∪', 'B', '∪', 'C', ')', "'"],
+                ['A', '\\', '(', 'B', '∪', 'C', ')']
+            ];
+
+            function startNewChallenge(advance = true) {
+                const pool = state.numSets === 2 ? CHALLENGES_2 : CHALLENGES_3;
+                if (advance) state.challenge.idx = (state.challenge.idx + 1) % pool.length;
+                state.challenge.targetExpr = pool[state.challenge.idx];
+                state.challenge.selectedRegions.clear();
+                dom.challengeFeedback.hidden = true;
+                const tex = tokensToLatex(state.challenge.targetExpr);
+                dom.challengePrompt.innerHTML = 'Seleziona sul diagramma tutte le regioni che appartengono a: <div style="margin-top:8px; font-size:1.15rem;" id="ch-tex"></div>';
+                renderKatexSafe(document.getElementById('ch-tex'), tex, state.challenge.targetExpr.join(' '));
+            }
+
+            document.getElementById('challenge-check').addEventListener('click', () => {
+                const { result } = evaluateLogicalRegions(state.challenge.targetExpr);
+                const sel = state.challenge.selectedRegions;
+                const missing = [...result].filter(r => !sel.has(r));
+                const extra = [...sel].filter(r => !result.has(r));
+
+                dom.challengeFeedback.hidden = false;
+                if (missing.length === 0 && extra.length === 0) {
+                    state.challenge.score++;
+                    dom.challengeScore.textContent = `${state.challenge.score} risolte`;
+                    dom.challengeFeedback.className = 'challenge-feedback ok';
+                    dom.challengeFeedback.textContent = 'Esatto! Tutte le regioni corrispondono all’espressione.';
+                } else {
+                    dom.challengeFeedback.className = 'challenge-feedback err';
+                    const parts = [];
+                    if (missing.length) parts.push(`manca: ${missing.map(regionFormulaText).join(', ')}`);
+                    if (extra.length) parts.push(`di troppo: ${extra.map(regionFormulaText).join(', ')}`);
+                    dom.challengeFeedback.textContent = `Controlla ancora — ${parts.join(' · ')}.`;
+                }
+            });
+
+            document.getElementById('challenge-next').addEventListener('click', () => startNewChallenge(true));
+
+            // Preset didattici
+            const PRESETS = {
+                classe: () => {
+                    setNumSets(2);
+                    dom.setA.value = 'c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, cn1, cn2, cn3, cn4, cn5';
+                    dom.setB.value = 'n1, n2, n3, n4, n5, n6, n7, cn1, cn2, cn3, cn4, cn5';
+                    dom.setU.value = 'x1, x2, x3';
+                    state.expressionTokens = ['A', '∪', 'B'];
+                    document.getElementById('view-counts').click();
+                },
+                numeri: () => {
+                    setNumSets(3);
+                    dom.setA.value = '2, 4, 6, 8, 10, 12';
+                    dom.setB.value = '3, 6, 9, 12';
+                    dom.setC.value = '2, 3, 5, 7, 11';
+                    dom.setU.value = '1';
+                    state.expressionTokens = ['A', '∩', 'B'];
+                    document.getElementById('view-elements').click();
+                },
+                demorgan: () => {
+                    setNumSets(2);
+                    dom.setA.value = '1, 2, 3, 4';
+                    dom.setB.value = '3, 4, 5, 6';
+                    dom.setU.value = '7, 8';
+                    state.expressionTokens = ['(', 'A', '∪', 'B', ')', "'"];
+                    document.getElementById('view-elements').click();
+                },
+                simmetrica: () => {
+                    setNumSets(2);
+                    dom.setA.value = '1, 2, 3, 4';
+                    dom.setB.value = '3, 4, 5, 6';
+                    dom.setU.value = '7';
+                    state.expressionTokens = ['A', 'Δ', 'B'];
+                    document.getElementById('view-elements').click();
+                }
             };
-            
-            function drawBlendedCircles(buffer) {
-                buffer.clear(); buffer.noStroke(); buffer.blendMode(p.ADD);
-                buffer.fill(colors.A); buffer.ellipse(circles.A.x, circles.A.y, circles.A.r * 2);
-                buffer.fill(colors.B); buffer.ellipse(circles.B.x, circles.B.y, circles.B.r * 2);
-                buffer.fill(colors.C); buffer.ellipse(circles.C.x, circles.C.y, circles.C.r * 2);
-                buffer.blendMode(p.BLEND);
-            }
 
-            function drawResultMask(buffer, resultSet) {
-                buffer.clear(); buffer.noStroke(); buffer.fill(255); 
-                for (const regionKey in setsData) {
-                    const regionElements = new Set(setsData[regionKey].elements);
-                    // Logica maschera: se la regione contiene elementi che sono nel risultato, illuminala.
-                    // Se la regione è vuota ma logicamente fa parte del set (es A inter B vuoto), questo approccio visuale basato su elementi ha limiti ma è ok per didattica.
-                    // FIX: Per visualizzare regioni vuote logicamente incluse servirebbe un parser geometrico, 
-                    // qui ci basiamo sugli elementi presenti.
-                    if (regionElements.size > 0 && [...regionElements].every(el => resultSet.has(el))) {
-                        fillDisjointRegionOnBuffer(regionKey, buffer);
-                    }
-                }
-            }
-            
-            function fillDisjointRegionOnBuffer(key, targetBuffer) {
-                const clip = (k) => { const c = circles[k]; targetBuffer.drawingContext.beginPath(); targetBuffer.drawingContext.arc(c.x, c.y, c.r, 0, p.TWO_PI); targetBuffer.drawingContext.clip(); };
-                const erase = (k) => { const c = circles[k]; targetBuffer.erase(); targetBuffer.ellipse(c.x, c.y, c.r * 2); targetBuffer.noErase(); };
-                
-                targetBuffer.drawingContext.save();
-                switch (key) {
-                    case 'A': clip('A'); erase('B'); erase('C'); break;
-                    case 'B': clip('B'); erase('A'); erase('C'); break;
-                    case 'C': clip('C'); erase('A'); erase('B'); break;
-                    case 'AB': clip('A'); clip('B'); erase('C'); break;
-                    case 'AC': clip('A'); clip('C'); erase('B'); break;
-                    case 'BC': clip('B'); clip('C'); erase('A'); break;
-                    case 'ABC': clip('A'); clip('B'); clip('C'); break;
-                }
-                targetBuffer.rect(0, 0, targetBuffer.width, targetBuffer.height);
-                targetBuffer.drawingContext.restore();
-            }
-            
-            function calculateGeometries() {
-                const w = p.width; const h = p.height; 
-                // Centramento dinamico
-                const r = p.min(w, h) / 3.8; 
-                const cx = w/2; const cy = h/2;
-                const offset = r * 0.6;
-                
-                circles.A = { x: cx - offset, y: cy - offset/1.5, r: r };
-                circles.B = { x: cx + offset, y: cy - offset/1.5, r: r };
-                circles.C = { x: cx, y: cy + offset, r: r };
-            }
+            document.querySelectorAll('[data-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const fn = PRESETS[btn.dataset.preset];
+                    if (fn) { fn(); syncInputsFromDOM(); }
+                });
+            });
 
-            function determineHoveredRegion() {
-                if (p.mouseX < 0 || p.mouseX > p.width || p.mouseY < 0 || p.mouseY > p.height) { hoveredRegion = null; return; }
-                const inA=p.dist(p.mouseX,p.mouseY,circles.A.x,circles.A.y)<circles.A.r, inB=p.dist(p.mouseX,p.mouseY,circles.B.x,circles.B.y)<circles.B.r, inC=p.dist(p.mouseX,p.mouseY,circles.C.x,circles.C.y)<circles.C.r;
-                if(inA&&inB&&inC)hoveredRegion='ABC'; else if(inA&&inB)hoveredRegion='AB'; else if(inA&&inC)hoveredRegion='AC'; else if(inB&&inC)hoveredRegion='BC'; else if(inA)hoveredRegion='A'; else if(inB)hoveredRegion='B'; else if(inC)hoveredRegion='C'; else hoveredRegion=null;
-            }
-
-            function drawCircleStrokes() {
-                p.noFill(); p.strokeWeight(2);
-                const drawC = (k, col) => { p.stroke(col); p.ellipse(circles[k].x, circles[k].y, circles[k].r * 2); };
-                drawC('A', p.color(200, 100, 100, 100));
-                drawC('B', p.color(100, 200, 100, 100));
-                drawC('C', p.color(100, 100, 200, 100));
-            }
-
-            function drawRegionContent() {
-                p.textAlign(p.CENTER, p.CENTER);
-                // Posizioni etichette calcolate geometricamente
-                const c = circles;
-                const pos = { 
-                    A:{x:c.A.x-c.A.r*0.4, y:c.A.y-c.A.r*0.4}, 
-                    B:{x:c.B.x+c.B.r*0.4, y:c.B.y-c.B.r*0.4}, 
-                    C:{x:c.C.x, y:c.C.y+c.C.r*0.6}, 
-                    AB:{x:(c.A.x+c.B.x)/2, y:c.A.y-c.A.r*0.2}, 
-                    AC:{x:c.A.x+c.A.r*0.2, y:c.C.y-c.C.r*0.3}, 
-                    BC:{x:c.B.x-c.B.r*0.2, y:c.C.y-c.C.r*0.3}, 
-                    ABC:{x:p.width/2, y:p.height/2}
-                };
-                
-                for (const regionKey in setsData) {
-                    const elements = setsData[regionKey].elements;
-                    if (elements.length > 0) {
-                        p.fill(255); p.noStroke();
-                        if (displayMode === 'elements') {
-                            p.textSize(14); p.textStyle(p.BOLD);
-                            // Semplice text wrapping o lista verticale
-                            const maxItems = 4;
-                            const show = elements.slice(0, maxItems);
-                            const more = elements.length - maxItems;
-                            let txt = show.join('\n');
-                            if(more > 0) txt += `\n+${more}`;
-                            p.text(txt, pos[regionKey].x, pos[regionKey].y);
-                        } else { 
-                            p.textSize(24); p.textStyle(p.BOLD);
-                            p.text(elements.length, pos[regionKey].x, pos[regionKey].y);
+            document.getElementById('randomize-btn').addEventListener('click', () => {
+                state.seed = (state.seed + 1) >>> 0;
+                const rand = mulberry32(state.seed);
+                if (state.dataMode === 'objects') {
+                    const univ = [...getUniverse()];
+                    const regs = activeRegions();
+                    for (const item of univ) {
+                        const r = regs[Math.floor(rand() * regs.length)];
+                        const { inA, inB, inC } = regionMembership(r);
+                        if (inA) state.baseSets.A.add(item); else state.baseSets.A.delete(item);
+                        if (inB) state.baseSets.B.add(item); else state.baseSets.B.delete(item);
+                        if (state.numSets === 3) {
+                            if (inC) state.baseSets.C.add(item); else state.baseSets.C.delete(item);
                         }
-                        p.textStyle(p.NORMAL);
+                        if (r === 'U') state.baseSets.U_ext.add(item); else state.baseSets.U_ext.delete(item);
                     }
+                    writeSetsToDOM();
+                    return;
+                }
+                const pick = (count) => {
+                    const s = new Set();
+                    while (s.size < count) s.add(Math.floor(rand() * 14) + 1);
+                    return [...s].sort((a, b) => a - b).join(', ');
+                };
+                dom.setA.value = pick(4 + Math.floor(rand() * 3));
+                dom.setB.value = pick(4 + Math.floor(rand() * 3));
+                dom.setC.value = pick(3 + Math.floor(rand() * 3));
+                dom.setU.value = pick(1 + Math.floor(rand() * 2));
+                syncInputsFromDOM();
+            });
+
+            // Tastierino espressioni
+            document.querySelectorAll('[data-token]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.expressionTokens.push(btn.dataset.token);
+                    reconcileAll();
+                });
+            });
+            document.getElementById('backspace-btn').addEventListener('click', () => {
+                state.expressionTokens.pop();
+                reconcileAll();
+            });
+            document.getElementById('clear-expr-btn').addEventListener('click', () => {
+                state.expressionTokens = [];
+                reconcileAll();
+            });
+            document.getElementById('invert-expr-btn').addEventListener('click', () => {
+                if (!state.expressionTokens.length) return;
+                state.expressionTokens = ['(', ...state.expressionTokens, ')', "'"];
+                reconcileAll();
+            });
+
+            // Modalità Insiemi vs Oggetti & Qualità
+            const OBJ_PRESETS = {
+                carriera: {
+                    q: { A: 'Ti piace', B: 'Sei bravo', C: 'Ti pagano' },
+                    A: ['🎬 Giochi', '🎸 Suonare', '💻 Coding'],
+                    B: ['🧹 Ordine', '🎸 Suonare', '💻 Coding', '📊 Excel'],
+                    C: ['📦 Turni', '💻 Coding', '📊 Excel'],
+                    U: ['☕ Pausa']
+                },
+                animali: {
+                    q: { A: 'Vola', B: 'Nuota', C: 'Piume' },
+                    A: ['🦇 Pipistrello', '🦋 Farfalla', '🦅 Aquila', '🦆 Anatra'],
+                    B: ['🐬 Delfino', '🐧 Pinguino', '🦆 Anatra'],
+                    C: ['🦅 Aquila', '🐧 Pinguino', '🦆 Anatra'],
+                    U: ['🐕 Cane']
+                },
+                officina: {
+                    q: { A: 'Funziona', B: 'È bello', C: 'Costa poco' },
+                    A: ['🔩 Prototipo', '💎 Design', '🚀 Top', '🪑 Sedia'],
+                    B: ['📐 Schizzo', '💎 Design', '🚀 Top'],
+                    C: ['🔩 Prototipo', '🪑 Sedia', '🚀 Top'],
+                    U: ['🧱 Scarto']
+                },
+                figure: {
+                    q: { A: 'Rosso', B: 'Curvo', C: 'Simmetrico' },
+                    A: ['● Rosso', '▲ Triangolo', '◆ Rombo'],
+                    B: ['● Rosso', '◐ Arco', '◯ Anello'],
+                    C: ['● Rosso', '■ Quadrato', '◆ Rombo', '◯ Anello'],
+                    U: ['⚡ Lampo']
+                }
+            };
+
+            function applyObjectPreset(key) {
+                const p = OBJ_PRESETS[key];
+                if (!p) return;
+                setNumSets(3);
+                state.qualities = { ...p.q };
+                dom.qualA.value = p.q.A;
+                dom.qualB.value = p.q.B;
+                dom.qualC.value = p.q.C;
+                state.baseSets.A = new Set(p.A);
+                state.baseSets.B = new Set(p.B);
+                state.baseSets.C = new Set(p.C);
+                state.baseSets.U_ext = new Set(p.U);
+                state.expressionTokens = [];
+                writeSetsToDOM();
+            }
+
+            function setDataMode(dm) {
+                state.dataMode = dm;
+                document.getElementById('data-sets').setAttribute('aria-pressed', String(dm === 'sets'));
+                document.getElementById('data-objects').setAttribute('aria-pressed', String(dm === 'objects'));
+                dom.setsForm.hidden = (dm !== 'sets');
+                dom.objectsPanel.hidden = (dm !== 'objects');
+                dom.presetsSets.hidden = (dm !== 'sets');
+                dom.presetsObjects.hidden = (dm !== 'objects');
+                document.getElementById('sets-heading').textContent = dm === 'objects' ? 'Oggetti e qualità' : 'Insiemi e Universo';
+                if (dm === 'objects') {
+                    applyObjectPreset('carriera');
+                } else {
+                    PRESETS.numeri();
+                    syncInputsFromDOM();
                 }
             }
 
-            function drawTooltip() {
-                if(hoveredRegion && setsData[hoveredRegion]){
-                    const d=setsData[hoveredRegion], t=hoveredRegion.split('').join(' ∩ ');
-                    p.push();
-                    p.translate(p.mouseX+10, p.mouseY+10);
-                    p.fill(20, 20, 30, 240); p.stroke(100); p.strokeWeight(1); p.rect(0, 0, 120, 60, 8);
-                    p.fill(255); p.noStroke(); p.textAlign(p.LEFT, p.TOP);
-                    p.textSize(12); p.textStyle(p.BOLD); p.text(t, 10, 10);
-                    p.textStyle(p.NORMAL); p.text(`Elem: ${d.elements.length}`, 10, 30);
-                    p.pop();
-                }
-            }
-        };
-        new p5(sketch);
+            document.getElementById('data-sets').addEventListener('click', () => setDataMode('sets'));
+            document.getElementById('data-objects').addEventListener('click', () => setDataMode('objects'));
+            document.querySelectorAll('[data-obj-preset]').forEach(btn => {
+                btn.addEventListener('click', () => applyObjectPreset(btn.dataset.objPreset));
+            });
+            [dom.qualA, dom.qualB, dom.qualC].forEach((el, idx) => {
+                const k = ['A', 'B', 'C'][idx];
+                el.addEventListener('input', () => {
+                    state.qualities[k] = el.value.trim() || k;
+                    renderObjectsList();
+                });
+            });
+            document.getElementById('add-obj-btn').addEventListener('click', () => {
+                const val = dom.newObjInput.value.trim();
+                if (!val) return;
+                state.baseSets.A.add(val);
+                dom.newObjInput.value = '';
+                writeSetsToDOM();
+            });
+            dom.newObjInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); document.getElementById('add-obj-btn').click(); }
+            });
+
+            // Switch modalità e vista
+            document.getElementById('mode-2sets').addEventListener('click', () => setNumSets(2));
+            document.getElementById('mode-3sets').addEventListener('click', () => setNumSets(3));
+            document.getElementById('tab-explore').addEventListener('click', () => setMode('explore'));
+            document.getElementById('tab-challenge').addEventListener('click', () => setMode('challenge'));
+
+            document.getElementById('view-elements').addEventListener('click', () => {
+                state.viewMode = 'elements';
+                document.getElementById('view-elements').setAttribute('aria-pressed', 'true');
+                document.getElementById('view-counts').setAttribute('aria-pressed', 'false');
+            });
+            document.getElementById('view-counts').addEventListener('click', () => {
+                state.viewMode = 'counts';
+                document.getElementById('view-elements').setAttribute('aria-pressed', 'false');
+                document.getElementById('view-counts').setAttribute('aria-pressed', 'true');
+            });
+
+            document.getElementById('snap-btn').addEventListener('click', () => layoutTargets(false));
+
+            document.getElementById('add-elem-btn').addEventListener('click', () => {
+                const univ = getUniverse();
+                let n = 1;
+                const prefix = state.dataMode === 'objects' ? '✨ Oggetto ' : '';
+                while (univ.has(prefix + n)) n++;
+                const reg = state.selectedRegion || 'A';
+                moveElementToRegion(prefix + n, reg);
+            });
+
+            [dom.setA, dom.setB, dom.setC, dom.setU].forEach(el => {
+                el.addEventListener('input', syncInputsFromDOM);
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('load', () => reconcileAll());
+
+            // Avvio
+            resizeCanvas();
+            layoutTargets(true);
+            syncInputsFromDOM();
+            requestAnimationFrame(tick);
+        })();
     </script>
 </body>
+
 </html>

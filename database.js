@@ -3267,7 +3267,7 @@ const db = [
     },
     {
         "title": "Logic Lab: Insiemi & Venn",
-        "excerpt": "Modifica gli elementi di tre insiemi A, B e C, componi espressioni con unione, intersezione, differenza e differenza simmetrica e controlla sul diagramma di Venn quali elementi risultano inclusi.",
+        "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, e verifica i risultati in tempo reale.",
         "tags": [
             "1 EL",
             "2 EL",
@@ -3286,7 +3286,7 @@ const db = [
         "url": "content/apps/insiemi004.html",
         "type": "app",
         "icon": "🔴",
-        "game_type": "standard",
+        "game_type": "document",
         "thumbnail": "content/assets/thumbnails/insiemi004.webp",
         "allenamento": [
             {
