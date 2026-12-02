@@ -515,4 +515,151 @@ export function bars(labels, values, { alt, unit = '', max } = {}) {
   return wrap(W, H, g, alt || 'Grafico a barre', 'g-fig');
 }
 
+/** Diagramma di Venn a 2 o 3 insiemi coerente con Logic Lab: Insiemi & Venn (A rosso, B verde, C blu, cornice U).
+ * @param {object} o
+ *   sets: 2 | 3 (default 2)
+ *   labels: { A, B, C } etichette opzionali (es. qualità: { A: 'Pari', B: 'Multipli di 3' })
+ *   highlight: array di regioni atomiche da evidenziare (es. ['AB'], ['A','B'], ['U'], ['AB','ABC'])
+ *              se omesso/vuoto mostra il blend morbido di tutti gli insiemi
+ *   regions: mappa { U, A, B, C, AB, AC, BC, ABC } -> array di stringhe (pillole) o numero/stringa (conteggio)
+ *   mode: 'elements' | 'counts' (default 'elements')
+ *   alt: testo alternativo accessibile
+ */
+let _vennSeq = 0;
+export function venn(o = {}) {
+  const nSets = o.sets === 3 ? 3 : 2;
+  const W = nSets === 3 ? 360 : 340;
+  const H = nSets === 3 ? 254 : 210;
+  const uid = `vn${++_vennSeq}`;
+  const labels = o.labels || {};
+  const hl = new Set(o.highlight || []);
+  const hasHl = hl.size > 0;
+  const regions = o.regions || {};
+  const mode = o.mode || 'elements';
+
+  const pad = 10;
+  const circles = nSets === 2
+    ? {
+        A: { x: 126, y: 112, r: 66 },
+        B: { x: 214, y: 112, r: 66 },
+      }
+    : {
+        A: { x: 142, y: 100, r: 60 },
+        B: { x: 218, y: 100, r: 60 },
+        C: { x: 180, y: 162, r: 60 },
+      };
+
+  const keys = nSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
+  const allRegs = nSets === 2 ? ['U', 'A', 'B', 'AB'] : ['U', 'A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC'];
+
+  // ClipPath e Mask per ciascuna regione atomica evidenziata
+  let defStr = `<clipPath id="${uid}-u"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" rx="12"/></clipPath>`;
+  for (const k of keys) {
+    const c = circles[k];
+    defStr += `<clipPath id="${uid}-c${k}"><circle cx="${c.x}" cy="${c.y}" r="${c.r}"/></clipPath>`;
+  }
+
+  let body = '';
+  // Cornice Universo U
+  body += `<rect class="g-venn-u" x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" rx="12"/>`;
+  body += text(pad + 14, pad + 15, 'U', 'g-venn-ulbl');
+
+  if (!hasHl) {
+    // Vista base: sovrapposizione morbida dei cerchi come nell'app
+    for (const k of keys) {
+      const c = circles[k];
+      body += `<circle class="g-venn-fill g-venn-fill-${k}" cx="${c.x}" cy="${c.y}" r="${c.r}"/>`;
+    }
+  } else {
+    // Sfondo leggerissimo dei cerchi non evidenziati + maschere esatte per le regioni in highlight
+    for (const k of keys) {
+      const c = circles[k];
+      body += `<circle class="g-venn-dim g-venn-fill-${k}" cx="${c.x}" cy="${c.y}" r="${c.r}"/>`;
+    }
+    for (const rKey of allRegs) {
+      if (!hl.has(rKey)) continue;
+      const inc = keys.filter((k) => rKey.includes(k));
+      const exc = keys.filter((k) => !rKey.includes(k));
+      const mid = `${uid}-m${rKey}`;
+      let maskBody = `<rect x="0" y="0" width="${W}" height="${H}" fill="white"/>`;
+      for (const ek of exc) {
+        const ec = circles[ek];
+        maskBody += `<circle cx="${ec.x}" cy="${ec.y}" r="${ec.r}" fill="black"/>`;
+      }
+      defStr += `<mask id="${mid}">${maskBody}</mask>`;
+      let shape = `<rect class="g-venn-hl g-venn-hl-${rKey}" x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" rx="12" mask="url(#${mid})"/>`;
+      if (inc.length === 0) {
+        shape = `<g clip-path="url(#${uid}-u)">${shape}</g>`;
+      } else {
+        for (const ik of inc) shape = `<g clip-path="url(#${uid}-c${ik})">${shape}</g>`;
+      }
+      body += shape;
+    }
+  }
+
+  // Bordi dei cerchi e loro etichette
+  for (const k of keys) {
+    const c = circles[k];
+    body += `<circle class="g-venn-ring g-venn-ring-${k}" cx="${c.x}" cy="${c.y}" r="${c.r}"/>`;
+    const lbl = labels[k] ? `${k} · ${labels[k]}` : k;
+    let lx = c.x;
+    let ly = c.y - c.r - 12;
+    let anchor = 'middle';
+    if (nSets === 3 && k === 'C') ly = c.y + c.r + 14;
+    if (nSets === 3 && k === 'A' && labels[k]) { lx = c.x - 10; anchor = 'middle'; }
+    if (nSets === 3 && k === 'B' && labels[k]) { lx = c.x + 10; anchor = 'middle'; }
+    body += text(lx, Math.max(pad + 13, Math.min(H - pad - 10, ly)), lbl, `g-venn-lbl g-venn-lbl-${k}`, anchor);
+  }
+
+  // Ancore dei contenuti per regione
+  const anchors = nSets === 2
+    ? {
+        U: { x: W - 46, y: H - 28 },
+        A: { x: 96, y: 112 },
+        B: { x: 244, y: 112 },
+        AB: { x: 170, y: 112 },
+      }
+    : {
+        U: { x: W - 48, y: H - 28 },
+        A: { x: 112, y: 84 },
+        B: { x: 248, y: 84 },
+        C: { x: 180, y: 196 },
+        AB: { x: 180, y: 82 },
+        AC: { x: 141, y: 142 },
+        BC: { x: 219, y: 142 },
+        ABC: { x: 180, y: 122 },
+      };
+
+  // Disegna pillole o conteggi
+  for (const rKey of allRegs) {
+    const val = regions[rKey];
+    if (val == null) continue;
+    const anc = anchors[rKey];
+    if (mode === 'counts' || typeof val === 'number') {
+      const cls = !hasHl || hl.has(rKey) ? 'g-venn-cnt' : 'g-venn-cnt g-venn-muted';
+      body += text(anc.x, anc.y, String(val), cls);
+    } else {
+      const items = Array.isArray(val) ? val : [String(val)];
+      if (!items.length) continue;
+      const cols = items.length <= 2 ? 1 : 2;
+      const rows = Math.ceil(items.length / cols);
+      const rowH = 22;
+      items.forEach((item, idx) => {
+        const s = String(item);
+        const col = cols === 1 ? 0 : idx % cols;
+        const row = Math.floor(idx / cols);
+        const pw = Math.max(24, Math.min(82, s.length * 6.8 + 14));
+        const ph = 18;
+        const colSpan = cols === 2 ? Math.max(30, pw + 4) : 0;
+        const px = anc.x + (cols === 2 ? (col === 0 ? -colSpan * 0.5 : colSpan * 0.5) : 0);
+        const py = anc.y + (row - (rows - 1) / 2) * rowH;
+        const litCls = !hasHl || hl.has(rKey) ? '' : ' g-venn-muted';
+        body += `<g class="g-venn-pill${litCls}"><rect x="${r2(px - pw / 2)}" y="${r2(py - ph / 2)}" width="${r2(pw)}" height="${ph}" rx="9"/>${text(px, py + 0.5, s, 'g-venn-pill-t')}</g>`;
+      });
+    }
+  }
+
+  return wrap(W, H, `<defs>${defStr}</defs>${body}`, o.alt || `Diagramma di Venn a ${nSets} insiemi`, 'g-fig g-venn');
+}
+
 export const svgUtil = { fmt, esc, text, wrap };

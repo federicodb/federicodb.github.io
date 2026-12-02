@@ -69,7 +69,7 @@ def get_semantic_selector(filename):
 
     # --- REGOLE GENERALI ---
     if "venn" in fname or "insiemi" in fname:
-        return ["#venn-container", ".venn-diagram", "svg"]
+        return [".canvas-wrap", "#venn-canvas", "#venn-container", ".venn-diagram", "svg"]
     if "frazioni" in fname or "fraction" in fname:
         return [".pie-chart", ".fraction-visual", "svg"]
     if "algebra" in fname or "polinomi" in fname:
