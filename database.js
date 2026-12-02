@@ -2634,6 +2634,14 @@ const db = [
                 ]
             },
             {
+                "id": "insiemi-operazioni",
+                "titolo": "Operazioni tra insiemi",
+                "url": "allenamento/#/lezione/insiemi-operazioni/1",
+                "mat": [
+                    "MAT_K1"
+                ]
+            },
+            {
                 "id": "calcolo-vicino-a-100",
                 "titolo": "Numeri vicini a 100",
                 "url": "allenamento/#/lezione/calcolo-vicino-a-100/1",
@@ -2645,14 +2653,6 @@ const db = [
                 "id": "frazioni",
                 "titolo": "Frazioni",
                 "url": "allenamento/#/lezione/frazioni/1",
-                "mat": [
-                    "MAT_K1"
-                ]
-            },
-            {
-                "id": "percentuali",
-                "titolo": "Percentuali",
-                "url": "allenamento/#/lezione/percentuali/1",
                 "mat": [
                     "MAT_K1"
                 ]
@@ -3289,6 +3289,24 @@ const db = [
         "game_type": "document",
         "thumbnail": "content/assets/thumbnails/insiemi004.webp",
         "allenamento": [
+            {
+                "id": "insiemi-operazioni",
+                "titolo": "Operazioni tra insiemi",
+                "url": "allenamento/#/lezione/insiemi-operazioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "insiemi-logica",
+                "titolo": "Logica, qualità e regioni",
+                "url": "allenamento/#/lezione/insiemi-logica/1",
+                "mat": [
+                    "MAT_C1",
+                    "MAT_C2"
+                ]
+            },
             {
                 "id": "probabilita",
                 "titolo": "Probabilità",
