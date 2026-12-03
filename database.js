@@ -2660,7 +2660,7 @@ const db = [
     },
     {
         "title": "Esploratore Grafico: Operazioni con i Polinomi",
-        "excerpt": "Esploratore grafico per polinomi che permette di visualizzare l'effetto delle operazioni (Addizione, Sottrazione) sulle funzioni risultanti.",
+        "excerpt": "Somma, differenza, prodotto e divisione di due polinomi, passo per passo e sul piano cartesiano: termini simili, ogni termine per ogni termine, quoziente e resto, frazione semplificata con le condizioni di esistenza, buchi e asintoti del grafico.",
         "tags": [
             "1 EL",
             "2 EL",
@@ -2668,15 +2668,20 @@ const db = [
             "3 MEC",
             "4 EL",
             "ALGEBRA",
-            "EQUAZIONI FRAZIONARIE",
+            "CONDIZIONI DI ESISTENZA",
+            "DIVISIONE TRA POLINOMI",
+            "FRAZIONI ALGEBRICHE",
             "FUNZIONI FRAZIONARIE",
             "GRAFICO",
             "MAT_A2:RAPPRESENTARE DATI MEDIANTE TABELLE, GRAFICI E FUNZIONI",
-            "MAT_A3:RISOLVERE EQUAZIONI, DISEQUAZIONI E SISTEMI",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
+            "OPERAZIONI CON I POLINOMI",
             "POLINOMI",
-            "SCOMPOSIZIONE"
+            "PRODOTTO DI POLINOMI",
+            "QUOZIENTE E RESTO",
+            "SCOMPOSIZIONE",
+            "TERMINI SIMILI"
         ],
         "date": "2026-04-02",
         "url": "content/apps/operazioni_polinomi_graph.html",
@@ -3012,12 +3017,14 @@ const db = [
     },
     {
         "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",
-        "excerpt": "Laboratorio interattivo 2D/3D per visualizzare la fattorizzazione di polinomi come aree e volumi. Include esportazione STL per la stampa 3D dei kit didattici.",
+        "excerpt": "Le tessere algebriche in 2D e 3D: un trinomio diventa un rettangolo di quadrati, rettangoli e unità, un polinomio di terzo grado un parallelepipedo di blocchi. I lati sono i fattori, il numero dei pezzi sono i coefficienti. Vista esplosa ed esportazione STL per stampare il kit.",
         "tags": [
             "1 EL",
             "2 EL",
             "2 GP",
             "ALGEBRA",
+            "ALGEBRA TILES",
+            "AREE",
             "EU:STEM",
             "GEOMETRIA",
             "IND:STRUMENTAZIONE",
@@ -3028,13 +3035,18 @@ const db = [
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
             "POLINOMI",
-            "STAMPA 3D"
+            "SCOMPOSIZIONE",
+            "STAMPA 3D",
+            "STL",
+            "TESSERE ALGEBRICHE",
+            "TRINOMIO",
+            "VOLUMI"
         ],
         "date": "2025-12-08",
         "url": "content/apps/visualizzatore polinomi 2d 3d 001.html",
         "type": "app",
         "icon": "🧱",
-        "game_type": "sim",
+        "game_type": "standard",
         "thumbnail": "content/assets/thumbnails/visualizzatore polinomi 2d 3d 001.webp",
         "allenamento": [
             {
@@ -3464,7 +3476,7 @@ const db = [
     },
     {
         "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
-        "excerpt": "Simulatore 3D interattivo per visualizzare prodotti notevoli e scomposizioni come aree e volumi.",
+        "excerpt": "Prodotti notevoli e scomposizioni come aree e volumi: quadrato e cubo di binomio, somma per differenza con la striscia che si sposta, trinomio speciale, raccoglimenti, somma e differenza di cubi. Il numero dei pezzi di ogni tipo è il coefficiente, i lati sono i fattori, con la verifica sui numeri.",
         "tags": [
             "1 EL",
             "2 EL",
@@ -3472,6 +3484,7 @@ const db = [
             "3 MEC",
             "4 EL",
             "ALGEBRA",
+            "CUBO DI BINOMIO",
             "EU:STEM",
             "GEOMETRIA",
             "LAB",
@@ -3480,13 +3493,18 @@ const db = [
             "MATEMATICA",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "PRODOTTI NOTEVOLI",
+            "RACCOGLIMENTO",
+            "SCOMPOSIZIONE",
+            "SOMMA DI CUBI",
+            "TRINOMIO SPECIALE",
             "VISUALIZZAZIONE"
         ],
         "date": "2025-12-08",
         "url": "content/apps/scomp_3d_grafica_002.html",
         "type": "app",
         "icon": "🧱",
-        "game_type": "sim",
+        "game_type": "document",
         "thumbnail": "content/assets/thumbnails/scomp_3d_grafica_002.webp",
         "allenamento": [
             {
