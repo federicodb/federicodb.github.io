@@ -2,847 +2,473 @@
 <html lang="it">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esploratore Grafico: Operazioni con i Polinomi</title>
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Esploratore Grafico: Operazioni con i Polinomi</title>
+  <link rel="icon" href="data:,">
+  <meta name="description"
+    content="Somma, differenza, prodotto e divisione di due polinomi, passo per passo e sul piano cartesiano: termini simili, ogni termine per ogni termine, quoziente e resto, frazione semplificata con le condizioni di esistenza, buchi e asintoti del grafico.">
+  <meta name="keywords"
+    content="algebra, polinomi, operazioni con i polinomi, termini simili, prodotto di polinomi, divisione tra polinomi, quoziente e resto, scomposizione, frazioni algebriche, condizioni di esistenza, grafico, funzioni frazionarie, MAT_K1:Insiemi numerici e calcolo letterale, MAT_K2:Funzioni elementari e loro rappresentazione, 1 EL, 2 EL, 2 GP, 3 MEC, 4 EL">
+  <meta name="allenamento" content="monomi, prodotti-notevoli">
+  <meta name="parole" content="polinomi, frazione-algebrica">
+  <meta name="date" content="2026-04-02">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js?sw2" integrity="sha384-Fe6m/6uHCTl86ItmvzSPYPzE16B0zARqm1Bo5Z8oKGHcnQnvkBe0hYavSadUjSqV" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js?sw2" integrity="sha384-zEv30J3CdpM8w5+WYPmcuv8lUhq3n8qzbDYU3sbZqHluSTmdsjJMBHJWHoqw6Cla" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js?sw2" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+  <style>
+    [hidden] { display: none !important; }
+    body { min-height: 100dvh; display: flex; flex-direction: column; }
+    main { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 14px 16px 24px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+    @media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+    .colonna { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-    <meta name="description"
-        content="Esploratore grafico per polinomi che permette di visualizzare l'effetto delle operazioni (Addizione, Sottrazione) sulle funzioni risultanti.">
-    <meta name="keywords"
-        content="algebra, scomposizione, grafico, equazioni frazionarie, funzioni frazionarie, polinomi, 1 EL, 2 EL, 2 GP, 3 MEC, 4 EL">
-    <meta name="allenamento" content="monomi, prodotti-notevoli">
-    <meta name="parole" content="polinomi, frazione-algebrica">
-    <meta name="date" content="2026-04-02">
+    .dati { display: grid; gap: 10px; }
+    .campo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; border: 1px solid var(--border-forte); border-radius: 12px; overflow: hidden; background: var(--bg); }
+    .campo label { padding: 0 14px; font: 800 1.05rem/44px var(--title); border-right: 1px solid var(--border); }
+    .campo.p label { color: var(--info); } .campo.q label { color: var(--no); }
+    .campo input { min-width: 0; min-height: 46px; border: 0; background: none; color: var(--text); padding: 0 14px; font: 600 1.1rem var(--sans); outline: none; }
+    .campo:focus-within { border-color: var(--accento); }
+    .campo .vista { grid-column: 1 / -1; padding: 6px 14px 8px; border-top: 1px dashed var(--border); min-height: 2.2em; overflow-x: auto; white-space: nowrap; color: var(--text-2); }
+    .campo.errato { border-color: var(--no); }
+    .riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ok-segmenti button { min-height: 44px; min-width: 48px; font-size: 1.05rem; }
+    #errore { color: var(--no); min-height: 1.4em; margin: 0; }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    .passi { display: flex; flex-direction: column; gap: 12px; }
+    .passo { border: 1px solid var(--border); border-radius: var(--raggio); padding: 12px 14px; background: var(--surface); }
+    .passo h3 { margin: 0 0 8px; font: 700 .78rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .passo .f { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    .passo p { margin: 6px 0 0; color: var(--text-2); line-height: 1.45; }
+    .passo.ce { border-color: color-mix(in srgb, var(--accento) 55%, transparent); }
+    table.tab { border-collapse: collapse; margin: 4px 0; font-size: .98rem; }
+    .tab-box { overflow-x: auto; }
+    table.tab th, table.tab td { border: 1px solid var(--border); padding: 6px 10px; text-align: center; white-space: nowrap; }
+    table.tab th { color: var(--muted); font: 700 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+    table.tab th .katex { text-transform: none; letter-spacing: 0; font-size: 1.25rem; }
+    table.tab th.p { color: var(--info); } table.tab th.q { color: var(--no); } table.tab th.r { color: var(--si); }
+    table.tab td.vuota { color: var(--muted); }
+    table.tab tr.somma td { border-top: 2px solid var(--border-forte); font-weight: 700; }
 
-    <!-- Motore Numerico per il Rendering Vettoriale -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js?sw2" integrity="sha384-gJKcVYwVxispLQAFHIwGBvbEmMm4WableABNGVE9B88zRUh5ce+GMZJQ6ZU2dfcN" crossorigin="anonymous"></script>
-
-    <!-- Motore Simbolico per Scomposizione e Semplificazione -->
-    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js?sw2" integrity="sha384-Fe6m/6uHCTl86ItmvzSPYPzE16B0zARqm1Bo5Z8oKGHcnQnvkBe0hYavSadUjSqV" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js?sw2" integrity="sha384-zEv30J3CdpM8w5+WYPmcuv8lUhq3n8qzbDYU3sbZqHluSTmdsjJMBHJWHoqw6Cla" crossorigin="anonymous"></script>
-
-    <!-- Tipografia Matematica -->
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script src="/content/assets/vendor/katex/katex.min.js"></script>
-
-    <!-- Libreria Grafica -->
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js?sw2" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-
-    <!-- Font -->
-    <link href="/content/assets/fonts/sharetechmono-inter-089d4f.css"
-        rel="stylesheet">
-
-    <style>
-        :root {
-            --bg-oled: #000000;
-            --bg-panel: #0a0a0a;
-            --bg-surface: #111111;
-            --border-color: #1f1f1f;
-            --border-hover: #333333;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-
-            --color-p: #00e5ff;
-            --color-q: #ff0055;
-            --color-res: #00ff88;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-oled);
-            color: var(--text-main);
-            font-family: 'Inter', sans-serif;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .mono {
-            font-family: 'Share Tech Mono', monospace;
-        }
-
-        .home-button {
-            position: absolute;
-            top: 2.2vh;
-            left: 3vw;
-            background-color: var(--bg-surface);
-            color: var(--text-main);
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s;
-            z-index: 1000;
-        }
-
-        .home-button:hover {
-            background-color: var(--border-hover);
-            color: var(--color-p);
-            border-color: var(--color-p);
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
-            transform: scale(1.08);
-        }
-
-        .home-button svg {
-            width: 22px;
-            height: 22px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        /* HEADER E INPUT */
-        .control-panel {
-            background-color: var(--bg-panel);
-            border-bottom: 1px solid var(--border-color);
-            padding: 20px;
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            z-index: 20;
-        }
-
-        .input-wrapper {
-            display: flex;
-            align-items: center;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-            transition: border-color 0.2s ease;
-            width: 300px;
-            max-width: 100%;
-        }
-
-        .input-wrapper:focus-within {
-            border-color: var(--text-muted);
-        }
-
-        .input-label {
-            padding: 10px 16px;
-            font-weight: 700;
-            font-size: 1rem;
-            background: rgba(255, 255, 255, 0.02);
-            border-right: 1px solid var(--border-color);
-        }
-
-        .input-field {
-            flex: 1;
-            background: transparent;
-            color: var(--text-main);
-            border: none;
-            padding: 10px 16px;
-            outline: none;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 1.1rem;
-        }
-
-        .select-op {
-            background: var(--bg-surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 10px 20px;
-            border-radius: 8px;
-            outline: none;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-
-        .select-op:hover {
-            border-color: var(--border-hover);
-        }
-
-        /* AREA MATEMATICA E SPAZIATURA */
-        .math-section {
-            background-color: var(--bg-oled);
-            border-bottom: 1px solid var(--border-color);
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            z-index: 15;
-            min-height: 180px;
-            overflow-x: auto;
-            width: 100%;
-        }
-
-        .math-display {
-            font-size: 1.25rem;
-            color: var(--text-main);
-            width: 100%;
-            text-align: center;
-        }
-
-        .ce-box {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-hover);
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            color: #fbbf24;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.3s ease;
-        }
-
-        .ce-box.hidden {
-            display: none;
-        }
-
-        /* Correzione KaTeX per dark mode */
-        .katex .frac-line {
-            border-bottom-color: currentColor;
-        }
-
-        .katex .sqrt-line {
-            border-top-color: currentColor;
-        }
-
-        /* TOOLBAR GRAFICA */
-        .toolbar {
-            background-color: var(--bg-panel);
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
-            z-index: 10;
-        }
-
-        .toggle-btn {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .toggle-btn::before {
-            content: '';
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background-color: currentColor;
-            opacity: 0.3;
-            transition: opacity 0.2s;
-        }
-
-        .toggle-btn.active {
-            color: var(--text-main);
-            border-color: var(--btn-color);
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(255, 255, 255, 0.05);
-        }
-
-        .toggle-btn.active::before {
-            background-color: var(--btn-color);
-            opacity: 1;
-            box-shadow: 0 0 8px var(--btn-color);
-        }
-
-        .divider {
-            width: 1px;
-            height: 24px;
-            background-color: var(--border-color);
-            margin: 0 8px;
-        }
-
-        .action-btn {
-            background: transparent;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .action-btn:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: var(--text-muted);
-        }
-
-        /* AREA GRAFICA */
-        .graph-wrapper {
-            flex: 1;
-            position: relative;
-            background-color: var(--bg-oled);
-            overflow: hidden;
-        }
-
-        .grid-line {
-            stroke: #111111;
-            stroke-width: 1;
-        }
-
-        .axis-line {
-            stroke: #333333;
-            stroke-width: 1.5;
-        }
-
-        .axis-tick text {
-            font-size: 11px;
-            fill: #555555;
-            font-family: 'Share Tech Mono', monospace;
-        }
-
-        /* ERROR TOAST */
-        .error-toast {
-            position: absolute;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 0, 85, 0.1);
-            border: 1px solid var(--color-q);
-            color: var(--color-q);
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            display: none;
-            z-index: 30;
-            backdrop-filter: blur(4px);
-        }
-    </style>
+    .grafico { position: sticky; top: 76px; padding: 0; overflow: hidden; }
+    @media (max-width: 980px) { .grafico { position: static; } }
+    #piano { height: clamp(320px, 62vh, 640px); position: relative; touch-action: none; }
+    #piano svg { display: block; width: 100%; height: 100%; cursor: grab; }
+    #piano svg:active { cursor: grabbing; }
+    .griglia { stroke: var(--border); stroke-width: 1; }
+    .asse { stroke: var(--border-forte); stroke-width: 1.6; }
+    .tacca { font: 12px var(--sans); fill: var(--muted); }
+    .curva { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .curva.p { stroke: var(--info); stroke-width: 1.6; stroke-dasharray: 5 6; opacity: .75; }
+    .curva.q { stroke: var(--no); stroke-width: 1.6; stroke-dasharray: 5 6; opacity: .75; }
+    .curva.r { stroke: var(--si); stroke-width: 3; }
+    .asintoto { stroke: var(--accento); stroke-width: 1.4; stroke-dasharray: 3 5; }
+    .buco { fill: var(--surface); stroke: var(--si); stroke-width: 2.4; }
+    .strati { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); align-items: center; }
+    .strato { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font: 600 .9rem var(--sans); }
+    .strato i { width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+    .strato.p i { background: var(--info); } .strato.q i { background: var(--no); } .strato.r i { background: var(--si); height: 4px; }
+    .strato[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
+    .strati .ok-btn { margin-left: auto; }
+  </style>
 </head>
 
 <body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Esploratore grafico</small>
+        <h1>Operazioni con i <span>polinomi</span></h1>
+      </div>
+      <div class="ok-azioni">
+        <button data-ok-tema></button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Pulsante Home -->
-
-
-    <!-- Controlli Superiori -->
-    <header class="control-panel">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div class="input-wrapper">
-            <div class="input-label" style="color: var(--color-p);">P(x)</div>
-            <input type="text" id="inputP" class="input-field" value="x^3 - x" autocomplete="off" spellcheck="false">
+  <main>
+    <section class="colonna">
+      <div class="ok-pannello dati">
+        <div class="campo p" id="campo-p">
+          <label for="p">P(x)</label>
+          <input id="p" value="x^3 - x" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="errore">
+          <div class="vista" id="vista-p" aria-hidden="true"></div>
         </div>
-
-        <select id="operation" class="select-op">
-            <option value="add">Somma (+)</option>
-            <option value="sub">Sottrazione (−)</option>
-            <option value="mul">Moltiplicazione (×)</option>
-            <option value="div" selected>Divisione (÷)</option>
-        </select>
-
-        <div class="input-wrapper">
-            <div class="input-label" style="color: var(--color-q);">Q(x)</div>
-            <input type="text" id="inputQ" class="input-field" value="x^2 - 1" autocomplete="off" spellcheck="false">
+        <div class="riga">
+          <div class="ok-segmenti" id="operazioni" role="group" aria-label="Operazione">
+            <button type="button" data-op="add" aria-pressed="false" aria-label="Somma">+</button>
+            <button type="button" data-op="sub" aria-pressed="false" aria-label="Differenza">−</button>
+            <button type="button" data-op="mul" aria-pressed="false" aria-label="Prodotto">×</button>
+            <button type="button" data-op="div" aria-pressed="true" aria-label="Divisione">÷</button>
+          </div>
+          <button type="button" class="ok-btn" id="casuale">Casuale</button>
         </div>
-    </header>
-
-    <!-- Rendering Matematico: Logica separata e spaziata -->
-    <section class="math-section">
-        <div id="math-output" class="math-display"></div>
-        <div id="ce-output" class="ce-box hidden"></div>
+        <div class="campo q" id="campo-q">
+          <label for="q">Q(x)</label>
+          <input id="q" value="x^2 - 1" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="errore">
+          <div class="vista" id="vista-q" aria-hidden="true"></div>
+        </div>
+        <p id="errore" role="status"></p>
+      </div>
+      <div class="passi" id="passi" aria-live="polite"></div>
     </section>
 
-    <!-- Toolbar Controlli Grafico -->
-    <div class="toolbar">
-        <button class="toggle-btn active" data-layer="p" style="--btn-color: var(--color-p)">Polinomio P(x)</button>
-        <button class="toggle-btn active" data-layer="q" style="--btn-color: var(--color-q)">Polinomio Q(x)</button>
-        <button class="toggle-btn active" data-layer="res" style="--btn-color: var(--color-res)">Curva Risultato
-            R(x)</button>
+    <section class="colonna">
+      <div class="ok-pannello grafico">
+        <div id="piano" role="img" aria-label="Grafici di P, Q e del risultato sul piano cartesiano"></div>
+        <div class="strati">
+          <button type="button" class="strato p" data-strato="p" aria-pressed="true"><i></i>P(x)</button>
+          <button type="button" class="strato q" data-strato="q" aria-pressed="true"><i></i>Q(x)</button>
+          <button type="button" class="strato r" data-strato="r" aria-pressed="true"><i></i><span id="nome-r">risultato</span></button>
+          <button type="button" class="ok-btn" id="centra">Centra</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        <div class="divider"></div>
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
+    const qs = new URLSearchParams(location.search);
+    const PROVA = qs.has('test');
 
-        <button id="resetViewBtn" class="action-btn">◎ Centra Vista</button>
-    </div>
+    // ================= frazioni esatte =================
+    const mcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+    const F = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = mcd(n, d) || 1; return [n / g, d / g]; };
+    const fs = (a, b) => F(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+    const fd = (a, b) => F(a[0] * b[1] - b[0] * a[1], a[1] * b[1]);
+    const fm = (a, b) => F(a[0] * b[0], a[1] * b[1]);
+    const fdiv = (a, b) => F(a[0] * b[1], a[1] * b[0]);
+    const zero = (a) => a[0] === 0;
+    const num = (a) => a[0] / a[1];
+    const fTex = (a) => a[1] === 1 ? String(a[0]) : `${a[0] < 0 ? '-' : ''}\\frac{${Math.abs(a[0])}}{${a[1]}}`;
+    const fTesto = (a) => a[1] === 1 ? String(a[0]) : `(${a[0]}/${a[1]})`;
+    function leggiFrazione(s) {
+      s = s.trim(); const m = s.match(/^(-?\d+)(?:\/(\d+))?$/);
+      if (m) return F(+m[1], m[2] ? +m[2] : 1);
+      const v = Number(s); if (!isFinite(v)) throw new Error('coefficiente');
+      const d = 10 ** Math.min(6, (String(v).split('.')[1] || '').length); return F(Math.round(v * d), d);
+    }
 
-    <!-- Area Rendering Grafico (D3) -->
-    <main class="graph-wrapper" id="graph-container">
-        <div id="error-toast" class="error-toast mono">⚠ Errore di sintassi analitica</div>
-    </main>
+    // ================= polinomi in x: coefficienti dal grado 0 in su =================
+    const taglia = (p) => { const q = p.slice(); while (q.length > 1 && zero(q[q.length - 1])) q.pop(); return q.length ? q : [F(0)]; };
+    const grado = (p) => (p.length === 1 && zero(p[0])) ? -Infinity : p.length - 1;
+    const somma = (a, b) => taglia(Array.from({ length: Math.max(a.length, b.length) }, (_, i) => fs(a[i] || F(0), b[i] || F(0))));
+    const opposto = (a) => a.map((c) => F(-c[0], c[1]));
+    const differenza = (a, b) => somma(a, opposto(b));
+    function prodotto(a, b) {
+      const r = Array.from({ length: a.length + b.length - 1 }, () => F(0));
+      a.forEach((x, i) => b.forEach((y, j) => { r[i + j] = fs(r[i + j], fm(x, y)); }));
+      return taglia(r);
+    }
+    function divisione(a, b) {
+      let resto = taglia(a); const q = Array.from({ length: Math.max(1, a.length - b.length + 1) }, () => F(0));
+      const db = grado(b), lb = b[db];
+      while (grado(resto) >= db) {
+        const k = grado(resto) - db, c = fdiv(resto[grado(resto)], lb);
+        q[k] = c;
+        resto = taglia(differenza(resto, prodotto(Array.from({ length: k + 1 }, (_, i) => i === k ? c : F(0)), b)));
+      }
+      return { q: taglia(q), r: resto };
+    }
+    const monico = (p) => { const l = p[grado(p)]; return p.map((c) => fdiv(c, l)); };
+    function mcdPoli(a, b) {
+      a = taglia(a); b = taglia(b);
+      while (grado(b) >= 0) { const r = divisione(a, b).r; a = b; b = r; }
+      return grado(a) < 0 ? [F(1)] : monico(a);
+    }
+    const valuta = (p, x) => { let v = 0; for (let i = p.length - 1; i >= 0; i--) v = v * x + num(p[i]); return v; };
+    const valutaEsatto = (p, x) => { let v = F(0); for (let i = p.length - 1; i >= 0; i--) v = fs(fm(v, x), p[i]); return v; };
+    const uguali = (a, b) => grado(differenza(a, b)) < 0;
 
-    <script>
-        // Stato di visualizzazione layer
-        const layers = { p: true, q: true, res: true };
-
-        // Variabili stato matematico (Math.js)
-        let currentNodeP = null;
-        let currentNodeQ = null;
-        let currentResNode = null;
-        let currentIsDiv = false;
-
-        // Configurazione dominio
-        const baseDomainX = [-10, 10];
-        const baseDomainY = [-15, 15];
-
-        // Referenze DOM
-        const inputP = document.getElementById('inputP');
-        const inputQ = document.getElementById('inputQ');
-        const operation = document.getElementById('operation');
-        const mathOutput = document.getElementById('math-output');
-        const ceOutput = document.getElementById('ce-output');
-        const errorToast = document.getElementById('error-toast');
-        const graphContainer = document.getElementById('graph-container');
-        const toggleBtns = document.querySelectorAll('.toggle-btn');
-
-        // Inizializzazione SVG D3.js
-        const svg = d3.select("#graph-container").append("svg")
-            .attr("width", "100%")
-            .attr("height", "100%")
-            .style("cursor", "crosshair");
-
-        const g = svg.append("g");
-        const axesGroup = g.append("g").attr("class", "axes-layer");
-        const pathsGroup = g.append("g").attr("class", "paths-layer");
-
-        let width, height, xScaleOriginal, yScaleOriginal, currentXScale, currentYScale;
-
-        // Comportamento Zoom & Pan
-        const zoomBehavior = d3.zoom()
-            .scaleExtent([0.01, 1000])
-            .on("zoom", handleZoom);
-
-        svg.call(zoomBehavior);
-
-        function resize() {
-            width = graphContainer.clientWidth;
-            height = graphContainer.clientHeight;
-
-            xScaleOriginal = d3.scaleLinear().domain(baseDomainX).range([0, width]);
-            yScaleOriginal = d3.scaleLinear().domain(baseDomainY).range([height, 0]);
-
-            const transform = d3.zoomTransform(svg.node());
-            currentXScale = transform.rescaleX(xScaleOriginal);
-            currentYScale = transform.rescaleY(yScaleOriginal);
-
-            drawAxes();
-            drawPaths();
+    // testo per nerdamer e TeX
+    function testo(p) {
+      const t = [];
+      for (let i = p.length - 1; i >= 0; i--) if (!zero(p[i])) t.push(`${fTesto(p[i])}${i ? `*x${i > 1 ? '^' + i : ''}` : ''}`);
+      return t.length ? t.join('+').replace(/\+-/g, '-') : '0';
+    }
+    function monomioTex(c, i, primo) {
+      const neg = c[0] < 0, a = F(Math.abs(c[0]), c[1]);
+      const coeff = (a[0] === 1 && a[1] === 1 && i > 0) ? '' : fTex(a);
+      const lettera = i ? `x${i > 1 ? '^{' + i + '}' : ''}` : '';
+      return `${neg ? '-' : (primo ? '' : '+')}${coeff}${lettera}`;
+    }
+    function tex(p) {
+      const t = []; for (let i = p.length - 1; i >= 0; i--) if (!zero(p[i])) t.push(monomioTex(p[i], i, !t.length));
+      return t.length ? t.join(' ') : '0';
+    }
+    function scomposto(p) {
+      if (grado(p) < 1) return null;
+      try {
+        const f = nerdamer(`factor(${testo(p)})`);
+        // scomposto solo se al livello più esterno è un prodotto (o una potenza), non una somma
+        const st = f.toString().replace(/^-/, '');
+        let d = 0, somma = false, per = false;
+        for (let i = 0; i < st.length; i++) {
+          const c = st[i];
+          if (c === '(') d++; else if (c === ')') d--;
+          else if (d === 0 && (c === '+' || c === '-') && i > 0 && !'*^('.includes(st[i - 1])) somma = true;
+          else if (d === 0 && (c === '*' || c === '^')) per = true;
         }
+        if (somma || !per || !/\(/.test(st)) return null;
+        return f.toTeX().replace(/\\cdot\s*/g, '\\,').replace(/\\left|\\right/g, '');
+      } catch (e) { return null; }
+    }
 
-        window.addEventListener('resize', resize);
+    // lettura del campo: solo polinomi nella lettera x
+    function leggi(s) {
+      const pulito = s.replace(/²/g, '^2').replace(/³/g, '^3').replace(/[·×]/g, '*').replace(/[−–]/g, '-').replace(/,/g, '.').trim();
+      if (!pulito) throw new Error('vuoto');
+      let n;
+      try { n = nerdamer(`expand(${pulito})`); } catch (e) { throw new Error('sintassi'); }
+      const v = n.variables();
+      if (v.some((x) => x !== 'x')) throw new Error('lettera');
+      let p;
+      try {
+        const c = nerdamer(`coeffs(${n.toString()}, x)`).toString().replace(/^\[|\]$/g, '');
+        p = taglia(c.split(',').map(leggiFrazione));
+      } catch (e) { throw new Error('nonpoli'); }
+      // controllo: ricostruito dai coefficienti deve essere lo stesso (niente x al denominatore o potenze negative)
+      if (nerdamer(`expand((${pulito})-(${testo(p)}))`).toString() !== '0') throw new Error('nonpoli');
+      if (grado(p) > 6) throw new Error('grado');
+      return p;
+    }
 
-        function handleZoom(event) {
-            currentXScale = event.transform.rescaleX(xScaleOriginal);
-            currentYScale = event.transform.rescaleY(yScaleOriginal);
-            drawAxes();
-            drawPaths();
+    // ================= radici reali di un polinomio =================
+    const divisori = (n) => { n = Math.abs(n); const d = []; for (let i = 1; i <= n && i <= 5000; i++) if (n % i === 0) d.push(i); return d; };
+    function radici(p) {
+      // coefficienti interi
+      let m = 1; p.forEach((c) => { m = m * c[1] / mcd(m, c[1]); });
+      let a = taglia(p.map((c) => F(c[0] * m / c[1])));
+      const trovate = [];
+      const togli = (r) => { a = divisione(a, [F(-r[0], r[1]), F(1)]).q; };
+      let giri = 0;
+      while (grado(a) >= 1 && zero(a[0]) && giri++ < 10) { trovate.push({ x: F(0) }); a = taglia(a.slice(1)); }
+      let cambiato = true;
+      while (cambiato && grado(a) >= 1) {
+        cambiato = false;
+        const a0 = a[0][0], an = a[grado(a)][0];
+        const cand = [];
+        for (const pp of divisori(a0)) for (const qq of divisori(an)) { cand.push(F(pp, qq), F(-pp, qq)); }
+        for (const r of cand) if (zero(valutaEsatto(a, r))) { trovate.push({ x: r }); togli(r); cambiato = true; break; }
+      }
+      const resto = [];
+      if (grado(a) === 2) {
+        const [c, b, aa] = a, D = fd(fm(b, b), fm(F(4), fm(aa, c)));
+        if (num(D) > 0) {
+          const sD = Math.sqrt(num(D)), den = 2 * num(aa);
+          // D intero o frazione: si mostra la radice di D (b e a sono interi qui)
+          const Dt = fTex(D), b2 = fTex(F(-b[0], b[1])), d2 = fTex(fm(F(2), aa));
+          for (const s of [-1, 1]) resto.push({ v: (-num(b) + s * sD) / den, tex: `\\frac{${b2} ${s < 0 ? '-' : '+'} \\sqrt{${Dt}}}{${d2}}` });
         }
-
-        function triggerSwooshReset() {
-            svg.transition()
-                .duration(1200)
-                .ease(d3.easeElasticOut.amplitude(1.2).period(0.4))
-                .call(zoomBehavior.transform, d3.zoomIdentity);
+      } else if (grado(a) >= 3) {
+        // irriducibile di grado ≥ 3 sui razionali: radici approssimate (cambi di segno)
+        let px = -60, py = valuta(a, px);
+        for (let x = -60 + 0.002; x <= 60; x += 0.002) {
+          const y = valuta(a, x);
+          if (py === 0 || Math.sign(y) !== Math.sign(py)) { let lo = px, hi = x; for (let k = 0; k < 60; k++) { const mi = (lo + hi) / 2; if (Math.sign(valuta(a, mi)) === Math.sign(valuta(a, lo))) lo = mi; else hi = mi; } const v = (lo + hi) / 2; resto.push({ v, tex: `\\approx ${v.toFixed(2).replace('.', '{,}')}`, approx: true }); }
+          px = x; py = y;
         }
+      }
+      // distinte, in ordine
+      const tutte = trovate.map((r) => ({ v: num(r.x), tex: fTex(r.x), esatta: r.x })).concat(resto);
+      const viste = []; for (const r of tutte.sort((u, w) => u.v - w.v)) if (!viste.some((z) => Math.abs(z.v - r.v) < 1e-9)) viste.push(r);
+      return viste;
+    }
 
-        // Gestione Toggle Buttons
-        toggleBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const layerId = e.currentTarget.getAttribute('data-layer');
-                layers[layerId] = !layers[layerId];
+    // ================= stato e calcolo =================
+    const S = { op: 'div', P: null, Q: null, ris: null, strati: { p: true, q: true, r: true } };
+    const NOMI = { add: 'somma', sub: 'differenza', mul: 'prodotto', div: 'divisione' };
 
-                if (layers[layerId]) {
-                    e.currentTarget.classList.add('active');
-                } else {
-                    e.currentTarget.classList.remove('active');
-                }
-                drawPaths();
-            });
-        });
+    function termini(p) { const t = []; for (let i = p.length - 1; i >= 0; i--) if (!zero(p[i])) t.push({ c: p[i], i }); return t; }
+    const monoTex = (c, i) => monomioTex(c, i, true);
+    const k = (t) => `<span data-tex="${t.replace(/"/g, '&quot;')}"></span>`;
 
-        function drawAxes() {
-            axesGroup.selectAll("*").remove();
-
-            const xTicks = currentXScale.ticks(width / 100);
-            const yTicks = currentYScale.ticks(height / 80);
-
-            // Griglia
-            axesGroup.append("g").selectAll("line").data(xTicks).enter().append("line")
-                .attr("class", "grid-line")
-                .attr("x1", d => currentXScale(d)).attr("x2", d => currentXScale(d))
-                .attr("y1", 0).attr("y2", height);
-
-            axesGroup.append("g").selectAll("line").data(yTicks).enter().append("line")
-                .attr("class", "grid-line")
-                .attr("y1", d => currentYScale(d)).attr("y2", d => currentYScale(d))
-                .attr("x1", 0).attr("x2", width);
-
-            // Assi Principali
-            const yZero = currentYScale(0);
-            if (yZero >= 0 && yZero <= height) {
-                axesGroup.append("line")
-                    .attr("class", "axis-line")
-                    .attr("x1", 0).attr("x2", width)
-                    .attr("y1", yZero).attr("y2", yZero);
-            }
-
-            const xZero = currentXScale(0);
-            if (xZero >= 0 && xZero <= width) {
-                axesGroup.append("line")
-                    .attr("class", "axis-line")
-                    .attr("x1", xZero).attr("x2", xZero)
-                    .attr("y1", 0).attr("y2", height);
-            }
-
-            // Etichette
-            const xAxisText = axesGroup.append("g").attr("class", "axis-tick");
-            xTicks.forEach(t => {
-                if (Math.abs(t) < 0.001) return;
-                xAxisText.append("text")
-                    .attr("x", currentXScale(t))
-                    .attr("y", Math.min(Math.max(currentYScale(0) + 16, 16), height - 8))
-                    .attr("text-anchor", "middle")
-                    .text(t);
-            });
-
-            const yAxisText = axesGroup.append("g").attr("class", "axis-tick");
-            yTicks.forEach(t => {
-                if (Math.abs(t) < 0.001) return;
-                yAxisText.append("text")
-                    .attr("y", currentYScale(t) + 4)
-                    .attr("x", Math.min(Math.max(currentXScale(0) - 8, 8), width - 24))
-                    .attr("text-anchor", "end")
-                    .text(t);
-            });
+    function calcola() {
+      $('errore').textContent = '';
+      $('campo-p').classList.remove('errato'); $('campo-q').classList.remove('errato');
+      const MSG = { vuoto: 'Scrivi il polinomio.', sintassi: 'Non riesco a leggerlo: controlla parentesi e segni.', lettera: 'Usa solo la lettera x.', nonpoli: 'Non è un polinomio: niente x al denominatore o sotto radice.', grado: 'Fermati al grado 6: il grafico resta leggibile.', zero: 'Non si divide per il polinomio nullo.' };
+      let P, Q;
+      try { P = leggi($('p').value); } catch (e) { $('campo-p').classList.add('errato'); $('errore').textContent = 'P(x): ' + (MSG[e.message] || MSG.sintassi); return; }
+      try { Q = leggi($('q').value); } catch (e) { $('campo-q').classList.add('errato'); $('errore').textContent = 'Q(x): ' + (MSG[e.message] || MSG.sintassi); return; }
+      if (S.op === 'div' && grado(Q) < 0) { $('campo-q').classList.add('errato'); $('errore').textContent = 'Q(x): ' + MSG.zero; return; }
+      S.P = P; S.Q = Q;
+      OK.kt($('vista-p'), tex(P)); OK.kt($('vista-q'), tex(Q));
+      const passi = [];
+      const scP = scomposto(P), scQ = scomposto(Q);
+      if (S.op === 'add' || S.op === 'sub') {
+        const R = S.op === 'add' ? somma(P, Q) : differenza(P, Q), seg = S.op === 'add' ? '+' : '-';
+        S.ris = { tipo: 'poli', R };
+        passi.push({ t: 'Operazione', h: k(`R(x) = (${tex(P)}) ${seg} (${tex(Q)})`) + (S.op === 'sub' ? `<p>Il meno davanti alla parentesi cambia il segno di ogni termine di Q: ${k(`-(${tex(Q)}) = ${tex(opposto(Q))}`)}.</p>` : '') });
+        const g = Math.max(P.length, Q.length);
+        let righe = '';
+        for (let i = g - 1; i >= 0; i--) {
+          const a = P[i] || F(0), b = Q[i] || F(0), r = (R[i] || F(0));
+          if (zero(a) && zero(b)) continue;
+          const lett = i ? `x${i > 1 ? '^{' + i + '}' : ''}` : '\\text{numeri}';
+          const bb = S.op === 'sub' ? F(-b[0], b[1]) : b;
+          righe += `<tr><th>${k(lett)}</th><td class="${zero(a) ? 'vuota' : ''}">${zero(a) ? '—' : k(monoTex(a, i))}</td><td class="${zero(b) ? 'vuota' : ''}">${zero(b) ? '—' : k(monoTex(bb, i))}</td><td>${zero(r) ? k('0') : k(monoTex(r, i))}</td></tr>`;
         }
+        passi.push({ t: 'Termini simili', h: `<div class="tab-box"><table class="tab"><tr><th>parte letterale</th><th class="p">da P</th><th class="q">${S.op === 'sub' ? 'da −Q' : 'da Q'}</th><th class="r">insieme</th></tr>${righe}</table></div><p>Si sommano solo i termini con la stessa parte letterale: cambia il coefficiente, la lettera resta.</p>` });
+        const scR = scomposto(R);
+        passi.push({ t: 'Risultato', h: k(`R(x) = ${tex(R)}`) + (scR ? `<p>Scomposto: ${k(`R(x) = ${scR}`)}</p>` : '') + `<p>Grado del risultato: ${grado(R) < 0 ? 'il polinomio nullo non ha grado' : grado(R)}${grado(R) < Math.max(grado(P), grado(Q)) && grado(R) >= 0 ? ', minore di quello dei due polinomi: i termini di grado più alto si sono cancellati.' : '.'}</p>` });
+      } else if (S.op === 'mul') {
+        const R = prodotto(P, Q);
+        S.ris = { tipo: 'poli', R };
+        const tp = termini(P), tq = termini(Q);
+        let tab = `<tr><th>×</th>${tq.map((b) => `<th class="q">${k(monoTex(b.c, b.i))}</th>`).join('')}</tr>`;
+        tp.forEach((a) => { tab += `<tr><th class="p">${k(monoTex(a.c, a.i))}</th>${tq.map((b) => `<td>${k(monoTex(fm(a.c, b.c), a.i + b.i))}</td>`).join('')}</tr>`; });
+        passi.push({ t: 'Ogni termine per ogni termine', h: `<div class="tab-box"><table class="tab">${tab}</table></div><p>${tp.length} × ${tq.length} = ${tp.length * tq.length} prodotti: i coefficienti si moltiplicano, gli esponenti di x si sommano. Poi si sommano i termini simili.</p>` });
+        const scR = (scP || scQ) ? `${scP ? `(${scP})` : `(${tex(P)})`}\\,${scQ ? `(${scQ})` : `(${tex(Q)})`}` : null;
+        passi.push({ t: 'Risultato', h: k(`R(x) = ${tex(R)}`) + `<p>Grado: ${grado(P)} + ${grado(Q)} = ${grado(R)}.${scR ? ' Scomposto, è il prodotto dei fattori dei due polinomi:' : ''}</p>` + (scR ? k(`R(x) = ${scR}`) : '') });
+      } else {
+        const { q: quoz, r: resto } = divisione(P, Q);
+        const g = mcdPoli(P, Q), N = divisione(P, g).q, D = divisione(Q, g).q;
+        // frazione ridotta con denominatore dal coefficiente direttore 1 quando si può
+        const zeriQ = radici(Q);
+        const buchi = [], asintoti = [];
+        zeriQ.forEach((z) => { const d = valuta(D, z.v); if (Math.abs(d) > 1e-9) buchi.push({ ...z, y: valuta(N, z.v) / d }); else asintoti.push(z); });
+        S.ris = { tipo: 'fraz', N, D, buchi, asintoti };
+        passi.push({ t: 'Quoziente e resto', h: grado(P) >= grado(Q)
+          ? k(`\\underbrace{${tex(P)}}_{P(x)} = (${tex(Q)})\\,\\underbrace{(${tex(quoz)})}_{\\text{quoziente}} ${grado(resto) < 0 ? '' : `+ \\underbrace{${tex(resto)}}_{\\text{resto}}`}`) + `<p>${grado(resto) < 0 ? 'Il resto è zero: P è divisibile per Q.' : `Il resto ha grado ${Math.max(0, grado(resto))}, minore di quello di Q (${grado(Q)}): la divisione è finita.`}</p>`
+          : `<p>Il grado di P (${Math.max(0, grado(P))}) è minore di quello di Q (${grado(Q)}): il quoziente è 0 e il resto è P.</p>` });
+        const sempl = grado(g) >= 1;
+        let h = k(`\\frac{P(x)}{Q(x)} = \\frac{${scP || tex(P)}}{${scQ || tex(Q)}}${sempl ? ` = ${grado(D) < 1 && num(D[0]) === 1 ? tex(N) : `\\frac{${scomposto(N) || tex(N)}}{${scomposto(D) || tex(D)}}`}` : ''}`);
+        h += `<p>${sempl ? `Si semplifica il fattore comune ${k(`(${scomposto(g) || tex(g)})`)}: si può farlo solo dove non vale zero, per questo le condizioni di esistenza si scrivono prima.` : 'Numeratore e denominatore non hanno fattori comuni: la frazione è già ridotta.'}</p>`;
+        passi.push({ t: 'Frazione', h });
+        const ce = zeriQ.length ? zeriQ.map((z) => `x \\neq ${z.tex}`).join(',\\quad ') : '\\text{nessuna: } Q(x) \\neq 0 \\text{ per ogni } x';
+        let pce = `<p>Si escludono i valori che annullano il denominatore di partenza Q(x), anche quelli che dopo la semplificazione spariscono.</p>`;
+        if (buchi.length) pce += `<p>Nel grafico: ${buchi.map((b) => `un <strong>buco</strong> in ${k(`x = ${b.tex}`)}`).join(', ')} (cerchietto vuoto: lì la funzione non esiste, ma il fattore si è semplificato).</p>`;
+        if (asintoti.length) pce += `<p>Nel grafico: ${asintoti.map((b) => `un <strong>asintoto verticale</strong> in ${k(`x = ${b.tex}`)}`).join(', ')} (la curva sale o scende senza fine).</p>`;
+        passi.push({ t: 'Condizioni di esistenza', h: k(`\\text{C.E.: } ${ce}`) + pce, ce: true });
+      }
+      $('passi').innerHTML = passi.map((s) => `<div class="passo${s.ce ? ' ce' : ''}"><h3>${s.t}</h3><div class="f">${s.h}</div></div>`).join('');
+      $('passi').querySelectorAll('[data-tex]').forEach((e) => OK.kt(e, e.dataset.tex));
+      $('nome-r').textContent = { add: 'P + Q', sub: 'P − Q', mul: 'P · Q', div: 'P / Q' }[S.op];
+      disegna();
+    }
 
-        function generatePathData(node, qNode = null, isDiv = false) {
-            const data = [];
-            let prevY = null;
-            const compiled = node.compile();
-            const qCompiled = qNode ? qNode.compile() : null;
-
-            const domainX = currentXScale.domain();
-            const rangeY = Math.abs(currentYScale.domain()[1] - currentYScale.domain()[0]);
-            const resolution = (domainX[1] - domainX[0]) / 1000;
-            const asymptoteThreshold = rangeY * 1.5;
-
-            for (let x = domainX[0]; x <= domainX[1]; x += resolution) {
-                try {
-                    let y = compiled.evaluate({ x: x });
-                    let defined = true;
-
-                    if (Math.abs(y) > 1e6 || isNaN(y) || !isFinite(y)) {
-                        defined = false;
-                    }
-
-                    if (prevY !== null && Math.abs(y - prevY) > asymptoteThreshold) {
-                        defined = false;
-                    }
-
-                    if (isDiv && qCompiled) {
-                        let qVal = qCompiled.evaluate({ x: x });
-                        if (Math.abs(qVal) < 0.01) {
-                            defined = false;
-                        }
-                    }
-
-                    data.push({ x: x, y: y, defined: defined });
-                    prevY = defined ? y : null;
-                } catch (e) {
-                    data.push({ x: x, y: 0, defined: false });
-                }
-            }
-            return data;
+    // ================= piano cartesiano (D3: zoom e trascinamento) =================
+    const box = $('piano');
+    const svg = d3.select(box).append('svg');
+    const gGriglia = svg.append('g'), gCurve = svg.append('g'), gSegni = svg.append('g');
+    let W = 0, H = 0, X0, Y0, X, Y;
+    const zoom = d3.zoom().scaleExtent([0.05, 200]).on('zoom', (e) => { X = e.transform.rescaleX(X0); Y = e.transform.rescaleY(Y0); disegna(); });
+    svg.call(zoom);
+    function misura() {
+      W = box.clientWidth; H = box.clientHeight;
+      const r = W / Math.max(1, H), sy = 12;
+      X0 = d3.scaleLinear().domain([-sy * r, sy * r]).range([0, W]);
+      Y0 = d3.scaleLinear().domain([-sy, sy]).range([H, 0]);
+      const t = d3.zoomTransform(svg.node()); X = t.rescaleX(X0); Y = t.rescaleY(Y0);
+      disegna();
+    }
+    new ResizeObserver(misura).observe(box);
+    function disegna() {
+      if (!X || !S.P) return;
+      gGriglia.selectAll('*').remove(); gCurve.selectAll('*').remove(); gSegni.selectAll('*').remove();
+      const tx = X.ticks(Math.max(4, W / 90)), ty = Y.ticks(Math.max(4, H / 70));
+      gGriglia.selectAll('.gx').data(tx).enter().append('line').attr('class', 'griglia').attr('x1', (d) => X(d)).attr('x2', (d) => X(d)).attr('y1', 0).attr('y2', H);
+      gGriglia.selectAll('.gy').data(ty).enter().append('line').attr('class', 'griglia').attr('y1', (d) => Y(d)).attr('y2', (d) => Y(d)).attr('x1', 0).attr('x2', W);
+      const y0 = Y(0), x0 = X(0);
+      if (y0 >= 0 && y0 <= H) gGriglia.append('line').attr('class', 'asse').attr('x1', 0).attr('x2', W).attr('y1', y0).attr('y2', y0);
+      if (x0 >= 0 && x0 <= W) gGriglia.append('line').attr('class', 'asse').attr('y1', 0).attr('y2', H).attr('x1', x0).attr('x2', x0);
+      const fmt = (v) => String(+v.toFixed(6)).replace('.', ',');
+      tx.forEach((t) => { if (Math.abs(t) > 1e-9) gGriglia.append('text').attr('class', 'tacca').attr('x', X(t)).attr('y', Math.min(Math.max(y0 + 16, 14), H - 6)).attr('text-anchor', 'middle').text(fmt(t)); });
+      ty.forEach((t) => { if (Math.abs(t) > 1e-9) gGriglia.append('text').attr('class', 'tacca').attr('y', Y(t) + 4).attr('x', Math.min(Math.max(x0 - 6, 30), W - 4)).attr('text-anchor', 'end').text(fmt(t)); });
+      const [a, b] = X.domain(), passo = (b - a) / Math.max(400, W * 1.5), hy = Math.abs(Y.domain()[1] - Y.domain()[0]);
+      const linea = d3.line().defined((d) => d.ok).x((d) => X(d.x)).y((d) => Y(d.y));
+      const curva = (f, cls, rotture = []) => {
+        const pts = []; let prima = null;
+        for (let x = a; x <= b + passo; x += passo) {
+          let y = f(x), ok = isFinite(y) && Math.abs(y) < hy * 40;
+          if (rotture.some((r) => Math.abs(x - r) < passo * 0.75)) ok = false;
+          if (ok && prima !== null && Math.abs(y - prima) > hy * 3) pts.push({ x, y, ok: false });
+          pts.push({ x, y: ok ? y : 0, ok }); prima = ok ? y : null;
         }
-
-        function findApproximateRoots(node) {
-            const roots = [];
-            const compiled = node.compile();
-            let prevY = null;
-            let prevX = null;
-
-            for (let x = -100; x <= 100; x += 0.05) {
-                try {
-                    let y = compiled.evaluate({ x: x });
-                    if (prevY !== null && Math.sign(y) !== Math.sign(prevY)) {
-                        let rootX = prevX - prevY * (x - prevX) / (y - prevY);
-                        roots.push(Math.round(rootX * 100) / 100);
-                    } else if (Math.abs(y) < 1e-6) {
-                        roots.push(Math.round(x * 100) / 100);
-                    }
-                    prevY = y;
-                    prevX = x;
-                } catch (e) { }
-            }
-            return roots.filter((item, pos, ary) => !pos || Math.abs(item - ary[pos - 1]) > 0.05);
+        gCurve.append('path').attr('class', 'curva ' + cls).attr('d', linea(pts));
+      };
+      if (S.strati.p) curva((x) => valuta(S.P, x), 'p');
+      if (S.strati.q) curva((x) => valuta(S.Q, x), 'q');
+      if (S.strati.r && S.ris) {
+        if (S.ris.tipo === 'poli') curva((x) => valuta(S.ris.R, x), 'r');
+        else {
+          const { N, D, buchi, asintoti } = S.ris;
+          asintoti.forEach((z) => gSegni.append('line').attr('class', 'asintoto').attr('x1', X(z.v)).attr('x2', X(z.v)).attr('y1', 0).attr('y2', H));
+          curva((x) => valuta(N, x) / valuta(D, x), 'r', [...asintoti, ...buchi].map((z) => z.v));
+          buchi.forEach((z) => gSegni.append('circle').attr('class', 'buco').attr('cx', X(z.v)).attr('cy', Y(z.y)).attr('r', 6));
         }
+      }
+    }
+    function centra() { svg.transition().duration(OK.effettiRidotti() ? 0 : 700).call(zoom.transform, d3.zoomIdentity); }
 
-        function recalculateMath() {
-            try {
-                const strP = inputP.value.trim();
-                const strQ = inputQ.value.trim();
-                const op = operation.value;
+    // ================= esempi casuali coerenti =================
+    let rng = OK.mulberry32(+qs.get('seme') || (Date.now() % 1e9));
+    const intero = (a, b) => a + Math.floor(rng() * (b - a + 1));
+    const nonZero = (a, b) => { let v = 0; while (!v) v = intero(a, b); return v; };
+    const fattori = (rs) => rs.map((r) => `(x${r < 0 ? '+' : '-'}${Math.abs(r)})`).join('');
+    const distinti = (n, a, b) => { const s = new Set(); while (s.size < n) s.add(nonZero(a, b)); return [...s]; };
+    function casuale() {
+      let p, q;
+      if (S.op === 'div') {
+        const [r1, r2, r3, r4] = distinti(4, -4, 4);
+        const forma = intero(0, 2);
+        if (forma === 0) { p = fattori([r1, r2]); q = fattori([r1, r3]); }             // un fattore comune: un buco e un asintoto
+        else if (forma === 1) { p = fattori([r1, r2, r3]); q = fattori([r1, r2]); }    // divisibile: P/Q è un polinomio con due buchi
+        else { p = `${fattori([r1])}${fattori([r2])}+${Math.abs(r4)}`; q = fattori([r3]); } // quoziente e resto
+        p = testo(leggi(p)); q = testo(leggi(q));
+      } else if (S.op === 'mul') {
+        p = testo(leggi(`${nonZero(1, 3)}x${intero(0, 1) ? '^2' : ''}${nonZero(-5, 5) < 0 ? '-' : '+'}${intero(1, 5)}`));
+        q = testo(leggi(`x${intero(-4, 4) < 0 ? '-' : '+'}${intero(1, 4)}`));
+      } else {
+        const g = intero(2, 3), coeff = () => nonZero(-6, 6);
+        const pp = Array.from({ length: g + 1 }, (_, i) => (i === g ? Math.abs(coeff()) : intero(0, 1) ? coeff() : 0));
+        const qq = Array.from({ length: g + 1 }, (_, i) => (intero(0, 2) ? coeff() : 0));
+        if (S.op === 'sub' && intero(0, 1)) qq[g] = pp[g];      // a volte il termine di grado massimo si cancella
+        if (S.op === 'add' && intero(0, 1)) qq[g] = -pp[g];
+        const scrivi = (c) => taglia(c.map((v) => F(v)));
+        p = testo(scrivi(pp)); q = testo(scrivi(qq));
+        if (q === '0') q = 'x+1';
+      }
+      const bello = (s) => s.replace(/\*/g, '').replace(/\+-/g, '-').replace(/([+-])/g, ' $1 ').replace(/^ - /, '-').trim();
+      $('p').value = bello(p); $('q').value = bello(q);
+      calcola(); centra();
+    }
 
-                if (!strP || !strQ) return;
-
-                // Elaborazione simbolica formale (Nerdamer)
-                const nP = nerdamer(strP);
-                const nQ = nerdamer(strQ);
-
-                let opSymbol = "";
-                let exprStr = "";
-
-                if (op === 'add') {
-                    exprStr = `(${strP}) + (${strQ})`;
-                    opSymbol = "+";
-                } else if (op === 'sub') {
-                    exprStr = `(${strP}) - (${strQ})`;
-                    opSymbol = "-";
-                } else if (op === 'mul') {
-                    exprStr = `(${strP}) * (${strQ})`;
-                    opSymbol = "\\cdot";
-                } else if (op === 'div') {
-                    exprStr = `(${strP}) / (${strQ})`;
-                    opSymbol = "/";
-                }
-
-                const nRes = nerdamer(exprStr);
-
-                // Ricerca di fattori per scomposizione
-                const factPTex = nerdamer(`factor(${strP})`).toTeX();
-                const factQTex = nerdamer(`factor(${strQ})`).toTeX();
-                const factResTex = nerdamer(`factor(${exprStr})`).toTeX();
-
-                // Ricerca della forma elementare più semplice
-                const simpResTex = nerdamer(`simplify(${exprStr})`).toTeX();
-
-                // Compilazione numerica veloce per rendering grafico (Math.js)
-                currentNodeP = math.parse(strP);
-                currentNodeQ = math.parse(strQ);
-                currentResNode = math.parse(exprStr);
-                currentIsDiv = (op === 'div');
-
-                // Strutturazione LaTeX
-                const pTex = nP.toTeX();
-                const qTex = nQ.toTeX();
-                const resTex = nRes.toTeX();
-
-                // Mostra il passaggio di scomposizione solo se genera una modifica formale
-                const pStep = (pTex !== factPTex) ? `\\xrightarrow{\\text{Scomp.}} ${factPTex}` : '';
-                const qStep = (qTex !== factQTex) ? `\\xrightarrow{\\text{Scomp.}} ${factQTex}` : '';
-
-                let latexExpression = `\\begin{aligned} `;
-                latexExpression += `P(x) &= ${pTex} ${pStep} \\\\ `;
-                latexExpression += `Q(x) &= ${qTex} ${qStep} \\\\ `;
-                latexExpression += `\\\\[-0.5em] `;
-
-                if (currentIsDiv) {
-                    latexExpression += `R(x) &= \\frac{P(x)}{Q(x)} `;
-
-                    // Se P(x) o Q(x) sono scomponibili, mostra la frazione scomposta
-                    if (pTex !== factPTex || qTex !== factQTex) {
-                        latexExpression += `= \\frac{${factPTex}}{${factQTex}} `;
-                    }
-
-                    latexExpression += `\\xrightarrow{\\text{Sempl.}} ${simpResTex}`;
-
-                    // Condizioni di esistenza
-                    const rootsQ = findApproximateRoots(currentNodeQ);
-                    let ceLatex = "";
-                    if (rootsQ.length > 0) {
-                        ceLatex = `x \\neq ` + rootsQ.join(`, \\; x \\neq `);
-                    } else {
-                        ceLatex = `\\forall x \\in \\mathbb{R}`;
-                    }
-
-                    katex.render(`\\text{C.E.: } ${ceLatex}`, ceOutput, { throwOnError: false, displayMode: false });
-                    ceOutput.classList.remove('hidden');
-
-                } else {
-                    latexExpression += `R(x) &= P(x) ${opSymbol} Q(x) = ${resTex} `;
-
-                    if (resTex !== factResTex && simpResTex !== factResTex) {
-                        latexExpression += `\\xrightarrow{\\text{Scomp.}} ${factResTex} `;
-                    }
-
-                    latexExpression += `\\xrightarrow{\\text{Sempl.}} ${simpResTex}`;
-                    ceOutput.classList.add('hidden');
-                }
-                latexExpression += ` \\end{aligned}`;
-
-                katex.render(latexExpression, mathOutput, { throwOnError: false, displayMode: true });
-                errorToast.style.display = 'none';
-
-                drawPaths();
-
-            } catch (error) {
-                errorToast.style.display = 'block';
-            }
-        }
-
-        function drawPaths() {
-            if (!currentNodeP || !currentNodeQ || !currentResNode) return;
-
-            pathsGroup.selectAll(".curve").remove();
-
-            const lineGenerator = d3.line()
-                .defined(d => d.defined)
-                .x(d => currentXScale(d.x))
-                .y(d => currentYScale(d.y));
-
-            if (layers.p) {
-                const dataP = generatePathData(currentNodeP);
-                pathsGroup.append("path")
-                    .attr("class", "curve")
-                    .datum(dataP)
-                    .attr("fill", "none")
-                    .attr("stroke", "var(--color-p)")
-                    .attr("stroke-width", 1.5)
-                    .attr("stroke-dasharray", "4,6")
-                    .attr("opacity", 0.6)
-                    .attr("d", lineGenerator);
-            }
-
-            if (layers.q) {
-                const dataQ = generatePathData(currentNodeQ);
-                pathsGroup.append("path")
-                    .attr("class", "curve")
-                    .datum(dataQ)
-                    .attr("fill", "none")
-                    .attr("stroke", "var(--color-q)")
-                    .attr("stroke-width", 1.5)
-                    .attr("stroke-dasharray", "4,6")
-                    .attr("opacity", 0.6)
-                    .attr("d", lineGenerator);
-            }
-
-            if (layers.res) {
-                const dataRes = generatePathData(currentResNode, currentNodeQ, currentIsDiv);
-                pathsGroup.append("path")
-                    .attr("class", "curve")
-                    .datum(dataRes)
-                    .attr("fill", "none")
-                    .attr("stroke", "var(--color-res)")
-                    .attr("stroke-width", 2.5)
-                    .attr("stroke-linecap", "round")
-                    .attr("stroke-linejoin", "round")
-                    .attr("filter", "url(#glow)")
-                    .attr("d", lineGenerator);
-            }
-        }
-
-        // Filtro Glow SVG
-        const defs = svg.append("defs");
-        const filter = defs.append("filter").attr("id", "glow");
-        filter.append("feGaussianBlur").attr("stdDeviation", "2").attr("result", "coloredBlur");
-        const feMerge = filter.append("feMerge");
-        feMerge.append("feMergeNode").attr("in", "coloredBlur");
-        feMerge.append("feMergeNode").attr("in", "SourceGraphic");
-
-        // Listeners
-        inputP.addEventListener('input', recalculateMath);
-        inputQ.addEventListener('input', recalculateMath);
-        operation.addEventListener('change', recalculateMath);
-
-        document.getElementById('resetViewBtn').addEventListener('click', () => {
-            recalculateMath();
-            triggerSwooshReset();
-        });
-
-        // Init
-        resize();
-        recalculateMath();
-        triggerSwooshReset();
-
-    </script>
-    <script src="../assets/js/orfini-shared.js"></script>
+    // ================= comandi =================
+    $('operazioni').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-op]'); if (!b) return;
+      S.op = b.dataset.op;
+      $('operazioni').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      calcola();
+    });
+    let attesa;
+    ['p', 'q'].forEach((id) => $(id).addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(calcola, 250); }));
+    $('casuale').addEventListener('click', casuale);
+    $('centra').addEventListener('click', centra);
+    document.querySelectorAll('[data-strato]').forEach((b) => b.addEventListener('click', () => {
+      const s = b.dataset.strato; S.strati[s] = !S.strati[s]; b.setAttribute('aria-pressed', String(S.strati[s])); disegna();
+    }));
+    const op = qs.get('op'); if (NOMI[op]) document.querySelector(`[data-op="${op}"]`).click();
+    if (qs.get('p')) $('p').value = qs.get('p');
+    if (qs.get('q')) $('q').value = qs.get('q');
+    calcola();
+    misura();
+    if (PROVA) window.__operazioni = { S, F, leggi, somma, differenza, prodotto, divisione, mcdPoli, radici, valuta, tex, testo, uguali, casuale, calcola };
+  })();
+  </script>
 </body>
 
 </html>
