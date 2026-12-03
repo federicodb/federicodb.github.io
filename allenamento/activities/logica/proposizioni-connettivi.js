@@ -1,4 +1,5 @@
 import { table } from '../../js/gfx/svg.js';
+import { distinte } from '../distinte.js';
 
 // --- Livello 1: Proposizioni, negazione, AND e OR ---
 function recognizeProposition(rng) {
@@ -50,7 +51,7 @@ function evalBasicConnective(rng) {
   }[op];
   return {
     type: 'choice',
-    prompt: `Sapendo che $p$ è **${p ? 'VERA' : 'FALSA'}** e $q$ è **${q ? 'VERA' : 'FALSA'}**, quanto vale $${spec.sym}$?`,
+    prompt: `Sapendo che $p$ è <b>${p ? 'VERA' : 'FALSA'}</b> e $q$ è <b>${q ? 'VERA' : 'FALSA'}</b>, quanto vale $${spec.sym}$?`,
     options: [
       { label: 'VERO', correct: spec.ans, why: spec.exp },
       { label: 'FALSO', correct: !spec.ans, why: spec.exp },
@@ -69,7 +70,7 @@ function negationTextTF(rng) {
       st: [
         { text: 'Negazione: «Nessuno studente ha consegnato il file.»', value: false },
         { text: 'Negazione: «Almeno uno studente non ha consegnato il file.»', value: true },
-        { text: 'Se la frase iniziale è falsa, basta un solo studente senza consegna.', value: true },
+        { text: 'Per rendere falsa la frase iniziale basta un solo studente che non ha consegnato.', value: true },
       ],
       exp: 'Il contrario di «tutti» non è «nessuno», ma «almeno uno non…».',
     },
@@ -102,21 +103,21 @@ function implicationEval(rng) {
     const ans = p === q;
     return {
       type: 'choice',
-      prompt: `Con $p$ **${p ? 'VERA' : 'FALSA'}** e $q$ **${q ? 'VERA' : 'FALSA'}**, quanto vale la doppia implicazione $p \\Leftrightarrow q$?`,
+      prompt: `Con $p$ <b>${p ? 'VERA' : 'FALSA'}</b> e $q$ <b>${q ? 'VERA' : 'FALSA'}</b>, quanto vale la doppia implicazione $p \\Leftrightarrow q$?`,
       options: [
         { label: 'VERO', correct: ans, why: '$p \\Leftrightarrow q$ è vera quando $p$ e $q$ hanno lo stesso valore di verità.' },
         { label: 'FALSO', correct: !ans, why: '$p \\Leftrightarrow q$ è vera quando $p$ e $q$ hanno lo stesso valore di verità.' },
       ],
       fixedOrder: true,
       hint: '$p \\Leftrightarrow q$ significa «$p$ se e solo se $q$»: entrambe vere oppure entrambe false.',
-      explain: `Poiché $p$ e $q$ hanno valori ${p === q ? 'uguali' : 'diversi'}, $p \\Leftrightarrow q$ è **${ans ? 'VERA' : 'FALSA'}**.`,
+      explain: `Poiché $p$ e $q$ hanno valori ${p === q ? 'uguali' : 'diversi'}, $p \\Leftrightarrow q$ è <b>${ans ? 'VERA' : 'FALSA'}</b>.`,
       twin: () => implicationEval(rng),
     };
   }
   const ans = !p || q;
   return {
     type: 'choice',
-    prompt: `Con $p$ **${p ? 'VERA' : 'FALSA'}** e $q$ **${q ? 'VERA' : 'FALSA'}**, quanto vale l'implicazione $p \\Rightarrow q$?`,
+    prompt: `Con $p$ <b>${p ? 'VERA' : 'FALSA'}</b> e $q$ <b>${q ? 'VERA' : 'FALSA'}</b>, quanto vale l'implicazione $p \\Rightarrow q$?`,
     options: [
       { label: 'VERO', correct: ans, why: '$p \\Rightarrow q$ è falsa solo quando $p$ è vera e $q$ è falsa.' },
       { label: 'FALSO', correct: !ans, why: !p ? 'Da una premessa falsa ($p = F$), la promessa $p \\Rightarrow q$ non viene violata: è vera.' : 'Qui $p$ è vera e $q$ è vera.' },
@@ -152,7 +153,7 @@ function contrapositiveChoice(rng) {
   const sc = rng.pick(bank);
   return {
     type: 'choice',
-    prompt: `Quale frase è **logicamente equivalente** a: «${sc.given}»?`,
+    prompt: `Quale frase è <b>logicamente equivalente</b> a: «${sc.given}»?`,
     options: [
       { label: sc.right, correct: true },
       ...sc.wrong.map((w) => ({ label: w.t, why: w.why })),
@@ -171,28 +172,28 @@ function truthTableRead(rng) {
       rows: [['V', 'V'], ['F', 'V']],
       headers: ['$p$', '$p \\lor \\neg p$'],
       kind: 'Tautologia',
-      exp: '$p \\lor \\neg p$ è sempre vera (principio del terzo escluso): è una **tautologia**.',
+      exp: '$p \\lor \\neg p$ è sempre vera (principio del terzo escluso): è una <b>tautologia</b>.',
     },
     {
       expr: 'p \\land \\neg p',
       rows: [['V', 'F'], ['F', 'F']],
       headers: ['$p$', '$p \\land \\neg p$'],
       kind: 'Contraddizione',
-      exp: '$p \\land \\neg p$ non può mai essere vera insieme: è una **contraddizione**.',
+      exp: '$p \\land \\neg p$ non può mai essere vera insieme: è una <b>contraddizione</b>.',
     },
     {
       expr: '(p \\land q) \\Rightarrow p',
       rows: [['V', 'V', 'V'], ['V', 'F', 'V'], ['F', 'V', 'V'], ['F', 'F', 'V']],
       headers: ['$p$', '$q$', '$(p \\land q) \\Rightarrow p$'],
       kind: 'Tautologia',
-      exp: 'Se sono vere entrambe ($p \\land q$), allora in particolare è vera $p$: l\'ultima colonna ha solo $V$, quindi è una **tautologia**.',
+      exp: 'Se sono vere entrambe ($p \\land q$), allora in particolare è vera $p$: l\'ultima colonna ha solo $V$, quindi è una <b>tautologia</b>.',
     },
     {
       expr: 'p \\Rightarrow (p \\land q)',
       rows: [['V', 'V', 'V'], ['V', 'F', 'F'], ['F', 'V', 'V'], ['F', 'F', 'V']],
       headers: ['$p$', '$q$', '$p \\Rightarrow (p \\land q)$'],
       kind: 'Contingente',
-      exp: 'Quando $p = V$ e $q = F$, $p \\land q$ è falsa e quindi l\'implicazione è falsa: è **contingente**.',
+      exp: 'Quando $p = V$ e $q = F$, $p \\land q$ è falsa e quindi l\'implicazione è falsa: è <b>contingente</b>.',
     },
   ];
   const c = rng.pick(cases);
@@ -248,7 +249,7 @@ function deMorganProps(rng) {
   const sc = rng.pick(bank);
   return {
     type: 'choice',
-    prompt: `Quale espressione ha la **stessa tavola di verità** di $${sc.given}$?`,
+    prompt: `Quale espressione ha la <b>stessa tavola di verità</b> di $${sc.given}$?`,
     options: [
       { label: `$${sc.ans}$`, correct: true },
       ...sc.wrong.map((x) => ({ label: `$${x.e}$`, why: x.w })),
@@ -279,12 +280,9 @@ export default {
         {
           type: 'learn',
           title: 'Proposizioni e connettivi',
-          body: 'Una proposizione è una frase **VERA** o **FALSA**. I connettivi la combinano: $\\neg p$ (non), $p \\land q$ (e), $p \\lor q$ (o), $p \\oplus q$ (o esclusivo).',
+          body: 'Una proposizione è una frase <b>VERA</b> o <b>FALSA</b>. I connettivi la combinano: $\\neg p$ (non), $p \\land q$ (e), $p \\lor q$ (o), $p \\oplus q$ (o esclusivo).',
         },
-        recognizeProposition(rng),
-        evalBasicConnective(rng),
-        negationTextTF(rng),
-        evalBasicConnective(rng),
+        ...distinte(rng, [recognizeProposition, evalBasicConnective, negationTextTF, evalBasicConnective, recognizeProposition]),
       ];
     }
     if (level === 2) {
@@ -292,12 +290,9 @@ export default {
         {
           type: 'learn',
           title: 'L\'implicazione p ⇒ q',
-          body: '«Se $p$, allora $q$» ($p \\Rightarrow q$) è **falsa solo quando $p$ è vera e $q$ è falsa**. Equivale sempre alla sua contronominale $\\neg q \\Rightarrow \\neg p$.',
+          body: '«Se $p$, allora $q$» ($p \\Rightarrow q$) è <b>falsa solo quando $p$ è vera e $q$ è falsa</b>. Equivale sempre alla sua contronominale $\\neg q \\Rightarrow \\neg p$.',
         },
-        implicationEval(rng),
-        contrapositiveChoice(rng),
-        implicationEval(rng),
-        contrapositiveChoice(rng),
+        ...distinte(rng, [implicationEval, contrapositiveChoice, implicationEval, contrapositiveChoice, implicationEval]),
       ];
     }
     return [
@@ -306,10 +301,7 @@ export default {
         title: 'Tavole di verità ed equivalenze',
         body: 'Due formule sono equivalenti se hanno la stessa colonna finale nella tavola di verità. Con De Morgan: $\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q$ e $\\neg(p \\lor q) \\equiv \\neg p \\land \\neg q$.',
       },
-      truthTableRead(rng),
-      deMorganProps(rng),
-      truthTableRead(rng),
-      deMorganProps(rng),
+      ...distinte(rng, [truthTableRead, deMorganProps, truthTableRead, deMorganProps, truthTableRead]),
     ];
   },
 };

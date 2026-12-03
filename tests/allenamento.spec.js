@@ -111,6 +111,26 @@ test.describe('Orfini Math Quest (/allenamento/)', () => {
     expect(await opts.count()).toBeGreaterThanOrEqual(3);
   });
 
+  // Con 4 domande per livello un solo errore dava il 75% (< 80%) e il livello non si superava mai.
+  for (const id of ['insiemi-operazioni', 'insiemi-logica', 'logica-proposizioni', 'logica-contesti']) {
+    test(`${id}: con un errore il livello 1 si supera e si sblocca il 2`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('orfini_quest_v2', JSON.stringify({ version: 2, onboarded: true, profile: { nickname: 'x', year: 1, indirizzo: null } })));
+      await page.goto(`/allenamento/?test#/lezione/${id}/1`);
+      const primary = page.locator('.actionbar .btn.big');
+      await primary.click(); // scheda introduttiva
+      const wrong = page.locator('[data-input] button:not([data-correct]):not([disabled])').first();
+      await wrong.waitFor();
+      await wrong.click();
+      await page.locator('.actionbar .btn.big', { hasText: 'Verifica' }).click();
+      await expect(page.locator('.actionbar.bad')).toBeVisible();
+      await playLesson(page);
+      const a = (await questState(page)).activities[id];
+      expect(a.lastScore).toBe(0.8);
+      expect(a.stars).toBe(1);
+      expect(a.level).toBe(2);
+    });
+  }
+
   test('calcolatrice: domanda e barra si spostano insieme e tornano al loro posto', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 800 });
     await page.addInitScript(() => localStorage.setItem('orfini_quest_v2', JSON.stringify({ version: 2, onboarded: true, profile: { nickname: 'x', year: 1, indirizzo: null } })));

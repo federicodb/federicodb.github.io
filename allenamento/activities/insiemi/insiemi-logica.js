@@ -1,4 +1,5 @@
 import { venn } from '../../js/gfx/svg.js';
+import { distinte } from '../distinte.js';
 
 // --- Livello 1: Riconoscere le regioni (2 insiemi) ---
 function recognizeRegion2(rng) {
@@ -86,7 +87,7 @@ const SCENARIOS_3 = [
     labels: { A: 'Vola', B: 'Nuota', C: 'Piume' },
     regions: {
       A: ['Pipistrello'], B: ['Delfino'], C: [],
-      AB: [], AC: ['Aquila'], BC: ['Pinguino'], ABC: ['Anatra'], U: ['Cane'],
+      AB: [], AC: ['Aquila'], BC: ['Pinguino'], ABC: ['Anatra'], U: ['Lumaca'],
     },
   },
   {
@@ -109,14 +110,15 @@ function objectQualitiesChoice(rng) {
   const hasA = regKey.includes('A'), hasB = regKey.includes('B'), hasC = regKey.includes('C');
   const yes = [hasA && sc.labels.A, hasB && sc.labels.B, hasC && sc.labels.C].filter(Boolean);
   const no = [!hasA && sc.labels.A, !hasB && sc.labels.B, !hasC && sc.labels.C].filter(Boolean);
+  const q = (arr) => arr.map((l) => `«${l}»`).join(' e ');
   const condText = yes.length
-    ? `ha **${yes.join(' e ')}**${no.length ? `, ma non **${no.join(' né ')}**` : ''}`
-    : 'non ha **nessuna** delle tre qualità';
+    ? `sta dentro <b>${q(yes)}</b>${no.length ? ` ma fuori da <b>${q(no)}</b>` : ''}`
+    : 'sta <b>fuori da tutti e tre</b> i cerchi';
 
   return {
     type: 'choice',
     fig: venn({ sets: 3, labels: sc.labels, regions: sc.regions }),
-    prompt: `Nello scenario *${sc.name}*, quale elemento ${condText}?`,
+    prompt: `Nello scenario <i>${sc.name}</i>, quale elemento ${condText}?`,
     options: [
       { label: target, correct: true },
       ...others.map(([k, arr]) => ({
@@ -125,7 +127,7 @@ function objectQualitiesChoice(rng) {
       })),
     ],
     hint: `Controlla i cerchi colorati: rosso = ${sc.labels.A}, verde = ${sc.labels.B}, blu = ${sc.labels.C}.`,
-    explain: `La posizione di **${target}** soddisfa esattamente le qualità richieste.`,
+    explain: `La posizione di <b>${target}</b> soddisfa esattamente le qualità richieste.`,
     explainFig: venn({ sets: 3, labels: sc.labels, regions: sc.regions, highlight: [regKey] }),
     twin: () => objectQualitiesChoice(rng),
   };
@@ -141,7 +143,7 @@ function sortObjectsByQuality(rng) {
         { label: 'Farfalla', bin: 'A' },
         { label: 'Delfino', bin: 'B' },
         { label: 'Pinguino', bin: 'B' },
-        { label: 'Cane', bin: 'U' },
+        { label: 'Lumaca', bin: 'U' },
       ],
     },
     {
@@ -160,7 +162,7 @@ function sortObjectsByQuality(rng) {
   return {
     type: 'bins',
     fig: venn({ sets: 2, labels: { A: bk.a, B: bk.b } }),
-    prompt: `Classifica ogni oggetto secondo le due qualità $A$ (*${bk.a}*) e $B$ (*${bk.b}*):`,
+    prompt: `Classifica ogni oggetto secondo le due qualità $A$ (<i>${bk.a}</i>) e $B$ (<i>${bk.b}</i>):`,
     bins: [
       { id: 'A', label: `Solo ${bk.a}` },
       { id: 'AB', label: 'Entrambe ($A \\cap B$)' },
@@ -212,7 +214,7 @@ function deMorganEquivalence(rng) {
         { expr: 'A \\cap B', why: 'Qui non hai negato né $A$ né $B$.' },
         { expr: 'A \\setminus B', why: 'Questa è solo la parte di $A$ fuori da $B$, non l\'esterno di $A \\cup B$.' },
       ],
-      exp: 'Prima legge di De Morgan: non essere in $A$ oppure in $B$ significa non essere in $A$ **e** non essere in $B$: $(A \\cup B)\' = A\' \\cap B\'$.',
+      exp: 'Prima legge di De Morgan: non essere in $A$ oppure in $B$ significa non essere in $A$ <b>e</b> non essere in $B$: $(A \\cup B)\' = A\' \\cap B\'$.',
     },
     {
       given: "(A \\cap B)'",
@@ -234,7 +236,7 @@ function deMorganEquivalence(rng) {
         { expr: "A \\cup B'", why: 'Così includeresti anche tutta la zona esterna $U$.' },
         { expr: "(A \\cap B)'", why: 'Questo include anche solo $B$ e la zona esterna.' },
       ],
-      exp: 'Stare in $A$ ma non in $B$ equivale a stare in $A$ **e** nel complemento di $B$: $A \\setminus B = A \\cap B\'$.',
+      exp: 'Stare in $A$ ma non in $B$ equivale a stare in $A$ <b>e</b> nel complemento di $B$: $A \\setminus B = A \\cap B\'$.',
     },
   ];
   const sc = rng.pick(bank);
@@ -291,13 +293,10 @@ export default {
         {
           type: 'learn',
           title: 'Dalla logica al diagramma',
-          body: 'In logica: **e** corrisponde all\'intersezione ($\\cap$), **oppure** all\'unione ($\\cup$), **ma non** alla differenza ($\\setminus$), **non** al complemento ($\'$).',
+          body: 'In logica: <b>e</b> corrisponde all\'intersezione ($\\cap$), <b>oppure</b> all\'unione ($\\cup$), <b>ma non</b> alla differenza ($\\setminus$), <b>non</b> al complemento ($\'$).',
           fig: venn({ sets: 2, highlight: ['AB'] }),
         },
-        recognizeRegion2(rng),
-        regionLogicTF(rng),
-        recognizeRegion2(rng),
-        recognizeRegion2(rng),
+        ...distinte(rng, [recognizeRegion2, regionLogicTF, recognizeRegion2, regionLogicTF, recognizeRegion2]),
       ];
     }
     if (level === 2) {
@@ -305,12 +304,10 @@ export default {
         {
           type: 'learn',
           title: 'Gli insiemi come qualità',
-          body: 'Ogni cerchio può rappresentare una **qualità** (es. *Vola*, *Nuota*, *Piume*): un oggetto finisce nell\'intersezione di tutte e sole le qualità che possiede.',
+          body: 'Ogni cerchio può rappresentare una <b>qualità</b> (es. <i>Vola</i>, <i>Nuota</i>, <i>Piume</i>): un oggetto finisce nell\'intersezione di tutte e sole le qualità che possiede.',
           fig: venn({ sets: 3, labels: SCENARIOS_3[1].labels, regions: SCENARIOS_3[1].regions, highlight: ['ABC'] }),
         },
-        objectQualitiesChoice(rng),
-        sortObjectsByQuality(rng),
-        objectQualitiesChoice(rng),
+        ...distinte(rng, [objectQualitiesChoice, sortObjectsByQuality, objectQualitiesChoice, sortObjectsByQuality, objectQualitiesChoice]),
       ];
     }
     return [
@@ -320,10 +317,7 @@ export default {
         body: 'Quando neghi un\'operazione, $\\cup$ e $\\cap$ si scambiano: $$(A \\cup B)\' = A\' \\cap B\' \\qquad (A \\cap B)\' = A\' \\cup B\'$$',
         fig: venn({ sets: 2, highlight: ['U'] }),
       },
-      recognizeRegion3(rng),
-      deMorganEquivalence(rng),
-      recognizeRegion3(rng),
-      logicPropertiesTF(rng),
+      ...distinte(rng, [recognizeRegion3, deMorganEquivalence, recognizeRegion3, logicPropertiesTF, deMorganEquivalence]),
     ];
   },
 };

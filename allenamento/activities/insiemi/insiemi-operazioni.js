@@ -1,4 +1,5 @@
 import { venn } from '../../js/gfx/svg.js';
+import { distinte } from '../distinte.js';
 
 const fmtSet = (arr) => (arr.length ? `\\{${[...arr].sort((a, b) => a - b).join(',\\ ')}\\}` : '\\emptyset');
 const eqArr = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -443,13 +444,10 @@ export default {
         {
           type: 'learn',
           title: 'Unione e intersezione',
-          body: 'Ogni cerchio raccoglie gli elementi di un insieme dentro l\'universo $U$: $A \\cup B$ prende chi sta in **almeno uno** dei due, $A \\cap B$ prende chi sta in **tutti e due**.',
+          body: 'Ogni cerchio raccoglie gli elementi di un insieme dentro l\'universo $U$: $A \\cup B$ prende chi sta in <b>almeno uno</b> dei due, $A \\cap B$ prende chi sta in <b>tutti e due</b>.',
           fig: venn({ sets: 2, regions: { A: [1, 2], AB: [3, 4], B: [5, 6], U: [9] } }),
         },
-        readUnionOrInter(rng),
-        countUnionBasic(rng),
-        sortIntoVennBins(rng),
-        membershipTF(rng),
+        ...distinte(rng, [readUnionOrInter, countUnionBasic, sortIntoVennBins, membershipTF, readUnionOrInter]),
       ];
     }
     if (level === 2) {
@@ -457,13 +455,10 @@ export default {
         {
           type: 'learn',
           title: 'Differenza, simmetrica e complemento',
-          body: '$A \\setminus B$ è solo $A$; $A \\mathbin{\\Delta} B$ è uno solo dei due (senza la parte comune); $A\'$ è tutto ciò che in $U$ sta **fuori** da $A$. Per contare: $|A \\cup B| = |A| + |B| - |A \\cap B|$.',
+          body: '$A \\setminus B$ è solo $A$; $A \\mathbin{\\Delta} B$ è uno solo dei due (senza la parte comune); $A\'$ è tutto ciò che in $U$ sta <b>fuori</b> da $A$. Per contare: $|A \\cup B| = |A| + |B| - |A \\cap B|$.',
           fig: venn({ sets: 2, regions: { A: [1, 2], AB: [3, 4], B: [5, 6], U: [9] }, highlight: ['A', 'B'] }),
         },
-        diffSymCompChoice(rng),
-        inclusionExclusionProblem(rng),
-        diffSymCompChoice(rng),
-        inclusionExclusionProblem(rng),
+        ...distinte(rng, [diffSymCompChoice, inclusionExclusionProblem, diffSymCompChoice, inclusionExclusionProblem, diffSymCompChoice]),
       ];
     }
     return [
@@ -473,10 +468,7 @@ export default {
         body: 'Con tre insiemi le parentesi guidano l\'ordine: prima si valuta dentro le parentesi, poi il resto. La zona centrale $A \\cap B \\cap C$ è comune a tutti e tre.',
         fig: venn({ sets: 3, regions: { A: [1, 2], B: [5], C: [7, 8], AB: [3], AC: [], BC: [6], ABC: [4], U: [9] }, highlight: ['AB'] }),
       },
-      threeSetExprChoice(rng),
-      threeSetCount(rng),
-      threeSetExprChoice(rng),
-      threeSetCount(rng),
+      ...distinte(rng, [threeSetExprChoice, threeSetCount, threeSetExprChoice, threeSetCount, threeSetExprChoice]),
     ];
   },
 };
