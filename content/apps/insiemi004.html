@@ -8,7 +8,7 @@
     <script src="../assets/js/orfini-shared.js"></script>
 
     <meta name="description"
-        content="Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, e verifica i risultati in tempo reale.">
+        content="Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.">
     <meta name="keywords"
         content="Matematica, Logica, Insiemi, Diagrammi di Venn, Mat:Logica, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP">
     <meta name="allenamento" content="insiemi-operazioni, insiemi-logica, probabilita, statistica">
@@ -22,11 +22,11 @@
 
     <style>
         :root {
-            --bg: #050507;
-            --surface: #0f1117;
-            --surface-2: #171a23;
-            --surface-3: #1f2430;
-            --border: rgba(255, 255, 255, 0.1);
+            --bg: #000000;
+            --surface: #0b0b0e;
+            --surface-2: #131318;
+            --surface-3: #1d1d24;
+            --border: rgba(255, 255, 255, 0.12);
             --border-strong: rgba(255, 255, 255, 0.2);
             --text: #eef1f6;
             --muted: #9aa3b2;
@@ -803,6 +803,136 @@
             display: none;
         }
 
+        /* Modalità Emoji: macrotemi, proprietà estratte e classificazione */
+        .emoji-defs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .emoji-def {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            gap: 8px;
+            align-items: start;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+
+        .emoji-def b {
+            display: block;
+            font-size: 0.92rem;
+        }
+
+        .def-tipo {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            vertical-align: 1px;
+        }
+
+        .def-tipo.dizionario {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .emoji-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .emoji-msg {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #08090d;
+            font-size: 0.84rem;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .emoji-msg.ok {
+            border-color: var(--set-b);
+        }
+
+        .emoji-msg.err {
+            border-color: var(--set-a);
+        }
+
+        .emoji-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 6px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .emoji-card {
+            appearance: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            padding: 6px 8px;
+            min-height: 44px;
+            background: #08090d;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .emoji-card .em {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .emoji-card small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.7rem;
+        }
+
+        .emoji-card[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--surface-3);
+        }
+
+        .emoji-card.sbagliata {
+            border-color: var(--set-a);
+        }
+
+        .emoji-card.giusta {
+            border-color: var(--set-b);
+        }
+
+        .chip-btn[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--surface-3);
+        }
+
+        .chip-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .emoji-nota {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
         /* Back button */
         .orfini-back-btn {
             display: inline-flex;
@@ -860,6 +990,7 @@
                 <div class="segmented" role="group" aria-label="Tipo di contenuto">
                     <button type="button" id="data-sets" aria-pressed="true">Insiemi</button>
                     <button type="button" id="data-objects" aria-pressed="false">Oggetti e qualità</button>
+                    <button type="button" id="data-emoji" aria-pressed="false">Emoji</button>
                 </div>
                 <div class="segmented" role="group" aria-label="Numero di insiemi">
                     <button type="button" id="mode-2sets" aria-pressed="false">2 Insiemi</button>
@@ -881,6 +1012,7 @@
                         <h2 id="presets-heading" class="card-title">Esempi rapidi</h2>
                         <button type="button" id="randomize-btn" class="chip-btn">Casuale</button>
                     </div>
+                    <p class="emoji-nota" id="sets-problema" hidden aria-live="polite"></p>
                     <div class="presets-row" id="presets-sets">
                         <button type="button" class="chip-btn" data-preset="classe">Classe 25 (calcio/nuoto)</button>
                         <button type="button" class="chip-btn" data-preset="numeri">Numeri 1–12</button>
@@ -894,6 +1026,7 @@
                         <button type="button" class="chip-btn" data-obj-preset="officina">Officina</button>
                         <button type="button" class="chip-btn" data-obj-preset="figure">Figure</button>
                     </div>
+                    <div class="presets-row" id="presets-emoji" role="group" aria-label="Macrotema delle emoji" hidden></div>
                 </section>
 
                 <!-- Definizione insiemi -->
@@ -978,6 +1111,22 @@
                             <button type="button" id="add-obj-btn" class="chip-btn">+</button>
                         </div>
                         <div class="objects-list" id="objects-list"></div>
+                    </div>
+
+                    <!-- Pannello Emoji: proprietà estratte dal macrotema e classificazione -->
+                    <div id="emoji-panel" hidden>
+                        <div class="emoji-defs" id="emoji-defs"></div>
+                        <div class="emoji-actions">
+                            <button type="button" id="emoji-new" class="chip-btn">Nuovo giro</button>
+                            <button type="button" id="emoji-check" class="chip-btn">Controlla</button>
+                            <button type="button" id="emoji-solve" class="chip-btn">Soluzione</button>
+                        </div>
+                        <div class="emoji-msg" id="emoji-msg" aria-live="polite"></div>
+                        <div class="emoji-cards" id="emoji-cards" role="group" aria-label="Emoji da classificare"></div>
+                        <p class="emoji-nota">Un insieme è ben definito solo se per ogni emoji si risponde sì o no senza discutere.
+                            Le proprietà «si vede» si controllano guardando il disegno; quelle «dizionario» le abbiamo decise noi,
+                            dai sondaggi su come i ragazzi usano le emoji. Non siete d'accordo? Allora il criterio non era chiaro:
+                            è proprio qui che serve la matematica.</p>
                     </div>
                 </section>
 
@@ -1119,7 +1268,10 @@
 
             // Stato applicazione
             const state = {
-                dataMode: 'sets', // 'sets' | 'objects'
+                problema: null, // Casuale negli Insiemi: proprietà che definiscono A, B, C
+                dataMode: 'sets', // 'sets' | 'objects' | 'emoji'
+                // Emoji: macrotema scelto, proprietà estratte, emoji del giro e zona giusta di ciascuna
+                emoji: { tema: 'facce', props: [], items: [], truth: {}, sel: null, lastKey: '', checked: false },
                 qualities: { A: 'Ti piace', B: 'Sei bravo', C: 'Ti pagano' },
                 numSets: 3, // 2 o 3
                 mode: 'explore', // 'explore' | 'challenge'
@@ -1407,11 +1559,15 @@
 
             function parseInputSet(val) {
                 if (!val) return new Set();
-                const sep = state.dataMode === 'objects' ? /[,\n;]+/ : /[\s,;]+/;
+                const sep = state.dataMode !== 'sets' ? /[,\n;]+/ : /[\s,;]+/;
                 return new Set(val.split(sep).map(s => s.trim()).filter(Boolean));
             }
 
             function syncInputsFromDOM() {
+                // insiemi scritti a mano: il problema generato non vale più
+                state.problema = null;
+                const box = document.getElementById('sets-problema');
+                if (box) box.hidden = true;
                 state.baseSets.A = parseInputSet(dom.setA.value);
                 state.baseSets.B = parseInputSet(dom.setB.value);
                 state.baseSets.C = state.numSets === 3 ? parseInputSet(dom.setC.value) : new Set();
@@ -1600,6 +1756,10 @@
                 p.vy *= 0.4;
             }
 
+            // Le emoji si guardano da lontano (LIM): pillole tonde e grandi
+            const pillW = (el) => state.dataMode === 'emoji' ? 42 : Math.max(28, el.length * 8.5 + 16);
+            const pillH = () => state.dataMode === 'emoji' ? 42 : 24;
+
             function syncPills() {
                 const univ = getUniverse();
                 // Rimuovi pillole non più nell'universo
@@ -1619,13 +1779,14 @@
                                 x: anchor.x + Math.cos(angle) * spread,
                                 y: anchor.y + Math.sin(angle) * spread,
                                 vx: 0, vy: 0,
-                                w: Math.max(28, el.length * 8.5 + 16),
-                                h: 24
+                                w: pillW(el),
+                                h: pillH()
                             });
                         } else {
                             const p = pills.get(el);
                             p.region = reg;
-                            p.w = Math.max(28, el.length * 8.5 + 16);
+                            p.w = pillW(el);
+                            p.h = pillH();
                         }
                     });
                 }
@@ -1722,6 +1883,7 @@
 
                 updateInspector();
                 if (state.dataMode === 'objects') renderObjectsList();
+                if (state.dataMode === 'emoji') renderEmojiCards();
             }
 
             function renderObjectsList() {
@@ -1781,7 +1943,7 @@
                 const map = getRegionElementsMap();
                 const items = (map[key] || []).slice().sort((x, y) => String(x).localeCompare(String(y), 'it', { numeric: true }));
                 let label = regionFormulaText(key);
-                if (state.dataMode === 'objects') {
+                if (state.dataMode !== 'sets') {
                     const activeQ = ['A', 'B', 'C'].filter(q => (q !== 'C' || state.numSets === 3) && key.includes(q)).map(q => state.qualities[q] || q);
                     label += activeQ.length ? ` · ${activeQ.join(' + ')}` : ' · nessuna qualità';
                 }
@@ -2139,9 +2301,9 @@
                     const labelY = k === 'C'
                         ? c.y + c.oy + sampleRadius(c, Math.PI / 2) + 14
                         : c.y + c.oy - sampleRadius(c, -Math.PI / 2) - 12;
-                    const circleText = state.dataMode === 'objects' && state.qualities[k]
+                    const circleText = state.dataMode !== 'sets' && state.qualities[k]
                         ? `${k} · ${state.qualities[k]}`
-                        : k;
+                        : state.dataMode === 'sets' && state.problema && state.problema.labels[k] ? `${k} · ${state.problema.labels[k]}` : k;
                     ctx.fillText(circleText, c.x + c.ox, Math.max(26, Math.min(h - 24, labelY)));
                     ctx.restore();
                 }
@@ -2174,10 +2336,17 @@
 
                         ctx.shadowBlur = 0;
                         ctx.fillStyle = isDrag ? '#050507' : '#eef1f6';
-                        ctx.font = '700 12px "JetBrains Mono", monospace';
+                        ctx.font = state.dataMode === 'emoji' ? '26px sans-serif' : '700 12px "JetBrains Mono", monospace';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
-                        ctx.fillText(p.label, 0, 0.5);
+                        ctx.fillText(p.label, 0, state.dataMode === 'emoji' ? 2 : 0.5);
+                        if (state.dataMode === 'emoji' && state.emoji.sel === p.label) {
+                            ctx.strokeStyle = '#facc15';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.w / 2 + 4, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
                         ctx.restore();
                     }
                 } else {
@@ -2344,10 +2513,20 @@
                         circles[state.draggingCircle].pullX = 0;
                         circles[state.draggingCircle].pullY = 0;
                     }
+                    const tappedPill = state.draggingPill;
                     state.draggingPill = null;
                     state.draggingCircle = null;
                     const reg = regionAtPoint(x, y);
                     state.selectedRegion = reg;
+                    // Emoji alla LIM: si tocca un'emoji (sulla tela o nell'elenco), poi la zona in cui posarla
+                    if (state.dataMode === 'emoji' && state.mode === 'explore' && (tappedPill || state.emoji.sel)) {
+                        if (tappedPill && tappedPill !== state.emoji.sel) selezionaEmoji(tappedPill);
+                        else if (tappedPill) selezionaEmoji(null);
+                        else posaEmoji(state.emoji.sel, reg);
+                        state.pointer.down = false;
+                        dom.canvas.classList.remove('dragging');
+                        return;
+                    }
                     if (state.mode === 'explore') {
                         if (e.ctrlKey || e.metaKey) {
                             if (state.focusedRegions.has(reg)) state.focusedRegions.delete(reg);
@@ -2402,6 +2581,8 @@
                 layoutTargets(false);
                 reconcileAll();
                 if (state.mode === 'challenge') startNewChallenge(false);
+                if (state.dataMode === 'emoji') nuovoGiroEmoji();
+                if (state.dataMode === 'sets' && state.problema) problemaNumerico(mulberry32(++state.seed));
             }
 
             function setMode(mode) {
@@ -2515,33 +2696,70 @@
             document.getElementById('randomize-btn').addEventListener('click', () => {
                 state.seed = (state.seed + 1) >>> 0;
                 const rand = mulberry32(state.seed);
-                if (state.dataMode === 'objects') {
-                    const univ = [...getUniverse()];
-                    const regs = activeRegions();
-                    for (const item of univ) {
-                        const r = regs[Math.floor(rand() * regs.length)];
-                        const { inA, inB, inC } = regionMembership(r);
-                        if (inA) state.baseSets.A.add(item); else state.baseSets.A.delete(item);
-                        if (inB) state.baseSets.B.add(item); else state.baseSets.B.delete(item);
-                        if (state.numSets === 3) {
-                            if (inC) state.baseSets.C.add(item); else state.baseSets.C.delete(item);
-                        }
-                        if (r === 'U') state.baseSets.U_ext.add(item); else state.baseSets.U_ext.delete(item);
-                    }
-                    writeSetsToDOM();
+                if (state.dataMode === 'emoji') {
+                    // macrotema a caso, proprietà ed emoji coerenti
+                    const temi = [...document.querySelectorAll('#presets-emoji [data-tema]:not(:disabled)')].map(b => b.dataset.tema);
+                    state.emoji.tema = temi[Math.floor(rand() * temi.length)];
+                    nuovoGiroEmoji();
                     return;
                 }
-                const pick = (count) => {
-                    const s = new Set();
-                    while (s.size < count) s.add(Math.floor(rand() * 14) + 1);
-                    return [...s].sort((a, b) => a - b).join(', ');
-                };
-                dom.setA.value = pick(4 + Math.floor(rand() * 3));
-                dom.setB.value = pick(4 + Math.floor(rand() * 3));
-                dom.setC.value = pick(3 + Math.floor(rand() * 3));
-                dom.setU.value = pick(1 + Math.floor(rand() * 2));
-                syncInputsFromDOM();
+                if (state.dataMode === 'objects') {
+                    // un esempio diverso: spargere gli oggetti a caso li metterebbe in zone sbagliate (il pinguino che vola)
+                    const chiavi = Object.keys(OBJ_PRESETS);
+                    applyObjectPreset(chiavi[Math.floor(rand() * chiavi.length)]);
+                    return;
+                }
+                problemaNumerico(rand);
             });
+
+            /* Casuale negli Insiemi: un problema coerente. Gli insiemi sono definiti da proprietà dei numeri
+               dentro un universo dichiarato (U = {1, …, N}), poi si chiede un'operazione da costruire. */
+            const PROPRIETA_NUMERI = [
+                { l: 'pari', f: n => n % 2 === 0 },
+                { l: 'dispari', f: n => n % 2 === 1 },
+                { l: 'multipli di 3', f: n => n % 3 === 0 },
+                { l: 'multipli di 4', f: n => n % 4 === 0 },
+                { l: 'multipli di 5', f: n => n % 5 === 0 },
+                { l: 'primi', f: n => n > 1 && [2, 3, 5, 7, 11, 13, 17, 19].includes(n) },
+                { l: 'quadrati perfetti', f: n => [1, 4, 9, 16].includes(n) },
+                { l: 'divisori di 12', f: n => 12 % n === 0 },
+                { l: 'minori di 7', f: n => n < 7 },
+                { l: 'maggiori di 8', f: n => n > 8 },
+            ];
+            function problemaNumerico(rand) {
+                const n = state.numSets;
+                const N = rand() < 0.5 ? 12 : 15;
+                const U = Array.from({ length: N }, (_, i) => i + 1);
+                const zona = (x, props) => ['A', 'B', 'C'].filter((s, i) => i < n && props[i].f(x)).join('') || 'U';
+                let migliore = null;
+                for (let t = 0; t < 200; t++) {
+                    const props = PROPRIETA_NUMERI.slice().sort(() => rand() - 0.5).slice(0, n);
+                    const insiemi = props.map(pr => U.filter(pr.f).join(','));
+                    if (new Set(insiemi).size < n || insiemi.some(x => !x)) continue; // insiemi vuoti o uguali
+                    const zone = new Set(U.map(x => zona(x, props)));
+                    const incroci = [...zone].filter(z => z.length >= 2).length;
+                    let voto = zone.size + 2 * incroci + (zone.has('U') ? 1 : 0) + rand();
+                    if (n === 2 && !zone.has('AB')) voto -= 20;
+                    if (n === 3 && incroci < 2) voto -= 20;
+                    if (!migliore || voto > migliore.voto) migliore = { voto, props };
+                }
+                const { props } = migliore;
+                const dentro = (i) => U.filter(props[i].f).join(', ');
+                dom.setA.value = dentro(0);
+                dom.setB.value = dentro(1);
+                dom.setC.value = n === 3 ? dentro(2) : '';
+                dom.setU.value = U.filter(x => zona(x, props) === 'U').join(', ');
+                const pool = n === 2 ? CHALLENGES_2 : CHALLENGES_3;
+                const richiesta = pool[Math.floor(rand() * pool.length)];
+                state.expressionTokens = []; // il risultato non si vede finché lo studente non scrive l'operazione
+                syncInputsFromDOM();
+                state.problema = { labels: { A: props[0].l, B: props[1].l, C: props[2] ? props[2].l : '' } };
+                const box = document.getElementById('sets-problema');
+                box.hidden = false;
+                const def = props.map((pr, i) => `${'ABC'[i]} = numeri ${pr.l}`).join(' · ');
+                box.innerHTML = `<b>Problema.</b> In U = {1, 2, …, ${N}}: ${def}. Scrivi con il tastierino l'operazione <span id="sets-problema-tex"></span> e controlla il risultato.`;
+                renderKatexSafe(document.getElementById('sets-problema-tex'), tokensToLatex(richiesta), richiesta.join(' '));
+            }
 
             // Tastierino espressioni
             document.querySelectorAll('[data-token]').forEach(btn => {
@@ -2578,7 +2796,7 @@
                     A: ['🦇 Pipistrello', '🦋 Farfalla', '🦅 Aquila', '🦆 Anatra'],
                     B: ['🐬 Delfino', '🐧 Pinguino', '🦆 Anatra'],
                     C: ['🦅 Aquila', '🐧 Pinguino', '🦆 Anatra'],
-                    U: ['🐕 Cane']
+                    U: ['🐌 Lumaca']
                 },
                 officina: {
                     q: { A: 'Funziona', B: 'È bello', C: 'Costa poco' },
@@ -2612,16 +2830,318 @@
                 writeSetsToDOM();
             }
 
+            // ---------- Emoji: macrotemi ----------
+            // Ogni emoji ha le proprietà che possiede (t). "si vede": si controlla guardando il disegno.
+            // "dizionario": dipende da chi la usa; la regola è scritta qui (sondaggi 2021-2025 su emoji e generazioni).
+            const SI_VEDE = 'si vede', DIZIONARIO = 'dizionario';
+            const EMOJI_TEMI = {
+                facce: {
+                    nome: 'Facce',
+                    props: [
+                        { k: 'boomer', l: 'Da boomer', tipo: DIZIONARIO, def: 'Nei sondaggi molti ragazzi la indicano come emoji «da grandi».' },
+                        { k: 'ridere', l: 'Per ridere', tipo: DIZIONARIO, def: 'In chat si manda per dire «fa ridere» (💀 = «muoio dal ridere»).' },
+                        { k: 'ironica', l: 'Ironica', tipo: DIZIONARIO, def: 'Si usa per dire il contrario o per prendere in giro con calma.' },
+                        { k: 'lacrime', l: 'Con lacrime', tipo: SI_VEDE, def: 'Nel disegno ci sono lacrime.' },
+                        { k: 'gialla', l: 'Faccina gialla', tipo: SI_VEDE, def: 'È una faccina tonda e gialla.' },
+                        { k: 'mani', l: 'Con le mani', tipo: SI_VEDE, def: 'Nel disegno ci sono le mani.' },
+                    ],
+                    items: [
+                        ['😂', 'ride piangendo', 'boomer ridere lacrime gialla'], ['🤣', 'si rotola dal ridere', 'boomer ridere lacrime gialla'],
+                        ['😘', 'bacio', 'boomer gialla'], ['😬', 'denti stretti', 'boomer gialla'], ['🙈', 'scimmietta', 'boomer mani'],
+                        ['💀', 'teschio', 'ridere'], ['😭', 'pianto a dirotto', 'ridere lacrime gialla'], ['🤭', 'mano sulla bocca', 'ridere gialla mani'],
+                        ['🙂', 'sorriso', 'ironica gialla'], ['🙃', 'sottosopra', 'ironica gialla'], ['🗿', 'moai', 'ironica'],
+                        ['🤡', 'clown', 'ironica'], ['🫡', 'saluto militare', 'ironica gialla mani'], ['🤓', 'secchione', 'ironica gialla'],
+                        ['🥲', 'sorriso con lacrima', 'lacrime gialla'], ['🥹', 'occhi lucidi', 'lacrime gialla'], ['🫠', 'si scioglie', 'gialla'],
+                        ['🤔', 'pensieroso', 'gialla mani'], ['😎', 'occhiali da sole', 'gialla'], ['👽', 'alieno', ''],
+                    ],
+                },
+                gesti: {
+                    nome: 'Gesti',
+                    props: [
+                        { k: 'boomer', l: 'Da boomer', tipo: DIZIONARIO, def: 'Nei sondaggi molti ragazzi lo indicano come gesto «da grandi» (👍 suona passivo-aggressivo).' },
+                        { k: 'genz', l: 'Gen Z', tipo: DIZIONARIO, def: 'È tra i gesti più usati dai ragazzi in chat e sui social.' },
+                        { k: 'dueMani', l: 'Due mani', tipo: SI_VEDE, def: 'Nel disegno ci sono due mani.' },
+                        { k: 'pugno', l: 'Pugno', tipo: SI_VEDE, def: 'La mano è chiusa a pugno.' },
+                        { k: 'indica', l: 'Indica', tipo: SI_VEDE, def: 'Un dito indica qualcosa o qualcuno.' },
+                    ],
+                    items: [
+                        ['👍', 'pollice in su', 'boomer'], ['👌', 'ok', 'boomer'], ['👏', 'applauso', 'boomer dueMani'],
+                        ['🫶', 'cuore con le mani', 'genz dueMani'], ['🤌', 'ma che vuoi', 'genz'], ['💅', 'smalto', 'genz'], ['🫵', 'proprio tu', 'genz indica'],
+                        ['🙏', 'mani giunte', 'dueMani'], ['🙌', 'mani alzate', 'dueMani'], ['🤝', 'stretta di mano', 'dueMani'],
+                        ['✊', 'pugno alzato', 'pugno'], ['👊', 'pugno', 'pugno'], ['🤛', 'pugno a sinistra', 'pugno'],
+                        ['☝️', 'indice in su', 'indica'], ['👉', 'indice a destra', 'indica'], ['👆', 'indice in alto', 'indica'],
+                        ['👋', 'ciao', ''], ['🤞', 'dita incrociate', ''], ['✌️', 'vittoria', ''], ['🤙', 'chiamami', ''], ['💪', 'bicipite', ''],
+                    ],
+                },
+                animali: {
+                    nome: 'Animali',
+                    props: [
+                        { k: 'vola', l: 'Vola', tipo: SI_VEDE, def: 'Sa volare.' },
+                        { k: 'acqua', l: 'Vive in acqua', tipo: SI_VEDE, def: 'Vive in acqua, almeno in parte.' },
+                        { k: 'zampe4', l: '4 zampe', tipo: SI_VEDE, def: 'Ha esattamente quattro zampe.' },
+                        { k: 'mammifero', l: 'Mammifero', tipo: SI_VEDE, def: 'I piccoli bevono il latte della madre.' },
+                        { k: 'uovo', l: "Nasce dall'uovo", tipo: SI_VEDE, def: 'I piccoli nascono da un uovo.' },
+                    ],
+                    items: [
+                        ['🐶', 'cane', 'zampe4 mammifero'], ['🐱', 'gatto', 'zampe4 mammifero'], ['🐘', 'elefante', 'zampe4 mammifero'],
+                        ['🦒', 'giraffa', 'zampe4 mammifero'], ['🐐', 'capra', 'zampe4 mammifero'], ['🦇', 'pipistrello', 'vola mammifero'],
+                        ['🐬', 'delfino', 'acqua mammifero'], ['🦭', 'foca', 'acqua mammifero'], ['🐦', 'uccellino', 'vola uovo'],
+                        ['🦅', 'aquila', 'vola uovo'], ['🦆', 'anatra', 'vola acqua uovo'], ['🐧', 'pinguino', 'acqua uovo'],
+                        ['🐝', 'ape', 'vola uovo'], ['🦋', 'farfalla', 'vola uovo'], ['🐟', 'pesce', 'acqua uovo'], ['🐙', 'polpo', 'acqua uovo'],
+                        ['🐸', 'rana', 'acqua uovo zampe4'], ['🐊', 'coccodrillo', 'acqua uovo zampe4'], ['🦎', 'lucertola', 'uovo zampe4'],
+                        ['🐌', 'lumaca', 'uovo'], ['🕷️', 'ragno', 'uovo'], ['🐜', 'formica', 'uovo'],
+                    ],
+                },
+                trasporti: {
+                    nome: 'Trasporti',
+                    props: [
+                        { k: 'ruote', l: 'Su ruote', tipo: SI_VEDE, def: 'Viaggia appoggiato a terra su ruote.' },
+                        { k: 'motore', l: 'Motore', tipo: SI_VEDE, def: 'Si muove grazie a un motore.' },
+                        { k: 'acqua', l: "Sull'acqua", tipo: SI_VEDE, def: "Viaggia sull'acqua." },
+                        { k: 'aria', l: 'In aria', tipo: SI_VEDE, def: 'Viaggia in aria.' },
+                        { k: 'binari', l: 'Su binari', tipo: SI_VEDE, def: 'Corre su binari.' },
+                        { k: 'biglietto', l: 'Col biglietto', tipo: SI_VEDE, def: 'Ci si sale comprando un biglietto.' },
+                    ],
+                    items: [
+                        ['🚗', 'auto', 'ruote motore'], ['🚌', 'autobus', 'ruote motore biglietto'], ['🚲', 'bicicletta', 'ruote'],
+                        ['🛵', 'scooter', 'ruote motore'], ['🛴', 'monopattino', 'ruote'], ['🛹', 'skateboard', 'ruote'],
+                        ['🚜', 'trattore', 'ruote motore'], ['🚑', 'ambulanza', 'ruote motore'], ['🚆', 'treno', 'ruote motore binari biglietto'],
+                        ['🚋', 'tram', 'ruote motore binari biglietto'], ['🚇', 'metropolitana', 'ruote motore binari biglietto'],
+                        ['✈️', 'aereo', 'motore aria biglietto'], ['🚁', 'elicottero', 'motore aria'], ['🚀', 'razzo', 'motore aria'],
+                        ['🪂', 'paracadute', 'aria'], ['⛵', 'barca a vela', 'acqua'], ['🛶', 'canoa', 'acqua'],
+                        ['🚤', 'motoscafo', 'acqua motore'], ['⛴️', 'traghetto', 'acqua motore biglietto'],
+                    ],
+                },
+                bandiere: {
+                    nome: 'Bandiere',
+                    props: [
+                        { k: 'rosso', l: 'Rosso', tipo: SI_VEDE, def: 'Nella bandiera c’è il rosso.' },
+                        { k: 'blu', l: 'Blu', tipo: SI_VEDE, def: 'Nella bandiera c’è il blu o l’azzurro.' },
+                        { k: 'verde', l: 'Verde', tipo: SI_VEDE, def: 'Nella bandiera c’è il verde.' },
+                        { k: 'verticali', l: 'Bande verticali', tipo: SI_VEDE, def: 'È divisa in tre bande verticali.' },
+                        { k: 'stella', l: 'Stella', tipo: SI_VEDE, def: 'Ha almeno una stella.' },
+                        { k: 'croce', l: 'Croce', tipo: SI_VEDE, def: 'Ha una croce.' },
+                        { k: 'europa', l: 'Europa', tipo: SI_VEDE, def: 'È la bandiera di un paese europeo.' },
+                    ],
+                    items: [
+                        ['🇮🇹', 'Italia', 'verde rosso verticali europa'], ['🇫🇷', 'Francia', 'blu rosso verticali europa'],
+                        ['🇩🇪', 'Germania', 'rosso europa'], ['🇬🇧', 'Regno Unito', 'rosso blu croce europa'],
+                        ['🇺🇸', 'Stati Uniti', 'rosso blu stella'], ['🇯🇵', 'Giappone', 'rosso'], ['🇧🇷', 'Brasile', 'verde blu stella'],
+                        ['🇨🇳', 'Cina', 'rosso stella'], ['🇨🇦', 'Canada', 'rosso verticali'], ['🇮🇪', 'Irlanda', 'verde verticali europa'],
+                        ['🇸🇪', 'Svezia', 'blu croce europa'], ['🇨🇭', 'Svizzera', 'rosso croce europa'], ['🇬🇷', 'Grecia', 'blu croce europa'],
+                        ['🇲🇦', 'Marocco', 'rosso verde stella'], ['🇳🇬', 'Nigeria', 'verde verticali'], ['🇷🇴', 'Romania', 'blu rosso verticali europa'],
+                        ['🇦🇱', 'Albania', 'rosso europa'], ['🇺🇦', 'Ucraina', 'blu europa'], ['🇫🇮', 'Finlandia', 'blu croce europa'],
+                        ['🇩🇰', 'Danimarca', 'rosso croce europa'], ['🇧🇪', 'Belgio', 'rosso verticali europa'], ['🇸🇳', 'Senegal', 'verde rosso verticali stella'],
+                        ['🇦🇺', 'Australia', 'blu rosso croce stella'], ['🇻🇳', 'Vietnam', 'rosso stella'], ['🇲🇽', 'Messico', 'verde rosso verticali'],
+                        ['🇳🇴', 'Norvegia', 'rosso blu croce europa'],
+                    ],
+                },
+            };
+            for (const tema of Object.values(EMOJI_TEMI)) {
+                tema.items = tema.items.map(([e, n, t]) => ({ e, n, t: new Set(t.split(' ').filter(Boolean)) }));
+            }
+            const emojiRand = mulberry32((Date.now() ^ 0x9E3779B9) >>> 0); // ogni apertura un giro diverso
+            const mescola = (arr) => {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(emojiRand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+                return a;
+            };
+            const zonaDi = (item, props) => ['A', 'B', 'C'].filter((s, i) => i < props.length && item.t.has(props[i].k)).join('') || 'U';
+
+            // Su Windows le bandiere diventano lettere (IT, FR): senza colori il tema non si può giocare
+            function bandiereVisibili() {
+                try {
+                    const c = document.createElement('canvas');
+                    c.width = c.height = 24;
+                    const x = c.getContext('2d');
+                    x.font = '20px sans-serif';
+                    x.textBaseline = 'top';
+                    x.fillText('🇮🇹', 0, 0);
+                    const d = x.getImageData(0, 0, 24, 24).data;
+                    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 100 && d[i + 1] > d[i] + 40) return true;
+                } catch (e) { /* tela non disponibile */ }
+                return false;
+            }
+
+            /* Estrae le proprietà e le emoji del giro: insiemi non vuoti, zone popolate (intersezioni comprese),
+               mai la stessa combinazione di proprietà del giro precedente. */
+            function generaGiroEmoji(temaKey, n) {
+                const tema = EMOJI_TEMI[temaKey];
+                const quante = n === 2 ? 8 : 10;
+                let migliore = null;
+                for (let t = 0; t < 300; t++) {
+                    const props = mescola(tema.props).slice(0, n);
+                    const gruppi = {};
+                    for (const it of tema.items) (gruppi[zonaDi(it, props)] ||= []).push(it);
+                    const zone = Object.keys(gruppi);
+                    if (!['A', 'B', 'C'].slice(0, n).every(s => zone.some(z => z.includes(s)))) continue;
+                    const incroci = zone.filter(z => z.length >= 2).length;
+                    let voto = zone.length + (gruppi.U ? 1 : 0) + 2 * incroci + emojiRand();
+                    if (n === 2 && !gruppi.AB) voto -= 20;
+                    if (n === 3 && incroci < 2) voto -= 20;
+                    if (props.map(p => p.k).sort().join('|') === state.emoji.lastKey) voto -= 50;
+                    if (!migliore || voto > migliore.voto) migliore = { voto, props, gruppi };
+                }
+                const { props, gruppi } = migliore;
+                const zone = mescola(Object.keys(gruppi));
+                const scorte = Object.fromEntries(zone.map(z => [z, mescola(gruppi[z])]));
+                const scelte = zone.map(z => scorte[z].shift()); // almeno una emoji per zona
+                const perZona = (z) => scelte.filter(it => zonaDi(it, props) === z).length;
+                while (scelte.length < quante) {
+                    const libere = zone.filter(z => scorte[z].length && perZona(z) < 3);
+                    if (!libere.length) break;
+                    scelte.push(scorte[libere[Math.floor(emojiRand() * libere.length)]].shift());
+                }
+                return { props, items: mescola(scelte) };
+            }
+
+            function nuovoGiroEmoji() {
+                const g = generaGiroEmoji(state.emoji.tema, state.numSets);
+                state.emoji.props = g.props;
+                state.emoji.items = g.items;
+                state.emoji.truth = Object.fromEntries(g.items.map(it => [it.e, zonaDi(it, g.props)]));
+                state.emoji.lastKey = g.props.map(p => p.k).sort().join('|');
+                state.emoji.sel = null;
+                state.emoji.checked = false;
+                state.qualities = { A: g.props[0].l, B: g.props[1].l, C: g.props[2] ? g.props[2].l : '' };
+                // si parte con tutte le emoji fuori dai cerchi
+                state.baseSets.A = new Set();
+                state.baseSets.B = new Set();
+                state.baseSets.C = new Set();
+                state.baseSets.U_ext = new Set(g.items.map(it => it.e));
+                state.expressionTokens = ['A', '∩', 'B'];
+                state.focusedRegions.clear();
+                pills.clear();
+                renderEmojiDefs();
+                messaggioEmoji('Trascina ogni emoji nella zona giusta, oppure toccala qui sotto e poi tocca la zona del diagramma.', '');
+                writeSetsToDOM();
+            }
+
+            function renderEmojiDefs() {
+                const col = { A: 'var(--set-a)', B: 'var(--set-b)', C: 'var(--set-c)' };
+                const bg = { A: 'var(--set-a-bg)', B: 'var(--set-b-bg)', C: 'var(--set-c-bg)' };
+                document.getElementById('emoji-defs').innerHTML = state.emoji.props.map((p, i) => {
+                    const s = 'ABC'[i];
+                    return `<div class="emoji-def"><span class="quality-tag" style="background:${bg[s]};color:${col[s]}">${s}</span>
+                        <div><b>${p.l}<span class="def-tipo ${p.tipo === DIZIONARIO ? 'dizionario' : ''}">${p.tipo}</span></b>${p.def}</div></div>`;
+                }).join('');
+                document.querySelectorAll('#presets-emoji [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === state.emoji.tema)));
+            }
+
+            function messaggioEmoji(testo, tipo) {
+                const m = document.getElementById('emoji-msg');
+                m.className = 'emoji-msg' + (tipo ? ' ' + tipo : '');
+                m.textContent = testo;
+            }
+
+            function renderEmojiCards() {
+                const box = document.getElementById('emoji-cards');
+                box.innerHTML = '';
+                for (const it of state.emoji.items) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'emoji-card';
+                    b.dataset.emoji = it.e;
+                    b.setAttribute('aria-pressed', String(state.emoji.sel === it.e));
+                    const qui = getRegionOfElement(it.e);
+                    if (state.emoji.checked) b.classList.add(qui === state.emoji.truth[it.e] ? 'giusta' : 'sbagliata');
+                    const em = document.createElement('span');
+                    em.className = 'em';
+                    em.textContent = it.e;
+                    const txt = document.createElement('span');
+                    txt.textContent = it.n;
+                    const dove = document.createElement('small');
+                    dove.textContent = qui === 'U' ? 'fuori dai cerchi' : regionFormulaText(qui);
+                    txt.appendChild(dove);
+                    b.append(em, txt);
+                    b.addEventListener('click', () => selezionaEmoji(state.emoji.sel === it.e ? null : it.e));
+                    box.appendChild(b);
+                }
+            }
+
+            function selezionaEmoji(e) {
+                state.emoji.sel = e;
+                if (e) {
+                    const it = state.emoji.items.find(x => x.e === e);
+                    messaggioEmoji(`Scelta: ${e} ${it ? it.n : ''}. Ora tocca la zona del diagramma in cui deve stare.`, '');
+                }
+                renderEmojiCards();
+            }
+
+            function posaEmoji(e, zona) {
+                state.emoji.sel = null;
+                moveElementToRegion(e, zona);
+            }
+
+            function controllaEmoji() {
+                state.emoji.checked = true;
+                const tot = state.emoji.items.length;
+                const giuste = state.emoji.items.filter(it => getRegionOfElement(it.e) === state.emoji.truth[it.e]).length;
+                if (giuste === tot) {
+                    messaggioEmoji(`Tutte le ${tot} emoji sono al posto giusto.`, 'ok');
+                } else {
+                    const sbagliata = state.emoji.items.find(it => getRegionOfElement(it.e) !== state.emoji.truth[it.e]);
+                    const motivo = state.emoji.props.map(p => `${p.l}: ${sbagliata.t.has(p.k) ? 'sì' : 'no'}`).join(' · ');
+                    messaggioEmoji(`${giuste} su ${tot} al posto giusto. Quelle bordate di rosso vanno spostate. Per esempio ${sbagliata.e} ${sbagliata.n} → ${motivo}.`, 'err');
+                }
+                renderEmojiCards();
+            }
+
+            function soluzioneEmoji() {
+                for (const it of state.emoji.items) {
+                    const { inA, inB, inC } = regionMembership(state.emoji.truth[it.e]);
+                    for (const [s, dentro] of [['A', inA], ['B', inB], ['C', inC]]) {
+                        if (dentro) state.baseSets[s].add(it.e); else state.baseSets[s].delete(it.e);
+                    }
+                    if (state.emoji.truth[it.e] === 'U') state.baseSets.U_ext.add(it.e); else state.baseSets.U_ext.delete(it.e);
+                }
+                state.emoji.sel = null;
+                state.emoji.checked = true;
+                messaggioEmoji('Ecco la soluzione: ogni emoji sta in una sola zona del diagramma.', 'ok');
+                writeSetsToDOM();
+            }
+
+            (function preparaTemiEmoji() {
+                const riga = document.getElementById('presets-emoji');
+                const conBandiere = bandiereVisibili();
+                for (const [k, tema] of Object.entries(EMOJI_TEMI)) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'chip-btn';
+                    b.dataset.tema = k;
+                    b.textContent = `${tema.items[0].e} ${tema.nome}`;
+                    if (k === 'bandiere' && !conBandiere) {
+                        b.disabled = true;
+                        b.title = 'Su questo dispositivo le bandiere si vedono come lettere: il tema non si può giocare.';
+                    }
+                    b.addEventListener('click', () => { state.emoji.tema = k; nuovoGiroEmoji(); });
+                    riga.appendChild(b);
+                }
+                document.getElementById('emoji-new').addEventListener('click', nuovoGiroEmoji);
+                document.getElementById('emoji-check').addEventListener('click', controllaEmoji);
+                document.getElementById('emoji-solve').addEventListener('click', soluzioneEmoji);
+            })();
+
             function setDataMode(dm) {
                 state.dataMode = dm;
                 document.getElementById('data-sets').setAttribute('aria-pressed', String(dm === 'sets'));
                 document.getElementById('data-objects').setAttribute('aria-pressed', String(dm === 'objects'));
+                document.getElementById('data-emoji').setAttribute('aria-pressed', String(dm === 'emoji'));
                 dom.setsForm.hidden = (dm !== 'sets');
                 dom.objectsPanel.hidden = (dm !== 'objects');
+                document.getElementById('emoji-panel').hidden = (dm !== 'emoji');
                 dom.presetsSets.hidden = (dm !== 'sets');
                 dom.presetsObjects.hidden = (dm !== 'objects');
-                document.getElementById('sets-heading').textContent = dm === 'objects' ? 'Oggetti e qualità' : 'Insiemi e Universo';
-                if (dm === 'objects') {
+                document.getElementById('presets-emoji').hidden = (dm !== 'emoji');
+                document.getElementById('sets-problema').hidden = true;
+                state.problema = null;
+                document.getElementById('presets-heading').textContent = dm === 'emoji' ? 'Macrotema' : 'Esempi rapidi';
+                document.getElementById('sets-heading').textContent = dm === 'objects' ? 'Oggetti e qualità' : dm === 'emoji' ? 'Classifica le emoji' : 'Insiemi e Universo';
+                if (dm === 'emoji') {
+                    if (state.mode !== 'explore') setMode('explore');
+                    document.getElementById('view-elements').click();
+                    nuovoGiroEmoji();
+                } else if (dm === 'objects') {
                     applyObjectPreset('carriera');
                 } else {
                     PRESETS.numeri();
@@ -2631,6 +3151,7 @@
 
             document.getElementById('data-sets').addEventListener('click', () => setDataMode('sets'));
             document.getElementById('data-objects').addEventListener('click', () => setDataMode('objects'));
+            document.getElementById('data-emoji').addEventListener('click', () => setDataMode('emoji'));
             document.querySelectorAll('[data-obj-preset]').forEach(btn => {
                 btn.addEventListener('click', () => applyObjectPreset(btn.dataset.objPreset));
             });
@@ -2674,7 +3195,7 @@
             document.getElementById('add-elem-btn').addEventListener('click', () => {
                 const univ = getUniverse();
                 let n = 1;
-                const prefix = state.dataMode === 'objects' ? '✨ Oggetto ' : '';
+                const prefix = state.dataMode !== 'sets' ? '✨ Oggetto ' : '';
                 while (univ.has(prefix + n)) n++;
                 const reg = state.selectedRegion || 'A';
                 moveElementToRegion(prefix + n, reg);
