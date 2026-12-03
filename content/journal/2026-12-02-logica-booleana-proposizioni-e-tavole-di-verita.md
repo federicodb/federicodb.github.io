@@ -30,6 +30,19 @@ In **Logic Lab: Proposizioni & Tavole** puoi assegnare a $p$, $q$ (ed eventualme
 | **Implicazione** | $p \Rightarrow q$ | *se* $p$, *allora* $q$ | Regola condizionale | Sempre, tranne quando $p = V$ e $q = F$ |
 | **Doppia implicazione** | $p \Leftrightarrow q$ | $p$ *se e solo se* $q$ | Equivalenza | Quando $p$ e $q$ hanno lo **stesso** valore |
 
+Nell'app la scheda **I connettivi** riprende questa tabella una carta per connettivo: come si legge in italiano, quando è vero, la tavola di verità calcolata dall'app, un esempio di tutti i giorni e il circuito equivalente. Il pulsante *Provalo nel laboratorio* porta la formula nella scheda principale.
+
+### Nel lavoro: un caso per ogni indirizzo
+
+La scheda **Nel lavoro** raccoglie casi reali da accendere e spegnere, come i *Casi reali* di Proporzionalità diretta e inversa:
+
+- **Meccanico**: la fresa CNC parte solo con riparo chiuso, pezzo serrato ed emergenza disinserita ($p \land q \land r$, contatti in serie).
+- **Elettrico-Elettronico**: la luce delle scale con due deviatori è un O esclusivo ($p \oplus q$); la centralina d'allarme è $r \land (p \lor q)$.
+- **Fashion Factory**: un capo si scarta se $\neg(p \land q \land r)$, cioè, per De Morgan, se basta un difetto qualsiasi.
+- **Graphic Design**: il controllo prima della stampa è una congiunzione; gli strumenti di forma del software vettoriale sono connettivi (Unisci $= \lor$, Interseca $= \land$, Escludi $= \oplus$).
+- **Odontotecnico**: il forno si ferma se $p \lor q$; il protocollo «se la corona è cotta, allora si controlla il colore» è un'implicazione.
+- **Servizi Socio-Sanitari**: l'assistenza domiciliare spetta se $(p \lor q) \land r$: età o invalidità, e residenza.
+
 ### Il nodo più delicato: l'implicazione $p \Rightarrow q$
 
 Nel linguaggio comune *«Se piove, allora prendo l'ombrello»* viene spesso confuso con l'inverso. In logica, l'implicazione funziona come una **promessa**: l'unico caso in cui la promessa viene rotta (quindi $p \Rightarrow q$ è **falsa**) è quando la premessa $p$ è vera, ma la conseguenza $q$ è falsa.
@@ -55,7 +68,7 @@ Dall'app, il pulsante **▶ Spiegami** apre l'animazione in sei capitoli ([Logic
 
 ## Per prepararti alla verifica
 
-- Prova i cinque scenari pronti dell'app: **Cittadinanza (Bando)**, **DigComp (Ricerca)**, **Laboratorio (Sicurezza)**, **Implicazione** e **De Morgan**.
+- Prova i casi della scheda **Nel lavoro**, partendo da quello del tuo indirizzo, e aprili nel laboratorio per vedere tavola e circuito. Il pulsante **Casuale** ne sceglie uno a sorpresa.
 - Clicca sulle righe della tavola di verità per verificare subito come cambia la lampada di uscita.
 - Ricorda: il contrario di *«tutti»* non è *«nessuno»*, ma *«almeno uno non…»*.
 
