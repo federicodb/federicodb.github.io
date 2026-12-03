@@ -4,8 +4,56 @@
 
 const db = [
     {
+        "title": "Il Polinomio Ignoto: indagine sulle scomposizioni",
+        "excerpt": "Gioco investigativo sulle scomposizioni: tra 12, 16 o 24 polinomi sospetti uno è il colpevole. Fai domande sì/no sui raccoglimenti totali e parziali, sui prodotti notevoli e sui fattori, scagiona chi non c'entra, accusa e fatti confessare la scomposizione completa, con il rettangolo delle aree come prova.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "DIFFERENZA DI QUADRATI",
+            "GAMIFICATION",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "POLINOMI IRRIDUCIBILI",
+            "POLINOMIO IGNOTO",
+            "PRODOTTI NOTEVOLI",
+            "QUADRATO DI BINOMIO",
+            "RACCOGLIMENTO PARZIALE",
+            "RACCOGLIMENTO TOTALE",
+            "RICONOSCIMENTO DI SCHEMI",
+            "SCOMPOSIZIONI",
+            "TRINOMIO SOMMA E PRODOTTO"
+        ],
+        "date": "2026-12-03",
+        "url": "content/apps/polinomio_ignoto.html",
+        "type": "app",
+        "icon": "🧩",
+        "game_type": "arcade",
+        "thumbnail": "content/assets/thumbnails/polinomio_ignoto.webp",
+        "allenamento": [
+            {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A3"
+                ]
+            },
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/polinomio_ignoto.html"
+    },
+    {
         "title": "Logic Lab: Proposizioni & Tavole di Verità",
-        "excerpt": "Costruisci proposizioni con ¬, ∧, ∨, ⇒ e ⇔, cambia i valori di verità in tempo reale, esplora la tavola di verità completa, il flusso del segnale e i casi reali di cittadinanza, DigComp e laboratorio.",
+        "excerpt": "Costruisci proposizioni con ¬, ∧, ∨, ⇒ e ⇔, cambia i valori di verità in tempo reale, esplora la tavola di verità completa, il flusso del segnale e i casi reali per ogni indirizzo: macchine, impianti, moda, grafica, odontotecnica, servizi sociali.",
         "tags": [
             "1 EL",
             "1 GP",
@@ -2028,27 +2076,29 @@ const db = [
         ]
     },
     {
-        "title": "Palestra: Memory delle Scomposizioni",
-        "excerpt": "Gioco Memory per allenare il riconoscimento dei prodotti notevoli e delle scomposizioni (Raccoglimento, Quadrati, Trinomi).",
+        "title": "Memory delle scomposizioni",
+        "excerpt": "Memory delle scomposizioni: abbina ogni polinomio alla sua scomposizione completa, e nelle Terzine anche al rettangolo delle aree. Raccoglimenti totali e parziali, prodotti notevoli, trinomi e un irriducibile per partita; quando sbagli, il gioco sviluppa i fattori e ti mostra perché.",
         "tags": [
             "1 EL",
             "2 EL",
             "2 GP",
-            "ALGEBRA",
-            "CIT_5:IMPARARE A IMPARARE",
-            "EU:IMPARAREIMPARARE",
+            "DIFFERENZA DI QUADRATI",
             "GAMIFICATION",
-            "MAT:CALCOLO",
-            "MATEMATICA",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "POLINOMI",
+            "MEMORY",
+            "POLINOMI IRRIDUCIBILI",
             "PRODOTTI NOTEVOLI",
-            "SCOMPOSIZIONI"
+            "QUADRATO DI BINOMIO",
+            "RACCOGLIMENTO PARZIALE",
+            "RACCOGLIMENTO TOTALE",
+            "RETTANGOLO DELLE AREE",
+            "SCOMPOSIZIONI",
+            "TRINOMIO SOMMA E PRODOTTO"
         ],
         "date": "2026-05-04",
         "url": "content/apps/cards_polinomi_memory004.html",
         "type": "app",
-        "icon": "🧱",
+        "icon": "🧩",
         "game_type": "memory",
         "thumbnail": "content/assets/thumbnails/cards_polinomi_memory004.webp",
         "allenamento": [
@@ -3336,7 +3386,7 @@ const db = [
     },
     {
         "title": "Logic Lab: Insiemi & Venn",
-        "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, e verifica i risultati in tempo reale.",
+        "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.",
         "tags": [
             "1 EL",
             "2 EL",
