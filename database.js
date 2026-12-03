@@ -1831,22 +1831,29 @@ const db = [
     },
     {
         "title": "Sfida 3D: Scomposizione di Polinomi",
-        "excerpt": "Scomponi i polinomi algebricamente e confronta la tua risposta con il modello 3D di blocchi e volumi: sfida a cinque esercizi su quattro livelli di difficoltà.",
+        "excerpt": "Scomponi i polinomi e guarda il solido di blocchi ricomporsi: ogni fattore è un lato, ogni termine un gruppo di blocchi. Cinque esercizi per livello, dal raccoglimento ai prodotti notevoli con più lettere; la verifica controlla che la scomposizione sia completa e spiega l'errore.",
         "tags": [
             "1 EL",
-            "3D",
+            "2 EL",
             "ALGEBRA",
+            "DIFFERENZA DI QUADRATI",
             "MATEMATICA",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MODELLO 3D",
             "NERDAMER",
             "POLINOMI",
-            "SCOMPOSIZIONE"
+            "PRODOTTI NOTEVOLI",
+            "QUADRATO DI BINOMIO",
+            "RACCOGLIMENTO TOTALE",
+            "SCOMPOSIZIONE",
+            "TRINOMIO SOMMA E PRODOTTO",
+            "VOLUMI"
         ],
         "date": "2026-05-27",
         "url": "content/apps/polinomi_challenge_v2_pro.html",
         "type": "app",
         "icon": "🧱",
-        "game_type": "arcade",
+        "game_type": "document",
         "thumbnail": "content/assets/thumbnails/polinomi_challenge_v2_pro.webp",
         "allenamento": [
             {
