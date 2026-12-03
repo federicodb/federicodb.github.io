@@ -908,7 +908,11 @@ def main():
                         if meta:
                             if "title" in meta: clean_title = meta["title"]
                             if "excerpt" in meta: excerpt = meta["excerpt"]
-                            if "tags" in meta: tags = sorted(list(set(tags + meta["tags"])))
+                            if "tags" in meta:
+                                classi_sidecar = [t for t in meta["tags"] if re.match(r'^[1-5] ?[A-Z]{2,3}$', str(t).upper().strip())]
+                                # le classi scritte nel sidecar prevalgono: quella indovinata dal testo o dal nome file non si aggiunge
+                                if classi_sidecar and found_class: tags = [t for t in tags if t != found_class]
+                                tags = sorted(list(set(tags + meta["tags"])))
                             # Data esplicita nel sidecar: prevale su nome file e mtime (che cambia a ogni modifica del file)
                             if re.match(r'^\d{4}-\d{2}-\d{2}$', str(meta.get("date", ""))): date_str = meta["date"]
 

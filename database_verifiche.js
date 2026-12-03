@@ -29,6 +29,7 @@ const db_verifiche = [
         "type": "document",
         "icon": "📄",
         "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/Verifica di Matematica - Classe 3GP 6 Tracce.webp",
         "allenamento": [
             {
                 "id": "funzioni-lineari",
@@ -102,6 +103,7 @@ const db_verifiche = [
         "type": "document",
         "icon": "📄",
         "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/verifica_4MEC_18_nov_2026.webp",
         "allenamento": [
             {
                 "id": "equazioni-1-speciali",
@@ -154,7 +156,6 @@ const db_verifiche = [
         "tags": [
             "1 AM",
             "1 EL",
-            "3 MEC",
             "CIT_6:COMPETENZE SOCIALI E CIVICHE",
             "ELETTRICITÀ",
             "ELETTRICO",
@@ -181,6 +182,7 @@ const db_verifiche = [
         "type": "document",
         "icon": "📄",
         "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/Verifica Completa 1AMEL Anteprima PDF.webp",
         "allenamento": [
             {
                 "id": "fibonacci",
@@ -225,6 +227,7 @@ const db_verifiche = [
         "type": "document",
         "icon": "📄",
         "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/4ELGA___verifica_30_ottobre_2026_filaA.webp",
         "allenamento": [
             {
                 "id": "scomposizioni",
