@@ -8,7 +8,9 @@ test('quadro d\'insieme e voci con attività, verifiche e allenamenti', async ({
   await page.goto('/competenze.html');
   await expect(page.locator('#MAT_K1 .skill-links a').first()).toBeVisible();
   await expect(page.locator('#MAT_K1 .skill-links')).toContainText('verifiche nell\'Archivio');
-  await expect(page.locator('#MAT_K1 .skill-links .katex').first()).toBeVisible(); // titoli con formule resi da KaTeX
+  // titoli con formule resi da KaTeX, in qualunque voce compaiano (ogni voce mostra solo le attività più recenti)
+  expect(await page.locator('.skill-links .katex').count()).toBeGreaterThan(0);
+  expect(await page.locator('.skill-links').evaluateAll((els) => els.filter((e) => /\$/.test(e.textContent)).length)).toBe(0);
   await page.locator('.cat-btn[data-target="quadro"]').click();
   await expect(page.locator('.quadro-numeri')).toContainText('attività interattive');
   expect(await page.locator('.quadro-riga').count()).toBeGreaterThan(20);
