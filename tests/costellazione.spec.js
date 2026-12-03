@@ -578,3 +578,24 @@ for (const tema of ['dark', 'light']) {
     expect(bassi).toEqual([]);
   });
 }
+
+test('tema chiaro: cielo d\'inchiostro su carta, rami grigi, colore solo per le parole importanti e per quella puntata', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('orfini_theme', 'light'));
+  await apriFerma(page);
+  // la tela dipinge il foglio (non resta trasparente): media di un angolo libero, stelle d'inchiostro comprese
+  const angolo = await page.evaluate(() => {
+    const t = document.getElementById('cielo-tela'), d = t.getContext('2d').getImageData(4, t.height - 44, 40, 40).data;
+    const m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; }
+    return m.map((v) => Math.round(v / (d.length / 4)));
+  });
+  for (const [v, atteso] of angolo.map((v, i) => [v, [247, 246, 242][i]])) expect(Math.abs(v - atteso)).toBeLessThanOrEqual(6);
+  const colore = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
+  expect(await colore('.nodo-stella:not(.figlia):not(.scelta)')).toBe('rgb(27, 29, 34)');
+  expect(await colore('.nodo-sezione[data-sezione="attivita"]')).not.toBe('rgb(27, 29, 34)');
+  const s = await stellaLibera(page, '(n) => !n.figlia');
+  expect(s).not.toBeNull();
+  const sezione = await nodo(page, s.id).getAttribute('data-sezione');
+  const accento = await page.evaluate((z) => { const d = document.createElement('i'); d.dataset.sezione = z; document.body.appendChild(d); const c = getComputedStyle(d).getPropertyValue('--sez'); d.remove(); const p = document.createElement('i'); p.style.color = c; document.body.appendChild(p); const r = getComputedStyle(p).color; p.remove(); return r; }, sezione);
+  await page.mouse.move(s.x, s.y);
+  await expect.poll(() => nodo(page, s.id).evaluate((e) => getComputedStyle(e).color)).toBe(accento);
+});

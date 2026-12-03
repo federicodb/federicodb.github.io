@@ -122,6 +122,9 @@ function avviaTutto() {
         const cs = getComputedStyle(html);
         const v = (n) => cs.getPropertyValue(n).trim();
         colori = { attivita: v('--om-attivita'), allenati: v('--om-allenati'), journal: v('--om-journal'), archivio: v('--om-archivio'), testo: v('--om-testo'), fondo: v('--om-fondo'), accento: v('--om-accento'), sole: v('--om-sole'), chiaro: html.classList.contains('theme-light') };
+        const cc = getComputedStyle(cielo);
+        colori.carta = cc.getPropertyValue('--carta').trim() || '#f7f6f2';
+        colori.grafite = cc.getPropertyValue('--grafite').trim() || '#1b1d22';
     }
     new MutationObserver(() => { leggiColori(); if (quieto()) { giro = giroSu = 0; } disegna(); }).observe(html, { attributes: true, attributeFilter: ['class', 'data-effetti'] });
 
@@ -305,6 +308,10 @@ function avviaTutto() {
         sprite.calda = fai(128, [[0, 'rgba(255,225,170,0.9)'], [0.4, 'rgba(255,200,130,0.35)'], [1, 'rgba(255,170,100,0)']]);
         sprite.corona = fai(256, [[0, 'rgba(255,228,154,1)'], [0.35, 'rgba(255,190,90,0.25)'], [1, 'rgba(255,190,90,0)']]);
         sprite.strisciaBlu = faiStriscia('rgb(130,165,255)');
+        sprite.ombra = fai(64, [[0, 'rgba(27,29,34,1)'], [0.45, 'rgba(27,29,34,0.5)'], [1, 'rgba(27,29,34,0)']]);
+        // tema chiaro: lo stesso cielo con i colori capovolti, stelle d'inchiostro e nubi di grafite
+        sprite.stelleInchiostro = TINTE_INCHIOSTRO_RGB.map(([r, g, b]) => fai(64, [[0, `rgba(${r},${g},${b},1)`], [0.18, `rgba(${r},${g},${b},0.45)`], [1, `rgba(${r},${g},${b},0)`]]));
+        sprite.nebbia = fai(128, [[0, 'rgba(60,64,74,0.9)'], [0.4, 'rgba(60,64,74,0.3)'], [1, 'rgba(60,64,74,0)']]);
         sprite.strisce = new Map();
         sprite.striscia = (col) => { let s = sprite.strisce.get(col); if (!s) { s = faiStriscia(col); sprite.strisce.set(col, s); } return s; };
         sprite.stelle = [[205, 222, 255], [255, 255, 255], [255, 238, 196], [255, 206, 160]].map(([r, g, b]) => fai(64, [[0, `rgba(${r},${g},${b},1)`], [0.18, `rgba(${r},${g},${b},0.45)`], [1, `rgba(${r},${g},${b},0)`]]));
@@ -319,6 +326,9 @@ function avviaTutto() {
     const cupola = { gruppi: [[], [], [], []], bande: [] };
     const STRATI = [{ f: 0.18, sfoca: 0, luce: 0.7 }, { f: 0.42, sfoca: 0.3, luce: 0.9 }, { f: 0.8, sfoca: 1.2, luce: 1 }];
     const TINTE = ['rgb(205,222,255)', 'rgb(255,255,255)', 'rgb(255,238,196)', 'rgb(255,206,160)'];
+    // le stesse quattro famiglie capovolte: grigi d'inchiostro appena freddi o caldi (sulla carta il colore pieno sarebbe rumore)
+    const TINTE_INCHIOSTRO_RGB = [[46, 54, 72], [27, 29, 34], [66, 60, 52], [78, 64, 54]];
+    const TINTE_INCHIOSTRO = TINTE_INCHIOSTRO_RGB.map(([r, g, b]) => `rgb(${r},${g},${b})`);
     function creaCupola() {
         const caso = generatore(4242), gauss = () => (caso() + caso() + caso() + caso() - 2) / 2;
         const inclina = (x, y, z) => { const c = Math.cos(1.1), s = Math.sin(1.1); return [x, y * c - z * s, y * s + z * c]; };
@@ -342,22 +352,24 @@ function avviaTutto() {
         const veloce = Math.abs(giro) > 0.15 || Math.abs(giroSu) > 0.15;
         const strato = (dt) => STRATI.map((L) => { const im = imbardata * L.f - giro * dt * L.f, be = beccheggio * L.f - giroSu * dt * L.f; return { ci: Math.cos(im), si: Math.sin(im), cb: Math.cos(be), sb: Math.sin(be) }; });
         const lay = strato(0), coda = veloce ? strato(0.04) : null;
-        ctx.globalCompositeOperation = 'lighter';
+        const carta = colori.chiaro, tinte = carta ? TINTE_INCHIOSTRO : TINTE, dischi = carta ? sprite.stelleInchiostro : sprite.stelle;
+        const forza = 1; // stessa intensità del tema scuro, a colori capovolti
+        ctx.globalCompositeOperation = carta ? 'multiply' : 'lighter';
         for (const b of cupola.bande) { // Via Lattea: nubi appena percettibili
             const L = lay[1], x1 = b.dx * L.ci + b.dz * L.si, z1 = -b.dx * L.si + b.dz * L.ci, y2 = b.dy * L.cb - z1 * L.sb, z2 = b.dy * L.sb + z1 * L.cb;
             if (z2 > 0.6) continue;
             const f = S / (1 - z2), R = (120 + 100 * b.r) * Math.sqrt(1 / (1 - z2)) * (Math.max(W, H) / 900);
-            ctx.globalAlpha = 0.03; ctx.drawImage(b.calda ? sprite.calda : sprite.fredda, cx + x1 * f - R, cy + y2 * f - R, R * 2, R * 2);
+            ctx.globalAlpha = carta ? 0.035 : 0.03; ctx.drawImage(carta ? sprite.nebbia : b.calda ? sprite.calda : sprite.fredda, cx + x1 * f - R, cy + y2 * f - R, R * 2, R * 2);
         }
         for (let g = 0; g < 4; g++) {
-            ctx.fillStyle = TINTE[g]; ctx.strokeStyle = TINTE[g];
+            ctx.fillStyle = tinte[g]; ctx.strokeStyle = tinte[g];
             for (const s of cupola.gruppi[g]) {
                 const L = lay[s.strato], x1 = s.dx * L.ci + s.dz * L.si, z1 = -s.dx * L.si + s.dz * L.ci, y2 = s.dy * L.cb - z1 * L.sb, z2 = s.dy * L.sb + z1 * L.cb;
                 if (z2 > 0.6) continue;
                 const f = S / (1 - z2), px = cx + x1 * f, py = cy + y2 * f;
                 if (px < -10 || px > W + 10 || py < -10 || py > H + 10) continue;
                 const st = STRATI[s.strato], r = Math.hypot(px - cx, py - cy) / rmax;
-                let a = (0.07 + 0.93 * Math.pow(s.m, 0.75)) * st.luce;
+                let a = (0.07 + 0.93 * Math.pow(s.m, 0.75)) * st.luce * forza;
                 if (!fermo && (s.m > 0.45 || s.vel > 2.1)) a *= 0.82 + 0.18 * Math.sin(ora * s.vel / 1000 + s.fase); // scintillio
                 const sz = (0.6 + 1.9 * s.m) * grande * (1 + 0.22 * s.strato);
                 const sfoca = st.sfoca + 1.2 * r * r; // più sfocata nello strato vicino e verso i bordi
@@ -365,9 +377,10 @@ function avviaTutto() {
                     const C = coda[s.strato], cx1 = s.dx * C.ci + s.dz * C.si, cz1 = -s.dx * C.si + s.dz * C.ci, cy2 = s.dy * C.cb - cz1 * C.sb, cz2 = s.dy * C.sb + cz1 * C.cb, cf = S / (1 - cz2);
                     ctx.globalAlpha = a * 0.75; ctx.lineWidth = Math.max(0.7, sz * (1 + 0.3 * sfoca)); ctx.beginPath(); ctx.moveTo(cx + cx1 * cf, cy + cy2 * cf); ctx.lineTo(px, py); ctx.stroke();
                 } else if (sfoca < 0.5) { ctx.globalAlpha = a; ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz); } // nitida
-                else { const R = sz * (1.5 + 2 * sfoca); ctx.globalAlpha = Math.min(1, a / (1 + 0.9 * sfoca)); ctx.drawImage(sprite.stelle[g], px - R, py - R, R * 2, R * 2); } // fuori fuoco: disco morbido
+                else { const R = sz * (1.5 + 2 * sfoca); ctx.globalAlpha = Math.min(1, a / (1 + 0.9 * sfoca)); ctx.drawImage(dischi[g], px - R, py - R, R * 2, R * 2); } // fuori fuoco: disco morbido
             }
         }
+        ctx.globalCompositeOperation = 'source-over';
     }
 
     // ---------- riflessi dell'obiettivo (lens glare) ----------
@@ -403,6 +416,34 @@ function avviaTutto() {
         });
     }
 
+    // ---------- tema chiaro: carta, cielo d'inchiostro, ombre ----------
+    // Sul foglio c'è lo stesso cielo del tema scuro con i colori capovolti (dipingiCupola, stelle d'inchiostro,
+    // stessa parallasse, scintillio e sfocatura). Le parole galleggiano sopra: ognuna proietta un'ombra morbida, più larga, più spostata
+    // e più tenue quanto più la parola è vicina all'osservatore, cioè più alta sul foglio.
+    function dipingiCarta() {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1; ctx.fillStyle = colori.carta; ctx.fillRect(0, 0, W, H);
+    }
+    function dipingiOmbre() {
+        for (const n of nodi) {
+            const luce = n.luce ?? 0;
+            if (n.nascT || luce < 0.08 || !n.corpo) continue;
+            const d = davanti(n.prof), w = (n.tipo === 'sezione' ? n.corpo * 4 : (n.largoPieno || 80) * n.riduci) * (0.9 + 0.25 * d);
+            const h = n.corpo * (0.55 + 0.35 * d), alto = n === sopra || n === scelto ? 1.8 : 1;
+            ctx.globalAlpha = (0.075 - 0.025 * d) * luce * (n.era || n.tipo !== 'stella' ? 1 : 0.35) * (n.tipo === 'sole' ? 1.4 : 1);
+            ctx.drawImage(sprite.ombra, n.sx - w / 2, n.sy - h / 2 + (3 + 9 * d) * alto * testo, w, h);
+        }
+    }
+    function dipingiOrbite(sole, ora, fermo) {
+        // attorno a Matematica due orbite sottili che respirano piano, al posto della corona del tema scuro
+        const R0 = 64 * limita(sole.scala / k0, 0.8, 1.5) * testo, batt = fermo ? 0 : Math.sin(ora / 2600);
+        ctx.strokeStyle = colori.sole; ctx.lineWidth = 1;
+        for (const [f, a] of [[1, 0.2], [1.75, 0.09]]) {
+            ctx.globalAlpha = a * zoomSole;
+            ctx.beginPath(); ctx.ellipse(sole.sx, sole.sy, R0 * f * (1 + 0.025 * batt * f) * 1.55, R0 * f * (1 + 0.025 * batt * f) * 0.6, 0, 0, TAU); ctx.stroke();
+        }
+    }
+
     let dtF = 0.016, dimEv = 0, inTransizione = false, zoomFade = 1, zoomSez = 1, zoomSole = 1;
 
     function dipingi(ora) {
@@ -424,7 +465,9 @@ function avviaTutto() {
         ctx.clearRect(0, 0, W, H);
         ctx.lineCap = 'round';
 
-        if (!colori.chiaro) dipingiCupola(ora, fermo);
+        if (colori.chiaro) dipingiCarta();
+        dipingiCupola(ora, fermo);
+        if (colori.chiaro) { dipingiOmbre(); if (sole) dipingiOrbite(sole, ora, fermo); }
 
         // polvere
         if (!colori.chiaro) ctx.globalCompositeOperation = 'lighter';
@@ -433,8 +476,9 @@ function avviaTutto() {
             const x = tx + k * q.p * q.x, y = ty + k * q.p * q.y;
             if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
             ctx.globalAlpha = p.a * (0.35 + 0.65 * davanti(q.z)) * (trovati ? 0.4 : 1) * (0.4 + 0.6 * zoomFade);
-            ctx.fillStyle = colori[p.c.sezione] || colori.sole;
-            const g = Math.max(0.7, p.g * k * q.p * 1.4);
+            ctx.fillStyle = colori.chiaro ? colori.grafite : colori[p.c.sezione] || colori.sole;
+            if (colori.chiaro) ctx.globalAlpha *= 0.55;
+            const g = Math.max(0.7, p.g * k * q.p * (colori.chiaro ? 1 : 1.4));
             if (p.esagono) { const r = 3 + g * 2.2; ctx.globalAlpha *= 1.3; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1; ctx.beginPath(); for (let a = 0; a < 6; a++) ctx.lineTo(x + r * Math.cos(a * TAU / 6 + q.z * 0.004), y + r * Math.sin(a * TAU / 6 + q.z * 0.004)); ctx.closePath(); ctx.stroke(); }
             else ctx.fillRect(x - g / 2, y - g / 2, g, g);
         }
@@ -450,11 +494,12 @@ function avviaTutto() {
             const tocca = !!evidenza && !l.sole && (l.a === evidenza || l.b === evidenza);
             l.t = passo(l.t || 0, tocca ? 1 : 0, 0.3);
             if (l.t > 0.01 && l.t < 0.99) inTransizione = true;
-            let alfa = l.sole ? (l.b.tipo === 'sezione' ? 0.2 : 0.1) : l.famiglia ? 0.5 : (colori.chiaro ? 0.3 : 0.26);
+            let alfa = l.sole ? (l.b.tipo === 'sezione' ? 0.2 : 0.1) : l.famiglia ? 0.5 : (colori.chiaro ? 0.15 : 0.26);
+            if (colori.chiaro && l.sole) alfa *= 1.6;
             if (l.famiglia && !vicino) alfa *= 0.35 + 0.65 * sfumaFiglie;
             if ((l.a.figlia || l.b.figlia) && !l.famiglia && !l.sole) alfa *= 0.25 + 0.75 * sfumaFiglie;
             if (trovati && !l.sole && !(attivo(l.a) && attivo(l.b))) alfa *= 0.2;
-            alfa *= 0.4 + 0.6 * davanti((l.a.prof + l.b.prof) / 2);
+            alfa *= colori.chiaro ? 0.2 + 0.8 * davanti((l.a.prof + l.b.prof) / 2) : 0.4 + 0.6 * davanti((l.a.prof + l.b.prof) / 2);
             alfa *= l.sole ? zoomSole : zoomFade;
             alfa = alfa * (1 - 0.6 * dimEv * (1 - l.t)) * (1 - l.t) + 0.95 * l.t * (l.sole ? 0 : zoomFade);
             if (alfa < 0.01) return;
@@ -464,11 +509,14 @@ function avviaTutto() {
             const cx = (ax + bx) / 2 - (dy / len) * piega, cy = (ay + by) / 2 + (dx / len) * piega;
             const ca = colori[l.a.sezione], cb = colori[l.b.sezione];
             ctx.globalAlpha = alfa;
-            if (l.t > 0.05 && evidenza) ctx.strokeStyle = colori[evidenza.sezione];
+            if (colori.chiaro) ctx.strokeStyle = colori.grafite;
+            else if (l.t > 0.05 && evidenza) ctx.strokeStyle = colori[evidenza.sezione];
             else if (!l.famiglia && l.w >= 2 && ca !== cb) { const g = ctx.createLinearGradient(ax, ay, bx, by); g.addColorStop(0, ca); g.addColorStop(1, cb); ctx.strokeStyle = g; }
             else ctx.strokeStyle = l.a.prof > l.b.prof ? ca : cb;
             ctx.lineWidth = (l.famiglia ? 1.2 : l.sole ? 0.7 : 0.5 + 0.45 * Math.min(l.w, 6)) * (1 + l.t * 0.8);
+            if (colori.chiaro) { ctx.lineWidth *= 0.8; ctx.setLineDash(l.sole ? [1.5, 5] : []); }
             ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke();
+            if (colori.chiaro) ctx.setLineDash([]);
             if (fermo || alfa < 0.04) return;
             // perle: ognuna con il suo passo, ogni tanto a riposo. Da una stella scelta partono verso le vicine, più veloci e con la coda
             const periodo = (l.sole ? 5400 : 3400) + ((i * 613) % 2800) - l.t * 1700;
@@ -480,14 +528,15 @@ function avviaTutto() {
                 const t = verso > 0 ? f : 1 - f, u = 1 - t, px = u * u * ax + 2 * u * t * cx + t * t * bx, py = u * u * ay + 2 * u * t * cy + t * t * by;
                 const s = (c ? 7 - c : 10 + 7 * l.t) * (c ? 1 : 1 + 0.3 * Math.sin(ora / 130 + i));
                 ctx.globalAlpha = Math.min(1, alfa * 5 + l.t) * Math.sin(Math.min(1, f) * Math.PI) / (1 + c * 0.8);
-                ctx.drawImage(sprite.perla, px - s, py - s, s * 2, s * 2);
+                if (colori.chiaro) { ctx.fillStyle = colori.grafite; ctx.beginPath(); ctx.arc(px, py, s * 0.2, 0, TAU); ctx.fill(); }
+                else ctx.drawImage(sprite.perla, px - s, py - s, s * 2, s * 2);
             }
         });
 
         // scia del percorso: le ultime stelle visitate, in ordine
         if (viste.length > 1) {
             const ultime = viste.slice(-10).map((id) => perId.get(id));
-            ctx.globalAlpha = (colori.chiaro ? 0.55 : 0.5) * zoomFade; ctx.strokeStyle = colori.accento; ctx.lineWidth = 1.6; ctx.setLineDash([2, 7]);
+            ctx.globalAlpha = (colori.chiaro ? 0.4 : 0.5) * zoomFade; ctx.strokeStyle = colori.chiaro ? colori.grafite : colori.accento; ctx.lineWidth = 1.6; ctx.setLineDash([2, 7]);
             ctx.beginPath(); ultime.forEach((n, i) => (i ? ctx.lineTo(n.sx, n.sy) : ctx.moveTo(n.sx, n.sy))); ctx.stroke();
             ctx.setLineDash([]);
         }
@@ -542,7 +591,7 @@ function avviaTutto() {
             n.el.style.transform = `translate(${n.sx.toFixed(1)}px, ${n.sy.toFixed(1)}px) translate(-50%, -50%) scale(${n.riduci.toFixed(3)})`;
             const z = 1000 + Math.round(n.prof / 40);
             if (z !== n.z_) { n.el.style.zIndex = String(z); n.z_ = z; }
-            classe(n, 'nascosta', nascosta); classe(n, 'spenta', n.spenta); classe(n, 'scelta', n === scelto);
+            classe(n, 'nascosta', nascosta); classe(n, 'spenta', n.spenta); classe(n, 'scelta', n === scelto); classe(n, 'trovata', !!trovati && trovati.has(n.id));
             n.prio = priorita(n);
         }
         nodiOrdinati.sort((a, b) => b.prio - a.prio);
@@ -557,7 +606,7 @@ function avviaTutto() {
             n.era = accesa;
             classe(n, 'con-etichetta', accesa);
             // luminosità: piena davanti, più tenue in fondo; in penombra se un'altra parola le sta sopra
-            const d = davanti(n.prof), alto = colori.chiaro ? 0.86 + 0.14 * d : 0.66 + 0.34 * d, basso = 0.07 + 0.12 * d;
+            const d = davanti(n.prof), alto = 0.66 + 0.34 * d, basso = 0.07 + 0.12 * d;
             const bersaglio = n.tipo === 'sole' ? 1 : n.nascT ? 0 : n.spenta ? 0.1 * n.fade : (accesa ? alto : basso) * n.fade;
             n.luce = n.luce === undefined ? bersaglio : passo(n.luce, bersaglio, bersaglio > n.luce ? 0.28 : 0.5);
             if (Math.abs(n.luce - bersaglio) > 0.008) inTransizione = true;
@@ -584,7 +633,7 @@ function avviaTutto() {
             n.el.style.setProperty('--fase', `${(-n.fase * 0.75).toFixed(2)}s`);
             n.el.classList.toggle('pulsa', n.tipo === 'sole' || n.tipo === 'sezione' || (!n.figlia && n.n >= 9)); // il battito dell'alone solo per le parole grandi: 44 animazioni insieme pesano
             n.classi = {};
-            for (const c of ['nascosta', 'spenta', 'scelta', 'con-etichetta']) n.classi[c] = n.el.classList.contains(c);
+            for (const c of ['nascosta', 'spenta', 'scelta', 'con-etichetta', 'trovata']) n.classi[c] = n.el.classList.contains(c);
         }
         for (const n of nodi) n.largoPieno = n.el.offsetWidth || 80;
     }
