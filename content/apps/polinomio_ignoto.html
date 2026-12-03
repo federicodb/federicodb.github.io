@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il Polinomio Ignoto: indagine sulle scomposizioni</title>
+  <link rel="icon" href="data:," />
+  <meta name="description"
+    content="Gioco investigativo sulle scomposizioni: tra 12, 16 o 24 polinomi sospetti uno è il colpevole. Fai domande sì/no sui raccoglimenti totali e parziali, sui prodotti notevoli e sui fattori, scagiona chi non c'entra, accusa e fatti confessare la scomposizione completa, con il rettangolo delle aree come prova.">
+  <meta name="keywords"
+    content="Polinomio Ignoto, Scomposizioni, Raccoglimento totale, Raccoglimento parziale, Differenza di quadrati, Quadrato di binomio, Trinomio somma e prodotto, Polinomi irriducibili, Prodotti notevoli, Riconoscimento di schemi, Gamification, MAT_K1:Insiemi numerici e calcolo letterale, MAT_C2:Pensiero razionale in contesti reali, 1 EL, 2 EL">
+  <meta name="allenamento" content="scomposizioni, prodotti-notevoli">
+  <meta name="parole" content="polinomi, scomposizione, prodotti-notevoli">
+  <meta name="date" content="2026-12-03">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px;
+      padding: 8px 14px; cursor: pointer; min-height: 40px;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn.primario { background: var(--accento); color: var(--on-accento); border-color: transparent; font-weight: 700; }
+    .btn[aria-pressed="true"] { outline: 2px solid var(--accento); outline-offset: 1px; }
+    .btn:disabled { opacity: .45; cursor: default; }
+
+    .barra {
+      max-width: 1500px; margin: 0 auto; padding: 12px 16px 0;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .livelli { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .livelli button { border: 0; background: var(--surface); padding: 8px 14px; cursor: pointer; min-height: 40px; }
+    .livelli button + button { border-left: 1px solid var(--border); }
+    .livelli button[aria-pressed="true"] { background: var(--accento); color: var(--on-accento); font-weight: 700; }
+    .livelli small { opacity: .75; margin-left: 4px; }
+    #seme { color: var(--muted); font-size: .85rem; margin-left: auto; }
+
+    .scena {
+      max-width: 1500px; margin: 0 auto; padding: 12px 16px 24px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 390px); gap: 16px; align-items: start;
+    }
+    @media (max-width: 900px) { .scena { grid-template-columns: minmax(0, 1fr); } }
+
+    #messaggio {
+      grid-column: 1 / -1;
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accento);
+      border-radius: 12px; padding: 10px 14px; min-height: 46px; font-size: 1.02rem;
+    }
+
+    .carte { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+    .carte[data-n="24"] { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    @media (max-width: 560px) {
+      .carte, .carte[data-n] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .carte[data-n="16"], .carte[data-n="24"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .carta { min-height: 76px; padding: 22px 4px 10px; }
+    }
+    .carte.accusa .carta:not(.giu) { outline: 2px dashed var(--no); outline-offset: 2px; cursor: crosshair; }
+
+    .carta {
+      position: relative; min-width: 0; overflow: hidden; min-height: 104px; padding: 26px 10px 14px; border-radius: 14px; cursor: pointer;
+      border: 1px solid var(--border); background: linear-gradient(160deg, var(--surface-2), var(--surface));
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s, filter .35s;
+    }
+    .carta:hover { border-color: var(--accento); }
+    .carta:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+    .carta .num { position: absolute; top: 7px; left: 10px; font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+    .carta .poli { white-space: nowrap; font-size: 1.3rem; }
+    .carta .timbro {
+      position: absolute; inset: auto 8px 8px auto; transform: rotate(-12deg) scale(1.6); opacity: 0;
+      color: var(--timbro); border: 2px solid currentColor; border-radius: 6px; padding: 1px 6px;
+      font-family: var(--title); font-weight: 800; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      transition: transform .3s cubic-bezier(.2, 1.6, .4, 1), opacity .2s;
+    }
+    .carta.giu { opacity: .38; filter: grayscale(1); transform: perspective(600px) rotateX(18deg) scale(.96); }
+    .carta.giu .timbro { opacity: 1; transform: rotate(-12deg) scale(1); }
+    .carta.rimbalza { animation: rimbalza .45s; }
+    .carta.lente { animation: lente 1.2s 2; }
+    @keyframes rimbalza { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+    @keyframes lente { 50% { box-shadow: 0 0 0 4px var(--accento); } }
+
+    .interrogatorio {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow: auto;
+    }
+    @media (max-width: 900px) { .interrogatorio { position: static; max-height: none; } }
+
+    .stato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .stato div { background: var(--surface-2); border-radius: 10px; padding: 6px 4px; }
+    .stato b { display: block; font-family: var(--title); font-size: 1.4rem; }
+    .stato span { font-size: .72rem; color: var(--muted); }
+
+    .azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #accusa { background: transparent; border-color: var(--no); color: var(--no); font-weight: 700; }
+    #accusa[aria-pressed="true"] { background: var(--no); color: #fff; outline: none; }
+
+    .gruppo { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .gruppo summary { cursor: pointer; padding: 8px 12px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+    .gruppo summary::-webkit-details-marker { display: none; }
+    .gruppo summary::before { content: '▸'; margin-right: 6px; color: var(--muted); }
+    .gruppo[open] summary::before { content: '▾'; }
+    .gruppo summary { justify-content: flex-start; }
+    .gruppo .quante { margin-left: auto; color: var(--muted); font-weight: 400; font-size: .8rem; }
+    .lista { display: flex; flex-direction: column; gap: 6px; padding: 0 8px 10px; }
+    .g-fattori .lista { flex-direction: row; flex-wrap: wrap; }
+
+    .domanda {
+      text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+      padding: 8px 10px; cursor: pointer; min-height: 40px; position: relative;
+    }
+    .domanda:hover:not(:disabled) { border-color: var(--accento); }
+    .domanda:disabled { cursor: default; opacity: .7; padding-right: 44px; }
+    .domanda[data-risposta]::after {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-weight: 800; font-size: .78rem; padding: 2px 6px; border-radius: 6px;
+    }
+    .domanda[data-risposta="si"]::after { content: 'SÌ'; background: var(--si); color: #00170e; }
+    .domanda[data-risposta="no"]::after { content: 'NO'; background: var(--no); color: #fff; }
+    .chip.domanda { padding: 6px 10px; }
+    .chip.domanda:disabled { padding-right: 40px; }
+
+    .verbale { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow: auto; }
+    .verbale li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; font-size: .86rem; padding: 4px 6px; border-radius: 8px; background: var(--surface-2); }
+    .verbale li .n { color: var(--muted); }
+    .verbale li b { font-size: .78rem; }
+    .verbale li.si b { color: var(--si); }
+    .verbale li.no b { color: var(--no); }
+    .verbale li em { grid-column: 2 / -1; font-style: normal; font-size: .74rem; color: var(--accento); }
+    .titoletto { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 2px 2px -4px; }
+
+    dialog {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px;
+      width: min(720px, 94vw); padding: 20px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, .72); }
+    .conf-testa { text-align: center; }
+    .conf-testa small { color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+    .conf-testa h2 { font-family: var(--title); margin: 4px 0 0; font-size: 1.15rem; }
+    #conf-poli { font-size: 1.5rem; }
+    .opzioni { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    @media (max-width: 560px) { .opzioni { grid-template-columns: 1fr; } }
+    .opzione {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 14px 10px; cursor: pointer;
+      font-size: 1.15rem; min-height: 64px;
+    }
+    .opzione:hover:not(:disabled) { border-color: var(--accento); }
+    .opzione.no { border-color: var(--no); opacity: .55; }
+    .opzione.si { border-color: var(--si); background: color-mix(in srgb, var(--si) 18%, var(--surface-2)); }
+    #conf-esito { min-height: 1.5em; margin: 10px 0 0; color: var(--text-2); }
+
+    .rivela { text-align: center; }
+    .rivela .titolo { display: inline-block; margin-top: 4px; padding: 4px 12px; border-radius: 999px; background: var(--accento-soft); color: var(--accento); font-weight: 700; }
+    #riv-nome { font-family: var(--title); font-size: 1.35rem; margin: 6px 0 2px; }
+    #riv-come { color: var(--text-2); margin: 0 0 6px; }
+    #riv-formula { font-size: 1.25rem; overflow-x: auto; }
+    .griglia { display: inline-grid; gap: 4px; margin: 6px auto; }
+    .griglia > div { padding: 10px 12px; border-radius: 8px; text-align: center; }
+    .griglia .angolo { color: var(--muted); }
+    .griglia .lato { background: var(--surface-3); font-weight: 700; }
+    .griglia .area { background: var(--surface-2); border: 1px solid var(--border); }
+    .griglia .area.annulla, .tag.annulla { background: color-mix(in srgb, var(--no) 22%, var(--surface-2)); border-color: var(--no); }
+    .griglia .area.somma, .tag.somma { background: color-mix(in srgb, var(--info) 22%, var(--surface-2)); border-color: var(--info); }
+    .tag { padding: 0 6px; border-radius: 6px; border: 1px solid; }
+    .nota { color: var(--text-2); font-size: .92rem; }
+    .stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    @media (max-width: 560px) { .stat { grid-template-columns: 1fr 1fr; } }
+    .stat div { background: var(--surface-2); border-radius: 12px; padding: 8px; }
+    .stat b { display: block; font-family: var(--title); font-size: 1.5rem; }
+    .stat span { font-size: .76rem; color: var(--muted); }
+    .chiudi-riga { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+
+    #album-lista { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) { #album-lista { grid-template-columns: 1fr; } }
+    #album-lista li { position: relative; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 2px; }
+    #album-lista li.raro { border-color: var(--accento); }
+    #album-lista li.ignoto { opacity: .55; border-style: dashed; }
+    #album-lista li span { font-size: .85rem; color: var(--text-2); }
+    #album-lista li em { position: absolute; top: 8px; right: 10px; font-style: normal; color: var(--accento); font-weight: 700; }
+
+
+  </style>
+</head>
+
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+        <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+        <div class="ok-logo">
+          <small>Indagine sulle scomposizioni</small>
+          <h1>Il Polinomio <span>Ignoto</span></h1>
+        </div>
+      <div class="ok-azioni">
+        <button type="button" class="btn" id="album">Album</button>
+        <button data-ok-tema></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="barra">
+    <div class="livelli" role="group" aria-label="Livello">
+      <button type="button" data-liv="0" aria-pressed="true">Recluta<small>12</small></button>
+      <button type="button" data-liv="1" aria-pressed="false">Ispettore<small>16</small></button>
+      <button type="button" data-liv="2" aria-pressed="false">Commissario<small>24</small></button>
+    </div>
+    <button type="button" class="btn primario" id="nuovo">Nuovo caso</button>
+    <button type="button" class="btn" id="giorno" title="Stesso caso per tutta la classe, oggi">Caso del giorno</button>
+    <span id="seme"></span>
+  </div>
+
+  <main class="scena">
+    <div id="messaggio" role="status" aria-live="polite"></div>
+    <section aria-label="Sospetti">
+      <div id="carte" class="carte"></div>
+    </section>
+    <aside class="interrogatorio" aria-label="Interrogatorio">
+      <div class="stato">
+        <div><b id="st-domande">0</b><span>domande</span></div>
+        <div><b id="st-piedi">0</b><span>in piedi</span></div>
+        <div><b id="st-ottimo">0</b><span>minimo teorico</span></div>
+      </div>
+      <div class="azioni">
+        <button type="button" class="btn" id="lente" title="Indica un sospetto che puoi già scagionare">Lente</button>
+        <button type="button" class="btn" id="accusa" aria-pressed="false">Accusa</button>
+      </div>
+      <p class="titoletto">Domande</p>
+      <div id="domande"></div>
+      <p class="titoletto">Verbale</p>
+      <ol id="verbale" class="verbale"></ol>
+    </aside>
+  </main>
+
+  <dialog id="dlg-confessione" aria-labelledby="conf-num">
+    <div class="conf-testa">
+      <small id="conf-num"></small>
+      <div id="conf-poli"></div>
+    </div>
+    <div id="conf-domanda">
+      <h2 class="conf-testa">Preso. Ora la confessione: qual è la sua scomposizione completa?</h2>
+      <div id="conf-opzioni" class="opzioni"></div>
+      <p id="conf-esito" aria-live="polite"></p>
+    </div>
+    <div id="conf-rivela" class="rivela" hidden>
+      <span class="titolo" id="riv-titolo"></span>
+      <p id="riv-nome"></p>
+      <p id="riv-come"></p>
+      <div id="riv-formula"></div>
+      <div id="riv-rettangolo"></div>
+      <div id="riv-stat" class="stat"></div>
+      <p id="riv-nota" class="nota"></p>
+      <div class="chiudi-riga">
+        <button type="button" class="btn primario" id="riv-nuovo">Nuovo caso</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-album" aria-labelledby="album-titolo">
+    <h2 id="album-titolo" style="font-family: var(--title); margin: 0">Schedario dei sospetti</h2>
+    <p class="nota" id="album-casi"></p>
+    <ul id="album-lista"></ul>
+    <div class="chiudi-riga"><button type="button" class="btn" id="album-chiudi">Chiudi</button></div>
+  </dialog>
+
+  <script type="module" src="polinomio_ignoto_js/main.js?v=20261203_02"></script>
+</body>
+
+</html>
