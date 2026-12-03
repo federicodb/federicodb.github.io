@@ -29,6 +29,12 @@ In tema chiaro la nebulosa è un disegno **a grafite su carta** (`sito/costellaz
 - colore solo per Matematica, le sezioni, la parola puntata/scelta, le trovate dalla ricerca, la forma delle visitate.
 Il tema scuro è invariato. Costo di disegno misurato: ~1 ms per fotogramma (scuro ~1,4 ms). Test: `tests/costellazione.spec.js`, «tema chiaro: grafite su carta…».
 
+## Spiegazioni, Journal e pagine: nero AMOLED e tema chiaro (3/12/2026)
+
+- **Spiegazioni animate**: le 11 nate solo scure caricano `content/assets/kit/tema-spiegazione.js` (nella `<head>`, prima dello stile). Nel tema chiaro la pagina si capovolge (`invert(.96) hue-rotate(180deg)`): nero → carta, ogni colore tiene la tinta. Emoji e immagini si raddrizzano, anche quelle disegnate sulla tela (`fillText` a pezzi). Le 4 con un tema chiaro fatto a mano (φ, parabola, disequazioni, Snake) restano così. Fondi scuri portati a nero (Sistemi, Tavola, Snake); la serie Arcade tiene il viola del gioco. Test: `tests/spiegazioni_tema.spec.js` (pixel veri di pagina e tela).
+- **Journal e pagine con `index.css`**: `--bg-dark` è nero (#000); nel chiaro link del piè di pagina e «Personalizza» dei cookie portati sopra 4,5:1 (26 pagine del Journal senza errori di contrasto nei due temi).
+- **Sistemi lineari**: scuro nero AMOLED, accenti del chiaro scuriti per il contrasto, punto P disegnato sopra le rette (`order` dei dataset Chart.js).
+
 ## Traccia C: revisione delle app vecchie (punto 1)
 
 Una revisione = migrazione al kit e tema chiaro, logica controllata da script (calcoli, casualità coerente, nessuna domanda irrisolvibile), testi senza LaTeX in chiaro, LIM e telefono. A lotti di 3-4 app vicine per argomento:
