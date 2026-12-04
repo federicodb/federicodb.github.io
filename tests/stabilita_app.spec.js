@@ -46,6 +46,27 @@ const APP = [
     azioni: ['#meriti button:nth-child(1)', 'range:#richiesta=10', 'range:#richiesta=8', '#meriti button:nth-child(3)', '#meriti button:nth-child(5)',
       'range:#richiesta=10', '#mescola', '#mescola', '#mescola', '#mescola', '#mescola', '#meriti button:nth-child(2)', 'range:#richiesta=7'],
   },
+  {
+    nome: 'Esploratore Numerico, quiz',
+    url: '/content/apps/tavola_tart_canva0003.html?test',
+    prima: ['[data-sez="quiz"]'],
+    fissi: ['#quiz .ok-pannello', '#domanda', '#opzioni', '#spiegazione', '#prossima'],
+    azioni: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2].flatMap((i) => [`#opzioni button[data-i="${i}"]`, '#prossima']),
+  },
+  {
+    nome: 'Esploratore Numerico, abbinamenti',
+    url: '/content/apps/tavola_tart_canva0003.html?test',
+    prima: ['[data-sez="abbina"]'],
+    fissi: ['#abbina .ok-pannello', '#col-divisori', '#col-regole', '#abbina-esito', '#abbina-di-nuovo'],
+    azioni: ['#col-divisori [data-d="2"]', '#col-regole [data-r="3"]', '#col-divisori [data-d="4"]', '#col-regole [data-r="9"]',
+      '#col-divisori [data-d="2"]', '#col-regole [data-r="2"]', '#col-divisori [data-d="10"]', '#col-regole [data-r="4"]', '#abbina-di-nuovo'],
+  },
+  {
+    nome: 'Esploratore Numerico, tavola',
+    url: '/content/apps/tavola_tart_canva0003.html?test',
+    fissi: ['#box-tavola'],   // il dettaglio (#isp-tavola) cresce a destra su desktop e su telefono è un foglio fisso in basso
+    azioni: ['#griglia td[data-r="7"][data-c="8"]', '#griglia td[data-r="1"][data-c="1"]', '#griglia td[data-r="10"][data-c="10"]', '#griglia td[data-r="6"][data-c="6"]', '#e-primi', '#e-quadrati', '#griglia td[data-r="2"][data-c="3"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

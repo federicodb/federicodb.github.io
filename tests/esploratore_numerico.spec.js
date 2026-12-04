@@ -90,6 +90,14 @@ test('interfaccia: tavola, Tartaglia, divisibilità, quiz e abbinamenti su telef
   // tavola: 7 × 8 = 56 compare due volte in una tavola 10 × 10 (7·8 e 8·7)
   await page.click('#griglia td[data-r="7"][data-c="8"]');
   await expect(page.locator('#isp-tavola')).toContainText('2 volte');
+  // su telefono il dettaglio del numero toccato è in vista (foglio fisso in basso), non sotto tutta la tavola
+  await page.fill('#lato', '20'); await page.click('#vai-tavola');
+  await page.locator('#griglia td[data-r="3"][data-c="4"]').click();
+  const isp = await page.locator('#isp-tavola').boundingBox();
+  expect(isp && isp.y >= 0 && isp.y + isp.height <= 844).toBe(true);
+  await expect(page.locator('#isp-tavola')).toContainText('12');
+  await page.fill('#lato', '10'); await page.click('#vai-tavola');
+  await page.click('#griglia td[data-r="7"][data-c="8"]');
   await page.check('#e-quadrati');
   expect(await page.locator('#griglia td.quadrato').count()).toBe(await page.evaluate(() => [...document.querySelectorAll('#griglia td')].filter((t) => Number.isInteger(Math.sqrt(+t.dataset.v))).length));
   await page.check('#basi-tavola input[data-base="2"]');
@@ -113,10 +121,11 @@ test('interfaccia: tavola, Tartaglia, divisibilità, quiz e abbinamenti su telef
   // quiz: rispondere sbagliato mostra la giusta e il perché, niente penalità
   await page.click('[data-sez="quiz"]');
   const g = await page.evaluate(() => window.__esploratore.Q.domande[0].giusta);
+  await expect(page.locator('#prossima')).toBeDisabled();   // sempre al suo posto, spento finché non si risponde
   await page.click(`#opzioni button[data-i="${(g + 1) % 4}"]`);
   await expect(page.locator('#opzioni .giusta')).toHaveCount(1);
   await expect(page.locator('#quiz-punti')).toHaveText('0 giuste');
-  await expect(page.locator('#prossima')).toBeVisible();
+  await expect(page.locator('#prossima')).toBeEnabled();
   // abbinamenti
   await page.click('[data-sez="abbina"]');
   await page.click('#col-divisori [data-d="2"]'); await page.click('#col-regole [data-r="3"]');

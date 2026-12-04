@@ -171,7 +171,8 @@
     misura();
     if (window.ResizeObserver) new ResizeObserver(misura).observe(el);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { larghezza = -1; misura(); });
-    return misura;
+    /* chiamata con nuove varianti (es. un nuovo giro di domande) rifà la misura */
+    return function (nuove) { if (nuove) varianti = nuove; larghezza = -1; misura(); };
   }
 
   window.OK = { kt: kt, conFormule: conFormule, adatta: adatta, avviso: avviso, suono: suono, suoniAccesi: suoniAccesi,

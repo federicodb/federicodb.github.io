@@ -68,6 +68,9 @@
     .badge .s2 { color: var(--t2); } .badge .sf { color: var(--t5); } .badge .s11 { color: var(--t1); }
 
     .ispettore { position: sticky; top: 76px; }
+    .spiegazione .invito { color: var(--muted); }
+    #prossima { min-width: 10.5rem; }
+    .opzioni { align-content: start; }
     .grande { font-family: var(--title); font-size: 2.6rem; text-align: center; margin: 0; color: var(--accento); }
     .sotto { text-align: center; color: var(--muted); margin: 0 0 10px; }
     .fatti { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
@@ -95,7 +98,17 @@
     .abbina .ok-btn.preso { outline: 3px solid var(--accento); }
     .abbina .ok-btn.fatto { opacity: .5; border-color: var(--si); }
 
-    @media (max-width: 1180px) { .sezione.attiva { grid-template-columns: 250px minmax(0, 1fr); } .ispettore { grid-column: 1 / -1; position: static; } }
+    @media (max-width: 1180px) {
+      .sezione.attiva { grid-template-columns: 250px minmax(0, 1fr); }
+      /* tablet e telefono: il dettaglio del numero toccato è un foglio fisso in basso, sempre in vista mentre si scorre
+         la tavola, di altezza costante (scorre al suo interno) */
+      .ispettore {
+        grid-column: 1 / -1; position: sticky; top: auto; bottom: 8px; z-index: 5;
+        height: clamp(150px, 30vh, 240px); overflow-y: auto; overscroll-behavior: contain;
+        box-shadow: 0 -10px 28px rgba(0, 0, 0, .35); border-color: var(--border-forte);
+      }
+      :root[data-theme="light"] .ispettore { box-shadow: 0 -6px 20px rgba(0, 0, 0, .12); }
+    }
     @media (max-width: 760px) {
       main { padding: 10px; }
       .sezione.attiva { grid-template-columns: minmax(0, 1fr); }
@@ -195,7 +208,7 @@
         <p class="domanda" id="domanda"></p>
         <div class="opzioni" id="opzioni"></div>
         <div class="spiegazione" id="spiegazione" aria-live="polite"></div>
-        <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="ok-btn ok-btn--primario" id="prossima" hidden>Prossima</button></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="ok-btn ok-btn--primario" id="prossima" disabled>Prossima</button></div>
       </div>
     </section>
 
@@ -480,16 +493,35 @@
         while (numeri.length < 5) { const d = domandaNumeri(Q.rnd, usati); if (!d) break; numeri.push(d); }
         if (!seme) OK.scrivi(archivioQuiz, JSON.stringify([...recenti, ...numeri.map((d) => d.firma)].slice(-60)));
         Q.domande = mescola([...teoria, ...numeri], Q.rnd); Q.i = 0; Q.punti = 0;
+        riservaQuiz();
         mostra();
+      }
+      const spiegazione = (d, giusta) => `<p class="nota"><strong>${giusta ? 'Giusto.' : 'Non è questa.'}</strong> ${d.perche()}</p>`;
+      const bottoni = (d) => d.opzioni.map((o, i) => `<button class="ok-btn" data-i="${i}">${o}</button>`).join('');
+      // domanda, opzioni e spiegazione hanno l'altezza del caso più lungo del giro: nulla si sposta passando alla domanda dopo
+      // il campione: tutte le domande di teoria e 40 con numeri da un generatore a parte (non tocca la partita né l'archivio),
+      // così lo spazio è quello del caso più lungo possibile e resta uguale da un giro all'altro
+      let riservato = false;
+      function riservaQuiz() {
+        if (riservato) return;
+        riservato = true;
+        const rnd = OK.mulberry32(20261204), usati = new Set();
+        const campione = TEORIA.map(([t, o, p]) => ({ testo: t, opzioni: o, perche: () => p }));
+        for (let i = 0; i < 40; i++) { const d = domandaNumeri(rnd, usati); if (d) campione.push(d); }
+        OK.riserva($('spiegazione'), campione.map((d) => spiegazione(d, false)));
+        OK.riserva($('domanda'), campione.map((d) => d.testo.replace(/[&<]/g, (c) => (c === '&' ? '&amp;' : '&lt;'))));
+        OK.riserva($('opzioni'), campione.map(bottoni));
       }
       function mostra() {
         const d = Q.domande[Q.i];
         $('quiz-n').textContent = `Domanda ${Q.i + 1} di ${Q.domande.length}`;
         $('quiz-punti').textContent = `${Q.punti} giuste`;
         $('domanda').textContent = d.testo;
-        $('spiegazione').innerHTML = '';
-        $('prossima').hidden = true;
-        $('opzioni').innerHTML = d.opzioni.map((o, i) => `<button class="ok-btn" data-i="${i}">${o}</button>`).join('');
+        // la spiegazione ha già il suo spazio (la più lunga del giro) e «Prossima» resta al suo posto, spento finché non si risponde
+        $('spiegazione').innerHTML = '<p class="nota invito">Scegli una risposta: qui trovi il perché.</p>';
+        $('prossima').disabled = true;
+        $('prossima').textContent = Q.i + 1 < Q.domande.length ? 'Prossima' : 'Nuove domande';
+        $('opzioni').innerHTML = bottoni(d);
       }
       $('opzioni').addEventListener('click', (e) => {
         const b = e.target.closest('button');
@@ -499,10 +531,9 @@
         $('opzioni').children[d.giusta].classList.add('giusta');
         if (!giusta) b.classList.add('sbagliata'); else Q.punti++;
         OK.suono(giusta ? 'si' : 'no');
-        $('spiegazione').innerHTML = `<p class="nota"><strong>${giusta ? 'Giusto.' : 'Non è questa.'}</strong> ${d.perche()}</p>`;
+        $('spiegazione').innerHTML = spiegazione(d, giusta);
         $('quiz-punti').textContent = `${Q.punti} giuste`;
-        $('prossima').hidden = false;
-        $('prossima').textContent = Q.i + 1 < Q.domande.length ? 'Prossima' : 'Nuove domande';
+        $('prossima').disabled = false;
         $('prossima').focus();
       });
       $('prossima').addEventListener('click', () => {
@@ -524,6 +555,8 @@
         $('col-divisori').innerHTML = mescola(COPPIE.slice(), rnd).map(([d]) => `<button class="ok-btn" data-d="${d}">÷ ${d}</button>`).join('');
         $('col-regole').innerHTML = mescola(COPPIE.slice(), rnd).map(([d, r]) => `<button class="ok-btn" data-r="${d}">${r}</button>`).join('');
         $('abbina-esito').textContent = 'Tocca un divisore e poi la sua regola.';
+        // spazio del messaggio più lungo, così «Mescola di nuovo» non si sposta
+        if (!A.riservato) A.riservato = OK.riserva($('abbina-esito'), COPPIE.map(([r, t]) => `«${t.toLowerCase()}» è la regola del ${r}, non del 10: prova con un altro divisore o un’altra regola.`));
         $('abbina-punti').textContent = `0 di ${COPPIE.length}`;
       }
       function provaCoppia() {
