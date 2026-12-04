@@ -191,6 +191,14 @@ const APP = [
     azioni: ['[data-modo="multi"]', '[data-modo="guarda"]', '[data-modo="multi"]', '#livelli .scelta:nth-child(2)', '#livelli .scelta:nth-child(3)', '#modi .scelta:nth-child(1)'],
   },
   {
+    nome: 'Random Walk 3D',
+    url: '/content/apps/random_walk.html?test',
+    clicDiretto: true, // scena 3D lenta nel renderer software dei test
+    fissi: ['#modi', '#inquadra', '.scena'],
+    azioni: ['[data-dim="2"]', '[data-dim="3"]', '#nuova', '#media', '[data-modo="frattali"]', 'select:#curva=2', 'range:#livello=6', '[data-modo="armonografo"]',
+      'range:#fx=9', 'range:#smorza=0.1', '[data-modo="passeggiata"]', '[data-dim="2"]'],
+  },
+  {
     nome: 'Percentuali, laboratorio',
     url: '/content/apps/percentuali_001.html?test',
     fissi: ['#schede', '#modi', '#campo-base', '#verso', '#cento'],   // sotto la griglia la colonna cresce in fondo
