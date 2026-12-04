@@ -147,6 +147,34 @@
     };
   }
 
+  /**
+   * Altezza riservata: `el` prende come altezza minima quella della più lunga fra le `varianti` (HTML, con formule
+   * tra $…$), misurate fuori schermo alla larghezza attuale; si ricalcola quando cambia la larghezza.
+   * Così un testo che cambia (esito, messaggio, nota) non sposta i riquadri che stanno sotto.
+   */
+  function riserva(el, varianti) {
+    var larghezza = -1;
+    function misura() {
+      var w = el.getBoundingClientRect().width;
+      if (!w || Math.abs(w - larghezza) < 0.5) return;
+      larghezza = w;
+      var prova = el.cloneNode(false);
+      prova.removeAttribute('id');
+      prova.setAttribute('aria-hidden', 'true');
+      prova.style.cssText += ';position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;min-height:0;height:auto;box-sizing:border-box;width:' + w + 'px';
+      el.parentNode.appendChild(prova);
+      var h = 0;
+      varianti.forEach(function (v) { conFormule(prova, v); h = Math.max(h, prova.getBoundingClientRect().height); });
+      prova.remove();
+      el.style.minHeight = Math.ceil(h) + 'px';
+    }
+    misura();
+    if (window.ResizeObserver) new ResizeObserver(misura).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { larghezza = -1; misura(); });
+    return misura;
+  }
+
   window.OK = { kt: kt, conFormule: conFormule, adatta: adatta, avviso: avviso, suono: suono, suoniAccesi: suoniAccesi,
-    impostaSuoni: impostaSuoni, coriandoli: coriandoli, effettiRidotti: effettiRidotti, mulberry32: mulberry32, leggi: leggi, scrivi: scrivi };
+    impostaSuoni: impostaSuoni, coriandoli: coriandoli, effettiRidotti: effettiRidotti, mulberry32: mulberry32, leggi: leggi, scrivi: scrivi,
+    riserva: riserva };
 })();

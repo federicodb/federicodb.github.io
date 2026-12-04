@@ -39,6 +39,13 @@ const APP = [
     azioni: ['[data-p="3"]', 'range:#slider-time=40', '[data-p="5"]', 'range:#slider-time=150', '[data-p="21"]', 'range:#slider-time=300',
       '[data-p="phi"]', 'range:#slider-time=5', 'range:#slider-time=60', 'range:#slider-time=300', '#btn-play', '#btn-play', '#btn-reset', 'range:#slider-sphere=1', 'range:#slider-hue=3'],
   },
+  {
+    nome: 'Voto Consapevole',
+    url: '/content/apps/voto_cosapevole.2.5.html?test',
+    fissi: ['.impostazioni', '#avatar', '#stato', '#richiesta', '#box-voto', '#messaggio', '#cartello', '#grafico', '#legenda', '#nota-grafico', '#mescola'],
+    azioni: ['#meriti button:nth-child(1)', 'range:#richiesta=10', 'range:#richiesta=8', '#meriti button:nth-child(3)', '#meriti button:nth-child(5)',
+      'range:#richiesta=10', '#mescola', '#mescola', '#mescola', '#mescola', '#mescola', '#meriti button:nth-child(2)', 'range:#richiesta=7'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

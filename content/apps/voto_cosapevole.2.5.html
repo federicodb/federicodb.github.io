@@ -29,6 +29,7 @@
     .soglia span { color: var(--muted); font-size: 1.4rem; }
     .colonne { display: grid; gap: 14px; grid-template-columns: minmax(260px, 3fr) minmax(320px, 5fr) minmax(300px, 4fr); align-items: start; }
     h2 { font-size: 1.1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    #stato { display: inline-block; width: 11em; text-align: center; }
     .stato { font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
     .onesta { color: var(--si); border-color: var(--si); }
     .ambigua { color: var(--no); border-color: var(--no); }
@@ -285,9 +286,7 @@
         $('box-voto').classList.toggle('penalita', pen);
         $('esito').textContent = pen ? 'Penalità attiva' : 'Esito positivo';
         const decisivo = pen && ioFurbo() && altriFurbi() === s;   // senza la tua richiesta la soglia non era superata
-        $('messaggio').innerHTML = pen
-          ? `Soglia superata: ${tot} richieste ambigue su un massimo di ${s}. Tutti prendono metà del merito.` + (decisivo ? ' <strong>È stata la tua richiesta a far scattare la soglia</strong>: chiedendo il giusto avresti preso ' + S.pi + ', e anche i compagni avrebbero avuto il voto chiesto.' : '')
-          : ioFurbo() ? `Hai rischiato e ti è andata bene: ${S.ri} invece di ${S.pi}.` : `Hai giocato onestamente: ${S.pi}.`;
+        $('messaggio').innerHTML = messaggio(pen, ioFurbo(), decisivo, tot, s, S.ri, S.pi);
         if (pen && !eraPenalita) { const v = $('voto-finale'); v.classList.remove('scossa'); void v.offsetWidth; v.classList.add('scossa'); }
         eraPenalita = pen;
         // termometro
@@ -332,6 +331,12 @@
         $('nota-grafico').innerHTML = `Finché i compagni che chiedono di più sono meno di ${s}, chiedere di più ti conviene. Con esattamente <strong>${s}</strong> (la striscia rossa) è la tua richiesta in più a superare la soglia: crolla il voto di tutti, anche il tuo. Oltre, il crollo c'è comunque e la tua scelta non cambia più niente: per questo, se ognuno pensa solo a sé, si finisce tutti nella penalità.`;
       }
 
+      function messaggio(pen, furbo, decisivo, tot, s, ri, pi) {
+        return pen
+          ? `Soglia superata: ${tot} richieste ambigue su un massimo di ${s}. Tutti prendono metà del merito.` + (decisivo ? ' <strong>È stata la tua richiesta a far scattare la soglia</strong>: chiedendo il giusto avresti preso ' + pi + ', e anche i compagni avrebbero avuto il voto chiesto.' : '')
+          : furbo ? `Hai rischiato e ti è andata bene: ${ri} invece di ${pi}.` : `Hai giocato onestamente: ${pi}.`;
+      }
+
       /* ---------- comandi ---------- */
       $('meriti').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.pi = +b.dataset.p; if (S.ri < S.pi) S.ri = S.pi; aggiorna(); });
       $('richiesta').addEventListener('input', (e) => { S.ri = Math.max(S.pi, +e.target.value); aggiorna(); });
@@ -344,6 +349,8 @@
       document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
       nuovaClasse();
       aggiorna();
+      // il messaggio ha l'altezza del caso più lungo (soglia superata dalla tua richiesta, classe di 100): i riquadri sotto restano fermi
+      OK.riserva($('messaggio'), [messaggio(true, true, true, 100, 33, 10, 10), messaggio(true, false, false, 100, 33, 10, 10), messaggio(false, true, false, 0, 33, 10, 9)]);
       if (test) window.__voto = { calcola, soglia, S, aggiorna, altriFurbi, totFurbi };
     })();
   </script>
