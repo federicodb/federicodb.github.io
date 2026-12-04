@@ -3532,7 +3532,7 @@ const db = [
     },
     {
         "title": "Math Underground: Mappa per la classificazione di Funzioni",
-        "excerpt": "Mappa a linee per classificare le funzioni analitiche: segui i bivi tra radici, denominatori ed esponenti per determinare tipo di funzione, dominio e proprietà.",
+        "excerpt": "Mappa a linee per classificare le funzioni analitiche: segui i bivi tra radici, denominatori ed esponenti per determinare tipo di funzione, dominio e proprietà. Nel Viaggio otto funzioni nuove a ogni partita.",
         "tags": [
             "4 EL",
             "ANALISI",
@@ -3544,7 +3544,9 @@ const db = [
             "MAT:ANALISI",
             "MAT:MODELLIZZAZIONE",
             "MATEMATICA",
+            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
             "MAT_A2:RAPPRESENTARE DATI MEDIANTE TABELLE, GRAFICI E FUNZIONI",
+            "MAT_K2:FUNZIONI ELEMENTARI",
             "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE"
         ],
         "date": "2025-12-06",
