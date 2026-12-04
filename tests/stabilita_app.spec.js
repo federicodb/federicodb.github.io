@@ -2,7 +2,7 @@
 // Stabilità dell'impaginazione nelle app revisionate: cambiando scenario, valori, modalità o testo
 // i riquadri indicati non devono spostarsi né cambiare misura (tolleranza 1 px), su desktop e su telefono.
 // Ciò che può crescere (tavole, elenchi) sta in fondo e non compare nell'elenco dei riquadri fissi.
-// Azione: un selettore da cliccare, «range:#id=valore» per spostare un cursore, «select:#id=indice» per un menu, «fill:#id=testo» per scrivere in un campo; «a|b» esegue più azioni di fila.
+// Azione: un selettore da cliccare, «range:#id=valore» per spostare un cursore, «select:#id=indice» per un menu, «fill:#id=testo» per scrivere in un campo, «js:codice» per eseguire codice nella pagina (gancio ?test); «a|b» esegue più azioni di fila.
 const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
@@ -227,6 +227,16 @@ const APP = [
     azioni: [...Array(g === 'cards_polinomi_memory004' ? 4 : 10).keys()].flatMap((i) => [`#tavolo .carta:nth-child(${i + 1})`, `#tavolo .carta:nth-child(${i + 3})`]),
     clicDiretto: true,
   })),
+  // Arcade Challenge: chiedendo tutti gli aiuti il testo scorre nel suo riquadro, risposta e tastierino restano fermi
+  ...[['MCD_mcm_1el_001', ['mcm', 'mcd', 'det', 'fac']], ['arcade_challenge_scomposizioni_parabola', ['prod', 'trin', 'para', 'fac']]]
+    .flatMap(([g, modi]) => modi.flatMap((m) => [0, 2].map((l) => ({
+      nome: `Arcade, ${g}, ${m} livello ${l + 1}`,
+      url: `/content/apps/${g}.html?test`,
+      prima: [`js:window.__arcade.startRun('${m}', ${l})`],
+      fissi: ['#panel', '#prompt', '.answer-row', '#hintBtn', '#controls'],
+      azioni: [...Array(4).keys()].map(() => 'js:window.__arcade.R.free = 9|#hintBtn'),
+      clicDiretto: true,
+    })))),
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
@@ -251,7 +261,9 @@ const APP = [
 
 async function fai(page, azione, diretto = false) {
   for (const a of azione.split('|')) {
-    if (a.startsWith('fill:')) {
+    if (a.startsWith('js:')) {
+      await page.evaluate(a.slice(3));
+    } else if (a.startsWith('fill:')) {
       const [sel, ...v] = a.slice(5).split('=');
       await page.fill(sel, v.join('='));
     } else if (a.startsWith('select:')) {
@@ -283,7 +295,7 @@ for (const app of APP) {
       await page.goto(app.url);
       await page.waitForLoadState('load');
       for (const c of app.prima || []) await fai(page, c, app.clicDiretto);
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(app.prima?.some((c) => c.startsWith('js:')) ? 900 : 300);
       const base = await misura(page, app.fissi);
       expect(base.every(Boolean), 'tutti i riquadri esistono').toBe(true);
       const salti = [];

@@ -299,11 +299,13 @@
         .display.filled { color: #fff; border-color: var(--b); box-shadow: 0 0 0 4px rgba(76, 201, 240, .15); }
         .display.nudge { animation: nudge .35s; }
         @keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-        .hint { --c: var(--y); --d: #b8901a; --t: #3a2a00; padding: 4px 14px; min-height: 52px; font-size: 14px; border-radius: 16px; flex-direction: column; gap: 0; line-height: 1.15; }
+        .hint { --c: var(--y); --d: #b8901a; --t: #3a2a00; padding: 4px 14px; min-height: 68px; flex: none; width: 10em; /* l'etichetta cambia a ogni aiuto: misura fissa per due righe */ font-size: 14px; border-radius: 16px; flex-direction: column; gap: 0; line-height: 1.15; }
         .hint small { font-family: var(--body-font); font-weight: 700; font-size: 12px; opacity: .85; text-shadow: none; }
 
         .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
         .opt-grid.single { grid-template-columns: 1fr; }
+        /* le risposte a colonna sono 3 o 4: il posto per la quarta c'è sempre, i pulsanti non scorrono */
+        .opt-grid.single { grid-template-rows: repeat(4, minmax(var(--opt-h, 54px), auto)); }
         .opt-btn {
             min-height: 54px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(180deg, #3d3296, #271d68);
             border: 2px solid rgba(255, 255, 255, .14); font-family: 'JetBrains Mono', monospace; font-size: 16px; color: #fff;
@@ -369,7 +371,9 @@
         .sheet-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 700; background: #fff; flex: none; }
         .sheet-title { font-family: var(--disp); font-size: 26px; }
         .sheet-pts { font-weight: 700; opacity: .9; }
-        .sheet-text { line-height: 1.45; font-size: 15.5px; overflow-y: auto; }
+        /* spazio per 7 righe sempre riservato: la scheda ha la stessa altezza a ogni risposta */
+        .sheet { max-height: 80dvh; }
+        .sheet-text { line-height: 1.45; font-size: 15.5px; overflow-y: auto; min-height: min(calc(1.45em * 7), 34dvh); }
         .fxl { display: block; margin-top: 6px; font-weight: 600; opacity: .9; font-size: 14.5px; font-family: 'JetBrains Mono', monospace; color: var(--y); }
         .sheet.ok { background: #0f3a2a; border-color: var(--g); }
         .sheet.ok .sheet-ico { color: #1a8a4e; } .sheet.ok .sheet-title { color: var(--g); }
@@ -458,7 +462,22 @@
             .mode-card { min-height: 190px; padding: 14px; }
             .opt-grid { grid-template-columns: 1fr; }
             .opt-btn { min-height: 48px; font-size: 15.5px; }
+            .opt-grid.single { --opt-h: 48px; }
             .stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* ===== Pannello di gioco di altezza fissa =====
+           Gli aiuti e le tabelle scorrono dentro il riquadro del testo: risposta, pulsante Aiuto
+           e comandi restano sempre allo stesso posto, a ogni domanda e a ogni aiuto chiesto. */
+        #s-game .prompt { overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+        #s-game .prompt.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+        #s-game .answer-row, #s-game .controls { flex: none; }
+        @media (min-width: 900px) and (min-height: 501px) {
+            #s-game .game-grid { align-items: stretch; }
+            #s-game .panel { contain: size; min-height: min(max(600px, calc(100dvh - 140px)), 800px); }
+            #s-game .prompt { flex: 1 1 0; min-height: 0; }
+        }
+        @media (max-width: 899px), (max-height: 500px) {
+            #s-game .prompt { height: 18em; flex: none; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -1603,6 +1622,9 @@
         q.open.add(id); R.hintsQ++; R.hintsTot++;
         if (id === 'glow' || id === 'glow2') IMPL[R.mode].glow(q);
         IMPL[R.mode].prompt(q);
+        // l'aiuto appena aperto è l'ultimo riquadro del testo: lo porto in vista
+        const pr = $('#prompt'), el = [...pr.querySelectorAll('.scaf')].pop();
+        if (el && pr.scrollHeight > pr.clientHeight) pr.scrollTo({ top: Math.max(0, el.offsetTop - 6), behavior: 'smooth' });
     }
 
     function trinomTableHTML(q) {
@@ -2638,6 +2660,13 @@
         else if (b.dataset.fb != null) IMPL.fac.fire(b.dataset.fb);
     });
 
+    {   // sfumatura in fondo al testo quando c'è altro da leggere
+        const pr = $('#prompt');
+        const updMore = () => pr.classList.toggle('more', pr.scrollHeight - pr.scrollTop - pr.clientHeight > 4);
+        pr.addEventListener('scroll', updMore, { passive: true });
+        new MutationObserver(() => requestAnimationFrame(updMore)).observe(pr, { childList: true, subtree: true });
+        if (window.ResizeObserver) new ResizeObserver(updMore).observe(pr);
+    }
     hintBtn.addEventListener('click', () => {
         if (!R || !R.q || R.phase !== 'input') return;
         const rung = nextRung(R.q); if (!rung) return;
