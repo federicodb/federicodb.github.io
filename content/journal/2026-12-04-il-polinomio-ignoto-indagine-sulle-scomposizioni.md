@@ -5,7 +5,6 @@ descrizione: Un gioco a domande sì/no tra polinomi sospetti: si scagiona chi no
 attivita: polinomio_ignoto
 parole: polinomi, scomposizione, prodotti-notevoli
 copertina: media/polinomio-ignoto-tessere.png
-stato: bozza
 ---
 
 ## Cosa è

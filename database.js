@@ -888,6 +888,58 @@ const db = [
         ]
     },
     {
+        "title": "φ è irrazionale: il rapporto aureo",
+        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.",
+        "tags": [
+            "3D",
+            "FILLOTASSI",
+            "GEOMETRIA",
+            "INCOMMENSURABILITÀ",
+            "MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "RAPPORTO AUREO",
+            "SEZIONE AUREA",
+            "SPIRALE",
+            "WEBGL"
+        ],
+        "date": "2026-10-30",
+        "url": "content/apps/phi_is_irrational_01.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/phi_is_irrational_01.webp",
+        "allenamento": [
+            {
+                "id": "rapporto-aureo",
+                "titolo": "Rapporto aureo e sezione aurea",
+                "url": "allenamento/#/lezione/rapporto-aureo/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            },
+            {
+                "id": "fibonacci",
+                "titolo": "Successione di Fibonacci",
+                "url": "allenamento/#/lezione/fibonacci/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_K3"
+                ]
+            }
+        ],
+        "scheda": "schede/phi_is_irrational_01.html",
+        "journal": [
+            {
+                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
+                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
+                "data": "2026-10-30"
+            }
+        ]
+    },
+    {
         "title": "Parabola e disequazioni di secondo grado",
         "excerpt": "Inserisci una disequazione di secondo grado o scegline una pronta, prova a scomporla e confronta metodo del Δ, parabola e quadro dei segni per trovare gli intervalli soluzione senza errori sul verso.",
         "tags": [
@@ -954,58 +1006,6 @@ const db = [
         ]
     },
     {
-        "title": "φ è irrazionale: il rapporto aureo",
-        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.",
-        "tags": [
-            "3D",
-            "FILLOTASSI",
-            "GEOMETRIA",
-            "INCOMMENSURABILITÀ",
-            "MATEMATICA",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "RAPPORTO AUREO",
-            "SEZIONE AUREA",
-            "SPIRALE",
-            "WEBGL"
-        ],
-        "date": "2026-10-30",
-        "url": "content/apps/phi_is_irrational_01.html",
-        "type": "app",
-        "icon": "📐",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/phi_is_irrational_01.webp",
-        "allenamento": [
-            {
-                "id": "rapporto-aureo",
-                "titolo": "Rapporto aureo e sezione aurea",
-                "url": "allenamento/#/lezione/rapporto-aureo/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            },
-            {
-                "id": "fibonacci",
-                "titolo": "Successione di Fibonacci",
-                "url": "allenamento/#/lezione/fibonacci/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_K3"
-                ]
-            }
-        ],
-        "scheda": "schede/phi_is_irrational_01.html",
-        "journal": [
-            {
-                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
-                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
-                "data": "2026-10-30"
-            }
-        ]
-    },
-    {
         "title": "Snake of Life",
         "excerpt": "Snake of Life: un serpente che impara da solo a sopravvivere nel Gioco della Vita di Conway. Nessuno gli spiega le regole: 16 serpenti per generazione, i migliori fanno figli e il cervello migliora. Per capire evoluzione, intelligenza artificiale e sistemi reali come epidemie, mode ed ecosistemi.",
         "tags": [
@@ -1040,46 +1040,6 @@ const db = [
         "game_type": "arcade",
         "thumbnail": "content/assets/thumbnails/snake_conway_self.webp",
         "scheda": "schede/snake_conway_self.html",
-        "journal": [
-            {
-                "titolo": "Snake of Life: un serpente che impara da solo",
-                "url": "journal/2026-10-29-snake-of-life-un-serpente-che-impara/",
-                "data": "2026-10-29"
-            }
-        ]
-    },
-    {
-        "title": "Simulatore di Automi Cellulari e Particelle",
-        "excerpt": "Laboratorio interattivo: migliaia di particelle che si attraggono e si respingono secondo una matrice di affinità, accoppiate a un automa cellulare (Vita di Conway e altre regole) da una soglia di accensione. Esplora emergenza e sistemi complessi, con palette personalizzabili e spiegazione animata. Per LIM, tablet e smartphone.",
-        "tags": [
-            "3 MEC",
-            "4 EL",
-            "AUTOMI CELLULARI",
-            "CIT_4:COMPETENZA DIGITALE",
-            "CODING",
-            "COMPLESSITÀ",
-            "EMERGENZA",
-            "EU:DIGITALE",
-            "EU:STEM",
-            "FISICA",
-            "GIOCO DELLA VITA",
-            "IND_C2:CODING E SIMULAZIONI STEM",
-            "LAB",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_C1:LINGUAGGIO E METODI DELLA MATEMATICA",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "PARTICELLE",
-            "PENSIERO COMPUTAZIONALE",
-            "SIMULAZIONE"
-        ],
-        "date": "2026-10-29",
-        "url": "content/apps/soglie_particelle_automa_cellulare.html",
-        "type": "app",
-        "icon": "⚡",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/soglie_particelle_automa_cellulare.webp",
-        "scheda": "schede/soglie_particelle_automa_cellulare.html",
         "journal": [
             {
                 "titolo": "Snake of Life: un serpente che impara da solo",
@@ -1144,6 +1104,46 @@ const db = [
             {
                 "titolo": "Math Pool: la retta diventa un tiro di sponda",
                 "url": "journal/2026-10-29-math-pool-la-retta-come-tiro-di-sponda/",
+                "data": "2026-10-29"
+            }
+        ]
+    },
+    {
+        "title": "Simulatore di Automi Cellulari e Particelle",
+        "excerpt": "Laboratorio interattivo: migliaia di particelle che si attraggono e si respingono secondo una matrice di affinità, accoppiate a un automa cellulare (Vita di Conway e altre regole) da una soglia di accensione. Esplora emergenza e sistemi complessi, con palette personalizzabili e spiegazione animata. Per LIM, tablet e smartphone.",
+        "tags": [
+            "3 MEC",
+            "4 EL",
+            "AUTOMI CELLULARI",
+            "CIT_4:COMPETENZA DIGITALE",
+            "CODING",
+            "COMPLESSITÀ",
+            "EMERGENZA",
+            "EU:DIGITALE",
+            "EU:STEM",
+            "FISICA",
+            "GIOCO DELLA VITA",
+            "IND_C2:CODING E SIMULAZIONI STEM",
+            "LAB",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_C1:LINGUAGGIO E METODI DELLA MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "PARTICELLE",
+            "PENSIERO COMPUTAZIONALE",
+            "SIMULAZIONE"
+        ],
+        "date": "2026-10-29",
+        "url": "content/apps/soglie_particelle_automa_cellulare.html",
+        "type": "app",
+        "icon": "⚡",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/soglie_particelle_automa_cellulare.webp",
+        "scheda": "schede/soglie_particelle_automa_cellulare.html",
+        "journal": [
+            {
+                "titolo": "Snake of Life: un serpente che impara da solo",
+                "url": "journal/2026-10-29-snake-of-life-un-serpente-che-impara/",
                 "data": "2026-10-29"
             }
         ]
@@ -1838,6 +1838,58 @@ const db = [
         "scheda": "schede/voto_cosapevole.2.5.html"
     },
     {
+        "title": "Fibonacci e rapporto aureo: spirale, conigli e fillotassi",
+        "excerpt": "Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia, costruire φ con riga e compasso e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.",
+        "tags": [
+            "FIBONACCI",
+            "FILLOTASSI",
+            "GEOMETRIA",
+            "MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "NATURA",
+            "PHI",
+            "SEZIONE AUREA",
+            "SPIRALE AUREA",
+            "TRASVERSALE"
+        ],
+        "date": "2026-05-27",
+        "url": "content/apps/fibonacci_anim.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/fibonacci_anim.webp",
+        "allenamento": [
+            {
+                "id": "fibonacci",
+                "titolo": "Successione di Fibonacci",
+                "url": "allenamento/#/lezione/fibonacci/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "rapporto-aureo",
+                "titolo": "Rapporto aureo e sezione aurea",
+                "url": "allenamento/#/lezione/rapporto-aureo/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/fibonacci_anim.html",
+        "journal": [
+            {
+                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
+                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
+                "data": "2026-10-30"
+            }
+        ]
+    },
+    {
         "title": "Sfida 3D: Scomposizione di Polinomi",
         "excerpt": "Scomponi i polinomi e guarda il solido di blocchi ricomporsi: ogni fattore è un lato, ogni termine un gruppo di blocchi. Cinque esercizi per livello, dal raccoglimento ai prodotti notevoli con più lettere; la verifica controlla che la scomposizione sia completa e spiega l'errore.",
         "tags": [
@@ -1893,58 +1945,6 @@ const db = [
             }
         ],
         "scheda": "schede/polinomi_challenge_v2_pro.html"
-    },
-    {
-        "title": "Fibonacci e rapporto aureo: spirale, conigli e fillotassi",
-        "excerpt": "Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia, costruire φ con riga e compasso e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.",
-        "tags": [
-            "FIBONACCI",
-            "FILLOTASSI",
-            "GEOMETRIA",
-            "MATEMATICA",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "NATURA",
-            "PHI",
-            "SEZIONE AUREA",
-            "SPIRALE AUREA",
-            "TRASVERSALE"
-        ],
-        "date": "2026-05-27",
-        "url": "content/apps/fibonacci_anim.html",
-        "type": "app",
-        "icon": "📐",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/fibonacci_anim.webp",
-        "allenamento": [
-            {
-                "id": "fibonacci",
-                "titolo": "Successione di Fibonacci",
-                "url": "allenamento/#/lezione/fibonacci/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_K3"
-                ]
-            },
-            {
-                "id": "rapporto-aureo",
-                "titolo": "Rapporto aureo e sezione aurea",
-                "url": "allenamento/#/lezione/rapporto-aureo/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            }
-        ],
-        "scheda": "schede/fibonacci_anim.html",
-        "journal": [
-            {
-                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
-                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
-                "data": "2026-10-30"
-            }
-        ]
     },
     {
         "title": "Esploratore di Scale Logaritmiche",
@@ -3142,6 +3142,57 @@ const db = [
         ]
     },
     {
+        "title": "GonioMatch: Memory su valori notevoli di funzioni goniometriche",
+        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°). Ogni coppia trovata mostra l'angolo sulla circonferenza e la riduzione al primo quadrante.",
+        "tags": [
+            "3 MEC",
+            "4 EL",
+            "ANGOLI",
+            "FUNZIONI",
+            "GAMIFICATION",
+            "GONIOMETRIA",
+            "LAB",
+            "MAT:ANALISI",
+            "MATEMATICA",
+            "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
+            "TRIGONOMETRIA"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/gioco_sin_cos_01.html",
+        "type": "app",
+        "icon": "📈",
+        "game_type": "memory",
+        "thumbnail": "content/assets/thumbnails/gioco_sin_cos_01.webp",
+        "allenamento": [
+            {
+                "id": "goniometria",
+                "titolo": "Goniometria",
+                "url": "allenamento/#/lezione/goniometria/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "trigonometria",
+                "titolo": "Trigonometria del triangolo rettangolo",
+                "url": "allenamento/#/lezione/trigonometria/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/gioco_sin_cos_01.html",
+        "journal": [
+            {
+                "titolo": "Ruote che non sobbalzano: la catenaria, Reuleaux e gli ingranaggi da stampare",
+                "url": "journal/2026-11-05-ruote-che-non-sobbalzano/",
+                "data": "2026-11-05"
+            }
+        ]
+    },
+    {
         "title": "Esploratore Numerico: Pitagora & Tartaglia",
         "excerpt": "Filtra numeri primi, quadrati, cubi e multipli nella Tavola Pitagorica, evidenzia diagonali e somma delle righe nel Triangolo di Tartaglia e verifica i criteri di divisibilità.",
         "tags": [
@@ -3255,53 +3306,73 @@ const db = [
         "scheda": "schede/mercatore_correzione_001_gemini_worksproperly.html"
     },
     {
-        "title": "GonioMatch: Memory su valori notevoli di funzioni goniometriche",
-        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°). Ogni coppia trovata mostra l'angolo sulla circonferenza e la riduzione al primo quadrante.",
+        "title": "Logic Lab: Insiemi & Venn",
+        "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.",
         "tags": [
-            "3 MEC",
-            "4 EL",
-            "ANGOLI",
-            "FUNZIONI",
-            "GAMIFICATION",
-            "GONIOMETRIA",
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "DIAGRAMMI DI VENN",
+            "EU:STEM",
+            "INSIEMI",
             "LAB",
-            "MAT:ANALISI",
+            "LOGICA",
+            "MAT:LOGICA",
+            "MAT:MODELLIZZAZIONE",
             "MATEMATICA",
-            "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
-            "TRIGONOMETRIA"
+            "MAT_C2:UTILIZZARE STRATEGIE DEL PENSIERO RAZIONALE PER AFFRONTARE SITUAZIONI PROBLEMATICHE IN CONTESTI REALI"
         ],
         "date": "2025-12-08",
-        "url": "content/apps/gioco_sin_cos_01.html",
+        "url": "content/apps/insiemi004.html",
         "type": "app",
-        "icon": "📈",
-        "game_type": "memory",
-        "thumbnail": "content/assets/thumbnails/gioco_sin_cos_01.webp",
+        "icon": "🔴",
+        "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/insiemi004.webp",
         "allenamento": [
             {
-                "id": "goniometria",
-                "titolo": "Goniometria",
-                "url": "allenamento/#/lezione/goniometria/1",
+                "id": "insiemi-operazioni",
+                "titolo": "Operazioni tra insiemi",
+                "url": "allenamento/#/lezione/insiemi-operazioni/1",
                 "mat": [
-                    "MAT_K2",
-                    "MAT_K3"
+                    "MAT_K1",
+                    "MAT_C2"
                 ]
             },
             {
-                "id": "trigonometria",
-                "titolo": "Trigonometria del triangolo rettangolo",
-                "url": "allenamento/#/lezione/trigonometria/1",
+                "id": "insiemi-logica",
+                "titolo": "Logica, qualità e regioni",
+                "url": "allenamento/#/lezione/insiemi-logica/1",
                 "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
+                    "MAT_C1",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "probabilita",
+                "titolo": "Probabilità",
+                "url": "allenamento/#/lezione/probabilita/1",
+                "mat": [
+                    "MAT_K4",
+                    "MAT_C3"
+                ]
+            },
+            {
+                "id": "statistica",
+                "titolo": "Statistica",
+                "url": "allenamento/#/lezione/statistica/1",
+                "mat": [
+                    "MAT_K4",
+                    "MAT_C3",
+                    "MAT_A2"
                 ]
             }
         ],
-        "scheda": "schede/gioco_sin_cos_01.html",
+        "scheda": "schede/insiemi004.html",
         "journal": [
             {
-                "titolo": "Ruote che non sobbalzano: la catenaria, Reuleaux e gli ingranaggi da stampare",
-                "url": "journal/2026-11-05-ruote-che-non-sobbalzano/",
-                "data": "2026-11-05"
+                "titolo": "Insiemi, operazioni logiche e diagrammi di Venn",
+                "url": "journal/2026-12-02-insiemi-operazioni-e-diagrammi-di-venn/",
+                "data": "2026-12-02"
             }
         ]
     },
@@ -3415,77 +3486,6 @@ const db = [
             }
         ],
         "scheda": "schede/corrente_4el_sincos.html"
-    },
-    {
-        "title": "Logic Lab: Insiemi & Venn",
-        "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "DIAGRAMMI DI VENN",
-            "EU:STEM",
-            "INSIEMI",
-            "LAB",
-            "LOGICA",
-            "MAT:LOGICA",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_C2:UTILIZZARE STRATEGIE DEL PENSIERO RAZIONALE PER AFFRONTARE SITUAZIONI PROBLEMATICHE IN CONTESTI REALI"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/insiemi004.html",
-        "type": "app",
-        "icon": "🔴",
-        "game_type": "document",
-        "thumbnail": "content/assets/thumbnails/insiemi004.webp",
-        "allenamento": [
-            {
-                "id": "insiemi-operazioni",
-                "titolo": "Operazioni tra insiemi",
-                "url": "allenamento/#/lezione/insiemi-operazioni/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_C2"
-                ]
-            },
-            {
-                "id": "insiemi-logica",
-                "titolo": "Logica, qualità e regioni",
-                "url": "allenamento/#/lezione/insiemi-logica/1",
-                "mat": [
-                    "MAT_C1",
-                    "MAT_C2"
-                ]
-            },
-            {
-                "id": "probabilita",
-                "titolo": "Probabilità",
-                "url": "allenamento/#/lezione/probabilita/1",
-                "mat": [
-                    "MAT_K4",
-                    "MAT_C3"
-                ]
-            },
-            {
-                "id": "statistica",
-                "titolo": "Statistica",
-                "url": "allenamento/#/lezione/statistica/1",
-                "mat": [
-                    "MAT_K4",
-                    "MAT_C3",
-                    "MAT_A2"
-                ]
-            }
-        ],
-        "scheda": "schede/insiemi004.html",
-        "journal": [
-            {
-                "titolo": "Insiemi, operazioni logiche e diagrammi di Venn",
-                "url": "journal/2026-12-02-insiemi-operazioni-e-diagrammi-di-venn/",
-                "data": "2026-12-02"
-            }
-        ]
     },
     {
         "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
