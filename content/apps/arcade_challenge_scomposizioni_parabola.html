@@ -7,6 +7,18 @@
     <meta name="theme-color" content="#0a0722">
     <title>Arcade Challenge: Scomposizioni & Parabola</title>
     <link rel="stylesheet" href="../assets/style/orfini-shared.css">
+    <script src="../assets/kit/app-kit.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
+    <!-- tema chiaro della serie Arcade: la pagina si capovolge (come le spiegazioni), emoji e immagini restano dritte -->
+    <script src="../assets/kit/tema-spiegazione.js" data-radice="html"></script>
+    <meta name="color-scheme" content="dark light">
+    <style>
+        .chip.ok-tema { display: inline-grid; place-items: center; }
+        .chip.ok-tema svg { width: 18px; height: 18px; }
+        .ok-tema .luna { display: none; }
+        html.theme-light .ok-tema .sole { display: none; }
+        html.theme-light .ok-tema .luna { display: block; }
+    </style>
 
     <meta name="description" content="Arcade Challenge: gioco arcade a sfida, inclusivo, per allenare la scomposizione con prodotti notevoli, trinomio speciale e associazione equazione-grafico della parabola. Contestualizzato sugli indirizzi PTOF dell'IPIA Orfini di Foligno.">
     <meta name="keywords" content="Matematica, Algebra, Geometria Analitica, Prodotti Notevoli, Trinomio Speciale, Scomposizione Polinomi, Parabola, Funzioni Quadratiche, Mat:Calcolo, Mat:Geometria, Mat:ProblemSolving, Mat:Modellizzazione, EU:STEM, EU:Digitale, EU:ImparareImparare, CIT_4:COMPETENZA DIGITALE, CIT_5:IMPARARE A IMPARARE, Arcade Challenge, Gamification, Videogioco, Arcade, Lab, IPIA Orfini Foligno, 1 EL, 2 EL, 1 GP, 2 GP, 1 MA, 2 MA, Odontotecnico, Moda, Socio-Sanitario, Biennio">
@@ -497,6 +509,7 @@
                 <span class="chip" title="Giorni di gioco di fila">🔥 <span id="streakVal">0</span></span>
                 <span class="chip" title="Monete per sbloccare aiuti">🪙 <span id="coinVal">0</span></span>
                 <button class="chip" id="a11yBtn" title="Font Alta Leggibilità (Inclusivo)">👁️ Aa</button>
+                <button class="chip" data-ok-tema></button>
                 <button class="chip" id="muteBtn" aria-label="Audio on/off" title="Effetti sonori">🔊</button>
             </div>
         </header>
@@ -775,18 +788,40 @@
     const lvTh = n => 50 * n * (n - 1);
     function lvOf(xp) { let n = 1; while (xp >= lvTh(n + 1)) n++; return n; }
 
+    /* firma algebrica: il polinomio (o la parabola) della domanda ridotto da nerdamer a forma canonica.
+       Due domande con lo stesso polinomio, anche nate da parametri diversi (radici scambiate, k·a² = a'²…),
+       hanno la stessa firma e non compaiono due volte. */
+    const APICE = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+    function inNerdamer(t) {
+        return String(t).replace(/^\s*y\s*=\s*/, '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => '^' + [...m].map((c) => APICE[c]).join(''))
+            .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/\s+/g, '');
+    }
+    function firmaAlgebrica(q) {
+        const t = q.eq || q.poly || q.origPoly;
+        if (!t || !window.nerdamer) return '';
+        try { return window.nerdamer(inNerdamer(t)).expand().toString(); } catch (e) { return ''; }
+    }
+    const HIST_ALG = store.get('histAlg', []);
     function pickUniqueQuestion(genFn, modeKey) {
-        for (const strictness of [2, 1, 0]) {
+        // se i casi nuovi sono finiti, almeno niente di questa partita e della precedente (16 domande)
+        const ultimi = [...HIST.filter((k) => k.startsWith(modeKey + ':')).slice(-16), ...HIST_ALG.filter((k) => k.startsWith(modeKey + ':')).slice(-16)];
+        for (const strictness of [2, 1.5, 1, 0]) {
             for (let attempt = 0; attempt < 120; attempt++) {
                 const q = genFn();
                 if (!q || !q.sig) continue;
-                const fullSig = `${modeKey}:${q.sig}`;
-                if (strictness === 2 && (R.seen.has(fullSig) || HIST.includes(fullSig))) continue;
-                if (strictness === 1 && R.seen.has(fullSig)) continue;
+                const fullSig = `${modeKey}:${q.sig}`, alg = firmaAlgebrica(q), algSig = alg ? `${modeKey}:${q.sub || ''}=${alg}` : '';
+                if (strictness === 2 && (R.seen.has(fullSig) || HIST.includes(fullSig) || (algSig && (R.seen.has(algSig) || HIST_ALG.includes(algSig))))) continue;
+                if (strictness === 1.5 && (R.seen.has(fullSig) || ultimi.includes(fullSig) || (algSig && (R.seen.has(algSig) || ultimi.includes(algSig))))) continue;
+                if (strictness === 1 && (R.seen.has(fullSig) || (algSig && R.seen.has(algSig)))) continue;
                 R.seen.add(fullSig);
                 HIST.push(fullSig);
                 while (HIST.length > 90) HIST.shift();
                 store.set('hist', HIST);
+                if (algSig) {
+                    R.seen.add(algSig); q.firma = algSig;
+                    HIST_ALG.push(algSig); while (HIST_ALG.length > 90) HIST_ALG.shift();
+                    store.set('histAlg', HIST_ALG);
+                }
                 return q;
             }
         }
@@ -1491,6 +1526,7 @@
     function rrect(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
     let R = null, curMode = 'prod', loopId = 0;
+    if (/[?&]test\b/.test(location.search)) window.__arcade = { MODES, get IMPL() { return IMPL; }, firmaAlgebrica, inNerdamer, pickUniqueQuestion, startRun, get R() { return R; } };
     const IMPL = {};
     const panelEl = $('#panel'), hintBtn = $('#hintBtn');
 
@@ -1733,7 +1769,7 @@
         gen(L, arch) {
             return pickUniqueQuestion(() => {
                 let p = 2, q = 3;
-                const smallPool = [1, 2, 3, 4, 5, 6];
+                const smallPool = [1, 2, 3, 4, 5, 6, 7];   // 21 coppie: due partite da 8 domande possono non ripetersi
                 const bigPool = [2, 3, 4, 5, 6, 7, 8, 9];
                 const useBig = arch.includes('Big');
                 const pool = useBig ? bigPool : smallPool;
@@ -2672,7 +2708,6 @@
         if (b) { SFX.tap(); openExplainer(b.dataset.explain === 'mode' ? curMode : b.dataset.explain); }
     });
     </script>
-<script src="../assets/js/orfini-shared.js"></script>
 </body>
 
 </html>

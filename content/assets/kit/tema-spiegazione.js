@@ -3,11 +3,15 @@
    si capovolge (invert + hue-rotate di 180°): il nero diventa carta, il bianco inchiostro, ogni colore
    tiene la sua tinta e passa da chiaro su scuro a scuro su chiaro, con lo stesso contrasto.
    Emoji e immagini si capovolgono una seconda volta e tornano come sono, anche quelle disegnate sulla tela.
-   Si carica nella <head>, senza defer, prima dello stile della pagina. Chiave condivisa: orfini_theme. */
+   Si carica nella <head>, senza defer, prima dello stile della pagina. Chiave condivisa: orfini_theme.
+   Con data-radice="html" sullo <script> il filtro va sull'elemento radice invece che sul body: serve alle pagine
+   con elementi fissi che scorrono (finestre, avvisi), perché solo la radice filtrata non sposta i position: fixed.
+   È il tema chiaro della serie Arcade Challenge. Segue anche l'evento ok:tema del kit (pulsante nella pagina). */
 (function () {
   'use strict';
   var FILTRO = 'invert(0.96) hue-rotate(180deg)';
   var html = document.documentElement;
+  var radice = document.currentScript && document.currentScript.getAttribute('data-radice') === 'html' ? 'html' : 'body';
   function applica(t) {
     if (t === 'light') html.setAttribute('data-tema-spiegazione', 'chiaro');
     else html.removeAttribute('data-tema-spiegazione');
@@ -15,10 +19,13 @@
   try { applica(localStorage.getItem('orfini_theme')); } catch (e) { /* storage non disponibile */ }
   // l'app che apre la spiegazione in una finestra cambia tema: la spiegazione la segue
   window.addEventListener('storage', function (e) { if (e.key === 'orfini_theme') applica(e.newValue); });
+  document.addEventListener('ok:tema', function (e) { applica(e.detail); });
 
-  var css = 'html[data-tema-spiegazione="chiaro"]{background:#f5f5f5;color-scheme:light}' +
-    'html[data-tema-spiegazione="chiaro"] body{filter:' + FILTRO + ';min-height:100vh}' +
-    'html[data-tema-spiegazione="chiaro"] img,html[data-tema-spiegazione="chiaro"] video,' +
+  var css = (radice === 'html'
+    ? 'html[data-tema-spiegazione="chiaro"]{filter:' + FILTRO + ';color-scheme:light}'
+    : 'html[data-tema-spiegazione="chiaro"]{background:#f5f5f5;color-scheme:light}' +
+      'html[data-tema-spiegazione="chiaro"] body{filter:' + FILTRO + ';min-height:100vh}') +
+    'html[data-tema-spiegazione="chiaro"] img,html[data-tema-spiegazione="chiaro"] video,html[data-tema-spiegazione="chiaro"] iframe,' +
     'html[data-tema-spiegazione="chiaro"] .em-dritta{filter:' + FILTRO + '}';
   var st = document.createElement('style');
   st.textContent = css;

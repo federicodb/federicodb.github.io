@@ -7,6 +7,17 @@
     <meta name="theme-color" content="#0a0722">
     <title>Arcade Challenge: MCM & MCD</title>
     <link rel="stylesheet" href="../assets/style/orfini-shared.css">
+    <script src="../assets/kit/app-kit.js"></script>
+    <!-- tema chiaro della serie Arcade: la pagina si capovolge (come le spiegazioni), emoji e immagini restano dritte -->
+    <script src="../assets/kit/tema-spiegazione.js" data-radice="html"></script>
+    <meta name="color-scheme" content="dark light">
+    <style>
+        .chip.ok-tema { display: inline-grid; place-items: center; }
+        .chip.ok-tema svg { width: 18px; height: 18px; }
+        .ok-tema .luna { display: none; }
+        html.theme-light .ok-tema .sole { display: none; }
+        html.theme-light .ok-tema .luna { display: block; }
+    </style>
 
     <meta name="description"
         content="Arcade Challenge: gioco arcade a sfida per allenare m.c.m., M.C.D. e scomposizione in fattori primi: sincronie spaziali, teglie da tagliare, casi da detective e Factor Blaster.">
@@ -2675,6 +2686,7 @@
             <div class="chips">
                 <span class="chip" title="Giorni di gioco di fila">🔥 <span id="streakVal">0</span></span>
                 <span class="chip" title="Monete: servono per gli aiuti">🪙 <span id="coinVal">0</span></span>
+                <button class="chip" data-ok-tema></button>
                 <button class="chip" id="muteBtn" aria-label="Audio on/off">🔊</button>
             </div>
         </header>
@@ -2871,7 +2883,7 @@
                 name: 'Factor Blaster', icon: '💥', c: '#f15bb5', d: '#a62a78', tag: 'fattori primi', desc: "Spezza l'asteroide nei suoi fattori primi",
                 tip: "Spara all'asteroide solo con numeri primi che lo <b>dividono</b>: ogni colpo giusto lo divide, finché resta 1. Ogni colpo a vuoto costa 2 secondi!",
                 levels: [
-                    { label: 'Base', sub: 'primi 2, 3, 5', primes: [2, 3, 5], min: 12, max: 60, time: 15, deck: ['potenza', 'misto', 'misto', 'misto', 'quadrato', 'grandePrimo', 'misto', 'grandePrimo'] },
+                    { label: 'Base', sub: 'primi 2, 3, 5', primes: [2, 3, 5], min: 12, max: 100, time: 15, deck: ['potenza', 'misto', 'misto', 'misto', 'quadrato', 'grandePrimo', 'misto', 'grandePrimo'] },
                     { label: 'Medio', sub: 'fino a 7', primes: [2, 3, 5, 7], min: 30, max: 240, time: 18, deck: ['potenza', 'misto', 'misto', 'quadrato', 'misto', 'grandePrimo', 'grandePrimo', 'misto'] },
                     { label: 'Esperto', sub: 'fino a 13', primes: [2, 3, 5, 7, 11, 13], min: 60, max: 1000, time: 22, deck: ['potenza', 'misto', 'misto', 'quadrato', 'misto', 'grandePrimo', 'grandePrimo', 'quadrato'] }]
             }
@@ -3114,6 +3126,7 @@
            STATO DELLA PARTITA
            ========================================================= */
         let R = null, curMode = 'mcm', lastScen = store.get('scen', 'invaders'), loopId = 0;
+        if (/[?&]test\b/.test(location.search)) window.__arcade = { MODES, get IMPL() { return IMPL; }, startRun, lcmA, gcdA, factorize, get R() { return R; } };
         const IMPL = {};
         const panelEl = $('#panel'), hintBtn = $('#hintBtn');
         const HIST = store.get('hist', []);
@@ -3163,11 +3176,14 @@
         /* cerca una combinazione del tipo richiesto, mai vista in questa partita né nelle ultime 80 domande;
            se non ce ne sono, allenta i vincoli un passo alla volta */
         function pickSet(make, cls, arch, pre) {
-            for (const lv of [2, 1, 0]) for (let i = 0; i < 3000; i++) {
+            // se i casi nuovi sono finiti, almeno niente di questa partita e della precedente (16 domande)
+            const ultimi = HIST.filter(k => k.startsWith(pre)).slice(-16);
+            for (const lv of [2, 1.5, 1, 0]) for (let i = 0; i < 3000; i++) {
                 const ns = make(); if (!ns) continue;
                 const k = pre + [...ns].sort((a, b) => a - b).join(',');
                 if (lv >= 1 && cls(ns) !== arch) continue;
                 if (lv === 2 && (R.seen.has(k) || HIST.includes(k))) continue;
+                if (lv === 1.5 && (R.seen.has(k) || ultimi.includes(k))) continue;
                 if (lv === 1 && R.seen.has(k)) continue;
                 R.seen.add(k); HIST.push(k); while (HIST.length > 80) HIST.shift(); store.set('hist', HIST);
                 return ns;
@@ -4120,7 +4136,6 @@
             if (b) { SFX.tap(); openExplainer(b.dataset.explain === 'mode' ? curMode : b.dataset.explain); }
         });
     </script>
-    <script src="../assets/js/orfini-shared.js"></script>
 </body>
 
 </html>

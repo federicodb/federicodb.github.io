@@ -7,7 +7,11 @@ const path = require('path');
 
 const APPS = fs.readdirSync(path.join(__dirname, '..', 'content', 'apps'))
   .filter((f) => f.endsWith('.html'))
-  .filter((f) => fs.readFileSync(path.join(__dirname, '..', 'content', 'apps', f), 'utf8').includes('assets/kit/app-kit.js'));
+  .filter((f) => fs.readFileSync(path.join(__dirname, '..', 'content', 'apps', f), 'utf8').includes('assets/kit/app-kit.js'))
+  // la serie Arcade prende dal kit solo il pulsante del tema: il suo tema chiaro è la pagina scura capovolta
+  // (tema-spiegazione.js, stessi contrasti), con pulsanti e logo a gradiente che questa misura non sa leggere;
+  // lo verifica tests/arcade_challenge.spec.js
+  .filter((f) => !fs.readFileSync(path.join(__dirname, '..', 'content', 'apps', f), 'utf8').includes('assets/kit/tema-spiegazione.js'));
 
 function contrasti() {
   const rgb = (s) => {
