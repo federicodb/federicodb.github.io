@@ -184,7 +184,13 @@ const APP = [
     azioni: ['#gioca', '#gioca', '#gioca', 'range:#fi=-90', 'range:#fi=37', 'range:#fi=90', '#passo', '#rete', '#reset', '#gioca', 'range:#fi=-12'],
   },
   // giochi a carte: girando le carte il commento cambia, il tavolo no
-  ...['gioco_sin_cos_01', 'card_frazioni_algebriche_005', 'cards_polinomi_memory004'].map((g) => ({
+  {
+    nome: 'Memory dei numeri, menu',
+    url: '/content/apps/memory_1el_numeri_004.html?test',
+    fissi: ['#livelli', '#modi', '#riga2', '#aiuto', '#suoni', '#gioca'],
+    azioni: ['[data-modo="multi"]', '[data-modo="guarda"]', '[data-modo="multi"]', '#livelli .scelta:nth-child(2)', '#livelli .scelta:nth-child(3)', '#modi .scelta:nth-child(1)'],
+  },
+  ...['gioco_sin_cos_01', 'card_frazioni_algebriche_005', 'cards_polinomi_memory004', 'memory_1el_numeri_004'].map((g) => ({
     nome: `Carte, ${g}`,
     url: `/content/apps/${g}.html?test&seme=9`,
     prima: ['#gioca'],
