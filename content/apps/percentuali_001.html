@@ -24,7 +24,8 @@
     :root { --parte: var(--t1); --via: var(--t3); --piu: var(--t4); }
     main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 14px 16px 28px; display: grid; gap: 16px; }
     .schede { display: flex; justify-content: center; }
-    .schede .ok-segmenti button { min-height: 44px; padding: 8px 18px; font-size: 1rem; }
+    .schede .ok-segmenti { display: grid; grid-template-columns: 1fr 1fr; }
+    .schede .ok-segmenti button { min-height: 44px; padding: 8px 18px; font-size: 1rem; min-width: 10.5em; }
     .lab { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
     @media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
     .pannello { display: grid; gap: 14px; }
@@ -42,6 +43,11 @@
     .rapidi { display: flex; gap: 6px; flex-wrap: wrap; }
     .rapidi button { flex: 1; min-width: 52px; font-size: .95rem; }
     .verso { display: flex; }
+    .verso.spento { opacity: .4; }
+    /* la percentuale e la parte occupano la stessa cella: cambiando domanda il pannello non cambia altezza */
+    .pila-campi { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .pila-campi > * { grid-area: 1 / 1; }
+    .pila-campi > [hidden] { display: grid !important; visibility: hidden; }
     .verso button { flex: 1; }
     .vista { display: grid; gap: 14px; }
     .esito { text-align: center; }
@@ -113,6 +119,7 @@
         <label class="campo" id="campo-base"><span><span id="et-base">Numero intero (il tutto)</span></span>
           <input class="numero" type="text" inputmode="decimal" id="base" value="200" aria-label="Il tutto"></label>
         <div class="rapidi" id="rapidi-base"></div>
+        <div class="pila-campi">
         <label class="campo" id="campo-parte" hidden><span>La parte</span>
           <input class="numero" type="text" inputmode="decimal" id="parte" value="50" aria-label="La parte"></label>
         <div class="campo" id="campo-perc"><span>Percentuale <b id="perc-val">25%</b></span>
@@ -121,7 +128,8 @@
             <button type="button" id="piu" aria-label="Percentuale più 1">+</button></div>
           <div class="rapidi" id="rapidi-perc"></div>
         </div>
-        <div class="ok-segmenti verso" id="verso" role="group" aria-label="Sconto o aumento" hidden>
+        </div>
+        <div class="ok-segmenti verso spento" id="verso" role="group" aria-label="Sconto o aumento">
           <button type="button" data-verso="-1" aria-pressed="true">Sconto</button>
           <button type="button" data-verso="1" aria-pressed="false">Aumento</button>
         </div>
@@ -239,7 +247,11 @@
     function modo(m) {
       S.modo = m;
       $('modi').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
-      $('campo-parte').hidden = m !== 'quale'; $('campo-perc').hidden = m === 'quale'; $('verso').hidden = m !== 'sconto';
+      $('campo-parte').hidden = m !== 'quale'; $('campo-perc').hidden = m === 'quale';
+      $('campo-parte').inert = m !== 'quale'; $('campo-perc').inert = m === 'quale';
+      // Sconto/Aumento resta al suo posto, spento fuori dal prezzo finale
+      $('verso').classList.toggle('spento', m !== 'sconto');
+      $('verso').querySelectorAll('button').forEach((b) => { b.disabled = m !== 'sconto'; });
       $('et-base').textContent = m === 'sconto' ? 'Prezzo di partenza (€)' : 'Numero intero (il tutto)';
       disegna();
     }
@@ -323,6 +335,7 @@
         <form class="risposta" id="form"><input class="numero" id="ris" type="text" inputmode="decimal" autocomplete="off" aria-label="Risposta"><span class="unita">${q.unita}</span></form>
         <div class="azioni"><button type="button" class="ok-btn" id="aiuto">Aiuto</button><button type="button" class="ok-btn ok-btn--primario" id="controlla">Controlla</button></div>
         <div id="spiega" aria-live="polite"></div>`;
+      OK.riserva($('quiz').querySelector('.domanda'), Q.domande.map((d) => d.testo));   // le domande del giro hanno tutte lo stesso spazio
       $('form').addEventListener('submit', (e) => { e.preventDefault(); controlla(); });
       $('controlla').addEventListener('click', controlla);
       $('aiuto').addEventListener('click', () => { Q.aiuto = true; $('spiega').innerHTML = `<div class="spiega"><b>Aiuto:</b> ${q.aiuto}</div>`; $('ris').focus(); });

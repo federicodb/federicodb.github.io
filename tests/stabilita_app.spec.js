@@ -190,6 +190,20 @@ const APP = [
     fissi: ['#livelli', '#modi', '#riga2', '#aiuto', '#suoni', '#gioca'],
     azioni: ['[data-modo="multi"]', '[data-modo="guarda"]', '[data-modo="multi"]', '#livelli .scelta:nth-child(2)', '#livelli .scelta:nth-child(3)', '#modi .scelta:nth-child(1)'],
   },
+  {
+    nome: 'Percentuali, laboratorio',
+    url: '/content/apps/percentuali_001.html?test',
+    fissi: ['#schede', '#modi', '#campo-base', '#verso', '#cento'],   // sotto la griglia la colonna cresce in fondo
+    azioni: ['[data-modo="sconto"]', '[data-verso="1"]', '[data-modo="quale"]', 'fill:#parte=37', '[data-modo="di"]', 'range:#perc=5', 'range:#perc=100',
+      'fill:#base=12345', '[data-modo="sconto"]', '[data-verso="-1"]', '[data-modo="quale"]', 'fill:#parte=1'],
+  },
+  {
+    nome: 'Percentuali, quiz',
+    url: '/content/apps/percentuali_001.html?test&seme=5',
+    prima: ['[data-scheda="quiz"]'],
+    fissi: ['#schede', '.quiz .domanda', '#ris', '#controlla'],
+    azioni: ['fill:#ris=1', '#controlla', '#aiuto', 'fill:#ris=2', '#controlla', 'fill:#ris=3', '#controlla'],
+  },
   ...['gioco_sin_cos_01', 'card_frazioni_algebriche_005', 'cards_polinomi_memory004', 'memory_1el_numeri_004'].map((g) => ({
     nome: `Carte, ${g}`,
     url: `/content/apps/${g}.html?test&seme=9`,
