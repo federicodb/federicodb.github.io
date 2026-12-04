@@ -2,6 +2,7 @@
 // Stabilità dell'impaginazione nelle app revisionate: cambiando scenario, valori, modalità o testo
 // i riquadri indicati non devono spostarsi né cambiare misura (tolleranza 1 px), su desktop e su telefono.
 // Ciò che può crescere (tavole, elenchi) sta in fondo e non compare nell'elenco dei riquadri fissi.
+// Azione: un selettore da cliccare, oppure «range:#id=valore» per spostare un cursore; «a|b» esegue più azioni di fila.
 const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
@@ -23,7 +24,36 @@ const APP = [
     fissi: ['#case-list', '#case-detail', '#case-detail > .chip-btn:last-child'],
     azioni: [...Array(15).keys()].flatMap((i) => [`.case-item[data-i="${i}"]`, '#case-detail .val-toggle >> nth=0', '#case-detail .val-toggle >> nth=-1']),
   },
+  ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
+    nome: `Laboratorio Aureo, ${m}`,
+    url: '/content/apps/fibonacci_anim.html?test',
+    prima: [`[data-modulo="${m}"]`],
+    fissi: ['#moduli', '.scena', `[data-pannello="${m}"]`, ...{
+      spirale: ['#n-spirale', '#rapporto', '#nota-rapporto', '#somma-quadrati'],
+      conigli: ['#mese', '.conti', '#formula-conigli', '#nota-conigli'],
+      tartaglia: ['#diagonale', '#formula-diagonale', '#nota-diagonale'],
+      sezione: ['#passo-avanti', '#passo-indietro', '#passi'],
+      girasole: ['#angolo', '#preset', '#semi', '#spirali', '#nota-girasole', '#misura-girasole'],
+    }[m]],
+    azioni: {
+      spirale: [1, 2, 3, 5, 6, 8, 10, 13].map((v) => `range:#n-spirale=${v}`),
+      conigli: [1, 2, 3, 4, 5, 7, 10].map((v) => `range:#mese=${v}`),
+      tartaglia: [0, 1, 2, 3, 5, 8, 11].map((v) => `range:#diagonale=${v}`),
+      sezione: ['#passo-avanti', '#passo-avanti', '#passo-avanti', '#passo-avanti', '#passo-avanti', '#passo-indietro', '#passo-avanti', '#passo-avanti'],
+      girasole: ['[data-angolo="135"]', '[data-angolo="138.4615384615"]', '[data-angolo="aureo"]', 'range:#angolo=130', 'range:#angolo=137.65',
+        'range:#angolo=140.2', 'range:#angolo=145', 'range:#semi=100', 'range:#semi=1000', '#spirali [data-m="13"]', '#spirali [data-m="34"]', '#spirali [data-m="0"]'],
+    }[m],
+  })),
 ];
+
+async function fai(page, azione) {
+  for (const a of azione.split('|')) {
+    if (a.startsWith('range:')) {
+      const [sel, v] = a.slice(6).split('=');
+      await page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+    } else await page.click(a);
+  }
+}
 
 async function misura(page, fissi) {
   return page.evaluate((sel) => sel.map((s) => {
@@ -40,13 +70,13 @@ for (const app of APP) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(app.url);
       await page.waitForLoadState('load');
-      for (const c of app.prima || []) await page.click(c);
+      for (const c of app.prima || []) await fai(page, c);
       await page.waitForTimeout(300);
       const base = await misura(page, app.fissi);
       expect(base.every(Boolean), 'tutti i riquadri esistono').toBe(true);
       const salti = [];
       for (const a of app.azioni) {
-        for (const c of a.split('|')) await page.click(c);
+        await fai(page, a);
         await page.waitForTimeout(60);
         const ora = await misura(page, app.fissi);
         app.fissi.forEach((s, i) => {
