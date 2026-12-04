@@ -49,7 +49,14 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/polinomio_ignoto.html"
+        "scheda": "schede/polinomio_ignoto.html",
+        "journal": [
+            {
+                "titolo": "Il Polinomio Ignoto: indagine sulle scomposizioni",
+                "url": "journal/2026-12-04-il-polinomio-ignoto-indagine-sulle-scomposizioni/",
+                "data": "2026-12-04"
+            }
+        ]
     },
     {
         "title": "Logic Lab: Proposizioni & Tavole di Verità",
