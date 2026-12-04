@@ -1,1030 +1,427 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    
-    <!-- META DATI PER CATALOGAZIONE (build.py) -->
-    <title>Esploratore di Scale Logaritmiche</title>
-    <meta name="description" content="Commuta gli assi tra scala lineare e logaritmica (Lin-Lin, Lin-Log, Log-Log) su dati reali per distinguere crescite lineari, esponenziali e leggi di potenza tramite l'indice R².">
-    <meta name="keywords" content="Matematica, Scale Logaritmiche, Crescita Esponenziale, Legge di Moore, Legge di Kleiber, Epidemiologia, Acustica, 4 EL, 5 EL, Laboratorio, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni, MAT_C3:Dati e strumenti statistici">
-    <meta name="allenamento" content="logaritmi, esponenziali, notazione-scientifica">
-    <meta name="parole" content="logaritmo, modelli">
-    <meta name="date" content="2026-05-22">
-
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js?sw2" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous"></script>
-    
-    <!-- KaTeX per le formule -->
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
-
-    <!-- Font locali -->
-    <link href="/content/assets/fonts/outfit-jetbrainsmono-d01962.css" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        oled: '#050505',
-                        panel: 'rgba(15, 15, 20, 0.7)',
-                        accent: '#10b981', // Verde Smeraldo per Esplorazione
-                        accentGlow: 'rgba(16, 185, 129, 0.35)',
-                        challenge: '#f59e0b', // Ambra per Sfida
-                        challengeGlow: 'rgba(245, 158, 11, 0.35)'
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <style>
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.04) 0%, transparent 45%),
-                        radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.04) 0%, transparent 45%),
-                        #030303;
-            overflow-x: hidden;
-            transition: background 0.8s ease;
-        }
-        
-        .glass-panel {
-            background: rgba(15, 15, 20, 0.65);
-            backdrop-filter: blur(20px) saturate(120%);
-            -webkit-backdrop-filter: blur(20px) saturate(120%);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.5);
-        }
-
-        .panel {
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        /* Gestione dell'allargamento fluido della griglia con :has() */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-            transition: grid-template-columns 0.5s cubic-bezier(0.4, 0, 0.2, 1), gap 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @media (min-width: 1024px) {
-            .main-grid {
-                grid-template-columns: 1fr 2fr;
-            }
-            .main-grid:has(.panel.collapsed) {
-                grid-template-columns: 0fr 1fr;
-                gap: 0;
-            }
-        }
-
-        /* Custom scrollbar */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 99px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* KaTeX styling */
-        .katex {
-            font-size: 1.1em;
-            color: #f3f4f6;
-        }
-        
-        /* Glow effects */
-        .btn-glow-explore {
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
-            border-color: rgba(16, 185, 129, 0.5);
-        }
-        .btn-glow-challenge {
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
-            border-color: rgba(245, 158, 11, 0.5);
-        }
-
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Esploratore di Scale Logaritmiche</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Commuta gli assi tra scala lineare e logaritmica (Lin-Lin, Lin-Log, Log-Log) su dati reali per distinguere crescite lineari, esponenziali e leggi di potenza tramite l'indice R².">
+  <meta name="keywords" content="Matematica, Scale Logaritmiche, Crescita Esponenziale, Legge di Moore, Legge di Kleiber, Epidemiologia, Acustica, 4 EL, 5 EL, Laboratorio, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni, MAT_C3:Dati e strumenti statistici">
+  <meta name="allenamento" content="logaritmi, esponenziali, notazione-scientifica">
+  <meta name="parole" content="logaritmo, modelli">
+  <meta name="date" content="2026-05-22">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js?sw2" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .pagina { max-width: 1500px; margin: 0 auto; padding: 14px 16px 28px; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .pagina { grid-template-columns: minmax(0, 1fr); } }
+    .lato { display: grid; gap: 12px; }
+    .lato .ok-pannello { margin: 0; }
+    .schede { display: flex; }
+    .schede button { flex: 1; }
+    select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--surface-2); color: var(--text); font: 600 1rem var(--sans); padding: 0 10px; }
+    .testo { color: var(--text-2); line-height: 1.55; margin: 8px 0 0; }
+    .testo b { color: var(--text); }
+    .formula { overflow-x: auto; overflow-y: hidden; margin-top: 8px; }
+    .assi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .assi .ok-segmenti { display: flex; }
+    .assi .ok-segmenti button { flex: 1; }
+    .r2 .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .r2 output { font-family: var(--title); font-variant-numeric: tabular-nums; font-weight: 700; }
+    .barra { height: 10px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin: 6px 0; }
+    .barra i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--no); transition: width .5s var(--dolce), background .3s; }
+    .r2[data-livello="ottimo"] .barra i { background: var(--si); }
+    .r2[data-livello="buono"] .barra i { background: var(--info); }
+    .r2[data-livello="debole"] .barra i { background: var(--accento); }
+    .modello { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .modello p { margin: 4px 0 0; color: var(--text-2); font-size: .92rem; }
+    .risposte { display: grid; gap: 8px; margin-top: 8px; }
+    .risposte button { text-align: left; justify-content: flex-start; }
+    .risposte button:disabled { opacity: .55; cursor: default; }
+    .risposte button[data-esito] { opacity: 1; color: var(--text); }
+    .risposte button[data-esito="si"] { border-color: var(--si); background: color-mix(in srgb, var(--si) 14%, var(--surface)); }
+    .risposte button[data-esito="no"] { border-color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--surface)); }
+    .esito { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--border-forte); background: var(--surface-2); }
+    .esito.si { border-left-color: var(--si); }
+    .esito.no { border-left-color: var(--no); }
+    .esito table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .esito td { padding: 3px 6px; border-top: 1px solid var(--border); }
+    .esito tr.migliore td { font-weight: 700; color: var(--text); }
+    .indizio { margin-top: 8px; color: var(--text-2); }
+    .aiuto-assi { margin-top: 8px; color: var(--text-2); font-size: .94rem; }
+    .grafico { position: sticky; top: 10px; padding: 10px; }
+    @media (max-width: 900px) {
+      .grafico { position: static; }
+      /* sul telefono: schede, assi, grafico, poi i testi */
+      .lato { display: contents; }
+      .schede { order: 1; } #pannello-assi { order: 2; } .grafico { order: 3; } #esplora, #sfida { order: 4; }
+    }
+    .grafico .stato { display: inline-block; margin: 0 0 6px 4px; font-family: var(--title); font-weight: 700; font-size: .9rem; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
+    .tela { position: relative; height: min(76dvh, 720px); min-height: 380px; }
+    @media (max-width: 900px) { .tela { height: 62vw; min-height: 300px; max-height: 520px; } }
+  </style>
 </head>
-<body class="bg-oled text-gray-200 min-h-screen p-4 md:p-6 lg:p-8 flex items-center justify-center">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-right" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
 
-<div class="w-full max-w-7xl main-grid h-full">
-        
-        <!-- PANNELLO LATERALE -->
-        <div class="panel glass-panel p-5 lg:p-6 rounded-2xl flex flex-col gap-6 h-[85vh] overflow-y-auto custom-scrollbar">
-            
-            <div class="pb-4 border-b border-neutral-800/80">
-                <h1 class="text-2xl font-bold text-white mb-2 tracking-tight">Scale Logaritmiche</h1>
-                <p class="text-sm text-neutral-400 leading-relaxed font-light">Laboratorio interattivo per riconoscere leggi fisiche ed esponenziali dai dati grezzi.</p>
-            </div>
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo"><small>Laboratorio dei dati</small><h1>Scale <span>logaritmiche</span></h1></div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
+    </div>
+  </header>
 
-            <!-- TABS -->
-            <div class="flex bg-neutral-900/60 rounded-xl p-1 gap-1 border border-neutral-800/40">
-                <button id="tabExplore" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-neutral-800 text-accent btn-glow-explore border border-accent/20 transition-all duration-300 flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                    Esplora
-                </button>
-                <button id="tabChallenge" class="flex-1 py-2 text-sm font-semibold rounded-lg text-neutral-400 hover:text-challenge transition-all duration-300 flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                    Sfida
-                </button>
-            </div>
+  <main class="pagina">
+    <div class="lato">
+      <div class="ok-segmenti schede" role="group" aria-label="Modo">
+        <button type="button" id="tab-esplora" aria-pressed="true">Esplora</button>
+        <button type="button" id="tab-sfida" aria-pressed="false">Sfida</button>
+      </div>
 
-            <!-- CONTENUTO ESPLORAZIONE -->
-            <div id="sectionExplore" class="flex flex-col gap-4 flex-grow">
-                <div class="flex flex-col gap-2">
-                    <label class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Scenario</label>
-                    <select id="datasetSelector" class="bg-neutral-900/80 border border-neutral-700/60 text-sm text-white p-3 rounded-lg focus:outline-none focus:border-accent w-full cursor-pointer transition-colors duration-300">
-                        <option value="moore">Tecnologia: Legge di Moore</option>
-                        <option value="viral">Social Media: Viralità Contenuti</option>
-                        <option value="kleiber">Biologia: Legge di Kleiber</option>
-                        <option value="pandemic">Epidemiologia: Crescita Logistica</option>
-                        <option value="acoustic">Acustica: Inverso del Quadrato</option>
-                    </select>
-                </div>
+      <section class="ok-pannello" id="esplora">
+        <label class="ok-etichetta" for="scenario">Scenario</label>
+        <select id="scenario"></select>
+        <p class="testo" id="contesto"></p>
+        <p class="ok-etichetta" style="margin-top:14px">In questa scala</p>
+        <p class="testo" id="osservazione"></p>
+        <div class="formula" id="legge"></div>
+      </section>
 
-                <!-- DESCRIZIONE SCENARIO -->
-                <div id="scenarioDescriptionContainer" class="bg-neutral-900/30 p-4 rounded-xl border border-neutral-800/40">
-                    <h4 class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500 mb-1.5 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                        Il Contesto Didattico
-                    </h4>
-                    <p id="scenarioDescriptionText" class="text-sm md:text-base text-neutral-300 leading-relaxed font-light"></p>
-                </div>
-
-
-
-                <div class="bg-neutral-900/40 p-4 rounded-xl border border-neutral-800/80">
-                    <h3 class="text-sm font-bold text-accent mb-2" id="infoTitle">Osservazioni</h3>
-                    <p class="text-sm md:text-base text-neutral-300 mb-4 leading-relaxed font-light" id="infoText">Seleziona uno scenario e modifica gli assi per analizzare i dati.</p>
-                    <div id="mathExplanation" class="text-sm text-neutral-400 overflow-x-auto pb-2 flex justify-center min-h-[40px] items-center"></div>
-                </div>
-            </div>
-
-            <!-- CONTENUTO SFIDA -->
-            <div id="sectionChallenge" class="hidden flex-col gap-4 flex-grow">
-                <div class="bg-challenge/5 p-4 rounded-xl border border-challenge/20 flex flex-col gap-3">
-                    <p class="text-[13px] text-neutral-300 leading-relaxed font-light">
-                        Abbiamo campionato un fenomeno sconosciuto (con rumore di misurazione). Modifica gli assi: <strong>quando i punti formano una retta, hai trovato la legge che governa il fenomeno!</strong>
-                    </p>
-                    
-                    <button id="btnNewChallenge" class="bg-challenge hover:bg-amber-300 text-black font-bold py-2.5 px-4 rounded-lg text-sm transition-all duration-300 shadow-lg shadow-challenge/10 hover:scale-[1.02] active:scale-[0.98]">
-                        Genera Nuovo Campione
-                    </button>
-                </div>
-
-
-
-                <!-- Box Aiuti / Hints -->
-                <div class="bg-neutral-900/40 p-3.5 rounded-xl border border-neutral-800/85 flex flex-col gap-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Assistente Analisi
-                        </span>
-                        <button id="btnHint" class="text-[11px] font-semibold text-amber-400 bg-amber-400/5 hover:bg-amber-400/10 border border-amber-400/20 px-2 py-1 rounded transition-colors duration-300 flex items-center gap-1">
-                            💡 Richiedi Indizio
-                        </button>
-                    </div>
-                    
-                    <div id="dynamicAxisHelper" class="text-xs md:text-sm text-cyan-300/80 bg-cyan-900/10 p-2.5 rounded-lg border border-cyan-800/20 leading-relaxed font-light">
-                        Imposta gli assi per iniziare la valutazione.
-                    </div>
-
-                    <div id="secretHintBox" class="hidden text-xs md:text-sm text-amber-300/90 bg-amber-900/10 p-2.5 rounded-lg border border-amber-800/20 leading-relaxed font-light">
-                    </div>
-                </div>
-
-                <div class="mt-auto flex flex-col gap-2">
-                    <label class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500 mb-1">Qual è la natura del fenomeno?</label>
-                    <button class="ans-btn bg-neutral-800/60 hover:bg-neutral-700/80 hover:text-white text-neutral-300 text-sm font-medium py-2.5 rounded-lg border border-neutral-700/50 transition-all duration-300 hover:scale-[1.01]" data-answer="linear">Lineare (Retta in Lin-Lin)</button>
-                    <button class="ans-btn bg-neutral-800/60 hover:bg-neutral-700/80 hover:text-white text-neutral-300 text-sm font-medium py-2.5 rounded-lg border border-neutral-700/50 transition-all duration-300 hover:scale-[1.01]" data-answer="exponential">Esponenziale (Retta in Lin-Log)</button>
-                    <button class="ans-btn bg-neutral-800/60 hover:bg-neutral-700/80 hover:text-white text-neutral-300 text-sm font-medium py-2.5 rounded-lg border border-neutral-700/50 transition-all duration-300 hover:scale-[1.01]" data-answer="power">Legge di Potenza (Retta in Log-Log)</button>
-                </div>
-                
-                <div id="challengeFeedback" class="hidden p-3.5 rounded-lg text-sm text-center font-bold"></div>
-            </div>
-
-            <!-- CONTROLLI ASSI (Sempre visibili) -->
-            <div class="pt-4 border-t border-neutral-800/80">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Asse X (Variabile)</label>
-                        <div class="flex bg-neutral-900/80 p-1 rounded-lg border border-neutral-800/60">
-                            <button class="axis-btn flex-1 text-xs py-1.5 rounded-md font-semibold text-black bg-accent transition-colors x-axis btn-glow-explore" data-axis="x" data-type="linear">Lin</button>
-                            <button class="axis-btn flex-1 text-xs py-1.5 rounded-md font-semibold text-neutral-400 hover:text-white transition-colors x-axis" data-axis="x" data-type="logarithmic">Log</button>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Asse Y (Misura)</label>
-                        <div class="flex bg-neutral-900/80 p-1 rounded-lg border border-neutral-800/60">
-                            <button class="axis-btn flex-1 text-xs py-1.5 rounded-md font-semibold text-black bg-accent transition-colors y-axis btn-glow-explore" data-axis="y" data-type="linear">Lin</button>
-                            <button class="axis-btn flex-1 text-xs py-1.5 rounded-md font-semibold text-neutral-400 hover:text-white transition-colors y-axis" data-axis="y" data-type="logarithmic">Log</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- INDICATORE DI LINEARITA' (R2) -->
-            <div id="r2Container" class="pt-4 border-t border-neutral-800/80 flex flex-col gap-2">
-                <div class="flex items-center justify-between">
-                    <label class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Rallineamento Dati (R²)</label>
-                    <span id="r2Value" class="text-xs font-mono font-bold text-accent">R² = 0.000 (0.0%)</span>
-                </div>
-                <div class="w-full bg-neutral-900/60 rounded-full h-2 border border-neutral-800/80 overflow-hidden relative">
-                    <div id="r2Bar" class="h-full bg-accent transition-all duration-500 ease-out w-0" style="box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);"></div>
-                </div>
-                <p id="r2Comment" class="text-xs md:text-sm text-neutral-400 font-light leading-relaxed"></p>
-            </div>
-
+      <section class="ok-pannello" id="sfida" hidden>
+        <p class="testo" style="margin-top:0">Un fenomeno sconosciuto, misurato con un piccolo errore. Cambia le scale degli assi: <b>quando i punti stanno su una retta hai trovato la legge.</b></p>
+        <div class="azioni" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="ok-btn ok-btn--primario" id="nuovo">Nuovo campione</button>
+          <button type="button" class="ok-btn" id="indizio-btn">Un indizio</button>
         </div>
-
-        <!-- AREA GRAFICO -->
-        <div class="chart-container glass-panel rounded-2xl flex flex-col h-[60vh] lg:h-[85vh] relative overflow-hidden transition-all duration-500">
-            <div class="absolute top-4 left-6 bg-black/70 px-3 py-1 rounded-full text-xs font-mono text-neutral-400 border border-neutral-800/80 backdrop-blur-md z-10" id="chartStateLabel">
-                Stato: Lin-Lin
-            </div>
-            <div class="flex-grow p-4 lg:p-8 mt-6 w-full h-full relative">
-                <canvas id="mainChart"></canvas>
-            </div>
+        <p class="aiuto-assi" id="aiuto-assi"></p>
+        <p class="indizio" id="indizio" hidden></p>
+        <p class="ok-etichetta" style="margin-top:12px">Che legge è?</p>
+        <div class="risposte" id="risposte">
+          <button type="button" class="ok-btn" data-risposta="lineare">Lineare: retta in Lin-Lin</button>
+          <button type="button" class="ok-btn" data-risposta="esponenziale">Esponenziale: retta in Lin-Log</button>
+          <button type="button" class="ok-btn" data-risposta="potenza">Potenza: retta in Log-Log</button>
         </div>
+        <div class="esito" id="esito" hidden aria-live="polite"></div>
+      </section>
 
+      <section class="ok-pannello" id="pannello-assi">
+        <div class="assi">
+          <div><p class="ok-etichetta">Asse x</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse x"><button type="button" data-asse="x" data-scala="linear">Lin</button><button type="button" data-asse="x" data-scala="logarithmic">Log</button></div></div>
+          <div><p class="ok-etichetta">Asse y</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse y"><button type="button" data-asse="y" data-scala="linear">Lin</button><button type="button" data-asse="y" data-scala="logarithmic">Log</button></div></div>
+        </div>
+        <div class="r2" id="r2" style="margin-top:12px">
+          <div class="riga"><span class="ok-etichetta">Quanto è dritta: R²</span><output id="r2-valore"></output></div>
+          <div class="barra"><i id="r2-barra"></i></div>
+          <p class="testo" id="r2-commento" style="margin:0"></p>
+          <div class="modello"><span class="ok-etichetta">Retta dei minimi quadrati in questa scala</span><div class="formula" id="modello"></div><p id="modello-testo"></p></div>
+        </div>
+      </section>
     </div>
 
-    <script>
-        // --- 1. DEFINIZIONE DATI ESPLORAZIONE ---
-        const datasets = {
-            moore: {
-                title: "Legge di Moore (Transistor)",
-                xLabel: "Anni dal 1970",
-                yLabel: "Transistor",
-                math: `y = a \\cdot e^{kx} \\implies \\log(y) = \\log(a) + kx`,
-                scenarioDescription: "<strong>La sfida dell'infinitamente piccolo:</strong> Prendi il tuo smartphone o tablet. Quello che stringi tra le mani ha miliardi di transistor microscopici che lavorano all'unisono. Ora viaggia indietro nel tempo fino al 1971: sei un giovane ingegnere informatico nel primo pionieristico laboratorio di microelettronica. Stai assemblando l'Intel 4004, il primo microprocessore commerciale, saldando al microscopio appena 2.300 transistor giganti su una piastrina di silicio. Un collega sussurra una profezia audace: <em>\"Il numero di transistor raddoppierà ogni due anni!\"</em>. Guardando il grafico in scala lineare (Lin-Lin), i primi 30 anni di questa crescita tecnologica sembrano piatti, come se non fosse successo nulla. Sembra che i pionieri degli anni '70 e '80 non abbiano fatto progressi! Passa alla scala semi-logaritmica (Lin-Log): quale verità nascosta si rivela sotto questo inganno visivo? Come si collega il raddoppio regolare alla retta risultante?",
-                info: {
-                    "linear-linear": "I dati storici sembrano nulli nell'origine. L'enorme numero dei processori moderni (decine di miliardi) schiaccia tutto il passato sull'asse X. Impossibile leggere o interpretare il grafico.",
-                    "linear-logarithmic": "La curva si raddrizza in una <strong>retta quasi perfetta</strong>. Questo dimostra visivamente che la crescita è Esponenziale: a intervalli di tempo regolari (asse X lineare), il numero di transistor si moltiplica per un fattore costante (asse Y logaritmico).",
-                    "logarithmic-linear": "Il logaritmo del tempo non ha senso logico o fisico in questo contesto e non aiuta a linearizzare i dati.",
-                    "logarithmic-logarithmic": "La curva non si raddrizza. Non siamo in presenza di una legge di potenza, ma di una crescita puramente esponenziale."
-                },
-                data: [
-                    { x: 1, y: 2300, name: "Intel 4004 (1971)" },
-                    { x: 8, y: 29000, name: "Intel 8086 (1978)" },
-                    { x: 19, y: 1180000, name: "Intel 486 (1989)" },
-                    { x: 27, y: 7500000, name: "Pentium II (1997)" },
-                    { x: 34, y: 125000000, name: "Pentium 4 (2004)" },
-                    { x: 42, y: 1400000000, name: "Core i7 (2012)" },
-                    { x: 47, y: 19200000000, name: "AMD EPYC (2017)" },
-                    { x: 51, y: 57000000000, name: "Apple M1 Max (2021)" }
-                ]
-            },
-            viral: {
-                title: "Viralità sui Social Media",
-                xLabel: "Ore dalla pubblicazione",
-                yLabel: "Visualizzazioni Totali",
-                math: `y = a \\cdot e^{kt} \\implies \\log(y) = \\log(a) + kt`,
-                scenarioDescription: "<strong>L'illusione del successo istantaneo:</strong> Hai registrato un video in cui mostri ai tuoi compagni di classe un esperimento di fisica fatto a casa usando il sensore del cellulare. Lo carichi online. Nelle prime ore il contatore segna 15 visualizzazioni, poi 50. Ti scoraggi, pensi a un fallimento totale: sul grafico lineare la curva è piatta, rasenta lo zero. All'improvviso, dopo 16 ore, la linea schizza verso l'alto verticalmente fino a 150.000 visualizzazioni! È stata davvero un'esplosione improvvisa dell'algoritmo? O il contagio sociale stava seguendo la medesima, implacabile legge moltiplicativa fin dal primo minuto, invisibile ai nostri occhi abituati a pensare in modo lineare? Passa alla scala Lin-Log. Qual è il tasso di riproduzione costante di questo virus digitale?",
-                info: {
-                    "linear-linear": "Nelle prime ore il grafico sembra drammaticamente piatto e a crescita zero, poi il contenuto 'esplode' improvvisamente sfondando la scala visiva verso l'alto con un comportamento ingannevole.",
-                    "linear-logarithmic": "<strong>Retta perfetta! (Lin-Log)</strong> Comprimendo le visualizzazioni (asse Y logaritmico) e mantenendo il tempo lineare (asse X), dimostriamo che la diffusione è guidata da un tasso di crescita costante: ogni utente infetta un numero fisso di nuovi spettatori a ogni ora.",
-                    "logarithmic-linear": "Il logaritmo del tempo non aiuta a interpretare la natura dinamica di questo fenomeno.",
-                    "logarithmic-logarithmic": "I dati formano una curva concava verso il basso. Non è una legge di potenza, ma dipende esclusivamente da un tasso costante riferito al tempo lineare."
-                },
-                data: [
-                    { x: 1, y: 15, name: "Ora 1" },
-                    { x: 4, y: 50, name: "Ora 4" },
-                    { x: 8, y: 245, name: "Ora 8" },
-                    { x: 12, y: 1215, name: "Ora 12" },
-                    { x: 16, y: 6013, name: "Ora 16" },
-                    { x: 20, y: 29809, name: "Ora 20" },
-                    { x: 24, y: 147647, name: "Ora 24" }
-                ]
-            },
-            kleiber: {
-                title: "Legge di Kleiber (Biologia)",
-                xLabel: "Massa (kg)",
-                yLabel: "Metabolismo (kcal/giorno)",
-                math: `y = a \\cdot x^{\\frac{3}{4}} \\implies \\log(y) = \\log(a) + \\frac{3}{4}\\log(x)`,
-                scenarioDescription: "<strong>Il respiro termodinamico dell'arca di Noè:</strong> Appoggia due dita sul tuo polso e ascolta il tuo battito cardiaco. Ora immagina un piccolo topo di campagna da 20 grammi con un battito frenetico e un maestoso elefante africano da 3 tonnellate. Benvenuto nel laboratorio di fisiologia comparata: stiamo indagando come l'energia alimenta la vita. Se provi a graficare la massa su una scala lineare, il topo e persino il cane spariscono schiacciati contro l'asse verticale, azzerati dal gigante. Ma come scala il consumo energetico (metabolismo) con le dimensioni corporee? Nel 1932, Max Kleiber capì che l'energia non cresce proporzionalmente alla massa ($1:1$), ma segue una legge di potenza geometrica con esponente $3/4$. Imposta la scala bi-logaritmica (Log-Log) per allineare l'intera biodiversità su un'unica retta universale. Rileva la pendenza: perché la vita risparmia energia man mano che cresce?",
-                info: {
-                    "linear-linear": "L'elefante distrugge completamente la scala visiva. Topo, ratto, cane e uomo spariscono compressi a ridosso dell'origine X-Y.",
-                    "linear-logarithmic": "Non si raddrizza. La massa dell'elefante è troppo vasta rispetto a quella del topo per poter usare un asse X lineare.",
-                    "logarithmic-linear": "Non si raddrizza. I consumi metabolici dell'elefante sono troppo distanti da quelli degli animali più piccoli per la scala Y lineare.",
-                    "logarithmic-logarithmic": "<strong>Retta perfetta!</strong> L'applicazione del logaritmo a entrambi gli assi rivela una <strong>Legge di Potenza</strong>. La pendenza della retta rappresenta l'esponente frazionario 3/4 scoperto da Max Kleiber nel 1932."
-                },
-                data: [
-                    { x: 0.02, y: 3.6, name: "Topo" },
-                    { x: 0.3, y: 35, name: "Ratto" },
-                    { x: 2.5, y: 180, name: "Gatto" },
-                    { x: 15, y: 600, name: "Cane" },
-                    { x: 70, y: 1700, name: "Umano" },
-                    { x: 500, y: 6000, name: "Cavallo" },
-                    { x: 3000, y: 20000, name: "Elefante" }
-                ]
-            },
-            pandemic: {
-                title: "Curva Epidemica (Logistica)",
-                xLabel: "Giorni dal Caso Zero",
-                yLabel: "Casi Totali",
-                math: `y = \\frac{L}{1 + e^{-k(x-x_0)}}`,
-                scenarioDescription: "<strong>La stanza dei bottoni dell'Unità di Crisi:</strong> Sei il coordinatore scientifico dell'unità sanitaria locale e devi consigliare il sindaco sulle misure di confinamento a partire dai dati che i ragazzi inseriscono nei loro tablet per lavorare a casa. Un nuovo patogeno si diffonde. Nei primi giorni i casi aumentano lentamente (10, 30, 80...). Su scala lineare sembra tutto sotto controllo. All'improvviso la curva si impenna in verticale seminando il panico. Le restrizioni che avete introdotto tre giorni fa stanno funzionando? Guardando il grafico lineare (Lin-Lin) non vedrai alcuna differenza per giorni. Passa alla scala Lin-Log: se le misure sono efficaci, la retta della crescita esponenziale inizierà immediatamente a piegarsi verso il basso, anticipando il plateau logistico prima che sia visibile in scala reale. Riesci a vedere questa flessione precoce che salverà vite?",
-                info: {
-                    "linear-linear": "Si apprezza la classica curva sigmoidea (a S) della crescita logistica: lenta all'inizio, poi esplosiva e infine a plateau per via dell'immunità o del contenimento.",
-                    "linear-logarithmic": "<strong>Fase iniziale lineare:</strong> Nei primi giorni i contagi formano una linea retta, confermando una crescita <strong>Esponenziale</strong> pura. La deviazione calante da questa retta indica l'efficacia del contenimento.",
-                    "logarithmic-linear": "Questa combinazione non ha un'utilità fisica o interpretativa in campo epidemiologico.",
-                    "logarithmic-logarithmic": "Questa scala deforma la classica dinamica epidemiologica senza apportare linearità o benefici visivi."
-                },
-                data: Array.from({length: 30}, (_, i) => {
-                    const x = i + 1;
-                    const L = 100000;
-                    const k = 0.3;
-                    const x0 = 15;
-                    const y = L / (1 + Math.exp(-k * (x - x0)));
-                    return { x: x, y: Math.max(1, Math.round(y)), name: `Giorno ${x}` };
-                })
-            },
-            acoustic: {
-                title: "Intensità Acustica",
-                xLabel: "Distanza dalla Sorgente (m)",
-                yLabel: "Intensità Relativa",
-                math: `y = \\frac{1}{x^2} \\implies \\log(y) = -2\\log(x)`,
-                scenarioDescription: "<strong>Fisica acustica con il tuo smartphone:</strong> Scarica un'app fonometro open-source (come <em>Phyphox</em>). Allontanati progressivamente da una sorgente sonora che emette un suono puro, registrando i decibel sul tablet o sul cellulare. L'energia del suono si propaga nello spazio sferico diminuendo con l'inverso del quadrato della distanza ($1/d^2$). Sul grafico lineare vedi un crollo verticale seguito da una coda indistinguibile. Come possiamo calibrare la diffusione sonora per chi siede nelle file più lontane della classe? Passa alla scala Log-Log: vedrai il decadimento geometrico tramutarsi in una retta geometrica perfetta con pendenza negativa pari a -2. In quale scala la diminuzione dell'intensità corrisponde meglio a una variazione lineare e percepibile?",
-                info: {
-                    "linear-linear": "L'intensità sonora crolla precipitosamente vicino alla sorgente e poi si adagia su una coda asintotica apparentemente costante.",
-                    "linear-logarithmic": "La curva continua ad essere fortemente flessa verso l'alto; non diventa una retta.",
-                    "logarithmic-linear": "Il decadimento spaziale non è un fenomeno a base temporale esponenziale e non viene linearizzato qui.",
-                    "logarithmic-logarithmic": "<strong>Retta con pendenza negativa pari a -2!</strong> Questa combinazione bi-logaritmica dimostra la <strong>Legge di Potenza inversa</strong>. Raddoppiando la distanza, l'intensità diventa un quarto (decadimento geometrico)."
-                },
-                data: [1, 2, 4, 8, 16, 32, 64].map(x => ({ x: x, y: 10000 / (x * x), name: `${x} metri` }))
-            }
-        };
+    <section class="ok-pannello grafico" aria-label="Grafico dei dati">
+      <span class="stato" id="stato">Lin-Lin</span>
+      <div class="tela"><canvas id="grafico" role="img" aria-label="Grafico a dispersione dei dati con la retta di regressione"></canvas></div>
+    </section>
+  </main>
 
-        // --- 2. STATO GLOBALE ---
-        let currentMode = 'explore'; // 'explore' o 'challenge'
-        let currentDatasetKey = 'moore';
-        let scaleX = 'linear';
-        let scaleY = 'linear';
-        let chartInstance = null;
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
+    const qs = new URLSearchParams(location.search);
+    const PROVA = qs.has('test');
 
-        // Variabili Sfida
-        let challengeData = [];
-        let challengeSolution = '';
-        let hintUsed = false;
+    // ================= scenari (dati reali o modelli dichiarati) =================
+    const DATI = {
+      moore: {
+        nome: 'Tecnologia: legge di Moore', titolo: 'Legge di Moore (transistor)', xEt: 'Anni dal 1970', yEt: 'Transistor', unita: 'anni',
+        legge: 'y = a \\cdot e^{kx} \\;\\Rightarrow\\; \\ln y = \\ln a + kx',
+        contesto: 'Nel 1971 l\'Intel 4004 aveva 2300 transistor; nel 2021 l\'Apple M1 Max ne ha 57 miliardi. Gordon Moore aveva previsto che il numero sarebbe <b>raddoppiato ogni due anni</b>. In Lin-Lin i primi trent\'anni sembrano piatti, come se non fosse successo niente. Passa a Lin-Log: che forma prendono i punti, e quanto vale il tempo di raddoppio?',
+        info: {
+          'linear-linear': 'I processori di oggi (decine di miliardi di transistor) schiacciano tutto il passato sull\'asse x: i primi punti non si leggono.',
+          'linear-logarithmic': '<b>I punti si mettono quasi in retta.</b> La crescita è esponenziale: a intervalli di tempo uguali (asse x lineare) il numero di transistor si moltiplica per lo stesso fattore (asse y logaritmico).',
+          'logarithmic-linear': 'Il logaritmo del tempo qui non ha un significato e non raddrizza i dati.',
+          'logarithmic-logarithmic': 'La curva resta piegata: non è una legge di potenza, è una crescita esponenziale.'
+        },
+        dati: [
+          { x: 1, y: 2300, nome: 'Intel 4004 (1971)' }, { x: 8, y: 29000, nome: 'Intel 8086 (1978)' }, { x: 19, y: 1180000, nome: 'Intel 486 (1989)' },
+          { x: 27, y: 7500000, nome: 'Pentium II (1997)' }, { x: 34, y: 125000000, nome: 'Pentium 4 (2004)' }, { x: 42, y: 1400000000, nome: 'Core i7 (2012)' },
+          { x: 47, y: 19200000000, nome: 'AMD EPYC (2017)' }, { x: 51, y: 57000000000, nome: 'Apple M1 Max (2021)' }]
+      },
+      virale: {
+        nome: 'Social: un video che diventa virale', titolo: 'Visualizzazioni di un video', xEt: 'Ore dalla pubblicazione', yEt: 'Visualizzazioni totali', unita: 'ore',
+        legge: 'y = a \\cdot e^{kt} \\;\\Rightarrow\\; \\ln y = \\ln a + kt',
+        contesto: 'Carichi online il video di un esperimento fatto in classe. Dopo un\'ora: 15 visualizzazioni, dopo quattro: 50. Sul grafico lineare sembra un fallimento, poi verso la ventesima ora la curva schizza in alto. È stata un\'esplosione improvvisa, o il passaparola seguiva la stessa legge fin dall\'inizio? Prova Lin-Log.',
+        info: {
+          'linear-linear': 'Per molte ore il grafico sembra fermo a zero, poi il numero "esplode": un\'impressione che dipende solo dalla scala.',
+          'linear-logarithmic': '<b>Retta.</b> Con il tempo lineare e le visualizzazioni in scala logaritmica si vede un tasso di crescita costante: ogni ora le visualizzazioni si moltiplicano per lo stesso numero.',
+          'logarithmic-linear': 'Il logaritmo del tempo non aiuta a leggere questo fenomeno.',
+          'logarithmic-logarithmic': 'I punti formano una curva: non è una legge di potenza.'
+        },
+        dati: [1, 4, 8, 12, 16, 20, 24].map((x, i) => ({ x, y: [15, 50, 245, 1215, 6013, 29809, 147647][i], nome: `Ora ${x}` }))
+      },
+      kleiber: {
+        nome: 'Biologia: legge di Kleiber', titolo: 'Legge di Kleiber (metabolismo)', xEt: 'Massa (kg)', yEt: 'Metabolismo (kcal/giorno)', unita: 'kg',
+        legge: 'y = a \\cdot x^{3/4} \\;\\Rightarrow\\; \\ln y = \\ln a + \\tfrac{3}{4}\\ln x',
+        contesto: 'Un topo pesa 20 grammi, un elefante 3 tonnellate. Quanta energia consuma ciascuno in un giorno? In Lin-Lin topo, ratto, gatto e cane spariscono contro l\'asse. Nel 1932 Max Kleiber scoprì che il metabolismo non cresce in proporzione alla massa, ma come una potenza con esponente vicino a 3/4. Prova Log-Log e leggi la pendenza.',
+        info: {
+          'linear-linear': 'L\'elefante occupa tutta la scala: gli animali piccoli si schiacciano vicino all\'origine.',
+          'linear-logarithmic': 'Non si raddrizza: con l\'asse x lineare le masse piccole restano ammassate a sinistra.',
+          'logarithmic-linear': 'Non si raddrizza: i consumi dell\'elefante sono troppo lontani da quelli degli animali piccoli per un asse y lineare.',
+          'logarithmic-logarithmic': '<b>Retta.</b> Con il logaritmo su entrambi gli assi una <b>legge di potenza</b> diventa una retta, e la pendenza è l\'esponente: qui vicino a 3/4. Un animale 16 volte più pesante consuma circa 8 volte di più, non 16.'
+        },
+        dati: [
+          { x: 0.02, y: 3.6, nome: 'Topo' }, { x: 0.3, y: 35, nome: 'Ratto' }, { x: 2.5, y: 180, nome: 'Gatto' }, { x: 15, y: 600, nome: 'Cane' },
+          { x: 70, y: 1700, nome: 'Persona' }, { x: 500, y: 6000, nome: 'Cavallo' }, { x: 3000, y: 20000, nome: 'Elefante' }]
+      },
+      epidemia: {
+        nome: 'Epidemiologia: crescita logistica', titolo: 'Curva epidemica (modello logistico)', xEt: 'Giorni dal primo caso', yEt: 'Casi totali', unita: 'giorni',
+        legge: 'y = \\dfrac{L}{1 + e^{-k(x-x_0)}}',
+        contesto: 'Un modello di epidemia: nei primi giorni i casi crescono piano (10, 30, 80…), poi la curva si impenna, infine rallenta e si ferma. In Lin-Lin il rallentamento si vede solo quando la curva si appiattisce. In Lin-Log si vede prima: i primi giorni sono in retta, e il momento in cui i punti lasciano la retta segnala che la crescita frena.',
+        info: {
+          'linear-linear': 'La classica curva a S della crescita logistica: lenta all\'inizio, poi rapidissima, infine ferma.',
+          'linear-logarithmic': '<b>I primi giorni stanno su una retta</b>: all\'inizio la crescita è esponenziale. Il punto in cui la curva si piega sotto la retta mostra che il contagio rallenta. Qui R² è basso perché una sola retta non descrive tutta l\'epidemia.',
+          'logarithmic-linear': 'Questa combinazione non dice niente di utile sull\'epidemia.',
+          'logarithmic-logarithmic': 'La scala deforma la curva senza raddrizzarla.'
+        },
+        dati: Array.from({ length: 30 }, (_, i) => { const x = i + 1; return { x, y: Math.max(1, Math.round(100000 / (1 + Math.exp(-0.3 * (x - 15))))), nome: `Giorno ${x}` }; })
+      },
+      suono: {
+        nome: 'Acustica: inverso del quadrato', titolo: 'Intensità del suono e distanza', xEt: 'Distanza dalla sorgente (m)', yEt: 'Intensità relativa', unita: 'm',
+        legge: 'y = \\dfrac{a}{x^2} \\;\\Rightarrow\\; \\ln y = \\ln a - 2\\ln x',
+        contesto: 'Il suono si allarga su sfere sempre più grandi: l\'intensità diminuisce come 1/d². In Lin-Lin si vede un crollo vicino alla sorgente e poi una coda che sembra costante. Prova Log-Log: che pendenza ha la retta? (Un fonometro, per esempio con l\'app Phyphox, misura i decibel, che sono già un logaritmo dell\'intensità: qui invece c\'è l\'intensità.)',
+        info: {
+          'linear-linear': 'L\'intensità crolla vicino alla sorgente e poi sembra quasi costante.',
+          'linear-logarithmic': 'La curva resta piegata: non è un decadimento esponenziale.',
+          'logarithmic-linear': 'Per l\'intensità non è una retta. Lo diventerebbe con i decibel sull\'asse y: i decibel sono 10 volte il logaritmo dell\'intensità, e scendono di circa 6 dB a ogni raddoppio della distanza.',
+          'logarithmic-logarithmic': '<b>Retta con pendenza −2.</b> È una legge di potenza con esponente negativo: raddoppiando la distanza l\'intensità diventa un quarto.'
+        },
+        dati: [1, 2, 4, 8, 16, 32, 64].map((x) => ({ x, y: 10000 / (x * x), nome: `${x} m` }))
+      }
+    };
+    const NOMI_SCALA = { linear: 'Lin', logarithmic: 'Log' };
+    const SCALE = [['linear', 'linear'], ['linear', 'logarithmic'], ['logarithmic', 'logarithmic'], ['logarithmic', 'linear']];
+    const GIUSTA = { lineare: ['linear', 'linear'], esponenziale: ['linear', 'logarithmic'], potenza: ['logarithmic', 'logarithmic'] };
 
-        // Colori in base alla modalità (utilizzano HSL coerenti)
-        const colorAccent = '#10b981';
-        const colorChallenge = '#f59e0b';
+    // ================= numeri =================
+    const num = (x, d) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const tk = (s) => s.replace(',', '{,}').replace(/\./g, '\\,');
+    // numero in KaTeX con 3 cifre significative, in notazione scientifica se molto grande o piccolo
+    function sci(v) {
+      if (v === 0) return '0';
+      const e = Math.floor(Math.log10(Math.abs(v)));
+      if (e >= -2 && e < 5) return tk(Number(v.toPrecision(3)).toLocaleString('it-IT', { maximumFractionDigits: 4 }));
+      const m = v / 10 ** e;
+      return `${tk(num(m, 2))} \\cdot 10^{${e}}`;
+    }
+    function breve(v) {
+      const a = Math.abs(v), t = (x, u) => `${Number(x.toPrecision(3)).toLocaleString('it-IT')} ${u}`;
+      if (a >= 1e9) return t(v / 1e9, 'mld'); if (a >= 1e6) return t(v / 1e6, 'mln');
+      return Number(v.toPrecision(a >= 1e4 ? 5 : 3)).toLocaleString('it-IT');
+    }
+    // sulle scale logaritmiche solo le tacche 1, 2, 5 di ogni potenza di 10
+    function tacca(v, asse) {
+      if (grafico && grafico.options.scales[asse].type === 'logarithmic') {
+        const m = v / 10 ** Math.floor(Math.log10(v) + 1e-9);
+        if (![1, 2, 5].some((k) => Math.abs(m - k) < 1e-6)) return '';
+      }
+      return breve(+v);
+    }
 
+    // retta dei minimi quadrati nello spazio trasformato (ln sugli assi logaritmici) e R²
+    function retta(dati, sx, sy) {
+      const T = dati.map((d) => ({ X: sx === 'logarithmic' ? Math.log(d.x) : d.x, Y: sy === 'logarithmic' ? Math.log(d.y) : d.y }));
+      const n = T.length, mx = T.reduce((s, p) => s + p.X, 0) / n, my = T.reduce((s, p) => s + p.Y, 0) / n;
+      let sxy = 0, sxx = 0, syy = 0;
+      T.forEach((p) => { sxy += (p.X - mx) * (p.Y - my); sxx += (p.X - mx) ** 2; syy += (p.Y - my) ** 2; });
+      const m = sxx ? sxy / sxx : 0, q = my - m * mx;
+      let res = 0; T.forEach((p) => { res += (p.Y - (m * p.X + q)) ** 2; });
+      const r2 = syy ? Math.max(0, 1 - res / syy) : 1;
+      const leva = sxx ? Math.max(...T.map((p) => 1 / n + (p.X - mx) ** 2 / sxx)) : 0;   // peso del punto più lontano
+      return { m, q, r2, leva };
+    }
 
-        // --- 3. INIZIALIZZAZIONE GRAFICO ---
-        function initChart() {
-            const ctx = document.getElementById('mainChart').getContext('2d');
-            
-            // Personalizzazione globale di Chart.js per allinearsi ad Outfit
-            Chart.defaults.font.family = "'Outfit', sans-serif";
-            Chart.defaults.font.weight = '400';
-            Chart.defaults.color = '#a3a3a3';
-
-            chartInstance = new Chart(ctx, {
-                type: 'scatter',
-                data: {
-                    datasets: [
-                        {
-                            label: 'Dati Sperimentali',
-                            data: [],
-                            backgroundColor: colorAccent,
-                            borderColor: colorAccent,
-                            borderWidth: 3,
-                            pointRadius: 6,
-                            pointHoverRadius: 9,
-                            pointBackgroundColor: '#ffffff',
-                            pointBorderWidth: 3,
-                            showLine: false,
-                            fill: false
-                        },
-                        {
-                            label: 'Retta di Regressione',
-                            data: [],
-                            type: 'line',
-                            borderColor: 'rgba(255, 255, 255, 0.35)',
-                            borderWidth: 2,
-                            borderDash: [6, 6],
-                            pointRadius: 0,
-                            pointHoverRadius: 0,
-                            fill: false,
-                            showLine: true
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    layout: {
-                        padding: {
-                            top: 20,
-                            right: 20,
-                            bottom: 10,
-                            left: 10
-                        }
-                    },
-                    animation: { 
-                        duration: 800, 
-                        easing: 'easeOutQuart' 
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 15, 20, 0.85)',
-                            titleFont: { size: 13, weight: 'bold', family: "'Outfit', sans-serif" },
-                            bodyFont: { size: 12, family: "'JetBrains Mono', monospace" },
-                            titleColor: '#fff',
-                            bodyColor: '#e2e8f0',
-                            borderColor: 'rgba(255,255,255,0.08)',
-                            borderWidth: 1,
-                            padding: 12,
-                            cornerRadius: 10,
-                            displayColors: false,
-                            filter: (tooltipItem) => tooltipItem.datasetIndex === 0, // Ignora la retta di regressione nel tooltip
-                            callbacks: {
-                                title: (ctx) => ctx[0].raw.name || `Rilevamento ${ctx[0].dataIndex + 1}`,
-                                label: (ctx) => `X: ${Number(ctx.raw.x.toPrecision(5))} | Y: ${Number(ctx.raw.y.toPrecision(5))}`
-                            }
-                        }
-                    },
-                    scales: {
-                        x: { 
-                            type: 'linear', 
-                            title: { 
-                                display: true, 
-                                text: 'X', 
-                                color: '#737373',
-                                font: { size: 11, weight: 'bold', family: "'Outfit', sans-serif" } 
-                            }, 
-                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                            border: { dash: [4, 4] }
-                        },
-                        y: { 
-                            type: 'linear', 
-                            title: { 
-                                display: true, 
-                                text: 'Y', 
-                                color: '#737373',
-                                font: { size: 11, weight: 'bold', family: "'Outfit', sans-serif" } 
-                            }, 
-                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                            border: { dash: [4, 4] }
-                        }
-                    }
-                }
-            });
-            
-            updateChart();
+    // ================= sfida =================
+    // un solo parametro per campione (prima pendenza, tasso ed esponente cambiavano a ogni punto) e il campione
+    // si tiene solo se è dritto nella sua scala e chiaramente curvo nelle altre
+    function campione(seme) {
+      const r = OK.mulberry32(seme), tipi = Object.keys(GIUSTA);
+      const tipo = tipi[Math.floor(r() * 3)];
+      for (let tent = 0; tent < 400; tent++) {
+        const xs = Array.from({ length: 15 }, (_, i) => +((i + 1) * (0.7 + 0.6 * r())).toFixed(2)).sort((a, b) => a - b);
+        const x0 = xs[0], x1 = xs[xs.length - 1];
+        let f;
+        // retta che scende quasi a zero o che parte da poco sopra lo zero: con un'intercetta grande sembrerebbe dritta anche nelle altre scale
+        if (tipo === 'lineare') {
+          const m = 2 + 10 * r();
+          if (r() < 0.5) { const q = m * x1 * (1.06 + 0.14 * r()); f = (x) => q - m * x; } else { const q = -m * x0 * (0.5 + 0.4 * r()); f = (x) => m * x + q; }
         }
+        else if (tipo === 'esponenziale') { const k = (3 + 3 * r()) / (x1 - x0), a = 1 + 5 * r(); f = (x) => a * Math.exp(k * x); }
+        else { const e = 1.6 + 1.4 * r(), a = 1 + 5 * r(); f = (x) => a * x ** e; }
+        // errore di misura: ±2% del valore massimo per la retta, ±5% del valore per le altre
+        const ymax = Math.max(...xs.map(f));
+        const dati = xs.map((x) => ({ x, y: +(tipo === 'lineare' ? f(x) + ymax * 0.02 * (2 * r() - 1) : f(x) * (1 + 0.1 * r() - 0.05)).toPrecision(4) }));
+        if (dati.some((d) => d.y <= 0)) continue;
+        const R = SCALE.map(([sx, sy]) => retta(dati, sx, sy).r2), [gx, gy] = GIUSTA[tipo];
+        const ig = SCALE.findIndex(([sx, sy]) => sx === gx && sy === gy);
+        if (R[ig] >= 0.97 && R.every((v, k) => k === ig || v <= 0.93)) return { tipo, dati, R };
+      }
+      throw new Error('campione non trovato');
+    }
 
-        // --- 4. AGGIORNAMENTO LOGICA GRAFICA ---
-        function updateChart() {
-            const isExplore = currentMode === 'explore';
-            const ds = isExplore ? datasets[currentDatasetKey].data : challengeData;
-            const dsColor = isExplore ? colorAccent : colorChallenge;
-            
-            // Aggiorna Dati e Colori dei punti (dataset 0)
-            chartInstance.data.datasets[0].data = ds;
-            chartInstance.data.datasets[0].borderColor = dsColor;
-            chartInstance.data.datasets[0].pointBorderColor = dsColor;
-            
-            // Aggiorna colore della retta di regressione (dataset 1)
-            chartInstance.data.datasets[1].borderColor = isExplore ? 'rgba(16, 185, 129, 0.45)' : 'rgba(245, 158, 11, 0.45)';
-            
-            // Imposta tipo di scala in modo sicuro
-            try {
-                chartInstance.options.scales.x.type = scaleX;
-                chartInstance.options.scales.y.type = scaleY;
-            } catch (e) {
-                console.warn("Cambio scala non supportato per questi dati.", e);
-            }
+    // ================= stato =================
+    const S = { modo: 'esplora', scenario: 'moore', sx: 'linear', sy: 'linear', sfida: null, risposta: null, seme: +qs.get('seme') || (Date.now() % 1e9) };
+    const datiOra = () => (S.modo === 'esplora' ? DATI[S.scenario].dati : S.sfida.dati);
 
-            // Testi Assi
-            if (isExplore) {
-                chartInstance.options.scales.x.title.text = datasets[currentDatasetKey].xLabel;
-                chartInstance.options.scales.y.title.text = datasets[currentDatasetKey].yLabel;
-            } else {
-                chartInstance.options.scales.x.title.text = "Variabile X (Unità arbitrarie)";
-                chartInstance.options.scales.y.title.text = "Variabile Y (Misurazione)";
-            }
-
-            // Calcola la regressione lineare dinamica e i punti della retta
-            const regressionResults = calculateRegressionAndR2(ds, scaleX, scaleY);
-            chartInstance.data.datasets[1].data = regressionResults.regressionPoints;
-
-            chartInstance.update();
-
-            // Aggiorna Interfaccia
-            const shortX = scaleX === 'linear' ? 'Lin' : 'Log';
-            const shortY = scaleY === 'linear' ? 'Lin' : 'Log';
-            document.getElementById('chartStateLabel').innerText = `Stato: ${shortX}-${shortY}`;
-
-            // Aggiorna Indicatore R²
-            const r2 = regressionResults.r2;
-            const r2Pct = r2 * 100;
-            const r2ValEl = document.getElementById('r2Value');
-            const r2BarEl = document.getElementById('r2Bar');
-            const r2CommentEl = document.getElementById('r2Comment');
-
-            if (r2ValEl && r2BarEl && r2CommentEl) {
-                r2ValEl.innerText = `R² = ${r2.toFixed(3)} (${r2Pct.toFixed(1)}%)`;
-                r2BarEl.style.width = `${r2Pct}%`;
-
-                // Regolazioni di colore in base alla linearità
-                if (r2 >= 0.98) {
-                    r2ValEl.className = "text-xs font-mono font-bold text-emerald-400";
-                    r2BarEl.style.backgroundColor = isExplore ? colorAccent : colorChallenge;
-                    r2BarEl.style.boxShadow = isExplore ? "0 0 10px rgba(16, 185, 129, 0.6)" : "0 0 10px rgba(245, 158, 11, 0.6)";
-                    
-                    if (isExplore) {
-                        r2CommentEl.innerHTML = "✨ <strong>Allineamento perfetto!</strong> La scala scelta raddrizza i dati: rivela una legge scientifica esatta.";
-                    } else {
-                        r2CommentEl.innerHTML = "✨ <strong>Allineamento eccellente!</strong> Hai trovato la scala che linearizza il fenomeno ignoto.";
-                    }
-                } else if (r2 >= 0.90) {
-                    r2ValEl.className = "text-xs font-mono font-bold text-cyan-400";
-                    r2BarEl.style.backgroundColor = "#22d3ee";
-                    r2BarEl.style.boxShadow = "0 0 8px rgba(34, 211, 238, 0.4)";
-                    r2CommentEl.innerHTML = "👍 <strong>Buon allineamento.</strong> C'è una chiara correlazione lineare in questa scala.";
-                } else if (r2 >= 0.70) {
-                    r2ValEl.className = "text-xs font-mono font-bold text-amber-400";
-                    r2BarEl.style.backgroundColor = "#fbbf24";
-                    r2BarEl.style.boxShadow = "none";
-                    r2CommentEl.innerHTML = "⚠️ <strong>Allineamento debole.</strong> La retta descrive solo parzialmente il fenomeno.";
-                } else {
-                    r2ValEl.className = "text-xs font-mono font-bold text-rose-400";
-                    r2BarEl.style.backgroundColor = "#f87171";
-                    r2BarEl.style.boxShadow = "none";
-                    r2CommentEl.innerHTML = "❌ <strong>Nessun allineamento.</strong> I punti sono sparsi o curvi. Prova un'altra combinazione di scale.";
-                }
-            }
-
-            if (isExplore) {
-                const infoDs = datasets[currentDatasetKey];
-                const stateKey = `${scaleX}-${scaleY}`;
-                
-                // Aggiorna titolo e descrizione didattica del contesto
-                document.getElementById('infoTitle').innerText = infoDs.title;
-                document.getElementById('infoText').innerHTML = infoDs.info[stateKey] || "Esplora i dati.";
-                document.getElementById('scenarioDescriptionText').innerHTML = infoDs.scenarioDescription || "";
-                
-                const mathContainer = document.getElementById('mathExplanation');
-                mathContainer.innerHTML = ''; // Pulisce
-                
-                if (window.katex) {
-                    try {
-                        katex.render(infoDs.math, mathContainer, {
-                            displayMode: true,
-                            throwOnError: false
-                        });
-                    } catch (err) {
-                        mathContainer.innerHTML = `$$${infoDs.math}$$`;
-                        console.error(err);
-                    }
-                } else {
-                    mathContainer.innerHTML = `$$${infoDs.math}$$`;
-                }
-            } else {
-                // Assistente Dinamico in Sfida
-                const helperEl = document.getElementById('dynamicAxisHelper');
-                if (scaleX === 'linear' && scaleY === 'linear') {
-                    helperEl.innerHTML = "👀 <strong>Lin-Lin:</strong> Stai guardando i dati grezzi. Se formano una retta qui, il fenomeno è <strong>Lineare</strong>.";
-                } else if (scaleX === 'linear' && scaleY === 'logarithmic') {
-                    helperEl.innerHTML = "🔎 <strong>Lin-Log (Semi-Log):</strong> Hai compresso la Y. Se vedi una retta ora, c'è una crescita <strong>Esponenziale</strong>.";
-                } else if (scaleX === 'logarithmic' && scaleY === 'linear') {
-                    helperEl.innerHTML = "⚠️ <strong>Log-Lin:</strong> Combinazione inusuale. Difficilmente rivela leggi fisiche standard in questo test.";
-                } else if (scaleX === 'logarithmic' && scaleY === 'logarithmic') {
-                    helperEl.innerHTML = "🔭 <strong>Log-Log:</strong> Entrambi compressi. Se vedi una retta, stai osservando una <strong>Legge di Potenza</strong>.";
-                }
-            }
+    // ================= grafico =================
+    let C = {}, grafico = null;
+    function colori() {
+      const cs = getComputedStyle(document.documentElement), c = (n) => cs.getPropertyValue(n).trim();
+      C = { esplora: c('--t4'), sfida: c('--t2'), retta: c('--muted'), griglia: c('--border'), testo: c('--muted'), fondo: c('--surface'), titolo: c('--text-2'), sans: c('--sans') || 'system-ui' };
+    }
+    function crea() {
+      Chart.defaults.font.family = C.sans; Chart.defaults.color = C.testo;
+      grafico = new Chart($('grafico').getContext('2d'), {
+        type: 'scatter',
+        data: { datasets: [
+          { label: 'Dati', data: [], pointRadius: 6, pointHoverRadius: 9, borderWidth: 3, showLine: false },
+          { label: 'Retta', data: [], type: 'line', borderWidth: 2, borderDash: [6, 6], pointRadius: 0, pointHoverRadius: 0, fill: false }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: PROVA ? 0 : 500 },
+          layout: { padding: { top: 8, right: 16, bottom: 4, left: 4 } },
+          plugins: { legend: { display: false }, tooltip: {
+            displayColors: false, filter: (t) => t.datasetIndex === 0,
+            callbacks: { title: (t) => t[0].raw.nome || `Misura ${t[0].dataIndex + 1}`, label: (t) => `x = ${breve(t.raw.x)}   y = ${breve(t.raw.y)}` } } },
+          scales: {
+            x: { type: 'linear', title: { display: true, text: 'x' }, ticks: { callback: (v) => tacca(v, 'x'), maxRotation: 0, autoSkipPadding: 12 } },
+            y: { type: 'linear', title: { display: true, text: 'y' }, ticks: { callback: (v) => tacca(v, 'y') } } }
         }
+      });
+    }
+    function stileGrafico() {
+      const col = S.modo === 'esplora' ? C.esplora : C.sfida, [d, r] = grafico.data.datasets;
+      d.borderColor = col; d.backgroundColor = C.fondo; d.pointBackgroundColor = C.fondo; d.pointBorderColor = col;
+      r.borderColor = C.retta;
+      ['x', 'y'].forEach((a) => { const s = grafico.options.scales[a]; s.grid = { color: C.griglia }; s.ticks.color = C.testo; s.title.color = C.titolo; s.border = { color: C.griglia }; });
+    }
 
-        // --- FUNZIONE CALCOLO REGRESSIONE LINEARE E R² ---
-        function calculateRegressionAndR2(data, scaleX, scaleY) {
-            const N = data.length;
-            if (N < 2) return { m: 0, q: 0, r2: 0, regressionPoints: [] };
+    // ================= aggiornamento =================
+    function aggiorna() {
+      const dati = datiOra(), R = retta(dati, S.sx, S.sy), chiave = `${S.sx}-${S.sy}`;
+      // la retta trovata, riportata sugli assi del grafico
+      const xs = dati.map((d) => d.x), a = Math.min(...xs), b = Math.max(...xs), pts = [];
+      for (let j = 0; j <= 60; j++) {
+        const x = S.sx === 'logarithmic' ? Math.exp(Math.log(a) + (j / 60) * (Math.log(b) - Math.log(a))) : a + (j / 60) * (b - a);
+        const X = S.sx === 'logarithmic' ? Math.log(x) : x, Y = R.m * X + R.q, y = S.sy === 'logarithmic' ? Math.exp(Y) : Y;
+        if (S.sy !== 'logarithmic' || y > 0) pts.push({ x, y });
+      }
+      grafico.data.datasets[0].data = dati; grafico.data.datasets[1].data = pts;
+      grafico.options.scales.x.type = S.sx; grafico.options.scales.y.type = S.sy;
+      grafico.options.scales.x.title.text = S.modo === 'esplora' ? DATI[S.scenario].xEt : 'x (unità arbitrarie)';
+      grafico.options.scales.y.title.text = S.modo === 'esplora' ? DATI[S.scenario].yEt : 'y (misura)';
+      stileGrafico(); grafico.update();
+      $('stato').textContent = `${NOMI_SCALA[S.sx]}-${NOMI_SCALA[S.sy]}`;
+      document.querySelectorAll('[data-asse]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.asse === 'x' ? S.sx : S.sy) === b.dataset.scala)));
+      // R²
+      const livello = R.r2 >= 0.98 ? 'ottimo' : R.r2 >= 0.9 ? 'buono' : R.r2 >= 0.7 ? 'debole' : 'no';
+      $('r2').dataset.livello = livello;
+      $('r2-valore').textContent = `${num(R.r2, 3)}`;
+      $('r2-barra').style.width = (R.r2 * 100).toFixed(1) + '%';
+      $('r2-commento').innerHTML = {
+        ottimo: '<b>Punti in retta.</b> Questa scala raddrizza i dati: la legge è quella della scala.',
+        buono: '<b>Quasi in retta.</b> C\'è una buona tendenza lineare, ma guarda se i punti si piegano agli estremi.',
+        debole: '<b>Poco dritti.</b> La retta descrive i dati solo in parte.',
+        no: '<b>Non in retta.</b> I punti formano una curva: prova un\'altra scala.'
+      }[livello] + (R.leva > 0.8 && R.r2 >= 0.9 ? ' <b>Attenzione:</b> un solo punto, molto lontano dagli altri, decide quasi da solo la retta; gli altri sono schiacciati. Qui R² alto non basta: guarda il grafico.' : '');
+      modello(R);
+      if (S.modo === 'esplora') {
+        const D = DATI[S.scenario];
+        $('contesto').innerHTML = D.contesto; $('osservazione').innerHTML = D.info[chiave];
+        OK.kt($('legge'), D.legge, true);
+      } else {
+        $('aiuto-assi').innerHTML = {
+          'linear-linear': '<b>Lin-Lin</b>: i dati come sono. Se qui sono in retta, la legge è lineare.',
+          'linear-logarithmic': '<b>Lin-Log</b>: asse y logaritmico. Se ora sono in retta, la crescita è esponenziale.',
+          'logarithmic-logarithmic': '<b>Log-Log</b>: entrambi gli assi logaritmici. Se ora sono in retta, è una legge di potenza.',
+          'logarithmic-linear': '<b>Log-Lin</b>: solo l\'asse x logaritmico. In questa sfida non raddrizza nessuna delle tre leggi.'
+        }[chiave];
+      }
+    }
+    // la retta trovata riscritta come legge
+    function modello(R) {
+      const unita = S.modo === 'esplora' ? DATI[S.scenario].unita : 'unità di x';
+      let tex, testo = '';
+      if (S.sx === 'linear' && S.sy === 'linear') { tex = `y \\approx ${sci(R.m)}\\,x ${R.q < 0 ? '-' : '+'} ${sci(Math.abs(R.q))}`; testo = `Pendenza: y cambia di ${breve(R.m)} per ogni unità di x.`; }
+      else if (S.sx === 'linear') {
+        const base = Math.exp(R.m); tex = `y \\approx ${sci(Math.exp(R.q))} \\cdot ${tk(num(base, 3))}^{\\,x}`;
+        testo = R.m > 0 ? `Ogni unità di x, y si moltiplica per ${num(base, 3)}: raddoppia ogni ${num(Math.LN2 / R.m, 1)} ${unita}.` : `Ogni unità di x, y si moltiplica per ${num(base, 3)}: si dimezza ogni ${num(-Math.LN2 / R.m, 1)} ${unita}.`;
+      } else if (S.sy === 'logarithmic') { tex = `y \\approx ${sci(Math.exp(R.q))} \\cdot x^{${tk(num(R.m, 2))}}`; testo = `La pendenza in Log-Log è l'esponente: ${num(R.m, 2)}. Se x raddoppia, y si moltiplica per ${num(2 ** R.m, 2)}.`; }
+      else { tex = `y \\approx ${sci(R.m)} \\ln x ${R.q < 0 ? '-' : '+'} ${sci(Math.abs(R.q))}`; testo = 'Legge logaritmica: y cresce di una quantità fissa ogni volta che x si moltiplica per lo stesso numero.'; }
+      OK.kt($('modello'), tex);
+      $('modello-testo').textContent = R.r2 >= 0.9 ? testo : 'Con R² così basso questa legge descrive male i dati.';
+    }
 
-            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
-            const transformedData = [];
+    // ================= modi =================
+    function modo(m) {
+      S.modo = m;
+      $('tab-esplora').setAttribute('aria-pressed', String(m === 'esplora')); $('tab-sfida').setAttribute('aria-pressed', String(m === 'sfida'));
+      $('esplora').hidden = m !== 'esplora'; $('sfida').hidden = m !== 'sfida';
+      if (m === 'sfida') nuovaSfida(); else aggiorna();
+    }
+    function nuovaSfida() {
+      S.sfida = campione(S.seme++); S.risposta = null; S.sx = 'linear'; S.sy = 'linear';
+      $('esito').hidden = true; $('indizio').hidden = true; $('indizio-btn').disabled = false;
+      document.querySelectorAll('[data-risposta]').forEach((b) => { b.disabled = false; delete b.dataset.esito; });
+      aggiorna();
+    }
+    function rispondi(r) {
+      if (S.risposta) return;
+      S.risposta = r; const giusto = r === S.sfida.tipo;
+      document.querySelectorAll('[data-risposta]').forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.risposta === S.sfida.tipo) b.dataset.esito = 'si'; else if (b.dataset.risposta === r) b.dataset.esito = 'no';
+      });
+      const best = S.sfida.R.indexOf(Math.max(...S.sfida.R));
+      const [gx, gy] = GIUSTA[S.sfida.tipo], nome = `${NOMI_SCALA[gx]}-${NOMI_SCALA[gy]}`;
+      $('esito').className = 'esito ' + (giusto ? 'si' : 'no');
+      $('esito').innerHTML = (giusto ? `<b>Giusto.</b> I punti sono in retta solo in ${nome}.` : `<b>Non è così:</b> i punti sono in retta in ${nome}, quindi la legge è ${S.sfida.tipo === 'potenza' ? 'una potenza' : S.sfida.tipo}.`)
+        + '<table><tbody>' + SCALE.map(([sx, sy], k) => `<tr class="${k === best ? 'migliore' : ''}"><td>${NOMI_SCALA[sx]}-${NOMI_SCALA[sy]}</td><td>R² = ${num(S.sfida.R[k], 3)}</td></tr>`).join('') + '</tbody></table>';
+      $('esito').hidden = false;
+      OK.suono(giusto ? 'si' : 'no');
+      if (!giusto) { S.sx = gx; S.sy = gy; aggiorna(); }
+    }
 
-            for (let i = 0; i < N; i++) {
-                const rawX = data[i].x;
-                const rawY = data[i].y;
+    // ================= eventi =================
+    $('scenario').innerHTML = Object.entries(DATI).map(([k, d]) => `<option value="${k}">${d.nome}</option>`).join('');
+    $('scenario').addEventListener('change', (e) => { S.scenario = e.target.value; aggiorna(); });
+    $('tab-esplora').addEventListener('click', () => { if (S.modo !== 'esplora') modo('esplora'); });
+    $('tab-sfida').addEventListener('click', () => { if (S.modo !== 'sfida') modo('sfida'); });
+    document.querySelectorAll('[data-asse]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.asse === 'x') S.sx = b.dataset.scala; else S.sy = b.dataset.scala; aggiorna(); }));
+    $('nuovo').addEventListener('click', nuovaSfida);
+    $('indizio-btn').addEventListener('click', () => {
+      $('indizio').innerHTML = {
+        lineare: 'Indizio: prova a guardare i dati senza logaritmi. Cosa noti?',
+        esponenziale: 'Indizio: y cresce troppo in fretta. Prova il logaritmo solo sull\'asse y (Lin-Log).',
+        potenza: 'Indizio: i dati coprono molti ordini di grandezza in x e in y. Prova il logaritmo su entrambi gli assi (Log-Log).'
+      }[S.sfida.tipo];
+      $('indizio').hidden = false; $('indizio-btn').disabled = true;
+    });
+    $('risposte').addEventListener('click', (e) => { const b = e.target.closest('[data-risposta]'); if (b) rispondi(b.dataset.risposta); });
+    addEventListener('ok:tema', () => { colori(); if (grafico) { Chart.defaults.color = C.testo; aggiorna(); } });
 
-                // Protezioni matematiche per valori <= 0
-                const safeX = rawX <= 0 ? 0.0001 : rawX;
-                const safeY = rawY <= 0 ? 0.0001 : rawY;
-
-                // Applica trasformazione logaritmica se l'asse è logaritmico
-                const X = (scaleX === 'logarithmic') ? Math.log(safeX) : safeX;
-                const Y = (scaleY === 'logarithmic') ? Math.log(safeY) : safeY;
-
-                transformedData.push({ X, Y, rawX, rawY });
-
-                sumX += X;
-                sumY += Y;
-                sumXY += X * Y;
-                sumXX += X * X;
-                sumYY += Y * Y;
-            }
-
-            const meanX = sumX / N;
-            const meanY = sumY / N;
-
-            // Calcolo pendenza (m) e intercetta (q) nello spazio trasformato
-            let num = 0;
-            let den = 0;
-            for (let i = 0; i < N; i++) {
-                const diffX = transformedData[i].X - meanX;
-                const diffY = transformedData[i].Y - meanY;
-                num += diffX * diffY;
-                den += diffX * diffX;
-            }
-
-            let m = 0;
-            let q = 0;
-            if (den !== 0) {
-                m = num / den;
-                q = meanY - m * meanX;
-            } else {
-                m = 0;
-                q = meanY;
-            }
-
-            // Calcolo R² (Coefficiente di determinazione)
-            let ssRes = 0;
-            let ssTot = 0;
-            for (let i = 0; i < N; i++) {
-                const diffY = transformedData[i].Y - meanY;
-                const predY = m * transformedData[i].X + q;
-                const resY = transformedData[i].Y - predY;
-                ssRes += resY * resY;
-                ssTot += diffY * diffY;
-            }
-
-            let r2 = 0;
-            if (ssTot !== 0) {
-                r2 = 1 - (ssRes / ssTot);
-            } else {
-                r2 = 1.0;
-            }
-
-            r2 = Math.min(1.0, Math.max(0.0, r2));
-
-            // Generiamo i punti per tracciare la retta di regressione
-            const rawXVals = data.map(d => d.x);
-            const minRawX = Math.min(...rawXVals);
-            const maxRawX = Math.max(...rawXVals);
-
-            const regressionPoints = [];
-            const steps = 40;
-
-            if (scaleX === 'logarithmic') {
-                const logMinX = Math.log(minRawX <= 0 ? 0.0001 : minRawX);
-                const logMaxX = Math.log(maxRawX <= 0 ? 0.0001 : maxRawX);
-                for (let j = 0; j <= steps; j++) {
-                    const XVal = logMinX + (j / steps) * (logMaxX - logMinX);
-                    const YVal = m * XVal + q;
-                    
-                    const xReal = Math.exp(XVal);
-                    const yReal = (scaleY === 'logarithmic') ? Math.exp(YVal) : YVal;
-                    
-                    if (scaleY !== 'logarithmic' || yReal > 0) {
-                        regressionPoints.push({ x: xReal, y: yReal });
-                    }
-                }
-            } else {
-                for (let j = 0; j <= steps; j++) {
-                    const xReal = minRawX + (j / steps) * (maxRawX - minRawX);
-                    const XVal = xReal;
-                    const YVal = m * XVal + q;
-                    
-                    const yReal = (scaleY === 'logarithmic') ? Math.exp(YVal) : YVal;
-                    
-                    if (scaleY !== 'logarithmic' || yReal > 0) {
-                        regressionPoints.push({ x: xReal, y: yReal });
-                    }
-                }
-            }
-
-            return { m, q, r2, regressionPoints };
-        }
-
-
-
-        // --- 5. LOGICA SFIDA (Generazione Procedurale) ---
-        function generateChallenge() {
-            challengeData = [];
-            const types = ['linear', 'exponential', 'power'];
-            challengeSolution = types[Math.floor(Math.random() * types.length)];
-            
-            let numPoints = 15;
-            let a = Math.random() * 5 + 1;
-            let k, m, q;
-
-            for (let i = 1; i <= numPoints; i++) {
-                let x = i * (Math.random() * 1.5 + 0.5); 
-                let y = 0;
-                
-                // Rumore randomico ±5%
-                let noise = 1 + (Math.random() * 0.1 - 0.05);
-
-                if (challengeSolution === 'linear') {
-                    m = Math.random() * 10 + 2;
-                    q = Math.random() * 20;
-                    y = (m * x + q) * noise;
-                } else if (challengeSolution === 'exponential') {
-                    k = Math.random() * 0.2 + 0.05;
-                    y = (a * Math.exp(k * x)) * noise;
-                } else if (challengeSolution === 'power') {
-                    k = Math.random() * 2.5 + 1.5;
-                    y = (a * Math.pow(x, k)) * noise;
-                }
-
-                // Protezione logaritmo (evita <= 0)
-                if (x <= 0) x = 0.1;
-                if (y <= 0) y = 0.1;
-
-                challengeData.push({ x: x, y: y });
-            }
-            
-            challengeData.sort((a,b) => a.x - b.x);
-
-            // Reset UI risposte
-            document.querySelectorAll('.ans-btn').forEach(b => {
-                b.className = "ans-btn bg-neutral-800/60 hover:bg-neutral-700/80 hover:text-white text-neutral-300 text-sm font-medium py-2.5 rounded-lg border border-neutral-700/50 transition-all duration-300 hover:scale-[1.01]";
-                b.disabled = false;
-            });
-            document.getElementById('challengeFeedback').classList.add('hidden');
-            
-            // Reset Aiuti
-            document.getElementById('secretHintBox').classList.add('hidden');
-            const btnH = document.getElementById('btnHint');
-            btnH.disabled = false;
-            btnH.className = "text-[11px] font-semibold text-amber-400 bg-amber-400/5 hover:bg-amber-400/10 border border-amber-400/20 px-2 py-1 rounded transition-colors duration-300 flex items-center gap-1";
-            btnH.innerHTML = "💡 Richiedi Indizio";
-            hintUsed = false;
-
-            // Forza Lin-Lin all'inizio della sfida
-            scaleX = 'linear';
-            scaleY = 'linear';
-            updateButtonsVisualState();
-            updateChart();
-        }
-
-        // --- 6. GESTIONE EVENTI (UI) ---
-        function updateButtonsVisualState() {
-            const isExplore = currentMode === 'explore';
-            const btnColor = isExplore ? 'bg-accent text-black btn-glow-explore' : 'bg-challenge text-black btn-glow-challenge';
-
-            document.querySelectorAll('.axis-btn').forEach(btn => {
-                const axis = btn.dataset.axis;
-                const type = btn.dataset.type;
-                const isActive = (axis === 'x' && type === scaleX) || (axis === 'y' && type === scaleY);
-                
-                if (isActive) {
-                    btn.className = `axis-btn flex-1 text-xs py-1.5 rounded-md font-bold transition-all duration-300 ${btnColor}`;
-                } else {
-                    btn.className = `axis-btn flex-1 text-xs py-1.5 rounded-md font-medium text-neutral-400 hover:text-white bg-transparent transition-all duration-300`;
-                }
-            });
-        }
-
-        // Tab Switching
-        document.getElementById('tabExplore').addEventListener('click', () => {
-            if (currentMode !== 'explore') {
-                currentMode = 'explore';
-                
-                // Cambia sfondo in modo fluido
-                document.body.style.background = `radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.04) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.04) 0%, transparent 45%), #030303`;
-
-                document.getElementById('sectionExplore').classList.remove('hidden');
-                document.getElementById('sectionExplore').classList.add('flex');
-                document.getElementById('sectionChallenge').classList.add('hidden');
-                document.getElementById('sectionChallenge').classList.remove('flex');
-                
-                document.getElementById('tabExplore').className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-neutral-800 text-accent btn-glow-explore border border-accent/20 transition-all duration-300 flex items-center justify-center gap-2";
-                document.getElementById('tabChallenge').className = "flex-1 py-2 text-sm font-semibold rounded-lg text-neutral-400 hover:text-challenge transition-all duration-300 flex items-center justify-center gap-2";
-                
-                updateButtonsVisualState();
-                updateChart();
-            }
-        });
-
-        document.getElementById('tabChallenge').addEventListener('click', () => {
-            if (currentMode !== 'challenge') {
-                currentMode = 'challenge';
-                
-                // Cambia sfondo in modo fluido
-                document.body.style.background = `radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.02) 0%, transparent 45%), radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 45%), #030303`;
-
-                document.getElementById('sectionChallenge').classList.remove('hidden');
-                document.getElementById('sectionChallenge').classList.add('flex');
-                document.getElementById('sectionExplore').classList.add('hidden');
-                document.getElementById('sectionExplore').classList.remove('flex');
-                
-                document.getElementById('tabChallenge').className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-neutral-800 text-challenge btn-glow-challenge border border-challenge/20 transition-all duration-300 flex items-center justify-center gap-2";
-                document.getElementById('tabExplore').className = "flex-1 py-2 text-sm font-semibold rounded-lg text-neutral-400 hover:text-accent transition-all duration-300 flex items-center justify-center gap-2";
-                
-                generateChallenge();
-            }
-        });
-
-        // Pulsanti Assi
-        document.querySelectorAll('.axis-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const target = e.target.closest('.axis-btn');
-                if (target.dataset.axis === 'x') scaleX = target.dataset.type; 
-                else scaleY = target.dataset.type;
-                
-                updateButtonsVisualState();
-                updateChart();
-            });
-        });
-
-        // Selettore Dataset (Esplorazione)
-        document.getElementById('datasetSelector').addEventListener('change', (e) => {
-            currentDatasetKey = e.target.value;
-            updateChart();
-        });
-
-
-
-        // Pulsante Nuova Sfida
-        document.getElementById('btnNewChallenge').addEventListener('click', generateChallenge);
-
-        // Pulsante Indizio
-        document.getElementById('btnHint').addEventListener('click', () => {
-            if (currentMode !== 'challenge' || hintUsed) return;
-            
-            const box = document.getElementById('secretHintBox');
-            let msg = "";
-            if (challengeSolution === 'linear') {
-                msg = "💡 <strong>Indizio:</strong> Prova a guardare i dati senza applicare alcuna trasformazione logaritmica. Cosa noti?";
-            } else if (challengeSolution === 'exponential') {
-                msg = "💡 <strong>Indizio:</strong> La crescita sull'asse Y è troppo veloce. Prova ad applicare il logaritmo SOLO all'asse Y (Lin-Log).";
-            } else if (challengeSolution === 'power') {
-                msg = "💡 <strong>Indizio:</strong> Il fenomeno si estende su molti ordini di grandezza. Ti serve il logaritmo su ENTRAMBI gli assi (Log-Log).";
-            }
-
-            box.innerHTML = msg;
-            box.classList.remove('hidden');
-            
-            hintUsed = true;
-            const btnH = document.getElementById('btnHint');
-            btnH.disabled = true;
-            btnH.className = "text-[11px] font-semibold text-neutral-500 bg-neutral-900 border border-neutral-800 px-2 py-1 rounded cursor-not-allowed opacity-50 flex items-center gap-1";
-            btnH.innerHTML = "Indizio svelato";
-        });
-
-        // Risposte Sfida
-        document.querySelectorAll('.ans-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const buttonClicked = e.target.closest('.ans-btn');
-                const answer = buttonClicked.dataset.answer;
-                const feedbackEl = document.getElementById('challengeFeedback');
-                
-                // Disabilita bottoni
-                document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
-                
-                if (answer === challengeSolution) {
-                    buttonClicked.className = "ans-btn text-emerald-400 bg-emerald-950/40 border border-emerald-500/50 text-sm font-semibold py-2.5 rounded-lg w-full transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.15)]";
-                    
-                    feedbackEl.innerHTML = "✅ Risposta Esatta! Hai individuato correttamente la natura del fenomeno.";
-                    feedbackEl.className = "p-3.5 rounded-lg text-sm text-center font-bold bg-emerald-950/30 text-emerald-400 border border-emerald-800/40 mt-2 shadow-[0_0_10px_rgba(16,185,129,0.1)]";
-                } else {
-                    buttonClicked.className = "ans-btn text-rose-400 bg-rose-955/40 border border-rose-500/50 text-sm font-semibold py-2.5 rounded-lg w-full transition-all duration-300 shadow-[0_0_15px_rgba(244,63,94,0.15)]";
-                    
-                    let correctBtn = document.querySelector(`.ans-btn[data-answer="${challengeSolution}"]`);
-                    correctBtn.className = "ans-btn text-emerald-400 bg-emerald-950/40 border border-emerald-500/50 text-sm font-semibold py-2.5 rounded-lg w-full transition-all duration-300";
-                    
-                    feedbackEl.innerHTML = "❌ Sbagliato. La natura corretta era quella evidenziata in verde.";
-                    feedbackEl.className = "p-3.5 rounded-lg text-sm text-center font-bold bg-rose-950/30 text-rose-400 border border-rose-800/40 mt-2 shadow-[0_0_10px_rgba(244,63,94,0.1)]";
-                }
-                
-                feedbackEl.classList.remove('hidden');
-            });
-        });
-
-        // --- 7. RESIZE INTERATTIVO E DINAMICO DI CHART.JS (INTEGRAZIONE COLLAPSE EYE) ---
-        document.body.addEventListener('click', (e) => {
-            if (e.target.closest('.ui-toggle-btn')) {
-                let start = null;
-                function resizeStep(timestamp) {
-                    if (!start) start = timestamp;
-                    if (chartInstance) {
-                        chartInstance.resize();
-                    }
-                    if (timestamp - start < 600) {
-                        requestAnimationFrame(resizeStep);
-                    }
-                }
-                requestAnimationFrame(resizeStep);
-            }
-        });
-
-        // Inizializzazione all'avvio
-        window.onload = () => {
-            let checkKatex = setInterval(() => {
-                if (window.katex) {
-                    clearInterval(checkKatex);
-                    updateChart();
-                }
-            }, 50);
-
-            initChart();
-            updateButtonsVisualState();
-            
-            setTimeout(() => clearInterval(checkKatex), 3000);
-        };
-    </script>
+    colori(); crea(); aggiorna();
+    if (PROVA) window.__scale = { S, DATI, retta, campione, aggiorna, modo, rispondi, nuovaSfida, grafico: () => grafico };
+  })();
+  </script>
 </body>
+
 </html>
