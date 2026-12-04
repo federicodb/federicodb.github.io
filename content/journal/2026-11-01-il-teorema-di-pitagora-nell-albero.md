@@ -19,6 +19,8 @@ Un laboratorio sul teorema di Pitagora che diventa un albero. Sopra un quadrato 
 
 L'albero si vede insieme in **geometria 2D** e come **modello 3D**, e si può scaricare in formato STL per la stampa 3D. Il pannello **Analisi algoritmo** mostra la costruzione e lo pseudocodice ricorsivo.
 
+**Aggiornamento di dicembre 2026.** Il piano mostra anche i triangoli rettangoli. Una tabella dà l'area di ogni livello: la somma delle aree dei quadrati nuovi vale sempre $L^2$, perché ogni quadrato si divide in due quadrati con la stessa area totale. Il teorema è verificato con i numeri sul primo triangolo. Il modello da stampare ora contiene anche i triangoli: l'albero esce in un pezzo solo, senza quadrati che si toccano solo negli spigoli.
+
 ## L'idea matematica
 
 Se il quadrato ha lato $L$ e l'angolo è $\alpha$, i due nuovi lati sono

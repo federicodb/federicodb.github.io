@@ -68,6 +68,12 @@ I diagrammi di Venn non servono solo per i numeri. Se ogni cerchio rappresenta u
 
 ![Modalità Oggetti e qualità con lo scenario Animali (Vola, Nuota, Piume): lo spotlight sul centro A ∩ B ∩ C isola l'Anatra, unico elemento con tutte e tre le proprietà](media/insiemi-venn-oggetti-qualita.png)
 
+**Aggiornamento di dicembre 2026: le emoji.** La modalità **Emoji** mette in gioco i macrotemi *Facce*, *Gesti*, *Animali*, *Trasporti* e *Bandiere*. Ogni giro sceglie due o tre proprietà, una per insieme, e un gruppo di emoji da sistemare nella zona giusta; poi si preme **Controlla**.
+- Alcune proprietà **si vedono** nel disegno, per esempio *Con lacrime* o *Con le mani*.
+- Altre, come *Da boomer* o *Per ridere*, dipendono da chi usa l'emoji: per queste la regola è scritta accanto.
+
+È un buon punto di partenza per discutere che cosa rende un insieme **ben definito**: se in classe non si è d'accordo su un'emoji, il criterio non era chiaro.
+
 ## Contare senza contare due volte: inclusione–esclusione
 
 Quando si conoscono le cardinalità di $A$ e di $B$ e si vuole contare $|A \cup B|$, sommare semplicemente $|A| + |B|$ conta **due volte** gli elementi della parte comune $A \cap B$. Per correggere il conto si sottrae una volta l'intersezione:

@@ -52,6 +52,8 @@ e le stesse domande funzionano anche qui:
 
 È lo stesso percorso di **Math Underground**: una radice di indice pari decide il dominio, una funzione goniometrica porta la periodicità, e il prodotto eredita le proprietà di entrambe.
 
+**Aggiornamento di dicembre 2026.** Math Underground ha una modalità **Viaggio**: otto funzioni nuove a ogni partita, una per capolinea, mai uguali a quelle del viaggio precedente. A ogni bivio la fermata spiega la scelta. Il dominio si sceglie tra tre risposte, che contengono gli errori più comuni, e il grafico lo mostra sull'asse.
+
 ## Il dialogo con il tutor
 
 ![FuncLab con la funzione generata: a sinistra la scheda con dominio, inviluppo, simmetria e zeri; a destra il tutor socratico](media/funclab-onda-nel-cerchio-schermata.png)

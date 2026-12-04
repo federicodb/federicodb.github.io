@@ -16,6 +16,14 @@ Oggi l'app sul rapporto aureo ha ricevuto tre modifiche:
 
 ![L'app sul rapporto aureo](/content/assets/thumbnails/phi_is_irrational_01.webp)
 
+**Aggiornamento di dicembre 2026.** Nell'app su $\varphi$ si sceglie il rapporto tra le velocità dei due punti: $\frac{3}{2}, \frac{5}{3}, \frac{8}{5}, \frac{13}{8}, \frac{21}{13}$ oppure $\varphi$.
+- **Con una frazione** l'app dice dopo quanti giri il disegno si chiude: con $\frac{13}{8}$ dopo $8$ giri.
+- **Con $\varphi$** l'app conta i giri in cui il disegno è passato più vicino a chiudersi. Sono numeri di Fibonacci, e lo scarto si riduce ogni volta di circa $\varphi$ volte, senza arrivare mai a zero.
+- **Le linee** cambiano colore da sole e durano $24$ giri: abbastanza per vedere intera anche la figura di $\frac{21}{13}$, che si chiude in $13$ giri. Dal pannello *Aspetto delle linee* si possono allungare fino a «per sempre».
+- **Il tema chiaro** disegna a inchiostro su carta.
+
+Nel **Laboratorio Aureo** la costruzione di $\varphi$ con riga e compasso è stata corretta. Nel girasole si confrontano l'angolo aureo e angoli che sono frazioni di giro: $\frac{3}{8}$, $\frac{5}{13}$ e $\frac{8}{21}$ di giro. Si possono anche colorare le spirali per contarle.
+
 ## L'idea matematica
 
 Il rapporto tra due numeri di Fibonacci consecutivi non è mai uguale a $\varphi$: ogni frazione sbaglia, ma sbaglia sempre di meno. È proprio questo che rende $\varphi$ irrazionale "in modo estremo": la sua frazione continua è fatta solo di 1,

@@ -25,6 +25,12 @@ In *Parabola Radar* si abbina l'equazione al suo grafico.
 - i modelli d'area sono in 3D, con le luci della scena;
 - il pulsante **Spiegami come funziona** in home e **Spiegami** in ogni missione aprono una spiegazione animata di circa un minuto, sopra il gioco.
 
+**Aggiornamento di dicembre 2026.**
+- I tre giochi della serie hanno un **tema chiaro** comune, con il pulsante nella barra.
+- Le domande nuove sono controllate una per una: in una partita non torna la stessa espressione scritta in un altro modo.
+- Nel livello Apprendista i trinomi arrivano fino a $7$.
+- Il tastierino e i riquadri restano fermi quando si chiedono gli aiuti.
+
 ## Per prepararti alla verifica
 
 - Prima di scegliere la risposta, di' quale regola stai usando: raccoglimento, differenza di quadrati, quadrato di binomio, trinomio speciale.

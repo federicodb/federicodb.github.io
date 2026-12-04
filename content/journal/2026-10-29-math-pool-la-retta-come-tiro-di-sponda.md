@@ -15,6 +15,8 @@ Math Pool è stato riscritto con un motore 3D e una fisica più fedele. Si gioca
 - la modalità **effetto**, in cui la traiettoria è una parabola;
 - una spiegazione animata.
 
+**Aggiornamento di dicembre 2026.** Math Pool ha un **tema chiaro**: il piano diventa inchiostro sulla carta e le linee sul panno prendono i colori del panno. I tavoli nuovi non ripetono la retta dei tre tavoli precedenti, anche quando la stessa equazione si potrebbe scrivere in un altro modo. Fisica e livelli sono gli stessi.
+
 ![Math Pool sul piano cartesiano](/content/assets/thumbnails/math_pool_retta_pianocartesiano.webp)
 
 ## L'idea matematica

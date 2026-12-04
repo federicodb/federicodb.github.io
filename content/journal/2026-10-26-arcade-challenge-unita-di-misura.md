@@ -18,6 +18,8 @@ copertina: media/arcade-unita-ascensore.png
 
 Si lavora su lunghezze, litri, superfici, volumi e tempi.
 
+**Aggiornamento di dicembre 2026.** Anche qui c'è il **tema chiaro** comune alla serie. I comandi restano fermi in tutte e cinque le prove quando si chiedono gli aiuti: niente pulsanti che si spostano mentre si sta per premere.
+
 ![Arcade Challenge: unità di misura](/content/assets/thumbnails/arcade_challenge_unita_di_misura.webp)
 
 ## L'idea matematica

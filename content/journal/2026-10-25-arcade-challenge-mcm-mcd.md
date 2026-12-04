@@ -17,6 +17,8 @@ Il primo gioco della serie **Arcade Challenge**, con quattro missioni:
 
 Si risponde con un tastierino sempre in vista, anche sul telefono, e il pulsante **Spiegami** apre una spiegazione animata di ogni missione.
 
+**Aggiornamento di dicembre 2026.** Il gioco ha il **tema chiaro** comune alla serie. Quando i casi di una missione finiscono, le ultime $16$ domande non tornano subito. Factor Blaster, al livello Base, scompone numeri fino a $100$. Il tastierino e i riquadri restano fermi anche quando si chiedono gli aiuti.
+
 ## L'idea matematica
 
 Due luci lampeggiano ogni $6$ e ogni $8$ secondi: si riaccendono insieme dopo $\text{mcm}(6, 8) = 24$ secondi. Una teglia di $40 \times 20$ cm si taglia in quadrati di lato $\text{MCD}(40, 20) = 20$ cm.
