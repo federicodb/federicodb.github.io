@@ -199,6 +199,12 @@ const APP = [
       'range:#fx=9', 'range:#smorza=0.1', '[data-modo="passeggiata"]', '[data-dim="2"]'],
   },
   {
+    nome: 'Proiezione di Mercatore',
+    url: '/content/apps/mercatore_correzione_001_gemini_worksproperly.html?test',
+    fissi: ['#ripristina', '[data-prova="304"]', '[data-prova="380"]', '#regola', '.mappa'],
+    azioni: ['[data-prova="304"]', '[data-prova="180"]', '#ripristina', '[data-prova="380"]', '[data-prova="180"]', '[data-prova="304"]', '#ripristina'],
+  },
+  {
     nome: 'Percentuali, laboratorio',
     url: '/content/apps/percentuali_001.html?test',
     fissi: ['#schede', '#modi', '#campo-base', '#verso', '#cento'],   // sotto la griglia la colonna cresce in fondo
