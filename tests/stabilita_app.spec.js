@@ -146,6 +146,14 @@ const APP = [
     azioni: ['[data-op="add"]', '[data-op="sub"]', '[data-op="mul"]', '[data-op="div"]', '#casuale', '#casuale', '[data-op="mul"]', '#casuale',
       'fill:#p=1/2x^2 + 3/4x - 5/6', 'fill:#q=x^7', 'fill:#q=2x - 1/3', '[data-op="add"]', 'fill:#p=x^3 + (', 'fill:#p=x^3 - x', '[data-strato="r"]', '[data-strato="p"]'],
   },
+  {
+    nome: 'Sfida 3D dei polinomi',
+    url: '/content/apps/polinomi_challenge_v2_pro.html?test&seme=11',
+    clicDiretto: true, // scena 3D lenta nel renderer software dei test
+    fissi: ['.barra', '#formula', '#commento', '.risposta', '#anteprima', '#tasti', '#suggerimento', '#verifica', '.scena', '#classifica'],
+    azioni: ['#verifica', 'fill:#risposta=(x+', '#verifica', 'fill:#risposta=x(x+1)(x+2)', '#verifica', '#aiuto', '[data-livello="base"]', '#aiuto',
+      'fill:#risposta=2(x+3)', '#verifica', '[data-livello="medio"]', 'fill:#risposta=3x^2', '#verifica', '[data-livello="avanzato"]', '#aiuto', '[data-livello="training"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

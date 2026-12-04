@@ -61,7 +61,13 @@
     .tasti button { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: 700 1.1rem/1 var(--sans); cursor: pointer; }
     .tasti button:hover { border-color: var(--border-forte); }
     .comandi { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
-    .suggerimento { margin: 10px auto 0; max-width: 62ch; color: var(--info); font-size: .95rem; }
+    .suggerimento { margin: 10px auto 0; max-width: 62ch; color: var(--muted); font-size: .95rem; }
+    .suggerimento.acceso { color: var(--info); }
+    /* i comandi e «Avanti» occupano la stessa cella: scambiandosi non spostano il modello 3D */
+    .pila-comandi { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pila-comandi > .comandi { grid-area: 1 / 1; }
+    .pila-comandi > .comandi[hidden] { display: flex !important; visibility: hidden; }
+    .anteprima { height: 2.2em; overflow: hidden; }
 
     .scena { position: relative; padding: 0; overflow: hidden; }
     #tela { width: 100%; height: clamp(300px, 52vh, 540px); touch-action: none; display: block; }
@@ -127,7 +133,8 @@
         </div>
         <div class="anteprima" id="anteprima" aria-hidden="true"></div>
         <div class="tasti" id="tasti" aria-label="Tastiera dei simboli"></div>
-        <p class="suggerimento" id="suggerimento" hidden></p>
+        <p class="suggerimento" id="suggerimento">Bloccato? «Suggerimento» ti dice da dove partire.</p>
+        <div class="pila-comandi">
         <div class="comandi" id="comandi">
           <button type="button" class="ok-btn" id="trasparenza" aria-pressed="false">Trasparenza</button>
           <button type="button" class="ok-btn" id="aiuto">Suggerimento</button>
@@ -135,6 +142,7 @@
         </div>
         <div class="comandi" id="comandi-fatto" hidden>
           <button type="button" class="ok-btn ok-btn--primario ok-btn--grande" id="avanti">Avanti →</button>
+        </div>
         </div>
       </div>
 
@@ -147,10 +155,10 @@
 
     <aside class="colonna laterale">
       <div class="ok-pannello">
-        <h2>Risolti in questa sessione</h2>
-        <ol id="cronologia"><li class="vuota">Qui compaiono i polinomi che scomponi.</li></ol>
         <h2>Classifica di questo dispositivo</h2>
         <ol id="classifica"></ol>
+        <h2 style="margin-top:18px">Risolti in questa sessione</h2>
+        <ol id="cronologia"><li class="vuota">Qui compaiono i polinomi che scomponi.</li></ol>
       </div>
     </aside>
   </main>
@@ -411,12 +419,28 @@
     }
     const formula = (t) => `<span data-tex="${t.replace(/"/g, '&quot;')}"></span>`;
 
+    const SUGGERIMENTO_VUOTO = 'Bloccato? «Suggerimento» ti dice da dove partire.';
+    // spazio riservato a commento, suggerimento e tastiera: il più lungo su un campione di esercizi di ogni livello,
+    // estratto con un generatore a parte (la sequenza della partita non cambia)
+    function riservaTesti() {
+      const vero = rng, metodi = [SUGGERIMENTO_VUOTO], lettere = new Set();
+      rng = OK.mulberry32(20261204);
+      Object.keys(MODELLI).forEach((m) => { for (let i = 0; i < 80; i++) { const p = MODELLI[m](); metodi.push(p.metodo); (p.espr.match(/[a-z]/g) || []).forEach((l) => lettere.add(l)); } });
+      rng = vero;
+      OK.riserva($('suggerimento'), metodi);
+      const piuLettere = Math.min(lettere.size, 3);
+      OK.riserva($('tasti'), [['(', ')', '²', '+', '−', ...'abc'.slice(0, piuLettere)].map((t) => `<button type="button">${t}</button>`).join('')]);
+      OK.riserva($('commento'), ['Sviluppando la tua risposta viene $3a^{2} - 12ab + 12b^{2} + 7$: non è il polinomio di partenza.',
+        'Giusto fin qui, ma non è finita: $3x^{2} - 27$ si scompone ancora, in $3\\left(x - 3\\right)\\left(x + 3\\right)$.',
+        'Giusto: $2a\\left(b + 3\\right)\\left(c + 5\\right)$. Il solido si ricompone: ogni fattore è un lato.',
+        'Non riesco a leggere la risposta: controlla le parentesi e i segni.', 'È lo stesso polinomio, ma non è scomposto: scrivilo come prodotto di fattori.']);
+    }
     function nuovo() {
       S.p = genera(S.modo);
       S.aiuto = false;
       $('risposta').value = ''; $('risposta').classList.remove('no');
       $('anteprima').textContent = '';
-      $('suggerimento').hidden = true;
+      $('suggerimento').textContent = SUGGERIMENTO_VUOTO; $('suggerimento').classList.remove('acceso');
       $('comandi').hidden = false; $('comandi-fatto').hidden = true;
       OK.kt($('formula'), S.p.tex, true);
       requestAnimationFrame(() => { const k = $('formula').firstElementChild; if (k) OK.adatta(k, 34, 16); });
@@ -526,7 +550,7 @@
     $('risposta').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); S.risolto ? avanti() : controlla(); } });
     $('risposta').addEventListener('input', () => { $('risposta').classList.remove('no'); anteprima(); });
     $('tasti').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) inserisci(b.dataset.t); });
-    $('aiuto').addEventListener('click', () => { S.aiuto = true; $('suggerimento').textContent = S.p.metodo; $('suggerimento').hidden = false; });
+    $('aiuto').addEventListener('click', () => { S.aiuto = true; $('suggerimento').textContent = S.p.metodo; $('suggerimento').classList.add('acceso'); });
     $('trasparenza').addEventListener('click', () => {
       S.trasparenza = !S.trasparenza;
       $('trasparenza').setAttribute('aria-pressed', String(S.trasparenza));
@@ -541,6 +565,7 @@
     classifica();
     iniziaScena();
     const lv = qs.get('livello');
+    riservaTesti();
     livello(MODI.includes(lv) ? lv : 'training');
     if (PROVA) window.__sfida = { S, MODELLI, genera, verifica, normalizza, sviluppa, controlla, nuovo, livello, riseme: (s) => { rng = OK.mulberry32(s); } };
   })();
