@@ -78,8 +78,11 @@
 
         .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
         @media (max-width: 960px) {
-            .workspace { grid-template-columns: 1fr; }
-            .stage-column { order: -1; }
+            /* su telefono e tablet: prima i comandi, poi il risultato, la tavola (che cresce) per ultima */
+            .workspace { display: flex; flex-direction: column; gap: 14px; }
+            .panel-stack, .stage-column { display: contents; }
+            .ord-scenari { order: 1; } .ord-prop { order: 2; } .ord-espr { order: 3; }
+            .result-banner { order: 4; } .ord-circuito { order: 5; } .ord-tavola { order: 6; }
         }
         .panel-stack, .stage-column { display: flex; flex-direction: column; gap: 14px; }
         .card {
@@ -104,6 +107,7 @@
             display: grid; grid-template-columns: 30px minmax(0, 1fr) 74px; gap: 8px; align-items: center;
             background: var(--campo); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px;
         }
+        @media (max-width: 640px) { .prop-row { grid-template-columns: 22px minmax(0, 1fr) 64px; gap: 6px; } .prop-input { font-size: 0.82rem; } }
         .prop-name { font-family: var(--mono); font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--accent); }
         .prop-input {
             background: transparent; border: 0; color: var(--text); font-family: var(--sans);
@@ -123,6 +127,14 @@
             padding: 10px 12px; min-height: 52px; display: flex; align-items: center; justify-content: center;
             overflow-x: auto; margin-bottom: 10px;
         }
+        .expr-stato {
+            min-height: 1.4em; margin: -4px 0 8px; font: 0.75rem var(--mono);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .prop-row.spenta { opacity: 0.42; }
+        .prop-row.spenta .val-toggle { cursor: not-allowed; }
+        .key-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .key-btn:disabled:hover { background: var(--surface-2); border-color: var(--border); }
         .expr-box.has-error { border-color: rgba(251, 113, 133, 0.65); }
         .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
         .key-btn {
@@ -137,13 +149,30 @@
         .key-btn.span-2 { grid-column: span 2; }
         .op-legend { margin-top: 8px; font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; }
 
+        /* il risultato ha misure fisse: la frase ha due righe riservate, l'esito una colonna di larghezza costante */
         .result-banner {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            display: grid; grid-template-columns: minmax(0, 1fr) 15rem; grid-template-areas: "et esito" "frase esito";
+            column-gap: 16px; row-gap: 4px; align-items: center;
             padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+        }
+        .rb-etichetta { grid-area: et; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+        .rb-frase { grid-area: frase; font-size: 0.9rem; line-height: 1.45; min-height: calc(2 * 1.45em); color: var(--text); }
+        .rb-esito { grid-area: esito; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+        .kind-badge {
+            border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+            font: 600 0.76rem var(--sans); padding: 6px 10px; border-radius: 999px; text-align: center; white-space: nowrap;
         }
         .result-pill {
             font-family: var(--mono); font-weight: 800; font-size: 0.96rem;
-            padding: 6px 14px; border-radius: 999px;
+            padding: 6px 14px; border-radius: 999px; text-align: center; white-space: nowrap;
+            border: 1px solid var(--border);
+        }
+        @media (max-width: 640px) {
+            .result-banner { grid-template-columns: 1fr; grid-template-areas: "et" "frase" "esito"; row-gap: 8px; }
+            .rb-frase { min-height: calc(3 * 1.45em); }
+            .rb-esito { flex-direction: row; }
+            .rb-esito .kind-badge { flex: 1; }
+            .rb-esito .result-pill { flex: 0 0 9.5rem; }
         }
         .result-pill.is-true { background: var(--true-bg); color: var(--true-col); border: 1px solid rgba(34, 197, 94, 0.45); }
         .result-pill.is-false { background: var(--false-bg); color: var(--false-col); border: 1px solid rgba(251, 113, 133, 0.45); }
@@ -193,6 +222,11 @@
         }
         .tab-btn[aria-selected="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
         .tab-btn[aria-selected="true"] .n { background: var(--accent); color: var(--bg); }
+        @media (max-width: 640px) {
+            .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .tab-btn { padding: 8px 6px; font-size: 0.82rem; justify-content: center; gap: 6px; }
+            .tab-btn .n { width: 20px; height: 20px; font-size: 0.72rem; }
+        }
         [role="tabpanel"][hidden] { display: none; }
 
         .conn-intro { max-width: 860px; color: var(--muted); line-height: 1.55; margin: 0 0 14px; }
@@ -223,12 +257,14 @@
         }
         .case-item small { color: var(--muted); font-weight: 600; font-size: 0.74rem; white-space: nowrap; }
         .case-item[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-2); }
-        .case-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .case-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 620px; }
+        .case-detail > .chip-btn:last-child { margin-top: auto; align-self: flex-start; }
+        .case-out { display: flex; align-items: center; }
         .case-badge { align-self: flex-start; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 0.76rem; font-weight: 700; }
         .case-detail h2 { margin: 0; font-size: 1.35rem; }
         .case-detail p { margin: 0; line-height: 1.5; }
         .case-vars { display: flex; flex-direction: column; gap: 8px; }
-        .case-var { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--campo); }
+        .case-var { display: grid; grid-template-columns: 26px 1fr 74px; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--campo); }
         .case-var .nm { font-family: var(--mono); font-weight: 800; color: var(--accent); }
         .case-formula { font-size: 1.25rem; padding: 10px 12px; border-radius: 12px; background: var(--campo); border: 1px solid var(--border); text-align: center; }
         .case-out { padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 1.1rem; }
@@ -236,7 +272,19 @@
         .case-out.is-false { background: var(--false-bg); color: var(--false-col); border: 1px solid rgba(251, 113, 133, 0.45); }
         .case-why { color: var(--muted); font-size: 0.92rem; }
         .case-why b { color: var(--text); }
-        @media (max-width: 820px) { .cases { grid-template-columns: 1fr; } }
+        @media (max-width: 820px) {
+            /* su telefono i casi diventano una striscia orizzontale: il dettaglio resta subito sotto, sempre in vista */
+            .cases { grid-template-columns: minmax(0, 1fr); }
+            .case-list {
+                flex-direction: row; align-items: stretch; overflow-x: auto; gap: 8px; padding: 2px 2px 10px;
+                scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+            }
+            .case-group { flex: 0 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0; font-size: 0.7rem; text-align: center; }
+            .case-item span { white-space: normal; line-height: 1.3; }
+            .case-item { flex: 0 0 auto; width: 210px; flex-direction: column; align-items: flex-start; justify-content: space-between; scroll-snap-align: start; }
+            .case-detail { min-height: 680px; }
+            .case-out { min-height: calc(2 * 1.35em + 26px); line-height: 1.35; }
+        }
     </style>
 </head>
 <body>
@@ -282,7 +330,7 @@
 
     <div class="workspace" id="panel-lab" role="tabpanel" aria-labelledby="tab-lab">
         <div class="panel-stack">
-            <section class="card">
+            <section class="card ord-scenari">
                 <div class="card-head">
                     <h2 class="card-title">Scenari trasversali</h2>
                     <button type="button" id="random-btn" class="chip-btn">Casuale</button>
@@ -296,7 +344,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card ord-prop">
                 <div class="card-head">
                     <h2 class="card-title">Proposizioni atomiche</h2>
                     <span style="font-size:0.74rem; color:var(--muted);">Clicca VERO / FALSO</span>
@@ -312,24 +360,24 @@
                         <input id="text-q" type="text" class="prop-input" value="Hai presentato l'ISEE in tempo">
                         <button type="button" id="val-q" class="val-toggle" data-val="false">FALSO</button>
                     </div>
-                    <div class="prop-row" id="row-r" hidden>
+                    <div class="prop-row spenta" id="row-r" title="Scegli «3 proposizioni» per usare r">
                         <span class="prop-name">r</span>
-                        <input id="text-r" type="text" class="prop-input" value="Sei iscritto al biennio">
-                        <button type="button" id="val-r" class="val-toggle" data-val="true">VERO</button>
+                        <input id="text-r" type="text" class="prop-input" value="Sei iscritto al biennio" disabled>
+                        <button type="button" id="val-r" class="val-toggle" data-val="true" disabled>VERO</button>
                     </div>
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card ord-espr">
                 <div class="card-head">
                     <h2 class="card-title">Espressione logica</h2>
-                    <span id="expr-status" style="font-size:0.75rem; font-family:var(--mono); color:var(--true-col);">Valida</span>
                 </div>
                 <div id="expr-display" class="expr-box" aria-live="polite"></div>
+                <div id="expr-status" class="expr-stato" style="color:var(--true-col);">Valida</div>
                 <div class="keypad">
                     <button type="button" data-tok="p" class="key-btn">p</button>
                     <button type="button" data-tok="q" class="key-btn">q</button>
-                    <button type="button" data-tok="r" id="key-r" class="key-btn" hidden>r</button>
+                    <button type="button" data-tok="r" id="key-r" class="key-btn" disabled title="Scegli «3 proposizioni» per usare r">r</button>
                     <button type="button" id="back-btn" class="key-btn" aria-label="Cancella ultimo simbolo">⌫</button>
 
                     <button type="button" data-tok="¬" class="key-btn op" title="Negazione (NON)">¬</button>
@@ -357,17 +405,15 @@
 
         <div class="stage-column">
             <div class="result-banner">
-                <div>
-                    <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); font-weight:700;">Valore della proposizione composta</div>
-                    <div id="sentence-preview" style="font-size:0.9rem; margin-top:4px; color:var(--text);"></div>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span id="kind-badge" class="chip-btn" style="cursor:default;">Contingente</span>
+                <div class="rb-etichetta">Valore della proposizione composta</div>
+                <div id="sentence-preview" class="rb-frase"></div>
+                <div class="rb-esito">
+                    <span id="kind-badge" class="kind-badge">Contingente</span>
                     <span id="result-pill" class="result-pill is-true">VERO (1)</span>
                 </div>
             </div>
 
-            <section class="card">
+            <section class="card ord-circuito">
                 <div class="card-head">
                     <h2 class="card-title">Flusso del segnale</h2>
                     <span style="font-size:0.76rem; color:var(--muted);">Si aggiorna con i valori scelti</span>
@@ -377,7 +423,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card ord-tavola">
                 <div class="card-head">
                     <h2 class="card-title">Tavola di verità completa</h2>
                     <span style="font-size:0.76rem; color:var(--muted);">Clicca una riga per provare quei valori</span>
@@ -605,8 +651,12 @@
         const PILLOLA = 30, PASSO = Math.min(52, Math.floor((h - 24 - PILLOLA) / Math.max(1, vars.length - 1)));
         const campata = PASSO * (vars.length - 1);
         const ys = vars.map((_, idx) => Math.round(h / 2 - campata / 2 + idx * PASSO));
-        const boxX = Math.round(w * 0.42), boxW = Math.round(w * 0.28);
-        const boxH = Math.min(h - 16, Math.max(Math.round(h * 0.56), campata + 2 * 28));
+        // su schermi stretti il blocco si allarga verso le pillole, così la formula ci sta intera
+        const stretto = w < 560;
+        const boxX = stretto ? 92 : Math.round(w * 0.42);
+        const boxW = stretto ? w - boxX - 92 : Math.round(w * 0.28);
+        // blocco di misura costante (pensato per tre ingressi), con due o tre proposizioni
+        const boxH = Math.min(h - 16, Math.max(Math.round(h * 0.56), Math.min(52, Math.floor((h - 54) / 2)) * 2 + 2 * 28));
         const boxY = Math.round((h - boxH) / 2);
         circuito = { pillole: [], blocco: { x: boxX, y: boxY, w: boxW, h: boxH }, testo: null };
 
@@ -725,8 +775,12 @@
         state.numVars = n;
         document.getElementById('vars-2').setAttribute('aria-pressed', String(n === 2));
         document.getElementById('vars-3').setAttribute('aria-pressed', String(n === 3));
-        dom.rowR.hidden = (n === 2);
-        dom.keyR.hidden = (n === 2);
+        // r resta al suo posto anche con due proposizioni (spenta): niente righe o tasti che compaiono e spariscono
+        const senzaR = n === 2;
+        dom.rowR.classList.toggle('spenta', senzaR);
+        dom.rowR.title = senzaR ? 'Scegli «3 proposizioni» per usare r' : '';
+        dom.textR.disabled = senzaR; dom.valR.disabled = senzaR; dom.keyR.disabled = senzaR;
+        dom.keyR.title = senzaR ? 'Scegli «3 proposizioni» per usare r' : '';
         if (n === 2 && state.tokens.includes('r')) state.tokens = ['p', '∧', 'q'];
         renderAll();
     }
@@ -924,7 +978,14 @@
             b.setAttribute('aria-pressed', String(i === casoAttivo));
             b.innerHTML = `<span></span><small>${c.ind || ''}</small>`;
             b.firstChild.textContent = c.titolo;
-            b.addEventListener('click', () => { casoAttivo = i; renderCasi(); });
+            b.dataset.i = i;
+            // si aggiorna solo la selezione: l'elenco (o la striscia su telefono) non si ricostruisce e non perde lo scorrimento
+            b.addEventListener('click', () => {
+                casoAttivo = i;
+                lista.querySelectorAll('.case-item').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.i === i)));
+                b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                renderCaso();
+            });
             lista.appendChild(b);
         });
         renderCaso();
