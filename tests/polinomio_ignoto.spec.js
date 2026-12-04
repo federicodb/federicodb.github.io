@@ -151,6 +151,7 @@ test.describe('Il Polinomio Ignoto', () => {
     await page.click(`.carta[data-id="${colpevole}"]`);
     await page.locator('#conf-opzioni .opzione[data-tipo="giusta"]').click();
     await expect(page.locator('#riv-nota')).toContainText('Caso alla squadra A');
+    await expect(page.locator('#riv-quest a[href*="allenamento/#/lezione/scomposizioni/1"]')).toHaveCount(1);
     await expect(page.locator('#sfida-punti')).toHaveText('A 1 · B 0');
   });
 

@@ -375,6 +375,9 @@ function chiudiCaso() {
     : n === o ? 'Ogni domanda ha dimezzato i sospetti: meglio di così, nel caso peggiore, non si può.'
     : n < o ? `Risposte fortunate: con ${N} sospetti, per essere sicuri nel caso peggiore servono almeno ${o} domande (2<sup>${o}</sup> ≥ ${N}).`
     : `Con domande sì/no che dividono a metà i sospetti, ${o} bastano per ${N} carte (2<sup>${o}</sup> ≥ ${N}). Cerca domande che dividano i sospetti in due gruppi uguali.`;
+  // allenamento collegato nella Quest: le lezioni giuste per il colpevole appena preso
+  const lezioni = (['quad', 'diff'].includes(c.tipo) ? [['prodotti-notevoli', 'Prodotti notevoli']] : []).concat([['scomposizioni', 'Scomposizioni']]);
+  $('#riv-quest').innerHTML = 'Per allenarti nella Quest: ' + lezioni.map(([id, t]) => `<a href="../../allenamento/#/lezione/${id}/1">${t}</a>`).join(' · ');
   if (S.modo === 'duello') {
     $('#riv-nota').innerHTML = `Duello vinto: tu ${n} domande, il computer ${S.cpu.risposte.length}. ` + $('#riv-nota').innerHTML;
     corpoSfida(`Hai preso il colpevole del computer prima che lui prendesse il tuo.${S.cpu.sviste ? ` Risposte da correggere sul tuo sospetto: ${S.cpu.sviste}.` : ''}`);
