@@ -119,8 +119,8 @@ paintMute();
 /* ============================== scena 3D ============================== */
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070d);
-scene.fog = new THREE.Fog(0x05070d, 34, 95);
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.Fog(0x000000, 34, 95);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 220);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -300,14 +300,14 @@ function buildWell() {
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(300, 300),
-    new THREE.MeshStandardMaterial({ color: 0x0a101c, roughness: .95 })
+    new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: .95 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -.06;
   ground.receiveShadow = true;
   wellGroup.add(ground);
 
-  const outer = new THREE.GridHelper(80, 80, 0x16203a, 0x0d1526);
+  const outer = new THREE.GridHelper(80, 80, 0x1f1f1f, 0x121212);
   outer.position.y = -.05;
   outer.material.transparent = true;
   outer.material.opacity = .65;
@@ -319,10 +319,10 @@ function buildWell() {
   for (let j = 0; j <= D; j++) pts.push(-W / 2, 0, j - D / 2, W / 2, 0, j - D / 2);
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  wellGroup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x2a3c5e, transparent: true, opacity: .9 })));
+  wellGroup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x3a3a3a, transparent: true, opacity: .9 })));
 
   // pareti appena visibili
-  const wallMat = new THREE.MeshBasicMaterial({ color: 0x33507e, transparent: true, opacity: .05, side: THREE.DoubleSide, depthWrite: false });
+  const wallMat = new THREE.MeshBasicMaterial({ color: 0x4a4a4a, transparent: true, opacity: .05, side: THREE.DoubleSide, depthWrite: false });
   const wall = (w, px, pz, ry) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), wallMat);
     m.position.set(px, H / 2, pz);
@@ -335,7 +335,7 @@ function buildWell() {
   // spigoli del pozzo
   const edges = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)),
-    new THREE.LineBasicMaterial({ color: 0x3b5583, transparent: true, opacity: .8 })
+    new THREE.LineBasicMaterial({ color: 0x525252, transparent: true, opacity: .8 })
   );
   edges.position.y = H / 2;
   wellGroup.add(edges);
@@ -685,7 +685,7 @@ function drawIso(ctx, cells, color, ox, oy, s) {
   const cx = ox - (minX + maxX) / 2, cy = oy - (minY + maxY) / 2;
   const top = shade(color, .3), right = shade(color, 0), left = shade(color, -.32);
   ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(5,8,14,.55)';
+  ctx.strokeStyle = 'rgba(0,0,0,.55)';
   for (const [x, y, z] of cs) {
     const [px0, py0] = P(x, y, z);
     const px = px0 + cx, py = py0 + cy;

@@ -25,8 +25,8 @@ const LAB = (() => {
 
   /* ---- scena ---- */
   const labScene = new THREE.Scene();
-  labScene.background = new THREE.Color(0x05070d);
-  labScene.fog = new THREE.Fog(0x05070d, 70, 190);
+  labScene.background = new THREE.Color(0x000000);
+  labScene.fog = new THREE.Fog(0x000000, 70, 190);
   labScene.add(new THREE.AmbientLight(0x8899bb, .7));
   const lkey = new THREE.DirectionalLight(0xffffff, 1.8);
   lkey.position.set(20, 35, 15);
@@ -42,7 +42,7 @@ const LAB = (() => {
   labScene.add(labRoot);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(500, 500),
-    new THREE.MeshStandardMaterial({ color: 0x0a101c, roughness: .95 })
+    new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: .95 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
@@ -402,7 +402,7 @@ const LAB = (() => {
     }
     const gg = new THREE.BufferGeometry();
     gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    plateVis.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x1d2a40, transparent: true, opacity: .9 })));
+    plateVis.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x2a2a2a, transparent: true, opacity: .9 })));
     const rim = [-h,.02,-h, h,.02,-h, h,.02,-h, h,.02,h, h,.02,h, -h,.02,h, -h,.02,h, -h,.02,-h];
     const rg = new THREE.BufferGeometry();
     rg.setAttribute('position', new THREE.Float32BufferAttribute(rim, 3));
