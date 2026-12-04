@@ -3245,7 +3245,7 @@ const db = [
     },
     {
         "title": "GonioMatch: Memory su valori notevoli di funzioni goniometriche",
-        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°).",
+        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°). Ogni coppia trovata mostra l'angolo sulla circonferenza e la riduzione al primo quadrante.",
         "tags": [
             "3 MEC",
             "4 EL",
@@ -3361,7 +3361,7 @@ const db = [
     },
     {
         "title": "Simulazione CA: Fasori & Onde",
-        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche.",
+        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.",
         "tags": [
             "4 EL",
             "CORRENTE ALTERNATA",
