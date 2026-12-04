@@ -90,6 +90,14 @@ const APP = [
     azioni: ['#emoji-new', '#emoji-check', '#emoji-solve', '#presets-emoji button:nth-child(2)', '#emoji-check', '#presets-emoji button:nth-child(3)', '#emoji-check',
       '#mode-2sets', '#emoji-new', '#emoji-check', '#mode-3sets', '#presets-emoji button:nth-child(4)', '#emoji-check'],
   },
+  {
+    nome: 'Operazioni tra frazioni',
+    url: '/content/apps/fractions_lab_001.html?test&seme=7',
+    fissi: ['.comandi', '#fb', '#esp', '#casuale', '#modelli', '#retta', '#finale', '#concetto'],
+    azioni: ['#casuale', '[data-op="sub"]', '#casuale', '[data-op="mul"]', '#casuale', '#casuale', '[data-op="div"]', '#casuale',
+      '[data-op="pow"]', 'range:#esp-in=-3', '#casuale', 'range:#esp-in=0', '[data-op="sum"]', '[data-k="Ad"][data-d="1"]', '[data-k="Bd"][data-d="-1"]',
+      '[data-k="Bd"][data-d="-1"]', '[data-k="An"][data-d="-1"]', '[data-k="An"][data-d="-1"]', '[data-op="mul"]', '[data-op="div"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

@@ -42,30 +42,39 @@
     .esponente > b { color: var(--cR); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
     .esponente input { width: 100%; accent-color: var(--accento); min-height: 32px; }
     .esponente output { font: 700 1.6rem var(--sans); }
+    .pila-b { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; }
+    .pila-b > * { grid-area: 1 / 1; }
+    .pila-b > .via { visibility: hidden; }
+    .retta { min-height: 60px; }
     .azioni { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     .colonne { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     @media (max-width: 980px) { .colonne { grid-template-columns: minmax(0, 1fr); } }
     h2 { font: 700 1.1rem var(--title); margin: 0 0 12px; }
-    .modelli { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-    .modello { border: 1px solid var(--border); border-radius: var(--raggio); background: var(--surface-2); padding: 10px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+    /* tre posti di misura fissa: A, B (o l'esponente), risultato; il modello ad area occupa i primi due */
+    .modelli { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; align-items: stretch; }
+    @media (max-width: 520px) { .modelli { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modello:last-child { grid-column: 1 / -1; } }
+    .modello.largo { grid-column: span 2; }
+    .vista { height: 136px; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .vista p { margin: 0; color: var(--text-2); font-size: .9rem; line-height: 1.4; }
+    .modello { border: 1px solid var(--border); border-radius: var(--raggio); background: var(--surface-2); padding: 10px; display: grid; gap: 6px; align-content: start; justify-items: center; text-align: center; }
     .modello h3 { margin: 0; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
     .modello .f { font-size: 1.25rem; min-height: 2.6em; display: flex; align-items: center; }
-    .torte { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .torte svg { width: 64px; height: 64px; }
-    .modello small { color: var(--text-2); font-size: .85rem; }
-    .area { width: 100%; max-width: 320px; }
+    .torte { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: center; }
+    .torte svg { width: var(--lato, 64px); height: var(--lato, 64px); }
+    .modello small { color: var(--text-2); font-size: .85rem; min-height: 3.6em; }
+    .area { height: 136px; width: auto; max-width: 100%; }
     .retta { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--raggio); padding: 10px; background: var(--surface-2); }
     .retta svg { width: 100%; height: auto; display: block; }
     .finale { margin-top: 14px; text-align: center; border-top: 1px solid var(--border); padding-top: 14px; }
     .finale .f { font-size: 1.7rem; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
     .finale p { margin: 6px 0 0; color: var(--text-2); }
     .errore { color: var(--no); font-weight: 700; }
-    .passi { display: grid; gap: 12px; }
+    .passi { display: grid; gap: 12px; align-content: start; }
     .passo { border-left: 3px solid var(--cR); padding: 2px 0 2px 12px; }
     .passo h4 { margin: 0 0 2px; font-size: .9rem; color: var(--text); }
     .passo p { margin: 0 0 6px; color: var(--text-2); }
     .passo .f { overflow-x: auto; overflow-y: hidden; font-size: 1.1rem; padding: 4px 0; }
-    .concetto { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--raggio); padding: 12px; background: var(--surface-2); color: var(--text-2); line-height: 1.5; }
+    .concetto { margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--raggio); padding: 12px; background: var(--surface-2); color: var(--text-2); line-height: 1.5; }
     .concetto b { color: var(--text); }
   </style>
 </head>
@@ -95,9 +104,9 @@
           <button type="button" data-op="pow" aria-label="Potenza">aⁿ</button>
         </div>
       </div>
-      <div>
+      <div class="pila-b">
         <div class="frazione B" id="fb"></div>
-        <label class="esponente" id="esp" hidden><b>Esponente n</b>
+        <label class="esponente via" id="esp" inert><b>Esponente n</b>
           <output id="esp-val">2</output>
           <input type="range" id="esp-in" min="-3" max="3" step="1" value="2" aria-label="Esponente">
         </label>
@@ -116,8 +125,8 @@
       </section>
       <section class="ok-pannello">
         <h2>Procedimento</h2>
-        <div class="passi" id="passi"></div>
         <div class="concetto" id="concetto"></div>
+        <div class="passi" id="passi"></div>
       </section>
     </div>
   </main>
@@ -245,16 +254,20 @@
       return h + '</svg>';
     }
     const MAX_TORTE = 6;
+    // le torte stanno in un riquadro di misura fissa: più sono, più sono piccole (1: 96 px, 2: 64, 3-4: 56, 5-6: 40)
     function torte(pezzi, d, linee) {
       const tot = pezzi.reduce((s, p) => s + p.n, 0);
-      const quante = Math.max(1, Math.ceil(tot / d - 1e-9));
+      const quante = Math.max(1, Math.ceil(tot / d - 1e-9)), viste = Math.min(quante, MAX_TORTE);
       let h = '';
-      for (let i = 0; i < Math.min(quante, MAX_TORTE); i++) h += torta(pezzi, d, i * d, linee);
-      if (quante > MAX_TORTE) h += `<small>… in tutto ${quante} torte</small>`;
-      return `<div class="torte">${h}</div>`;
+      for (let i = 0; i < viste; i++) h += torta(pezzi, d, i * d, linee);
+      const lato = viste === 1 ? 96 : viste === 2 ? 64 : viste <= 4 ? 56 : 40;
+      return { html: `<div class="torte" style="--lato:${lato}px;${viste > 2 && viste <= 4 ? 'max-width:124px' : viste > 4 ? 'max-width:136px' : ''}">${h}</div>`,
+        oltre: quante > MAX_TORTE ? `in tutto ${quante} torte, se ne vedono ${MAX_TORTE}` : '' };
     }
-    function modello(titolo, tex, contenuto, nota) {
-      return `<div class="modello"><h3>${titolo}</h3><div class="f"><span data-tex="${tex}"></span></div>${contenuto}${nota ? `<small>${nota}</small>` : ''}</div>`;
+    function modello(titolo, tex, contenuto, nota, largo) {
+      const c = typeof contenuto === 'string' ? { html: contenuto, oltre: '' } : contenuto;
+      const n = [nota, c.oltre].filter(Boolean).join(' · ');
+      return `<div class="modello${largo ? ' largo' : ''}"><h3>${titolo}</h3><div class="f"><span data-tex="${tex}"></span></div><div class="vista">${c.html}</div><small>${n}</small></div>`;
     }
     // modello ad area del prodotto: colonne di A, righe di B, l'incrocio è il risultato
     function area(a, b) {
@@ -311,20 +324,25 @@
       div: '<b>Divisione:</b> quante volte B sta in A. Dividere per un mezzo vuol dire chiedersi quanti mezzi ci sono: il doppio.',
       pow: '<b>Potenza:</b> la frazione moltiplicata per sé stessa n volte. Con esponente negativo si prende il reciproco. Una frazione tra 0 e 1, elevata a un esponente maggiore di 1, diventa più piccola.'
     };
+    const ZONE = ['modelli', 'retta', 'finale', 'passi', 'concetto'];
+    const RISERVATE = ['modelli', 'retta', 'finale', 'concetto'];   // i passaggi stanno in fondo e possono crescere
     function aggiorna() {
       const pow = S.op === 'pow';
-      $('fb').hidden = pow; $('esp').hidden = !pow; $('esp-val').textContent = S.e;
+      // B e l'esponente stanno nella stessa cella: si scambiano senza spostare nulla
+      $('fb').classList.toggle('via', pow); $('fb').inert = pow;
+      $('esp').classList.toggle('via', !pow); $('esp').inert = !pow; $('esp-val').textContent = S.e;
       $('ops').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.op === S.op)));
+      const c = contenuti(S);
+      ZONE.forEach((z) => { $(z).innerHTML = c[z]; });
+      rendi();
+      riserva();
+    }
+    function contenuti(S) {
       const R = calcola(S.A, S.B, S.op, S.e);
       const cA = css('--cA'), cB = css('--cB'), cR = css('--cR');
       const simb = { sum: '+', sub: '-', mul: '\\cdot', div: '\\div' }[S.op];
-      $('concetto').innerHTML = CONCETTI[S.op];
-      if (R.errore) {
-        $('modelli').innerHTML = ''; $('retta').innerHTML = '';
-        $('finale').innerHTML = `<p class="errore">${R.errore}</p>`;
-        $('passi').innerHTML = R.passi.map(passoHtml).join('');
-        rendi(); return;
-      }
+      const out = { concetto: CONCETTI[S.op] };
+      if (R.errore) return { ...out, modelli: '', retta: '', finale: `<p class="errore">${R.errore}</p>`, passi: R.passi.map(passoHtml).join('') };
       const { a, b, r } = R;
       const vista = (f) => (f.n >= 0 ? '' : 'negativo: ');
       let h = '';
@@ -336,41 +354,88 @@
         const pezzi = S.op === 'sum' && a.n >= 0 && b.n >= 0 ? [{ n: R.pa, colore: cA }, { n: R.pb, colore: cB }] : [{ n: Math.abs(R.rn), colore: cR }];
         h += modello('Risultato', tf(R.rn, R.rd), torte(pezzi, R.l, 1), `${vista(r)}${Math.abs(R.rn)} fette da 1/${R.l}`);
       } else if (S.op === 'mul' && a.n >= 0 && b.n >= 0 && a.n <= a.d && b.n <= b.d && a.d * b.d <= 144) {
-        h += modello('A × B come area', `${tfr(a)} \\cdot ${tfr(b)}`, area(a, b), `colonne: A · righe: B · incrocio: ${a.n * b.n} caselle su ${a.d * b.d}`);
+        h += modello('A × B come area', `${tfr(a)} \\cdot ${tfr(b)}`, area(a, b), `colonne: A · righe: B · incrocio: ${a.n * b.n} caselle su ${a.d * b.d}`, true);
         h += modello('Risultato', tfr(r), torte([{ n: Math.abs(r.n), colore: cR }], r.d, 1), '');
       } else {
         h += modello('A', tfr(a), torte([{ n: Math.abs(a.n), colore: cA }], a.d, 1), vista(a).replace(': ', ''));
         if (b) h += modello('B', tfr(b), torte([{ n: Math.abs(b.n), colore: cB }], b.d, 1), vista(b).replace(': ', ''));
-        h += modello('Risultato', tfr(r), r.d <= 60 ? torte([{ n: Math.abs(r.n), colore: cR }], r.d, 1) : '<small>fette troppo sottili per disegnarle</small>', vista(r).replace(': ', ''));
+        else h += modello('Esponente', `n = ${S.e}`, `<p>${S.e > 0 ? `A moltiplicata per sé stessa ${S.e === 1 ? 'una volta sola' : `${S.e} volte`}` : S.e === 0 ? 'Ogni numero diverso da zero, alla zero, dà 1' : `Il reciproco di A, elevato alla ${-S.e}`}</p>`, '');
+        h += modello('Risultato', tfr(r), r.d <= 60 ? torte([{ n: Math.abs(r.n), colore: cR }], r.d, 1) : '<p>fette troppo sottili per disegnarle</p>', vista(r).replace(': ', ''));
       }
-      $('modelli').innerHTML = h;
+      out.modelli = h;
       const punti = [{ v: a.n / a.d, c: cA, et: 'A' }];
       if (b) punti.push({ v: b.n / b.d, c: cB, et: 'B' });
       punti.push({ v: r.n / r.d, c: cR, et: 'R', sotto: true });
-      $('retta').innerHTML = retta(punti);
+      out.retta = retta(punti);
       const sx = S.op === 'pow' ? `${base(a)}^{${S.e}}` : `${tfr(a)} ${simb} ${par(b)}`;
       const dec = decimale(r.n, r.d);
       const intero = r.d === 1;
       const misto = !intero && Math.abs(r.n) > r.d ? `${r.n < 0 ? '-' : ''}\\left(${Math.floor(Math.abs(r.n) / r.d)} + \\frac{${Math.abs(r.n) % r.d}}{${r.d}}\\right)` : '';
-      $('finale').innerHTML = `<div class="f"><span data-tex="${sx} = ${intero ? r.n : tfr(r)}${intero ? '' : ` = ${dec.tex}`}"></span></div>
+      out.finale = `<div class="f"><span data-tex="${sx} = ${intero ? r.n : tfr(r)}${intero ? '' : ` = ${dec.tex}`}"></span></div>
         <p>${misto ? `Numero misto: <span data-tex="${misto}"></span>. ` : ''}${intero ? 'Il risultato è un numero intero.' : dec.periodico ? 'Decimale periodico: il denominatore ridotto ha fattori diversi da 2 e 5.' : 'Decimale limitato: il denominatore ridotto ha solo i fattori 2 e 5.'}</p>`;
-      $('passi').innerHTML = R.passi.map(passoHtml).join('');
-      rendi();
+      out.passi = R.passi.map(passoHtml).join('');
+      return out;
     }
     const passoHtml = (p) => `<div class="passo"><h4>${p.t}</h4><p>${p.p}</p><div class="f"><span data-tex="\\displaystyle ${p.f}"></span></div></div>`;
-    function rendi() { document.querySelectorAll('main [data-tex]').forEach((s) => OK.kt(s, s.dataset.tex)); }
+    function rendi(dove = document.querySelector('main')) { dove.querySelectorAll('[data-tex]').forEach((s) => OK.kt(s, s.dataset.tex)); }
+
+    // ================= riquadri fermi =================
+    // Ogni zona (modelli, retta, risultato, passaggi, concetto) prende l'altezza della più alta fra quelle di un campione
+    // di calcoli di tutte le operazioni, misurato fuori schermo alla larghezza attuale: cambiando numeri o operazione
+    // i riquadri non si spostano. Si rimisura solo quando cambia la larghezza.
+    let campione = null, larghezzaMisurata = -1;
+    function riserva() {
+      const w = $('concetto').getBoundingClientRect().width + $('modelli').getBoundingClientRect().width;
+      if (!w || Math.abs(w - larghezzaMisurata) < 0.5) return;
+      larghezzaMisurata = w;
+      if (!campione) campione = campioneStati();
+      const prove = RISERVATE.map((z) => {
+        const el = $(z), p = el.cloneNode(false);
+        p.removeAttribute('id'); p.setAttribute('aria-hidden', 'true');
+        p.style.cssText += `;position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;min-height:0;width:${el.getBoundingClientRect().width}px`;
+        el.parentNode.appendChild(p);
+        return p;
+      });
+      const alt = RISERVATE.map(() => 0);
+      campione.forEach((st) => {
+        const c = contenuti(st);
+        prove.forEach((p, i) => { p.innerHTML = c[RISERVATE[i]]; rendi(p); alt[i] = Math.max(alt[i], p.getBoundingClientRect().height); });
+      });
+      prove.forEach((p) => p.remove());
+      RISERVATE.forEach((z, i) => { $(z).style.minHeight = Math.ceil(alt[i]) + 'px'; });
+    }
+    function campioneStati() {
+      const r = OK.mulberry32(20261204), st = [];
+      ['sum', 'sub', 'mul', 'div', 'pow'].forEach((op) => { for (let i = 0; i < 12; i++) st.push(esempio(op, r)); });
+      const f = (n, d) => ({ n, d });
+      // casi estremi: cinque passaggi, sei torte, modello ad area più grande, segni, potenze negative, errori
+      [['sum', f(2, 12), f(2, 6)], ['sub', f(-98, 4), f(99, 6)], ['sum', f(99, 2), f(97, 3)], ['sub', f(1, 12), f(59, 60)],
+        ['mul', f(11, 12), f(11, 12)], ['mul', f(-98, 99), f(97, 96)], ['div', f(-98, 99), f(-97, 96)], ['div', f(1, 2), f(0, 3)],
+        ['sum', f(1, 0), f(1, 2)], ['pow', f(-5, 6), f(1, 2), -3], ['pow', f(-99, 98), f(1, 2), 3], ['pow', f(0, 2), f(1, 2), -2], ['pow', f(0, 2), f(1, 2), 0]]
+        .forEach(([op, A, B, e]) => st.push({ op, A, B, e: e ?? 2 }));
+      return st;
+    }
+    new ResizeObserver(() => riserva()).observe($('modelli'));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { larghezzaMisurata = -1; riserva(); });
 
     let rng = OK.mulberry32(+qs.get('seme') || (Date.now() % 1e9));
-    const intero = (a, b) => a + Math.floor(rng() * (b - a + 1));
-    function casuale() {
+    // un esercizio a caso per l'operazione op, con il generatore r
+    function esempio(op, r, e = 2) {
+      const intero = (a, b) => a + Math.floor(r() * (b - a + 1));
       const den = [2, 3, 4, 5, 6, 8, 9, 10, 12];
       const fr = () => { const d = den[intero(0, den.length - 1)]; return { n: intero(1, d + 2), d }; };
-      S.A = fr(); S.B = fr();
-      if (S.op === 'pow') { S.A = { n: intero(1, 5), d: intero(2, 6) }; if (rng() < 0.25) S.A.n = -S.A.n; S.e = intero(-3, 3); $('esp-in').value = S.e; }
-      if (S.op === 'mul' || S.op === 'div') { // numeri che si semplificano in croce
-        const k = [2, 3, 5][intero(0, 2)]; S.A = { n: intero(1, 4) * k, d: intero(2, 7) }; S.B = { n: intero(1, 4), d: intero(1, 4) * k };
-        if (S.op === 'div') S.B = { n: S.B.d, d: S.B.n };
+      let A = fr(), B = fr();
+      if (op === 'pow') { A = { n: intero(1, 5), d: intero(2, 6) }; if (r() < 0.25) A.n = -A.n; e = intero(-3, 3); }
+      if (op === 'mul' || op === 'div') { // numeri che si semplificano in croce
+        const k = [2, 3, 5][intero(0, 2)]; A = { n: intero(1, 4) * k, d: intero(2, 7) }; B = { n: intero(1, 4), d: intero(1, 4) * k };
+        if (op === 'div') B = { n: B.d, d: B.n };
       }
+      return { op, A, B, e };
+    }
+    function casuale() {
+      const es = esempio(S.op, rng, S.e);
+      S.A = es.A; S.B = es.B;
+      if (S.op === 'pow') { S.e = es.e; $('esp-in').value = S.e; }
       campo('A'); campo('B'); aggiorna();
     }
 
