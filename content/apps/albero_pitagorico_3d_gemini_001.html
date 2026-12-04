@@ -2,902 +2,455 @@
 <html lang="it">
 
 <head>
-    <meta charset="UTF-8">
-
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Albero di Pitagora: Frattali 3D</title>
-    <meta name="description" content="Simulatore 3D dell'Albero di Pitagora: varia livelli di ricorsione, angolo del triangolo rettangolo, spessore e torsione per osservare come cambiano i cateti e scaricare il modello .STL.">
-    <meta name="keywords"
-        content="Matematica, Geometria, Frattali, Ricorsione, Stampa 3D, Pitagora, Algoritmi, Coding, Mat:Geometria, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP, 3 MEC">
-    <meta name="allenamento" content="pitagora, aree-perimetri">
-    <meta name="parole" content="pitagora, frattali, stampa-3d, algoritmi">
-    <meta name="date" content="2025-12-08">
-
-    <!-- 2. FIX MOBILE -->
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script>
-        tailwind.config = {
-            darkMode: ['class', '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Importmap Three.js -->
-    <script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Albero di Pitagora: Frattali 3D</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Simulatore 3D dell'Albero di Pitagora: varia livelli di ricorsione, angolo del triangolo rettangolo, spessore e torsione per osservare come cambiano i cateti e scaricare il modello .STL.">
+  <meta name="keywords"
+    content="Matematica, Geometria, Frattali, Ricorsione, Stampa 3D, Pitagora, Algoritmi, Coding, Mat:Geometria, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP, 3 MEC">
+  <meta name="allenamento" content="pitagora, aree-perimetri">
+  <meta name="parole" content="pitagora, frattali, stampa-3d, algoritmi">
+  <meta name="date" content="2025-12-08">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?sw2" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js?sw2" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1500px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
     }
-    </script>
+    .comandi { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .viste { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; min-height: 0; }
+    .vista { position: relative; padding: 0; overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
+    .vista header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .vista header .ok-etichetta { margin: 0; }
+    .vista header small { color: var(--muted); margin-left: auto; font-size: .8rem; }
+    .tela { flex: 1; min-height: 0; position: relative; touch-action: none; }
+    .tela svg, .tela canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #piano { cursor: grab; }
+    #piano:active { cursor: grabbing; }
+    #piano .quadrato { stroke: var(--bg); stroke-width: .6; vector-effect: non-scaling-stroke; }
+    #piano .triangolo { fill: var(--surface-3); stroke: var(--border-forte); stroke-width: 1; vector-effect: non-scaling-stroke; }
+    #piano.evidenzia .quadrato:not(.acceso) { opacity: .18; }
 
-    <!-- Font Monospace per il codice -->
-    <link
-        href="/content/assets/fonts/firacode-inter-cb3397.css"
-        rel="stylesheet">
+    .cursore { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+    .cursore label { font-weight: 700; }
+    .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
+    .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 32px; }
+    .cursore small { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
 
-    <!-- KaTeX for Math Rendering -->
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
-    <script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], throwOnError: false});"></script>
+    .conti { font-variant-numeric: tabular-nums; }
+    .conti p { margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 700; font-size: .78rem; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover, tbody tr.acceso { background: var(--surface-2); }
+    td i { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .nota { color: var(--muted); font-size: .86rem; margin: 8px 0 0; }
+    details { border-top: 1px solid var(--border); padding-top: 10px; }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 10px 12px;
+      font: .8rem/1.55 ui-monospace, 'Fira Code', monospace; overflow-x: auto; white-space: pre;
+    }
+    pre b { color: var(--t1); font-weight: 700; }
+    pre em { color: var(--muted); }
+    .stl { width: 100%; }
 
-    <style>
-        /* 3. CSS FULLSCREEN ROBUSTO */
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: #050505;
-            /* Dark background per default force */
-            font-family: 'Inter', sans-serif;
-            width: 100vw;
-            height: 100dvh;
-            position: fixed;
-        }
-
-        #main-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            /* Mobile: Stacked */
-            position: relative;
-            z-index: 1;
-            /* Sopra al canvas di sfondo */
-        }
-
-        @media (min-width: 768px) {
-            #main-container {
-                flex-direction: row;
-            }
-        }
-
-        .viewport {
-            flex: 1;
-            position: relative;
-            border: 1px solid var(--md-sys-color-outline);
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        /* Canvas unico in background */
-        #c {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            touch-action: none;
-        }
-
-        .view-label {
-            position: absolute;
-            top: 10px;
-            background: var(--md-sys-color-surface-container);
-            color: var(--md-sys-color-on-surface-variant);
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            pointer-events: none;
-            border: 1px solid var(--md-sys-color-outline);
-            opacity: 0.8;
-            z-index: 5;
-        }
-
-        /* Localized Label Positioning */
-        #view1 .view-label {
-            right: 10px;
-            left: auto;
-        }
-
-        /* 2D Right (avoids panel) */
-        #view2 .view-label {
-            left: 10px;
-            right: auto;
-        }
-
-        /* 3D Left (aligns to center) */
-
-        /* Pannelli Glassmorphism Adattivi */
-        .glass-panel {
-            background: var(--md-sys-color-surface);
-            color: var(--md-sys-color-on-background);
-            border: 1px solid var(--md-sys-color-outline);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            opacity: 0.95;
-        }
-
-        /* Dark Mode override per glassmorphism più marcato se voluto */
-        [data-theme="dark"] .glass-panel {
-            background: rgba(30, 30, 30, 0.9);
-            backdrop-filter: blur(12px);
-        }
-
-        /* Pannello Controlli (Sinistra) */
-        #ui-panel {
-            position: absolute;
-            z-index: 20;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            border-radius: 20px 20px 0 0;
-            max-height: 60vh;
-            transform: translateY(100%);
-            display: flex;
-            flex-direction: column;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            /* Smooth Layout Transition */
-        }
-
-        /* Collapsed State - show only header */
-        .glass-panel.collapsed {
-            max-height: 70px !important;
-            overflow: hidden !important;
-            padding-bottom: 0 !important;
-        }
-        .glass-panel.collapsed > div:not(:first-child) {
-            display: none !important;
-        }
-        .glass-panel.collapsed .mb-6 {
-            margin-bottom: 0 !important;
-        }
-        .glass-panel.collapsed > div:first-child {
-            margin-bottom: 0 !important;
-            padding-bottom: 8px !important;
-        }
-
-        @media (min-width: 768px) {
-            #ui-panel {
-                top: 20px;
-                left: 20px;
-                right: auto;
-                bottom: auto;
-                width: 300px;
-                border-radius: 16px;
-                transform: translateY(0);
-                max-height: 90vh;
-                /* Restore full height constraint when open */
-            }
-        }
-
-        /* Pannello Algoritmo (Destra) */
-        #algo-panel {
-            position: absolute;
-            z-index: 25;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            transform: translateX(100%);
-            display: flex;
-            flex-direction: column;
-            pointer-events: auto;
-            border-left: 1px solid var(--md-sys-color-outline);
-        }
-
-        @media (min-width: 768px) {
-            #algo-panel {
-                /* Spostato in basso per evitare sovrapposizione con tasto Home (Top-Right 20px) */
-                top: 90px;
-                right: 20px;
-                bottom: auto;
-                left: auto;
-                width: 380px;
-                border-radius: 16px;
-                max-height: calc(100vh - 110px);
-                transform: translateX(120%);
-                /* Hidden state */
-            }
-
-            #algo-panel.open {
-                transform: translateX(0);
-            }
-        }
-
-        #ui-panel.open {
-            transform: translateY(0);
-        }
-
-        /* #algo-panel.open handled in media query for desktop, globally for mobile via transform */
-
-        /* Fix mobile transform override */
-        @media (max-width: 767px) {
-            #algo-panel.open {
-                transform: translateX(0);
-            }
-        }
-
-
-        /* Desktop Toggle per Algoritmo */
-        #desktop-algo-toggle {
-            position: absolute;
-            top: 90px;
-            right: 20px;
-            z-index: 15;
-            /* Spostato sotto Home */
-            background: var(--md-sys-color-surface-container);
-            color: var(--md-sys-color-on-background);
-            padding: 8px 16px;
-            border-radius: 8px;
-            border: 1px solid var(--md-sys-color-outline);
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.85rem;
-            display: none;
-            transition: background 0.2s;
-        }
-
-        #desktop-algo-toggle:hover {
-            background: var(--md-sys-color-surface-container-high);
-        }
-
-        @media (min-width: 768px) {
-            #desktop-algo-toggle {
-                display: block;
-            }
-        }
-
-
-        /* Sliders */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-            height: 24px;
-            width: 100%;
-            cursor: pointer;
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: var(--md-sys-color-primary);
-            margin-top: -6px;
-            cursor: pointer;
-            border: 2px solid var(--md-sys-color-surface);
-            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-        }
-
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: var(--md-sys-color-outline-variant);
-            border-radius: 2px;
-        }
-
-        /* Code Block */
-        pre {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 1rem;
-            border-radius: 8px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.7rem;
-            overflow-x: auto;
-            border: 1px solid #333;
-            line-height: 1.6;
-        }
-
-        .keyword {
-            color: #c586c0;
-        }
-
-        .function {
-            color: #dcdcaa;
-        }
-
-        .comment {
-            color: #6a9955;
-            font-style: italic;
-        }
-
-        .number {
-            color: #b5cea8;
-        }
-    </style>
+    @media (max-width: 1180px) {
+      .viste { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
+    @media (max-width: 820px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .viste { order: -1; grid-template-rows: 46dvh 46dvh; }
+      .comandi { overflow: visible; }
+    }
+    @media (max-width: 520px) {
+      .ok-logo small, .vista header small { display: none; }
+    }
+  </style>
 </head>
 
 <body>
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-left" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<!-- Canvas di Sfondo -->
-    <canvas id="c"></canvas>
-
-    <!-- Layout Split Screen (Flex) -->
-    <div id="main-container">
-        <div id="view1" class="viewport">
-            <div class="view-label">Geometria 2D</div>
-        </div>
-        <div id="view2" class="viewport">
-            <div class="view-label">Modello 3D</div>
-        </div>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Frattali 3D</small>
+        <h1>Albero di <span>Pitagora</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
     </div>
+  </header>
 
-    <!-- Toggle Mobile -->
-    <div id="mobile-controls">
-        <button class="fab-btn fab-code" onclick="togglePanel('algo')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"></polyline>
-                <polyline points="8 6 2 12 8 18"></polyline>
-            </svg>
-        </button>
-        <button class="fab-btn fab-settings" onclick="togglePanel('ui')">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-            </svg>
-        </button>
-    </div>
-
-    <!-- Toggle Desktop Algoritmo -->
-    <button id="desktop-algo-toggle" onclick="togglePanel('algo')">
-        Analisi Algoritmo 📐
-    </button>
-
-    <!-- PANNELLO CONTROLLI (Sinistra) -->
-    <div id="ui-panel" class="glass-panel p-6 overflow-y-auto custom-scrollbar">
-        <!-- Header Collapsible -->
-        <div class="flex justify-between items-center mb-6 cursor-pointer" onclick="toggleCollapse('ui')">
-            <h1 class="text-lg font-bold text-green-400 flex items-center gap-2 select-none">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
-                    </path>
-                </svg>
-                Parametri
-            </h1>
-            <button id="ui-chevron" class="text-gray-400 hover:text-white transition-transform transform">
-                <!-- Chevron Down -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-            </button>
+  <main>
+    <aside class="comandi">
+      <section class="ok-pannello" aria-label="Parametri">
+        <p class="ok-etichetta">Parametri</p>
+        <div class="cursore">
+          <label for="livelli">Livelli</label><output id="o-livelli"></output>
+          <input type="range" id="livelli" min="1" max="10" value="5" step="1">
         </div>
-
-        <div class="space-y-6">
-            <!-- Livelli -->
-            <div>
-                <div class="flex justify-between text-xs text-gray-400 mb-2 font-bold uppercase tracking-wider">
-                    <span>Ricorsione (Livelli)</span>
-                    <span id="val-livelli" class="text-on-background bg-gray-800 px-2 py-0.5 rounded">4</span>
-                </div>
-                <!-- Min value lowered to 0, Max increased slightly for power users, but default logic modified below -->
-                <input type="range" id="inp-livelli" min="0" max="10" value="4" step="1">
-            </div>
-
-            <!-- Angolo -->
-            <div>
-                <div class="flex justify-between text-xs text-gray-400 mb-2 font-bold uppercase tracking-wider">
-                    <span>Angolo (Gradi)</span>
-                    <span id="val-angolo" class="text-on-background bg-gray-800 px-2 py-0.5 rounded">45°</span>
-                </div>
-                <input type="range" id="inp-angolo" min="1" max="89" value="45" step="1">
-            </div>
-
-            <!-- Base -->
-            <div>
-                <div class="flex justify-between text-xs text-gray-400 mb-2 font-bold uppercase tracking-wider">
-                    <span>Dimensione Base</span>
-                    <span id="val-base" class="text-on-background bg-gray-800 px-2 py-0.5 rounded">50</span>
-                </div>
-                <input type="range" id="inp-base" min="10" max="150" value="50" step="1">
-            </div>
-
-            <!-- Altezza (3D) -->
-            <div class="pt-4 border-t border-gray-800">
-                <div class="flex justify-between text-xs text-gray-400 mb-2 font-bold uppercase tracking-wider">
-                    <span>Spessore 3D</span>
-                    <span id="val-altezza" class="text-on-background bg-gray-800 px-2 py-0.5 rounded">10</span>
-                </div>
-                <input type="range" id="inp-altezza" min="1" max="100" value="10" step="1">
-            </div>
-
-            <!-- Twist -->
-            <div>
-                <div class="flex justify-between text-xs text-gray-400 mb-2 font-bold uppercase tracking-wider">
-                    <span>Torsione (Twist)</span>
-                    <span id="val-twist" class="text-on-background bg-gray-800 px-2 py-0.5 rounded">0</span>
-                </div>
-                <input type="range" id="inp-twist" min="0" max="5" value="0" step="0.01">
-            </div>
-
-            <!-- Export -->
-            <div class="pt-4 mt-2 border-t border-gray-800">
-                <button id="btn-export"
-                    class="w-full bg-gray-800 hover:bg-gray-700 text-on-background py-3 rounded-xl font-bold border border-gray-600 transition flex items-center justify-center gap-2 text-sm shadow-lg hover:shadow-xl active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    Scarica Modello .STL
-                </button>
-            </div>
-
-
+        <div class="cursore">
+          <label for="angolo">Angolo <span data-tex="\alpha"></span></label><output id="o-angolo"></output>
+          <input type="range" id="angolo" min="1" max="89" value="45" step="1">
         </div>
-    </div>
-
-    <!-- PANNELLO ALGORITMO (Destra) -->
-    <div id="algo-panel" class="glass-panel p-6 overflow-y-auto custom-scrollbar">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-lg font-bold text-cyan-400 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
-                </svg>
-                Logica Frattale
-            </h1>
-            <button class="text-gray-400 hover:text-white" onclick="togglePanel('algo')">✕</button>
+        <div class="cursore">
+          <label for="lato">Lato del primo quadrato</label><output id="o-lato"></output>
+          <input type="range" id="lato" min="10" max="150" value="50" step="1">
         </div>
-
-        <div class="space-y-6 text-sm text-gray-300 leading-relaxed">
-
-            <div class="p-4 bg-gray-800/50 rounded-lg border border-gray-700">
-                <h3 class="text-xs font-bold text-on-background uppercase mb-2">Costruzione Geometrica</h3>
-                <p class="mb-2">
-                    L'albero si basa sul <strong>Teorema di Pitagora</strong>. Se disegniamo un triangolo rettangolo
-                    sopra un quadrato di lato $L$, i due cateti saranno i lati dei quadrati successivi.
-                </p>
-                <div class="text-xs font-mono bg-black/50 p-2 rounded text-green-300">
-                    Lato_Sinistro = Lato * cos(α)<br>
-                    Lato_Destro = Lato * sin(α)
-                </div>
-            </div>
-
-            <div>
-                <h3 class="text-xs font-bold text-gray-400 uppercase mb-2">Pseudocodice Ricorsivo</h3>
-                <pre><code><span class="function">funzione</span> <span class="keyword">ramo</span>(lato, livello):
-    <span class="comment">// 1. Caso Base</span>
-    <span class="keyword">se</span> livello == 0: <span class="keyword">stop</span>
-
-    <span class="comment">// 2. Disegna Quadrato</span>
-    <span class="function">disegna</span>(quadrato, lato)
-
-    <span class="comment">// 3. Calcola Nuovi Lati</span>
-    latoSx = lato * <span class="function">cos</span>(angolo)
-    latoDx = lato * <span class="function">sin</span>(angolo)
-
-    <span class="comment">// 4. Ricorsione Sinistra</span>
-    <span class="function">sposta</span>(angolo_alto_sx)
-    <span class="function">ruota</span>(angolo)
-    <span class="function">ramo</span>(latoSx, livello-1)
-
-    <span class="comment">// 5. Ricorsione Destra</span>
-    <span class="function">sposta</span>(angolo_alto_dx)
-    <span class="function">ruota</span>(angolo - 90°)
-    <span class="function">ramo</span>(latoDx, livello-1)</code></pre>
-            </div>
-
-            <div class="p-4 border-l-4 border-cyan-500 bg-gray-900/30">
-                <h3 class="text-xs font-bold text-indigo-300 uppercase mb-1">Nota Tecnica</h3>
-                <p class="text-xs">
-                    In questa simulazione usiamo <strong>Three.js</strong>. Invece di disegnare pixel, creiamo oggetti
-                    3D (`Mesh`) e usiamo i `Group` per gestire le trasformazioni nidificate (la rotazione del padre
-                    sposta automaticamente tutti i figli).
-                </p>
-            </div>
+        <div class="cursore">
+          <label for="spessore">Spessore (3D)</label><output id="o-spessore"></output>
+          <input type="range" id="spessore" min="1" max="40" value="10" step="1">
         </div>
-    </div>
+        <div class="cursore">
+          <label for="torsione">Torsione (3D)</label><output id="o-torsione"></output>
+          <input type="range" id="torsione" min="0" max="14" value="0" step="0.5">
+          <small id="o-torsione-tot"></small>
+        </div>
+      </section>
 
-    <!-- Script Principale -->
-    <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-        import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+      <section class="ok-pannello conti" aria-label="I conti dell'albero">
+        <p class="ok-etichetta">Il primo triangolo</p>
+        <p id="verifica"></p>
+        <p class="ok-etichetta" style="margin-top:12px">Area di ogni livello</p>
+        <table>
+          <thead><tr><th>Livello</th><th>Quadrati</th><th>Area totale</th></tr></thead>
+          <tbody id="aree"></tbody>
+        </table>
+        <p class="nota" id="nota-aree"></p>
+      </section>
 
-        // --- GESTIONE UI ---
-        window.togglePanel = function (id) {
-            const panel = document.getElementById(id + '-panel');
-            const wasOpen = panel.classList.contains('open');
-            // Close others if mobile? No, independent on desktop.
-            // On mobile we might want mutual exclusivity but let's keep simple.
-            if (window.innerWidth < 768) {
-                document.querySelectorAll('.glass-panel').forEach(p => p.classList.remove('open'));
-            }
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Stampa 3D</p>
+        <button class="ok-btn ok-btn--primario stl" id="stl">Scarica il modello .STL</button>
+        <p class="nota" id="nota-stl"></p>
+        <details>
+          <summary>Come si costruisce</summary>
+          <p>Sul lato in alto di un quadrato si appoggia un triangolo rettangolo che ha quel lato come ipotenusa; sui due cateti nascono due quadrati più piccoli, e su ognuno si ripete la stessa costruzione.</p>
+          <pre><b>funzione</b> ramo(lato, livello):
+  <b>se</b> livello = 0: <b>stop</b>      <em>// caso base</em>
+  disegna il quadrato di lato <i>lato</i>
+  sinistro = lato · cos(α)
+  destro   = lato · sin(α)
+  ramo(sinistro, livello − 1)   <em>// ruotato di α</em>
+  ramo(destro,   livello − 1)   <em>// ruotato di α − 90°</em></pre>
+        </details>
+      </section>
+    </aside>
 
-            if (!wasOpen) panel.classList.add('open');
-            else panel.classList.remove('open');
-        }
+    <section class="viste">
+      <article class="ok-pannello vista">
+        <header><p class="ok-etichetta">Piano</p><small>trascina per spostare, rotella o due dita per ingrandire</small></header>
+        <div class="tela"><svg id="piano" role="img" aria-label="Albero di Pitagora nel piano"></svg></div>
+      </article>
+      <article class="ok-pannello vista">
+        <header><p class="ok-etichetta">Modello 3D</p><small>trascina per ruotare</small></header>
+        <div class="tela" id="tela3d"></div>
+      </article>
+    </section>
+  </main>
 
-        window.toggleCollapse = function (id) {
-            const panel = document.getElementById(id + '-panel');
-            const chevron = document.getElementById(id + '-chevron');
-            panel.classList.toggle('collapsed');
+  <script>
+    (function () {
+      'use strict';
+      const OK = window.OK;
+      const $ = (id) => document.getElementById(id);
+      const NS = 'http://www.w3.org/2000/svg';
+      const num = (x, c = 2) => x.toLocaleString('it-IT', { minimumFractionDigits: c, maximumFractionDigits: c });
+      const nt = (x, c = 2) => num(x, c).replace(',', '{,}');   // dentro le formule: virgola decimale senza spazio
+      const P = { livelli: 5, angolo: 45, lato: 50, spessore: 10, torsione: 0 };
+      const LATO_MINIMO_STAMPA = 1;   // mm: sotto questo lato la stampante non fa il quadrato
 
-            // Rotate chevron
-            if (panel.classList.contains('collapsed')) {
-                chevron.style.transform = 'rotate(-90deg)';
-            } else {
-                chevron.style.transform = 'rotate(0deg)';
-            }
-        }
+      document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
 
-        // Variabili globali
-        let scene, renderer;
-        let camera2D, camera3D, controls2D, controls3D;
-        let treeContainer2D, treeContainer3D;
-        let view1Elem, view2Elem;
-        const sharedGeometry = new THREE.PlaneGeometry(1, 1);
-        const stlExporter = new STLExporter();
+      /* ---------- costruzione: quadrati e triangoli nel piano ----------
+         Un quadrato è dato dal vertice in basso a sinistra p, dalla direzione della base u (versore) e dal lato s.
+         Sul lato in alto (da TL a TR) poggia il triangolo rettangolo con il vertice dell'angolo retto in A:
+         il cateto sinistro TL→A è lungo s·cos α ed è ruotato di α rispetto a u, il destro A→TR è lungo s·sin α. */
+      function costruisci(livelli, alfa, L) {
+        const quadrati = [], triangoli = [];
+        const ca = Math.cos(alfa), sa = Math.sin(alfa);
+        const ruota = (u, c, s) => [u[0] * c - u[1] * s, u[0] * s + u[1] * c];
+        (function ramo(p, u, s, k) {
+          const v = [-u[1], u[0]];
+          const BR = [p[0] + s * u[0], p[1] + s * u[1]];
+          const TL = [p[0] + s * v[0], p[1] + s * v[1]];
+          const TR = [BR[0] + s * v[0], BR[1] + s * v[1]];
+          quadrati.push({ k, s, punti: [p, BR, TR, TL] });
+          if (k + 1 >= livelli) return;
+          const A = [TL[0] + s * ca * (ca * u[0] + sa * v[0]), TL[1] + s * ca * (ca * u[1] + sa * v[1])];
+          triangoli.push({ k, s, punti: [TL, TR, A] });
+          ramo(TL, ruota(u, ca, sa), s * ca, k + 1);
+          ramo(A, ruota(u, sa, -ca), s * sa, k + 1);    // rotazione di α − 90°
+        })([-L / 2, 0], [1, 0], L, 0);
+        return { quadrati, triangoli };
+      }
 
-        // Parametri
-        const params = {
-            livelli: 4, // Changed default to 4
-            angolo: 45,
-            dimensioneBase: 50,
-            altezza: 20,
-            twist: 0
+      function limiti(pezzi) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const q of pezzi) for (const [x, y] of q.punti) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+        return { x0, y0, x1, y1 };
+      }
+
+      /* colore di un livello: stessa sequenza di tinte nei due temi, più scura sulla carta */
+      const tinta = (k) => (k / Math.max(1, P.livelli)) * 300;
+      const chiaro = () => document.documentElement.classList.contains('theme-light');
+      // con le virgole: Three.js r128 non legge la sintassi con gli spazi
+      const coloreLivello = (k) => `hsl(${tinta(k).toFixed(0)}, ${chiaro() ? '62%' : '78%'}, ${chiaro() ? '44%' : '56%'})`;
+
+      let albero = null;
+
+      /* ---------- vista nel piano (SVG) ---------- */
+      const svg = $('piano');
+      let vista = null;   // viewBox corrente [x, y, w, h]
+      function adattaVista() {
+        const b = limiti(albero.quadrati), r = svg.getBoundingClientRect();
+        const m = 0.06 * Math.max(b.x1 - b.x0, b.y1 - b.y0);
+        let w = b.x1 - b.x0 + 2 * m, h = b.y1 - b.y0 + 2 * m;
+        const ar = (r.width || 1) / (r.height || 1);
+        if (w / h < ar) w = h * ar; else h = w / ar;
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        vista = [cx - w / 2, -cy - h / 2, w, h];     // y del disegno verso l'alto
+        svg.setAttribute('viewBox', vista.join(' '));
+      }
+      function disegnaPiano() {
+        svg.textContent = '';
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', 'scale(1 -1)');
+        const poli = (cl, pts, fill, k) => {
+          const e = document.createElementNS(NS, 'polygon');
+          e.setAttribute('class', cl);
+          e.setAttribute('points', pts.map((p) => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(' '));
+          if (fill) e.style.fill = fill;
+          if (k !== undefined) e.dataset.k = k;
+          g.appendChild(e);
         };
-
-        // --- INIT ---
-        function init() {
-            const canvas = document.getElementById('c');
-            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-            renderer.setPixelRatio(window.devicePixelRatio);
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setScissorTest(true);
-
-            scene = new THREE.Scene();
-            // Force Transparency so CSS background #050505 shows through
-            scene.background = null;
-
-            view1Elem = document.querySelector('#view1');
-            view2Elem = document.querySelector('#view2');
-
-            treeContainer2D = new THREE.Group();
-            treeContainer3D = new THREE.Group();
-            scene.add(treeContainer2D, treeContainer3D);
-
-            // Camera 2D (Orto)
-            camera2D = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-            camera2D.position.z = 1000;
-            controls2D = new OrbitControls(camera2D, view1Elem);
-            controls2D.enableRotate = false;
-            controls2D.enableZoom = true;
-            controls2D.screenSpacePanning = true;
-
-            // Camera 3D (Persp)
-            camera3D = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
-            camera3D.position.set(0, -200, 300);
-            controls3D = new OrbitControls(camera3D, view2Elem);
-            controls3D.enableDamping = true;
-
-            // Luci
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-            scene.add(ambientLight);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-            dirLight.position.set(0, -100, 100);
-            scene.add(dirLight);
-
-            // Bindings
-            bindInput('inp-livelli', 'val-livelli', 'livelli', 0);
-            bindInput('inp-angolo', 'val-angolo', 'angolo', 0, '°');
-            bindInput('inp-base', 'val-base', 'dimensioneBase', 0);
-            bindInput('inp-altezza', 'val-altezza', 'altezza', 0);
-            bindInput('inp-twist', 'val-twist', 'twist', 2);
-
-            document.getElementById('btn-export').addEventListener('click', downloadSTL);
-            window.addEventListener('resize', onWindowResize, false);
-
-            generateTrees();
-            animate();
+        for (const t of albero.triangoli) poli('triangolo', t.punti);
+        for (const q of albero.quadrati) poli('quadrato', q.punti, coloreLivello(q.k), q.k);
+        svg.appendChild(g);
+        adattaVista();
+        evidenzia(livelloAcceso);
+      }
+      // spostare e ingrandire: un dito (o il mouse) sposta, due dita o la rotella ingrandiscono
+      const dita = new Map();
+      let pinch = 0;
+      const inUnita = (r) => vista[2] / r.width;
+      svg.addEventListener('pointerdown', (e) => { svg.setPointerCapture(e.pointerId); dita.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+      svg.addEventListener('pointermove', (e) => {
+        if (!dita.has(e.pointerId) || !vista) return;
+        const r = svg.getBoundingClientRect(), prima = dita.get(e.pointerId);
+        dita.set(e.pointerId, [e.clientX, e.clientY]);
+        if (dita.size === 1) {
+          const k = inUnita(r);
+          vista[0] -= (e.clientX - prima[0]) * k; vista[1] -= (e.clientY - prima[1]) * k;
+        } else if (dita.size === 2) {
+          const [a, b] = [...dita.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (pinch) zoom(pinch / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+          pinch = d;
+          return;
         }
+        svg.setAttribute('viewBox', vista.join(' '));
+      });
+      const fine = (e) => { dita.delete(e.pointerId); pinch = 0; };
+      svg.addEventListener('pointerup', fine); svg.addEventListener('pointercancel', fine);
+      svg.addEventListener('dblclick', () => adattaVista());
+      function zoom(f, cx, cy) {
+        const r = svg.getBoundingClientRect();
+        const px = vista[0] + (cx - r.left) * inUnita(r), py = vista[1] + (cy - r.top) * inUnita(r);
+        f = Math.min(Math.max(f, 0.2), 5);
+        vista = [px - (px - vista[0]) * f, py - (py - vista[1]) * f, vista[2] * f, vista[3] * f];
+        svg.setAttribute('viewBox', vista.join(' '));
+      }
+      svg.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
 
-
-
-        function bindInput(id, valId, paramKey, decimals, suffix = '') {
-            document.getElementById(id).addEventListener('input', (e) => {
-                const val = parseFloat(e.target.value);
-                params[paramKey] = val;
-                document.getElementById(valId).textContent = decimals > 0 ? val.toFixed(decimals) + suffix : val + suffix;
-                if (paramKey === 'twist') applyTwist();
-                else generateTrees();
-            });
+      /* ---------- i conti: il teorema sul primo triangolo e l'area di ogni livello ---------- */
+      let livelloAcceso = -1;
+      function conti() {
+        const a = P.angolo * Math.PI / 180, L = P.lato, c1 = L * Math.cos(a), c2 = L * Math.sin(a);
+        const v = $('verifica');
+        if (P.livelli < 2) { OK.conFormule(v, 'Con un solo livello c’è solo il primo quadrato: aumenta i livelli per vedere il triangolo.'); }
+        else OK.conFormule(v,
+          `Ipotenusa $L = ${nt(L, 0)}$, cateti $L\\cos\\alpha = ${nt(c1)}$ e $L\\sin\\alpha = ${nt(c2)}$.<br>` +
+          `$${nt(c1)}^2 + ${nt(c2)}^2 = ${nt(c1 * c1 + c2 * c2)} = ${nt(L, 0)}^2$: i due quadrati sui cateti insieme hanno l’area del quadrato sull’ipotenusa.`);
+        const righe = [];
+        for (let k = 0; k < P.livelli; k++) {
+          const area = albero.quadrati.filter((q) => q.k === k).reduce((t, q) => t + q.s * q.s, 0);
+          righe.push(`<tr data-k="${k}"${k === livelloAcceso ? ' class="acceso"' : ''}><td><i style="background:${coloreLivello(k)}"></i>${k + 1}</td><td>${2 ** k}</td><td>${num(area)}</td></tr>`);
         }
+        $('aree').innerHTML = righe.join('');
+        const tot = albero.quadrati.reduce((t, q) => t + q.s * q.s, 0);
+        OK.conFormule($('nota-aree'), `Ogni livello ha la stessa area del primo quadrato, $${nt(L, 0)}^2 = ${nt(L * L)}$: per il teorema di Pitagora ogni quadrato si divide in due che insieme hanno la sua area. In tutto ${num(tot)} su ${P.livelli} livelli. Tocca una riga per vedere il livello nel piano.`);
+      }
+      function evidenzia(k) {
+        livelloAcceso = k;
+        svg.classList.toggle('evidenzia', k >= 0);
+        svg.querySelectorAll('.quadrato').forEach((e) => e.classList.toggle('acceso', +e.dataset.k === k));
+        document.querySelectorAll('#aree tr').forEach((r) => r.classList.toggle('acceso', +r.dataset.k === k));
+      }
+      $('aree').addEventListener('click', (e) => {
+        const r = e.target.closest('tr');
+        if (r) evidenzia(+r.dataset.k === livelloAcceso ? -1 : +r.dataset.k);
+      });
 
-        // --- CORE GENERATION ---
-        function generateTrees() {
-            // Clean
-            while (treeContainer2D.children.length > 0) treeContainer2D.remove(treeContainer2D.children[0]);
-            while (treeContainer3D.children.length > 0) {
-                const g = treeContainer3D.children[0];
-                g.traverse(c => { if (c.isMesh) { c.geometry.dispose(); c.material.dispose(); } });
-                treeContainer3D.remove(g);
+      /* ---------- modello 3D: un solo solido, quadrati e triangoli estrusi ----------
+         I triangoli uniscono ogni quadrato ai due figli lungo lati interi: il modello si stampa in un pezzo.
+         La torsione ruota ogni strato attorno allo stesso asse verticale, così i pezzi restano attaccati. */
+      function solido() {
+        const pezzi = [], tolti = { n: 0 };
+        for (const q of albero.quadrati) { if (q.s >= LATO_MINIMO_STAMPA) pezzi.push({ k: q.k, punti: q.punti }); else tolti.n++; }
+        // un triangolo resta se regge almeno un quadrato figlio (il cateto più lungo), così nessun pezzo resta staccato
+        const piuLungo = Math.max(Math.sin(P.angolo * Math.PI / 180), Math.cos(P.angolo * Math.PI / 180));
+        for (const t of albero.triangoli) if (t.s * piuLungo >= LATO_MINIMO_STAMPA) pezzi.push({ k: -1, punti: t.punti });
+        const b = limiti(albero.quadrati), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        const H = P.spessore, gradi = P.torsione;
+        // con la torsione le pareti si dividono in strati; si limita il numero totale di triangoli
+        const strati = gradi > 0 ? Math.max(2, Math.min(Math.ceil(H), 40, Math.floor(240000 / (pezzi.length * 4)))) : 1;
+        const giro = (x, y, z) => {
+          const t = z * gradi * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), dx = x - cx, dy = y - cy;
+          return [cx + dx * c - dy * s, cy + dx * s + dy * c, z];
+        };
+        const pos = [], liv = [];
+        const tri = (a, b2, c, k) => { pos.push(...a, ...b2, ...c); liv.push(k, k, k); };
+        for (const p of pezzi) {
+          const pts = p.punti, n = pts.length;
+          for (let i = 1; i < n - 1; i++) {   // fondo (verso il basso) e cima (verso l'alto), poligoni convessi in senso antiorario
+            tri(giro(pts[0][0], pts[0][1], 0), giro(pts[i + 1][0], pts[i + 1][1], 0), giro(pts[i][0], pts[i][1], 0), p.k);
+            tri(giro(pts[0][0], pts[0][1], H), giro(pts[i][0], pts[i][1], H), giro(pts[i + 1][0], pts[i + 1][1], H), p.k);
+          }
+          for (let j = 0; j < strati; j++) {
+            const z0 = H * j / strati, z1 = H * (j + 1) / strati;
+            for (let i = 0; i < n; i++) {
+              const a = pts[i], c = pts[(i + 1) % n];
+              const a0 = giro(a[0], a[1], z0), c0 = giro(c[0], c[1], z0), a1 = giro(a[0], a[1], z1), c1 = giro(c[0], c[1], z1);
+              tri(a0, c0, c1, p.k); tri(a0, c1, a1, p.k);
             }
-
-            const angleRad = params.angolo * Math.PI / 180;
-
-            // Generate 2D
-            const t2 = createBranch2D(0, params.dimensioneBase, angleRad);
-            if (t2) treeContainer2D.add(t2);
-
-            // Generate 3D
-            const t3 = createBranch3D(0, params.dimensioneBase, angleRad);
-            if (t3) treeContainer3D.add(t3);
-
-            applyTwist();
-            onWindowResize(); // Re-center
+          }
         }
+        return { pos: new Float32Array(pos), liv, tolti: tolti.n, centro: [cx, cy], limiti: b };
+      }
 
-        // --- ALGORITMO 2D (Standard) ---
-        function createBranch2D(level, size, angleRad) {
-            if (level >= params.livelli || size < 1) return null;
-            const group = new THREE.Group();
-
-            const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(level / params.livelli, 0.8, 0.5) });
-            const square = new THREE.Mesh(sharedGeometry, mat);
-            square.scale.set(size, size, 1);
-            group.add(square);
-
-            const leftSize = size * Math.cos(angleRad);
-            const rightSize = size * Math.sin(angleRad);
-
-            const left = createBranch2D(level + 1, leftSize, angleRad);
-            if (left) {
-                const pivot = new THREE.Group();
-                pivot.add(left);
-                left.position.set(leftSize / 2, leftSize / 2, 0); // Center child
-                pivot.position.set(-size / 2, size / 2, 0); // Pivot Top-Left
-                pivot.rotation.z = angleRad;
-                group.add(pivot);
-            }
-
-            const right = createBranch2D(level + 1, rightSize, angleRad);
-            if (right) {
-                const pivot = new THREE.Group();
-                pivot.add(right);
-                right.position.set(-rightSize / 2, rightSize / 2, 0); // Center child
-                pivot.position.set(size / 2, size / 2, 0); // Pivot Top-Right
-                pivot.rotation.z = -(Math.PI / 2 - angleRad);
-                group.add(pivot);
-            }
-            return group;
+      let scena, camera, rend, controlli, mesh, ultimoSolido;
+      function avvia3D() {
+        const box = $('tela3d');
+        rend = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: /[?&]test\b/.test(location.search) });
+        rend.setPixelRatio(Math.min(2, devicePixelRatio));
+        box.appendChild(rend.domElement);
+        scena = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
+        controlli = new THREE.OrbitControls(camera, rend.domElement);
+        controlli.enableDamping = true; controlli.dampingFactor = 0.08;
+        scena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.75));
+        const sole = new THREE.DirectionalLight(0xffffff, 0.75); sole.position.set(0.6, 1, 1.4); scena.add(sole);
+        new ResizeObserver(dimensioni).observe(box);
+        (function ciclo() { requestAnimationFrame(ciclo); controlli.update(); rend.render(scena, camera); })();
+      }
+      function dimensioni() {
+        const box = $('tela3d'), w = box.clientWidth, h = box.clientHeight;
+        if (!w || !h) return;
+        rend.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+      function disegna3D(inquadra) {
+        const S = ultimoSolido = solido();
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(S.pos, 3));
+        const col = new Float32Array(S.pos.length), c = new THREE.Color();
+        for (let i = 0; i < S.liv.length; i++) {
+          if (S.liv[i] < 0) c.set(chiaro() ? '#b9bcc6' : '#6b6f7c'); else c.setStyle(coloreLivello(S.liv[i]));
+          col.set([c.r, c.g, c.b], i * 3);
         }
-
-        // --- ALGORITMO 3D (Extrude) ---
-        function createBranch3D(level, size, angleRad) {
-            if (level >= params.livelli || size < 1) return null;
-            const group = new THREE.Group();
-
-            const shape = new THREE.Shape();
-            shape.moveTo(-size / 2, -size / 2); shape.lineTo(size / 2, -size / 2);
-            shape.lineTo(size / 2, size / 2); shape.lineTo(-size / 2, size / 2);
-
-            const geom = new THREE.ExtrudeGeometry(shape, { depth: params.altezza, bevelEnabled: false });
-            geom.userData.original = geom.clone(); // Store for twist
-
-            const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(level / params.livelli, 0.7, 0.5), roughness: 0.6 });
-            const mesh = new THREE.Mesh(geom, mat);
-            mesh.position.z = -params.altezza / 2;
-            group.add(mesh);
-
-            const leftSize = size * Math.cos(angleRad);
-            const rightSize = size * Math.sin(angleRad);
-
-            const left = createBranch3D(level + 1, leftSize, angleRad);
-            if (left) {
-                const pivot = new THREE.Group();
-                pivot.add(left);
-                left.position.set(leftSize / 2, leftSize / 2, 0);
-                pivot.position.set(-size / 2, size / 2, 0);
-                pivot.rotation.z = angleRad;
-                group.add(pivot);
-            }
-
-            const right = createBranch3D(level + 1, rightSize, angleRad);
-            if (right) {
-                const pivot = new THREE.Group();
-                pivot.add(right);
-                right.position.set(-rightSize / 2, rightSize / 2, 0);
-                pivot.position.set(size / 2, size / 2, 0);
-                pivot.rotation.z = -(Math.PI / 2 - angleRad);
-                group.add(pivot);
-            }
-            return group;
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        g.computeVertexNormals();
+        if (mesh) { mesh.geometry.dispose(); scena.remove(mesh); }
+        mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.05 }));
+        mesh.position.set(-S.centro[0], -S.centro[1], -P.spessore / 2);
+        scena.add(mesh);
+        if (inquadra) {
+          // distanza alla quale l'albero entra nell'inquadratura, in larghezza e in altezza
+          const b = S.limiti, w = b.x1 - b.x0, h = b.y1 - b.y0, t = Math.tan(camera.fov * Math.PI / 360);
+          const d = 1.25 * Math.max(h / 2 / t, w / 2 / t / Math.max(0.3, camera.aspect)) + P.spessore;
+          camera.position.set(0, 0, d).applyEuler(new THREE.Euler(0.35, 0.45, 0));
+          controlli.target.set(0, 0, 0);
         }
+        const nota = S.tolti ? ` Restano fuori ${S.tolti} quadrati con il lato sotto ${LATO_MINIMO_STAMPA} mm: la stampante non li farebbe.` : '';
+        $('nota-stl').textContent = `Misure in millimetri: ${num(S.limiti.x1 - S.limiti.x0, 1)} × ${num(S.limiti.y1 - S.limiti.y0, 1)} × ${num(P.spessore, 0)} mm, steso sul piatto. Quadrati e triangoli formano un pezzo unico.${nota}`;
+      }
 
-        function applyTwist() {
-            if (!treeContainer3D.children.length) return;
-            const box = new THREE.Box3().setFromObject(treeContainer3D);
-            const center = box.getCenter(new THREE.Vector3());
-            treeContainer3D.position.copy(center).negate();
-
-            treeContainer3D.traverse(child => {
-                if (child.isMesh && child.geometry.userData.original) {
-                    const geom = child.geometry;
-                    const orig = child.geometry.userData.original;
-                    const pos = geom.attributes.position;
-                    const origPos = orig.attributes.position;
-
-                    for (let i = 0; i < pos.count; i++) {
-                        const v = new THREE.Vector3().fromBufferAttribute(origPos, i);
-                        const angle = v.z * params.twist * 0.05;
-                        const x = v.x * Math.cos(angle) - v.y * Math.sin(angle);
-                        const y = v.x * Math.sin(angle) + v.y * Math.cos(angle);
-                        pos.setXYZ(i, x, y, v.z);
-                    }
-                    pos.needsUpdate = true;
-                    geom.computeVertexNormals();
-                }
-            });
+      /* STL binario: 80 byte di intestazione, numero di triangoli, poi normale e tre vertici per triangolo */
+      function stl() {
+        const S = ultimoSolido, n = S.pos.length / 9, buf = new ArrayBuffer(84 + n * 50), dv = new DataView(buf);
+        const testo = 'Albero di Pitagora - Orfini Math Lab';
+        for (let i = 0; i < testo.length; i++) dv.setUint8(i, testo.charCodeAt(i));
+        dv.setUint32(80, n, true);
+        const zMin = 0;
+        for (let t = 0; t < n; t++) {
+          const o = 84 + t * 50, p = S.pos.subarray(t * 9, t * 9 + 9);
+          const ux = p[3] - p[0], uy = p[4] - p[1], uz = p[5] - p[2], vx = p[6] - p[0], vy = p[7] - p[1], vz = p[8] - p[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const l = Math.hypot(nx, ny, nz) || 1;
+          dv.setFloat32(o, nx / l, true); dv.setFloat32(o + 4, ny / l, true); dv.setFloat32(o + 8, nz / l, true);
+          for (let v = 0; v < 3; v++) {
+            dv.setFloat32(o + 12 + v * 12, p[v * 3] - S.limiti.x0, true);
+            dv.setFloat32(o + 16 + v * 12, p[v * 3 + 1] - S.limiti.y0, true);
+            dv.setFloat32(o + 20 + v * 12, p[v * 3 + 2] - zMin, true);
+          }
         }
+        return buf;
+      }
+      $('stl').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([stl()], { type: 'model/stl' }));
+        a.download = `albero_pitagora_${P.livelli}liv_${P.angolo}gradi.stl`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      });
 
-        function downloadSTL() {
-            const res = stlExporter.parse(treeContainer3D, { binary: true });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(new Blob([res], { type: 'application/octet-stream' }));
-            link.download = 'albero_pitagorico.stl';
-            link.click();
-        }
+      /* ---------- cursori ---------- */
+      const uscite = {
+        livelli: (v) => v,
+        angolo: (v) => v + '°',
+        lato: (v) => v + ' mm',
+        spessore: (v) => v + ' mm',
+        torsione: (v) => num(v, 1) + '° per mm',
+      };
+      function scriviUscite() {
+        for (const k in uscite) $('o-' + k).textContent = uscite[k](P[k]);
+        $('o-torsione-tot').textContent = P.torsione ? `in tutto ${num(P.torsione * P.spessore, 0)}° dal piatto alla cima` : 'senza torsione il modello è un albero piatto con spessore';
+      }
+      function rigenera(inquadra) {
+        albero = costruisci(P.livelli, P.angolo * Math.PI / 180, P.lato);
+        scriviUscite(); disegnaPiano(); conti(); disegna3D(inquadra);
+      }
+      for (const k in uscite) {
+        $(k).addEventListener('input', (e) => {
+          P[k] = +e.target.value;
+          if (k === 'spessore' || k === 'torsione') { scriviUscite(); disegna3D(false); }
+          else rigenera(k === 'lato');
+          if (k === 'livelli' && livelloAcceso >= P.livelli) evidenzia(-1);
+        });
+        P[k] = +$(k).value;
+      }
+      document.addEventListener('ok:tema', () => { disegnaPiano(); conti(); disegna3D(false); });
+      new ResizeObserver(() => albero && adattaVista()).observe(svg);
 
-        function onWindowResize() {
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            const r1 = view1Elem.getBoundingClientRect();
-            const r2 = view2Elem.getBoundingClientRect();
+      avvia3D();
+      dimensioni();
+      rigenera(true);
 
-            if (r1.width > 0) {
-                const ar = r1.width / r1.height;
-                const frustum = Math.max(params.dimensioneBase * 4, 300); // Dynamic fit
-                camera2D.left = -frustum * ar; camera2D.right = frustum * ar;
-                camera2D.top = frustum; camera2D.bottom = -frustum;
-                camera2D.updateProjectionMatrix();
-
-                // Auto-center 2D logic approx
-                // controls2D.target.set(0, params.dimensioneBase * 2, 0);
-            }
-            if (r2.width > 0) {
-                camera3D.aspect = r2.width / r2.height;
-                camera3D.updateProjectionMatrix();
-            }
-        }
-
-        function renderViewport(elem, cam, sceneObj) {
-            const r = elem.getBoundingClientRect();
-            if (r.bottom < 0 || r.top > renderer.domElement.clientHeight || r.right < 0 || r.left > renderer.domElement.clientWidth) return;
-
-            renderer.setViewport(r.left, renderer.domElement.clientHeight - r.bottom, r.width, r.height);
-            renderer.setScissor(r.left, renderer.domElement.clientHeight - r.bottom, r.width, r.height);
-
-            treeContainer2D.visible = (sceneObj === treeContainer2D);
-            treeContainer3D.visible = (sceneObj === treeContainer3D);
-            renderer.render(scene, cam);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            controls2D.update();
-            controls3D.update();
-            renderViewport(view1Elem, camera2D, treeContainer2D);
-            renderViewport(view2Elem, camera3D, treeContainer3D);
-        }
-
-        init();
-    </script>
+      if (/[?&]test\b/.test(location.search)) window.__albero = { P, costruisci, solido, stl, rigenera, get albero() { return albero; } };
+    })();
+  </script>
 </body>
 
 </html>
