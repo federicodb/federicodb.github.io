@@ -1,828 +1,587 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Chaos Lab: Sistemi Dinamici</title>
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Chaos Lab: Sistemi Dinamici</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Simulatore 3D di attrattori strani (Lorenz, Rössler, Chen, Aizawa, Halvorsen) con integrazione RK4: cambia modello e parametri, ferma o azzera la traiettoria ed esporta curve .OBJ o solidi .STL.">
+  <meta name="keywords" content="Matematica, Fisica, Analisi, Sistemi Dinamici, Caos, Attrattori, Mat:Analisi, Mat:Modellizzazione, EU:STEM, EU:Digitale, Simulazione, 2 EL, 2 GP, 4 EL">
+  <meta name="allenamento" content="nessuno">
+  <meta name="parole" content="caos, modelli">
+  <meta name="date" content="2025-10-24">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?sw2" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js?sw2" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    }
+    .comandi { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .scena { position: relative; padding: 0; overflow: hidden; min-height: 0; }
+    #tela { position: absolute; inset: 0; touch-action: none; }
+    #tela canvas { display: block; width: 100%; height: 100%; }
+    .sopra { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; gap: 8px; align-items: center; pointer-events: none; flex-wrap: wrap; }
+    .sopra > * { pointer-events: auto; }
+    .sopra .info { margin-left: auto; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+    .legenda { display: flex; gap: 12px; font-size: .82rem; color: var(--text-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+    .legenda i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
 
-    <meta name="description" content="Simulatore 3D di attrattori strani (Lorenz, Rössler, Chen, Aizawa, Halvorsen) con integrazione RK4: cambia modello e parametri, ferma o azzera la traiettoria ed esporta curve .OBJ o solidi .STL.">
-    <meta name="keywords" content="Matematica, Fisica, Analisi, Sistemi Dinamici, Caos, Attrattori, Mat:Analisi, Mat:Modellizzazione, EU:STEM, EU:Digitale, Simulazione, 2 EL, 2 GP, 4 EL">
-    <meta name="allenamento" content="nessuno">
-    <meta name="parole" content="caos, modelli">
-    <meta name="date" content="2025-10-24">
+    #farfalla-grafico {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; height: 190px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--raggio); padding: 8px 10px; display: none; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px;
+    }
+    .farfalla #farfalla-grafico { display: grid; }
+    .grafico { position: relative; min-height: 0; }
+    #distanza { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #farfalla-testo { font-size: .88rem; overflow-y: auto; }
+    #farfalla-testo p { margin: 0 0 6px; }
 
-    <!-- 2. FIX MOBILE & VIEWPORT -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <!-- Caricamento Font e Icone Open Source -->
-    <link href="/content/assets/fonts/jetbrainsmono-inter-1d5bb4.css" rel="stylesheet">
-    
-    <!-- MathJax per il rendering delle equazioni LaTeX -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js?sw2" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous"></script>
+    select { width: 100%; min-height: 42px; border-radius: var(--raggio-s); border: 1px solid var(--border); background: var(--surface-2); padding: 6px 10px; }
+    #formula { overflow-x: auto; padding: 6px 0 2px; font-size: 1.02rem; }
+    .cursore { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; margin-top: 8px; }
+    .cursore label { font-weight: 700; }
+    .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
+    .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 30px; }
+    .nota { color: var(--text-2); font-size: .9rem; margin: 10px 0 0; }
+    .nota strong { color: var(--text); }
+    .file { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .riga { display: flex; gap: 8px; flex-wrap: wrap; }
+    .riga .ok-btn { flex: 1; }
+    .avviso-fuga { color: var(--no); font-weight: 700; }
+    .piccolo { color: var(--muted); font-size: .82rem; margin: 6px 0 0; }
 
-    <!-- Tailwind CSS per styling rapido della UI -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-
-    <!-- Import Map: Il segreto per usare moduli ES6 moderni senza bundler -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-            }
-        }
-    </script>
-
-    <style>
-        /* Styling personalizzato */
-        html, body { margin: 0; padding: 0; }
-
-        #canvas-container {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0; left: 0;
-            z-index: 1;
-            outline: none;
-        }
-
-        /* Overlay UI Didattico Responsive */
-        #ui-overlay {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            z-index: 10;
-            pointer-events: none; /* Permette click through */
-            max-width: 400px;
-            width: calc(100% - 40px);
-            max-height: calc(100dvh - 100px);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
-        }
-
-        /* Stato nascosto per mobile toggle */
-        #ui-overlay.hidden-ui {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateX(-20px);
-        }
-
-        .glass-panel {
-            background: rgba(10, 10, 12, 0.8);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 16px; /* Padding ridotto per mobile */
-            pointer-events: auto;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            overflow-y: auto; /* Scroll interno se troppo alto */
-        }
-
-        /* Scrollbar sottile per i pannelli */
-        .glass-panel::-webkit-scrollbar { width: 4px; }
-        .glass-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
-
-        h1 {
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(90deg, #00f2ff, #00ff88);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.2rem;
-        }
-
-        .math-container {
-            font-size: 0.85rem;
-            color: #b0b0b0;
-            margin-top: 8px;
-            padding: 8px;
-            background: rgba(0,0,0,0.4);
-            border-radius: 6px;
-            border-left: 2px solid #00f2ff;
-            overflow-x: auto;
-        }
-
-        /* Loading Overlay */
-        #loader {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: #000;
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            transition: opacity 0.5s;
-        }
-        .loader-spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #333;
-            border-top: 4px solid #00f2ff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Mobile UI Toggle Button */
-        #ui-toggle-btn {
-            position: absolute;
-            bottom: 20px; right: 20px;
-            z-index: 50;
-            width: 48px; height: 48px;
-            border-radius: 50%;
-            background: rgba(0, 242, 255, 0.2);
-            border: 1px solid rgba(0, 242, 255, 0.5);
-            color: #00f2ff;
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(4px);
-            font-size: 1.2rem;
-            cursor: pointer;
-            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
-        }
-        #ui-toggle-btn:active { transform: scale(0.95); }
-
-        /* Lil-GUI adjustments for mobile & Theme Override */
-        .lil-gui { 
-            --background-color: #0f0f11;
-            --text-color: #e0e0e0;
-            --title-background-color: #1a1a1d;
-            --widget-color: #333;
-            --hover-color: #444;
-            --focus-color: #555;
-            --number-color: #00f2ff;
-            --string-color: #00ff88;
-            font-family: 'Inter', sans-serif;
-        }
-        .lil-gui .title { color: #00f2ff; font-weight: bold; }
-        
-        /* FIX COLORI MENU A TENDINA (SELECT) - Forzatura Importante */
-        .lil-gui select {
-            background-color: #222 !important;
-            color: #e0e0e0 !important;
-            border: 1px solid #444 !important;
-        }
-        .lil-gui select:focus {
-            border-color: #00f2ff !important;
-            outline: none;
-        }
-        /* Anche le option devono essere scure */
-        .lil-gui option {
-            background-color: #222 !important;
-            color: #e0e0e0 !important;
-        }
-
-        .lil-gui.root { 
-            position: absolute; 
-            top: 20px; right: 20px; 
-            z-index: 20; 
-            max-height: 90vh;
-        }
-        @media (max-width: 600px) {
-            .lil-gui.root { top: auto; bottom: 80px; right: 20px; max-width: 200px; }
-            #ui-overlay { max-height: 60vh; width: calc(100% - 40px); }
-        }
-    </style>
-
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
+    @media (max-width: 900px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .scena { order: -1; height: 62dvh; flex: none; }
+      .comandi { overflow: visible; }
+      #farfalla-grafico { grid-template-columns: 1fr; height: auto; max-height: 48%; grid-template-rows: 110px auto; }
+      #farfalla-testo { max-height: 90px; }
+    }
+    @media (max-width: 520px) { .ok-logo small, .sopra .info { display: none; } }
+  </style>
 </head>
+
 <body>
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-left" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<!-- Loading Screen -->
-    <div id="loader">
-        <div class="loader-spinner"></div>
-        <div class="mt-4 text-gray-400 font-mono text-xs md:text-sm text-center px-4">
-            Inizializzazione Sistema RK4...<br>
-            <span class="text-[10px] text-gray-600">Caricamento moduli fisici</span>
-        </div>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Sistemi dinamici</small>
+        <h1>Chaos <span>Lab</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
     </div>
+  </header>
 
-    <!-- Contenitore WebGL -->
-    <div id="canvas-container"></div>
+  <main>
+    <aside class="comandi">
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Sistema</p>
+        <select id="sistema" aria-label="Sistema dinamico"></select>
+        <div id="formula" aria-live="polite"></div>
+        <div id="parametri"></div>
+        <p class="nota" id="nota"></p>
+      </section>
 
-    <!-- Toggle Button per Mobile -->
-    <button id="ui-toggle-btn" onclick="document.getElementById('ui-overlay').classList.toggle('hidden-ui')">
-        👁️
-    </button>
-
-    <!-- Pannello Informativo Sinistro -->
-    <div id="ui-overlay">
-        <div class="glass-panel">
-            <h1 class="text-xl md:text-2xl">Chaos Lab <span class="text-xs align-top opacity-50 font-mono">v2.1</span></h1>
-            <p class="text-[10px] text-gray-400 mb-2 font-mono uppercase tracking-widest">Laboratorio Sistemi Dinamici</p>
-            
-            <div id="attractor-info">
-                <h2 id="attractor-name" class="text-base md:text-lg font-bold text-on-background mb-1">Lorenz System</h2>
-                <div class="text-[10px] text-gray-500 mb-1 uppercase font-bold">Modello Matematico</div>
-                <div id="math-display" class="math-container">
-                    <!-- MathJax inietterà qui le formule -->
-                    $$ \begin{cases} \dot{x} = \sigma(y-x) \\ \dot{y} = x(\rho-z)-y \\ \dot{z} = xy - \beta z \end{cases} $$
-                </div>
-                <div id="status-panel" class="mt-3 grid grid-cols-2 gap-2 text-xs font-mono text-gray-500 border-t border-gray-700/50 pt-2">
-                    <div>Punti: <span id="points-count" class="text-cyan-400">0</span></div>
-                    <div>FPS: <span id="fps-count" class="text-cyan-400">--</span></div>
-                </div>
-            </div>
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Simulazione</p>
+        <div class="riga">
+          <button class="ok-btn" id="pausa">Pausa</button>
+          <button class="ok-btn" id="riparti">Riparti</button>
+          <button class="ok-btn" id="ruota" aria-pressed="true">Rotazione</button>
         </div>
-
-        <div class="glass-panel">
-            <div class="text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-widest">Controlli Maker & Export</div>
-            
-            <!-- Riga 1: Controlli Simulazione -->
-            <div class="grid grid-cols-2 gap-2 mb-2">
-                <button id="btn-play" class="bg-yellow-900/40 hover:bg-yellow-800/60 text-yellow-200 text-[10px] py-2 px-2 rounded border border-yellow-700/50 transition flex items-center justify-center gap-1 active:scale-95 font-mono">
-                    ⏸ Stop
-                </button>
-                <button id="btn-reset" class="bg-red-900/30 hover:bg-red-900/50 text-red-200 text-[10px] py-2 px-2 rounded border border-red-900/50 transition flex items-center justify-center gap-1 active:scale-95 font-mono">
-                    ↺ Reset
-                </button>
-            </div>
-
-            <!-- Riga 2: Screenshot -->
-            <div class="mb-2">
-                <button id="btn-screenshot" class="w-full bg-gray-800 hover:bg-gray-700 text-on-background text-[10px] py-2 px-2 rounded border border-gray-700 transition flex items-center justify-center gap-1 active:scale-95">
-                    📸 Screenshot
-                </button>
-            </div>
-
-            <!-- Riga 3: Export 3D -->
-            <div class="grid grid-cols-2 gap-2">
-                <button id="btn-obj" class="bg-blue-900/30 hover:bg-blue-900/50 text-blue-200 text-[10px] py-2 px-2 rounded border border-blue-900/50 transition flex items-center justify-center gap-1 active:scale-95" title="Per Blender (Curve)">
-                    💾 OBJ (Linee)
-                </button>
-                <button id="btn-stl" class="bg-green-900/30 hover:bg-green-900/50 text-green-200 text-[10px] py-2 px-2 rounded border border-green-900/50 transition flex items-center justify-center gap-1 active:scale-95" title="Per Stampa 3D (Solido)">
-                    🧊 STL (Solido)
-                </button>
-            </div>
-            <div id="export-status" class="text-[10px] text-yellow-500 mt-2 text-center h-4 font-mono"></div>
+        <div class="cursore">
+          <label for="velocita">Velocità</label><output id="o-velocita"></output>
+          <input type="range" id="velocita" min="1" max="20" value="4" step="1">
         </div>
-    </div>
+        <div class="cursore">
+          <label for="scia">Lunghezza della scia</label><output id="o-scia"></output>
+          <input type="range" id="scia" min="2000" max="60000" value="20000" step="1000">
+        </div>
+        <p class="piccolo" id="metodo"></p>
+      </section>
 
-    <!-- Logica Principale -->
-    <script type="module">
-        // Importazioni ES6 dirette da CDN (Nessun Bundler richiesto)
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
-        import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
-        import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Effetto farfalla</p>
+        <p class="nota" style="margin-top:0">Una seconda traiettoria parte da un punto lontano $\delta$ dalla prima: stesse equazioni, stessi parametri.</p>
+        <div class="cursore">
+          <label for="delta">Distanza iniziale <span data-tex="\delta"></span></label><output id="o-delta"></output>
+          <input type="range" id="delta" min="1" max="12" value="6" step="1">
+        </div>
+        <div class="riga" style="margin-top:10px">
+          <button class="ok-btn ok-btn--primario" id="farfalla">Lancia due traiettorie</button>
+        </div>
+      </section>
 
-        // --- DEFINIZIONE ATTRATTORI ---
-        const ATTRACTORS = {
-            lorenz: {
-                name: "Lorenz Attractor",
-                params: { sigma: 10, rho: 28, beta: 8/3 },
-                latex: String.raw`\begin{cases} \dot{x} = \sigma(y-x) \\ \dot{y} = x(\rho-z)-y \\ \dot{z} = xy - \beta z \end{cases}`,
-                scale: 0.8,
-                center: new THREE.Vector3(0, 0, 25),
-                derivatives: (x, y, z, p) => ({
-                    dx: p.sigma * (y - x),
-                    dy: x * (p.rho - z) - y,
-                    dz: x * y - p.beta * z
-                })
-            },
-            rossler: {
-                name: "Rössler Attractor",
-                params: { a: 0.2, b: 0.2, c: 5.7 },
-                latex: String.raw`\begin{cases} \dot{x} = -y-z \\ \dot{y} = x + ay \\ \dot{z} = b + z(x-c) \end{cases}`,
-                scale: 1.5,
-                center: new THREE.Vector3(0, 0, 0),
-                derivatives: (x, y, z, p) => ({
-                    dx: -y - z,
-                    dy: x + p.a * y,
-                    dz: p.b + z * (x - p.c)
-                })
-            },
-            chen: {
-                name: "Chen Attractor",
-                params: { a: 40, b: 3, c: 28 },
-                latex: String.raw`\begin{cases} \dot{x} = a(y-x) \\ \dot{y} = (c-a)x - xz + cy \\ \dot{z} = xy - bz \end{cases}`,
-                scale: 0.6,
-                center: new THREE.Vector3(0, 0, 20),
-                derivatives: (x, y, z, p) => ({
-                    dx: p.a * (y - x),
-                    dy: (p.c - p.a) * x - x * z + p.c * y,
-                    dz: x * y - p.b * z
-                })
-            },
-            aizawa: {
-                name: "Aizawa Attractor",
-                params: { a: 0.95, b: 0.7, c: 0.6, d: 3.5, e: 0.25, f: 0.1 },
-                latex: String.raw`\begin{cases} \dot{x} = (z-b)x - dy \\ \dot{y} = dx + (z-b)y \\ \dot{z} = c + az - \frac{z^3}{3} - (x^2+y^2)(1+ez) + f z x^3 \end{cases}`, 
-                scale: 20.0,
-                center: new THREE.Vector3(0, 0, 0.5),
-                derivatives: (x, y, z, p) => ({
-                    dx: (z - p.b) * x - p.d * y,
-                    dy: p.d * x + (z - p.b) * y,
-                    dz: p.c + p.a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + p.e * z) + p.f * z * x * x * x 
-                })
-            },
-            halvorsen: {
-                name: "Halvorsen Attractor",
-                params: { a: 1.89 },
-                latex: String.raw`\begin{cases} \dot{x} = -ax -4y -4z -y^2 \\ \dot{y} = -ay -4z -4x -z^2 \\ \dot{z} = -az -4x -4y -x^2 \end{cases}`,
-                scale: 1.5,
-                center: new THREE.Vector3(-2, -2, -2),
-                derivatives: (x, y, z, p) => ({
-                    dx: -p.a * x - 4 * y - 4 * z - y * y,
-                    dy: -p.a * y - 4 * z - 4 * x - z * z,
-                    dz: -p.a * z - 4 * x - 4 * y - x * x
-                })
-            }
-        };
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Salva</p>
+        <div class="file">
+          <button class="ok-btn" id="png" title="Immagine della scena">Immagine</button>
+          <button class="ok-btn" id="obj" title="La curva, per Blender">OBJ</button>
+          <button class="ok-btn" id="stl" title="Un tubo attorno alla curva, per la stampa 3D">STL</button>
+        </div>
+        <div class="cursore">
+          <label for="tubo">Diametro del tubo (STL)</label><output id="o-tubo"></output>
+          <input type="range" id="tubo" min="1" max="4" value="1.6" step="0.2">
+        </div>
+        <p class="piccolo">Il modello STL è largo 100 mm sul lato più lungo e usa gli ultimi 4000 punti della scia. La curva si incrocia molte volte: si stampa con i supporti.</p>
+      </section>
+    </aside>
 
-        class ChaosApp {
-            constructor() {
-                this.container = document.getElementById('canvas-container');
-                
-                // Configurazione Simulazione
-                this.config = {
-                    attractor: 'lorenz',
-                    speed: 2.0,
-                    opacity: 0.8,
-                    maxPoints: 30000,
-                    lineThickness: 1, // Per STL
-                    tubeSegments: 6,   // Per STL
-                    colorMode: 'velocity', // velocity | z-axis | solid
-                    baseColor: '#00ffff',
-                    bloomStrength: 1.5,
-                    bloomRadius: 0.4,
-                    bloomThreshold: 0
-                };
+    <section class="ok-pannello scena" id="scena">
+      <div id="tela"></div>
+      <div class="sopra">
+        <div class="legenda" id="legenda"><span><i style="background:var(--t1)"></i>lenta</span><span><i style="background:var(--t2)"></i>veloce</span></div>
+        <span class="info" id="info"></span>
+      </div>
+      <div id="farfalla-grafico">
+        <div class="grafico"><canvas id="distanza" aria-label="Distanza fra le due traiettorie nel tempo"></canvas></div>
+        <div id="farfalla-testo" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
 
-                this.params = { ...ATTRACTORS['lorenz'].params };
-                this.state = { x: 0.1, y: 0, z: 0 };
-                this.points = [];
-                this.velocities = [];
-                this.lastTime = 0;
-                this.frameCount = 0;
-                this.isPlaying = true;
-                
-                // Variabili Three.js
-                this.scene = null;
-                this.camera = null;
-                this.renderer = null;
-                this.controls = null;
-                this.composer = null;
-                this.lineMesh = null;
-                this.headMesh = null; 
-                
-                // Init
-                this.initThree();
-                this.initPostProcessing();
-                this.initSceneObjects();
-                this.initGUI();
-                this.initListeners();
-                
-                // Rimuovi loader
-                document.getElementById('loader').style.opacity = 0;
-                setTimeout(() => document.getElementById('loader').remove(), 500);
+  <script>
+    (function () {
+      'use strict';
+      const OK = window.OK;
+      const $ = (id) => document.getElementById(id);
+      const num = (x, c = 2) => x.toLocaleString('it-IT', { minimumFractionDigits: c, maximumFractionDigits: c });
+      const nt = (x, c = 2) => num(x, c).replace(',', '{,}');
+      const chiaro = () => document.documentElement.classList.contains('theme-light');
 
-                this.animate();
-            }
+      /* ---------- i sistemi ----------
+         dt: passo di Runge-Kutta (fisso: la velocità cambia quanti passi per fotogramma, non il passo, così il calcolo resta preciso)
+         p: [valore, minimo, massimo, passo] di ogni parametro; i limiti tengono la traiettoria limitata */
+      const SISTEMI = {
+        lorenz: {
+          nome: 'Lorenz (1963)', dt: 0.005, inizio: [1, 1, 1],
+          p: { sigma: [10, 1, 20, 0.1], rho: [28, 0.5, 60, 0.1], beta: [8 / 3, 0.5, 5, 0.01] },
+          tex: { sigma: '\\sigma', rho: '\\rho', beta: '\\beta' },
+          eq: String.raw`\begin{cases} \dot x = \sigma(y-x) \\ \dot y = x(\rho-z)-y \\ \dot z = xy - \beta z \end{cases}`,
+          f: (x, y, z, p) => [p.sigma * (y - x), x * (p.rho - z) - y, x * y - p.beta * z],
+          nota(p) {
+            const ok = p.sigma > p.beta + 1, rh = ok ? p.sigma * (p.sigma + p.beta + 3) / (p.sigma - p.beta - 1) : Infinity;
+            if (p.rho < 1) return `Con $\\rho < 1$ ogni traiettoria finisce nell’origine: un solo punto fermo, niente caos.`;
+            const c = Math.sqrt(p.beta * (p.rho - 1));
+            const punti = `i punti fermi $C_{1,2} = (\\pm ${nt(c)},\\ \\pm ${nt(c)},\\ ${nt(p.rho - 1)})$`;
+            if (!ok) return `Con $\\sigma \\le \\beta + 1$ ${punti} attraggono sempre: la traiettoria si ferma.`;
+            return p.rho < rh
+              ? `Con questi $\\sigma$ e $\\beta$ il caos parte da $\\rho \\approx ${nt(rh)}$. Sotto, di solito dopo un tratto disordinato, la traiettoria si avvolge attorno a uno di ${punti} e si ferma.`
+              : `Sopra $\\rho \\approx ${nt(rh)}$ ${punti} respingono: la traiettoria gira attorno all’uno e all’altro senza fermarsi e senza ripetersi. Prova a scendere sotto quella soglia.`;
+          },
+        },
+        rossler: {
+          nome: 'Rössler (1976)', dt: 0.02, inizio: [1, 1, 0],
+          p: { a: [0.2, 0.05, 0.3, 0.01], b: [0.2, 0.05, 2, 0.01], c: [5.7, 2, 14, 0.1] },
+          tex: { a: 'a', b: 'b', c: 'c' },
+          eq: String.raw`\begin{cases} \dot x = -y-z \\ \dot y = x + ay \\ \dot z = b + z(x-c) \end{cases}`,
+          f: (x, y, z, p) => [-y - z, x + p.a * y, p.b + z * (x - p.c)],
+          nota: () => `Con $a = b = 0{,}2$ fai crescere $c$: a $2{,}5$ la traiettoria è un anello solo, a $3{,}5$ due anelli, a $4$ quattro, a $5{,}7$ non si chiude più. È il <strong>raddoppio del periodo</strong>, una delle strade verso il caos.`,
+        },
+        chen: {
+          nome: 'Chen (1999)', dt: 0.002, inizio: [-1, 0, 0.5],
+          p: { a: [40, 30, 50, 0.5], b: [3, 1, 5, 0.1], c: [28, 20, 30, 0.1] },
+          tex: { a: 'a', b: 'b', c: 'c' },
+          eq: String.raw`\begin{cases} \dot x = a(y-x) \\ \dot y = (c-a)x - xz + cy \\ \dot z = xy - bz \end{cases}`,
+          f: (x, y, z, p) => [p.a * (y - x), (p.c - p.a) * x - x * z + p.c * y, x * y - p.b * z],
+          nota: () => `Assomiglia a Lorenz, ma il termine $cy$ nella seconda equazione cambia la forma delle due ali: è un sistema diverso, non solo Lorenz con altri numeri.`,
+        },
+        aizawa: {
+          nome: 'Aizawa', dt: 0.01, inizio: [0.1, 0, 0],
+          p: { a: [0.95, 0.5, 1.2, 0.01], b: [0.7, 0.5, 1, 0.01], c: [0.6, 0.4, 0.8, 0.01], d: [3.5, 2, 5, 0.1], e: [0.25, 0, 0.5, 0.01], f: [0.1, 0, 0.2, 0.01] },
+          tex: { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f' },
+          eq: String.raw`\begin{cases} \dot x = (z-b)x - dy \\ \dot y = dx + (z-b)y \\ \dot z = c + az - \frac{z^3}{3} - (x^2+y^2)(1+ez) + fzx^3 \end{cases}`,
+          f: (x, y, z, p) => [(z - p.b) * x - p.d * y, p.d * x + (z - p.b) * y, p.c + p.a * z - z * z * z / 3 - (x * x + y * y) * (1 + p.e * z) + p.f * z * x * x * x],
+          nota: () => `Le prime due equazioni fanno girare il punto attorno all’asse $z$ (il termine $d$), la terza lo fa salire lungo l’asse e ricadere sulla sfera: un gomitolo con un tubo al centro.`,
+        },
+        halvorsen: {
+          nome: 'Halvorsen', dt: 0.005, inizio: [-1.48, -1.51, 2.04],
+          p: { a: [1.89, 1.3, 3, 0.01] },
+          tex: { a: 'a' },
+          eq: String.raw`\begin{cases} \dot x = -ax - 4y - 4z - y^2 \\ \dot y = -ay - 4z - 4x - z^2 \\ \dot z = -az - 4x - 4y - x^2 \end{cases}`,
+          f: (x, y, z, p) => [-p.a * x - 4 * y - 4 * z - y * y, -p.a * y - 4 * z - 4 * x - z * z, -p.a * z - 4 * x - 4 * y - x * x],
+          nota: () => `Le tre equazioni sono la stessa con $x \\to y \\to z \\to x$: l’attrattore ha tre ali uguali, girate di un terzo di giro attorno alla diagonale.`,
+        },
+      };
 
-            initThree() {
-                this.scene = new THREE.Scene();
-                this.scene.fog = new THREE.FogExp2(0x050505, 0.002);
+      /* un passo di Runge-Kutta del quarto ordine */
+      function rk4(f, s, p, h) {
+        const [x, y, z] = s;
+        const k1 = f(x, y, z, p);
+        const k2 = f(x + k1[0] * h / 2, y + k1[1] * h / 2, z + k1[2] * h / 2, p);
+        const k3 = f(x + k2[0] * h / 2, y + k2[1] * h / 2, z + k2[2] * h / 2, p);
+        const k4 = f(x + k3[0] * h, y + k3[1] * h, z + k3[2] * h, p);
+        return [x + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+                y + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+                z + h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])];
+      }
+      const velocitaIn = (f, s, p) => Math.hypot(...f(s[0], s[1], s[2], p));
+      const scappata = (s) => !s.every((v) => Number.isFinite(v) && Math.abs(v) < 1e4);
 
-                this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-                this.camera.position.set(40, 20, 50);
+      /* ---------- stato ---------- */
+      const S = {
+        sistema: 'lorenz', p: {}, stato: null, t: 0, inPausa: false, fuga: false,
+        passi: 4, scia: 20000,
+        gemella: null, delta: 1e-6, dist: [],   // effetto farfalla: seconda traiettoria e log10 della distanza nel tempo
+      };
+      const sys = () => SISTEMI[S.sistema];
 
-                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-                this.renderer.setSize(window.innerWidth, window.innerHeight);
-                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Ottimizza per mobile
-                this.renderer.toneMapping = THREE.ReinhardToneMapping;
-                this.container.appendChild(this.renderer.domElement);
+      /* ---------- scena ---------- */
+      let scena, camera, rend, controlli, linea, linea2, testa, testa2, griglia;
+      let buf, col, buf2, scritti = 0, testaBuf = 0, scritti2 = 0, testaBuf2 = 0;
+      let scala = 1, centro = new THREE.Vector3();
+      // in scena: x → x, z → su, y → verso chi guarda (una rotazione, l'orientamento resta quello delle equazioni)
+      const inScena = (s, v) => v.set((s[0] - centro.x) * scala, (s[2] - centro.z) * scala, -(s[1] - centro.y) * scala);
 
-                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-                this.controls.enableDamping = true;
-                this.controls.dampingFactor = 0.05;
-                this.controls.autoRotate = true;
-                this.controls.autoRotateSpeed = 0.5;
-
-                const ambientLight = new THREE.AmbientLight(0x404040);
-                this.scene.add(ambientLight);
-                const pointLight = new THREE.PointLight(0xffffff, 1, 100);
-                pointLight.position.set(10, 10, 10);
-                this.scene.add(pointLight);
-            }
-
-            initPostProcessing() {
-                const renderScene = new RenderPass(this.scene, this.camera);
-                
-                const bloomPass = new UnrealBloomPass(
-                    new THREE.Vector2(window.innerWidth, window.innerHeight),
-                    this.config.bloomStrength,
-                    this.config.bloomRadius,
-                    this.config.bloomThreshold
-                );
-
-                this.composer = new EffectComposer(this.renderer);
-                this.composer.addPass(renderScene);
-                this.composer.addPass(bloomPass);
-
-                this.bloomPass = bloomPass;
-            }
-
-            initSceneObjects() {
-                const geometry = new THREE.BufferGeometry();
-                const positions = new Float32Array(this.config.maxPoints * 3);
-                const colors = new Float32Array(this.config.maxPoints * 3);
-                
-                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-                
-                const material = new THREE.LineBasicMaterial({
-                    vertexColors: true,
-                    blending: THREE.AdditiveBlending,
-                    transparent: true,
-                    opacity: this.config.opacity,
-                    depthWrite: false
-                });
-
-                this.lineMesh = new THREE.Line(geometry, material);
-                this.lineMesh.geometry.setDrawRange(0, 0);
-                this.lineMesh.frustumCulled = false; 
-                this.scene.add(this.lineMesh);
-
-                const headGeo = new THREE.SphereGeometry(0.5, 16, 16);
-                const headMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-                this.headMesh = new THREE.Mesh(headGeo, headMat);
-                this.scene.add(this.headMesh);
-
-                const gridHelper = new THREE.GridHelper(200, 50, 0x333333, 0x111111);
-                gridHelper.position.y = -40;
-                this.scene.add(gridHelper);
-            }
-
-            // --- RK4 Integration ---
-            rk4Step(x, y, z, dt) {
-                const sys = ATTRACTORS[this.config.attractor];
-                const p = this.params;
-                const k1 = sys.derivatives(x, y, z, p);
-                const k2 = sys.derivatives(x + k1.dx * dt * 0.5, y + k1.dy * dt * 0.5, z + k1.dz * dt * 0.5, p);
-                const k3 = sys.derivatives(x + k2.dx * dt * 0.5, y + k2.dy * dt * 0.5, z + k2.dz * dt * 0.5, p);
-                const k4 = sys.derivatives(x + k3.dx * dt, y + k3.dy * dt, z + k3.dz * dt, p);
-
-                return {
-                    x: x + (k1.dx + 2*k2.dx + 2*k3.dx + k4.dx) * (dt / 6),
-                    y: y + (k1.dy + 2*k2.dy + 2*k3.dy + k4.dy) * (dt / 6),
-                    z: z + (k1.dz + 2*k2.dz + 2*k3.dz + k4.dz) * (dt / 6),
-                    v: Math.sqrt(k1.dx**2 + k1.dy**2 + k1.dz**2)
-                };
-            }
-
-            updatePhysics(updateGeometry = true) {
-                const dt = 0.01 * this.config.speed;
-                const nextState = this.rk4Step(this.state.x, this.state.y, this.state.z, dt);
-                
-                this.state.x = nextState.x;
-                this.state.y = nextState.y;
-                this.state.z = nextState.z;
-
-                this.points.push(new THREE.Vector3(this.state.x, this.state.y, this.state.z));
-                this.velocities.push(nextState.v);
-
-                if (this.points.length > this.config.maxPoints) {
-                    this.points.shift();
-                    this.velocities.shift();
-                }
-                
-                if (updateGeometry) {
-                    this.updateGeometryAttributes();
-                }
-            }
-
-            updateGeometryAttributes() {
-                const positions = this.lineMesh.geometry.attributes.position.array;
-                const colors = this.lineMesh.geometry.attributes.color.array;
-                const sys = ATTRACTORS[this.config.attractor];
-                const count = this.points.length;
-                let maxVel = 0; 
-                
-                if(this.config.colorMode === 'velocity') {
-                    // Simple subsampling for performance
-                    for(let i=0; i<count; i+=10) if(this.velocities[i] > maxVel) maxVel = this.velocities[i];
-                    if(maxVel === 0) maxVel = 1;
-                }
-
-                const c1 = new THREE.Color(); 
-                
-                for (let i = 0; i < count; i++) {
-                    const p = this.points[i];
-                    const sx = p.x * sys.scale;
-                    const sy = p.y * sys.scale;
-                    const sz = p.z * sys.scale;
-
-                    positions[i * 3] = sx;
-                    positions[i * 3 + 1] = sy;
-                    positions[i * 3 + 2] = sz;
-
-                    let t = 0;
-                    if (this.config.colorMode === 'velocity') {
-                        t = this.velocities[i] / maxVel;
-                        c1.setHSL(0.6 - (t * 0.5), 1.0, 0.5 + (t * 0.5));
-                    } else if (this.config.colorMode === 'z-axis') {
-                        t = (p.z + 20) / 60; 
-                        c1.setHSL(t, 1.0, 0.5);
-                    } else {
-                        c1.setStyle(this.config.baseColor);
-                    }
-
-                    const alpha = Math.max(0.1, i / count); 
-                    colors[i * 3] = c1.r * alpha; 
-                    colors[i * 3 + 1] = c1.g * alpha;
-                    colors[i * 3 + 2] = c1.b * alpha;
-                }
-
-                if(count > 0) {
-                    const lastP = this.points[count - 1];
-                    this.headMesh.position.set(lastP.x * sys.scale, lastP.y * sys.scale, lastP.z * sys.scale);
-                }
-
-                this.lineMesh.geometry.attributes.position.needsUpdate = true;
-                this.lineMesh.geometry.attributes.color.needsUpdate = true;
-                this.lineMesh.geometry.setDrawRange(0, count);
-                document.getElementById('points-count').innerText = count;
-            }
-
-            // --- UI & INTERACTION ---
-            initGUI() {
-                const gui = new GUI({ title: 'Impostazioni Lab', width: 250 });
-                gui.close(); // Closed by default on mobile
-                
-                const simFolder = gui.addFolder('Simulazione');
-                simFolder.add(this.config, 'attractor', Object.keys(ATTRACTORS)).name('Sistema').onChange(v => this.changeAttractor(v));
-                simFolder.add(this.config, 'speed', 0, 10).name('Velocità');
-                simFolder.add(this.config, 'maxPoints', 1000, 100000, 1000).name('Max Punti').onFinishChange(() => this.resetSimulation());
-                
-                this.paramsFolder = gui.addFolder('Parametri Fisici');
-
-                const viewFolder = gui.addFolder('Rendering');
-                viewFolder.add(this.config, 'bloomStrength', 0, 3).name('Intensità Glow').onChange(v => this.bloomPass.strength = v);
-                viewFolder.add(this.config, 'colorMode', ['velocity', 'z-axis', 'solid']).name('Modo Colore');
-                viewFolder.addColor(this.config, 'baseColor').name('Colore Base');
-                viewFolder.add(this.controls, 'autoRotate').name('Auto Rotazione');
-
-                const exportFolder = gui.addFolder('Esportazione STL');
-                exportFolder.add(this.config, 'lineThickness', 0.1, 2.0).name('Spessore');
-                
-                this.gui = gui;
-                this.refreshParamsGUI();
-            }
-
-            refreshParamsGUI() {
-                this.paramsFolder.children.forEach(c => c.destroy());
-                this.paramsFolder.children = [];
-                const currentParams = ATTRACTORS[this.config.attractor].params;
-                for (const key in currentParams) {
-                    const val = currentParams[key];
-                    const range = Math.max(10, Math.abs(val) * 2);
-                    this.paramsFolder.add(this.params, key, val - range, val + range).name(key).listen();
-                }
-            }
-
-            changeAttractor(key) {
-                const sys = ATTRACTORS[key];
-                this.params = { ...sys.params };
-                this.state = { x: 0.1, y: 0.1, z: 0.1 };
-                this.points = [];
-                this.velocities = [];
-                
-                document.getElementById('attractor-name').innerText = sys.name;
-                const mathContainer = document.getElementById('math-display');
-                mathContainer.innerHTML = `$$ ${sys.latex} $$`;
-                if(window.MathJax) MathJax.typesetPromise([mathContainer]);
-                
-                this.controls.target.copy(sys.center);
-                this.controls.update();
-                this.refreshParamsGUI();
-                this.resetSimulation();
-            }
-
-            togglePlay() {
-                this.isPlaying = !this.isPlaying;
-                const btn = document.getElementById('btn-play');
-                
-                if (this.isPlaying) {
-                    btn.innerText = '⏸ Stop';
-                    btn.classList.remove('bg-green-900/40', 'text-green-200', 'border-green-700/50');
-                    btn.classList.add('bg-yellow-900/40', 'text-yellow-200', 'border-yellow-700/50');
-                } else {
-                    btn.innerText = '▶ Avvia';
-                    btn.classList.remove('bg-yellow-900/40', 'text-yellow-200', 'border-yellow-700/50');
-                    btn.classList.add('bg-green-900/40', 'text-green-200', 'border-green-700/50');
-                }
-            }
-
-            resetSimulation() {
-                // RESET PURO: Pulisce tutto e riparte da zero.
-                this.points = [];
-                this.velocities = [];
-                this.state = { x: 0.1, y: 0.1, z: 0.1 };
-                
-                // Aggiorna immediatamente la geometria per nascondere la vecchia scia
-                const newPos = new Float32Array(this.config.maxPoints * 3);
-                const newCol = new Float32Array(this.config.maxPoints * 3);
-                this.lineMesh.geometry.setAttribute('position', new THREE.BufferAttribute(newPos, 3));
-                this.lineMesh.geometry.setAttribute('color', new THREE.BufferAttribute(newCol, 3));
-                
-                // Set draw range a 0 per pulire
-                this.lineMesh.geometry.setDrawRange(0, 0);
-                document.getElementById('points-count').innerText = 0;
-                
-                // Se è in pausa, renderizza un frame per mostrare il reset (schermo nero/pulito)
-                if (!this.isPlaying) {
-                    this.renderer.render(this.scene, this.camera);
-                }
-            }
-
-            initListeners() {
-                window.addEventListener('resize', () => {
-                    this.camera.aspect = window.innerWidth / window.innerHeight;
-                    this.camera.updateProjectionMatrix();
-                    this.renderer.setSize(window.innerWidth, window.innerHeight);
-                    this.composer.setSize(window.innerWidth, window.innerHeight);
-                });
-
-                document.getElementById('btn-reset').addEventListener('click', () => this.resetSimulation());
-                document.getElementById('btn-play').addEventListener('click', () => this.togglePlay());
-                
-                document.getElementById('btn-screenshot').addEventListener('click', () => {
-                    this.renderer.render(this.scene, this.camera);
-                    const link = document.createElement('a');
-                    link.download = `chaos_${this.config.attractor}.png`;
-                    link.href = this.renderer.domElement.toDataURL('image/png');
-                    link.click();
-                });
-
-                document.getElementById('btn-obj').addEventListener('click', () => this.exportOBJ());
-                document.getElementById('btn-stl').addEventListener('click', () => this.exportSTL());
-            }
-
-            // --- EXPORT FUNCTIONALITY ---
-            exportOBJ() {
-                const exporter = new OBJExporter();
-                const result = exporter.parse(this.lineMesh);
-                this.saveString(result, `${this.config.attractor}_lines.obj`);
-            }
-
-            exportSTL() {
-                const status = document.getElementById('export-status');
-                status.innerText = "Generazione mesh...";
-                
-                setTimeout(() => {
-                    if (this.points.length < 2) return;
-                    const scaledPoints = this.points.map(p => p.clone().multiplyScalar(ATTRACTORS[this.config.attractor].scale));
-                    const curve = new THREE.CatmullRomCurve3(scaledPoints);
-                    const tubeGeo = new THREE.TubeGeometry(curve, Math.min(this.points.length, 2000), this.config.lineThickness, this.config.tubeSegments, false);
-                    const tubeMesh = new THREE.Mesh(tubeGeo, new THREE.MeshBasicMaterial());
-                    
-                    const exporter = new STLExporter();
-                    const result = exporter.parse(tubeMesh, { binary: true });
-                    tubeGeo.dispose();
-                    
-                    this.saveArrayBuffer(result, `${this.config.attractor}_solid.stl`);
-                    status.innerText = "";
-                }, 50);
-            }
-
-            saveString(text, filename) {
-                const blob = new Blob([text], { type: 'text/plain' });
-                this.save(blob, filename);
-            }
-            saveArrayBuffer(buffer, filename) {
-                const blob = new Blob([buffer], { type: 'application/octet-stream' });
-                this.save(blob, filename);
-            }
-            save(blob, filename) {
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = filename;
-                link.click();
-            }
-
-            animate(time) {
-                requestAnimationFrame((t) => this.animate(t));
-                
-                if (this.isPlaying) {
-                    this.updatePhysics();
-                }
-                
-                this.controls.update();
-                this.composer.render();
-
-                // FPS Calc
-                if(time - this.lastTime >= 1000) {
-                    document.getElementById('fps-count').innerText = this.frameCount;
-                    this.frameCount = 0;
-                    this.lastTime = time;
-                }
-                this.frameCount++;
-            }
+      function avviaScena() {
+        rend = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        rend.setPixelRatio(Math.min(2, devicePixelRatio));
+        $('tela').appendChild(rend.domElement);
+        scena = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
+        controlli = new THREE.OrbitControls(camera, rend.domElement);
+        controlli.enableDamping = true; controlli.dampingFactor = 0.06;
+        controlli.autoRotate = !OK.effettiRidotti(); controlli.autoRotateSpeed = 0.6;
+        $('ruota').setAttribute('aria-pressed', String(controlli.autoRotate));
+        const sfera = new THREE.SphereGeometry(0.55, 16, 12);
+        testa = new THREE.Mesh(sfera, new THREE.MeshBasicMaterial());
+        testa2 = new THREE.Mesh(sfera, new THREE.MeshBasicMaterial());
+        scena.add(testa, testa2);
+        new ResizeObserver(dimensioni).observe($('tela'));
+      }
+      function dimensioni() {
+        const el = $('tela'), w = el.clientWidth, h = el.clientHeight;
+        if (!w || !h) return;
+        rend.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+      function colori() {
+        const c = chiaro();
+        if (griglia) { scena.remove(griglia); griglia.geometry.dispose(); }
+        griglia = new THREE.GridHelper(80, 16, c ? 0xb8bcc6 : 0x2a2a33, c ? 0xd8dbe2 : 0x16161c);
+        griglia.position.y = -26;
+        scena.add(griglia);
+        for (const l of [linea, linea2]) if (l) {
+          l.material.blending = c ? THREE.NormalBlending : THREE.AdditiveBlending;
+          l.material.opacity = c ? 0.9 : 0.85;
+          l.material.needsUpdate = true;
         }
+        const css = getComputedStyle(document.documentElement);
+        testa.material.color.set(c ? '#12131a' : '#ffffff');
+        testa2.material.color.setStyle(css.getPropertyValue('--t3').trim());
+        if (linea2) linea2.material.color.setStyle(css.getPropertyValue('--t3').trim());
+      }
+      /* scia: buffer doppio, ogni punto scritto in i e in i + N; si disegnano N punti consecutivi a partire dalla testa */
+      function nuovaLinea(N, colorata) {
+        const g = new THREE.BufferGeometry();
+        const pos = new Float32Array(2 * N * 3);
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        let c = null;
+        if (colorata) { c = new Float32Array(2 * N * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+        const m = new THREE.LineBasicMaterial({ vertexColors: colorata, transparent: true, depthWrite: false });
+        const l = new THREE.Line(g, m);
+        l.frustumCulled = false;
+        g.setDrawRange(0, 0);
+        return { l, pos, c };
+      }
+      function preparaLinee() {
+        for (const l of [linea, linea2]) if (l) { scena.remove(l); l.geometry.dispose(); }
+        const a = nuovaLinea(S.scia, true), b = nuovaLinea(S.scia, false);
+        linea = a.l; buf = a.pos; col = a.c; linea2 = b.l; buf2 = b.pos;
+        scritti = testaBuf = scritti2 = testaBuf2 = 0;
+        linea2.visible = false; testa2.visible = false;
+        scena.add(linea, linea2);
+        colori();
+      }
+      const v3 = new THREE.Vector3(), cc = new THREE.Color();
+      let vMax = 1;
+      function scrivi(s, v) {
+        const N = S.scia, i = testaBuf;
+        inScena(s, v3);
+        for (const j of [i, i + N]) { buf[j * 3] = v3.x; buf[j * 3 + 1] = v3.y; buf[j * 3 + 2] = v3.z; }
+        // colore dalla velocità: dalla tinta 1 (lenta) alla tinta 2 (veloce) del tema
+        const t = Math.min(1, v / vMax);
+        cc.copy(tinte[0]).lerp(tinte[1], t);
+        for (const j of [i, i + N]) { col[j * 3] = cc.r; col[j * 3 + 1] = cc.g; col[j * 3 + 2] = cc.b; }
+        testaBuf = (i + 1) % N; scritti = Math.min(N, scritti + 1);
+        testa.position.copy(v3);
+      }
+      function scrivi2(s) {
+        const N = S.scia, i = testaBuf2;
+        inScena(s, v3);
+        for (const j of [i, i + N]) { buf2[j * 3] = v3.x; buf2[j * 3 + 1] = v3.y; buf2[j * 3 + 2] = v3.z; }
+        testaBuf2 = (i + 1) % N; scritti2 = Math.min(N, scritti2 + 1);
+        testa2.position.copy(v3);
+      }
+      function aggiornaLinee() {
+        const N = S.scia;
+        const g = linea.geometry;
+        g.setDrawRange(scritti < N ? 0 : testaBuf, scritti);
+        g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+        if (linea2.visible) {
+          linea2.geometry.setDrawRange(scritti2 < N ? 0 : testaBuf2, scritti2);
+          linea2.geometry.attributes.position.needsUpdate = true;
+        }
+      }
+      let tinte = [new THREE.Color(), new THREE.Color()];
+      function leggiTinte() {
+        const css = getComputedStyle(document.documentElement);
+        tinte = [new THREE.Color(css.getPropertyValue('--t1').trim()), new THREE.Color(css.getPropertyValue('--t2').trim())];
+      }
 
-        // Avvio Applicazione
-        new ChaosApp();
-    </script>
+      /* ---------- avvio di un sistema: si salta il tratto iniziale, si misura l'attrattore e si inquadra ---------- */
+      function riparti(inquadra) {
+        const T = sys();
+        S.stato = T.inizio.slice(); S.t = 0; S.fuga = false; S.gemella = null; S.dist = [];
+        document.body.classList.remove('farfalla'); $('scena').classList.remove('farfalla');
+        // tratto iniziale e misura: limiti e velocità massima sui primi passi
+        let s = S.stato, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        vMax = 0;
+        const tratto = [];   // gli ultimi passi della misura riempiono subito la scia: l'attrattore si vede intero fin dall'inizio
+        for (let i = 0; i < 6000; i++) {
+          s = rk4(T.f, s, S.p, T.dt);
+          if (scappata(s)) { S.fuga = true; break; }
+          if (i > 1500) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], s[k]); hi[k] = Math.max(hi[k], s[k]); }
+          if (i > 1500) { vMax = Math.max(vMax, velocitaIn(T.f, s, S.p)); tratto.push(s); }
+        }
+        if (!S.fuga) {   // si rimisura sempre; la camera torna al suo posto solo cambiando sistema
+          const lato = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+          scala = 40 / lato;
+          centro.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
+          if (inquadra) {
+            camera.position.set(38, 18, 52).multiplyScalar(Math.max(1, 0.95 / camera.aspect));   // schermo alto e stretto: più lontano
+            controlli.target.set(0, 0, 0);
+          }
+        }
+        vMax = vMax || 1;
+        S.stato = S.fuga ? T.inizio.slice() : s;   // si parte già sull'attrattore, senza il tratto iniziale
+        preparaLinee();
+        if (!S.fuga) { for (const q of tratto.slice(-Math.min(S.scia, 4000))) scrivi(q, velocitaIn(T.f, q, S.p)); aggiornaLinee(); }
+        scriviInfo();
+      }
+
+      function passo() {
+        const T = sys();
+        for (let i = 0; i < S.passi; i++) {
+          S.stato = rk4(T.f, S.stato, S.p, T.dt);
+          if (scappata(S.stato)) { fuga(); return; }
+          scrivi(S.stato, velocitaIn(T.f, S.stato, S.p));
+          if (S.gemella) {
+            S.gemella = rk4(T.f, S.gemella, S.p, T.dt);
+            scrivi2(S.gemella);
+          }
+          S.t += T.dt;
+          if (S.gemella && (i === S.passi - 1)) {
+            const d = Math.hypot(S.stato[0] - S.gemella[0], S.stato[1] - S.gemella[1], S.stato[2] - S.gemella[2]);
+            S.dist.push([S.t - S.t0, Math.log10(Math.max(d, 1e-16))]);
+          }
+        }
+        aggiornaLinee();
+      }
+      function fuga() {
+        S.fuga = true; S.inPausa = true;
+        $('pausa').textContent = 'Continua';
+        OK.avviso('Con questi parametri la traiettoria scappa all’infinito: nessun attrattore. Cambia un parametro e premi «Riparti».', 'no', 6000);
+        scriviInfo();
+      }
+
+      /* ---------- effetto farfalla ---------- */
+      function lanciaFarfalla() {
+        if (S.fuga) return;
+        const T = sys();
+        // le due traiettorie partono da un punto già sull'attrattore, staccate di δ lungo x
+        let s = S.stato;
+        S.stato = s.slice(); S.gemella = [s[0] + S.delta, s[1], s[2]]; S.t0 = S.t; S.dist = [[0, Math.log10(S.delta)]];
+        preparaLinee();
+        linea2.visible = testa2.visible = true;
+        $('scena').classList.add('farfalla');
+        if (S.inPausa) pausa();
+        scriviInfo();
+      }
+      /* stima del tasso di crescita: retta dei minimi quadrati di log10(d) nel tratto in cui la distanza cresce
+         (dal valore iniziale fino a un decimo della grandezza dell'attrattore) */
+      function crescita() {
+        const lim = Math.log10(0.1 / scala * 40), pts = S.dist.filter(([t, l]) => t > 0.5 && l < lim);
+        if (pts.length < 20) return null;
+        let sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (const [x, y] of pts) { sx += x; sy += y; sxx += x * x; sxy += x * y; }
+        const n = pts.length, m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+        return m;
+      }
+      function disegnaDistanza() {
+        const cv = $('distanza'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio);
+        if (!r.width) return;
+        if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+        const g = cv.getContext('2d'), css = getComputedStyle(document.documentElement);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, r.width, r.height);
+        const tMax = Math.max(10, ...S.dist.map((d) => d[0])) * 1.05, yMin = -13, yMax = 3;
+        const ml = 36, mb = 18, W = r.width - ml - 6, H = r.height - mb - 6;
+        const X = (t) => ml + t / tMax * W, Y = (l) => 6 + (yMax - l) / (yMax - yMin) * H;
+        g.font = '11px ' + css.getPropertyValue('--sans');
+        g.fillStyle = css.getPropertyValue('--muted'); g.strokeStyle = css.getPropertyValue('--border');
+        g.lineWidth = 1;
+        for (let e = yMin + 1; e <= yMax; e += 3) {
+          g.beginPath(); g.moveTo(ml, Y(e)); g.lineTo(ml + W, Y(e)); g.stroke();
+          g.fillText('10' + String(e).replace('-', '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]), 2, Y(e) + 4);
+        }
+        g.fillText('tempo →', ml + W - 48, 6 + H + 14);
+        g.fillText('distanza', ml + 4, 16);
+        g.strokeStyle = css.getPropertyValue('--t3'); g.lineWidth = 2; g.beginPath();
+        S.dist.forEach(([t, l], i) => (i ? g.lineTo(X(t), Y(l)) : g.moveTo(X(t), Y(l))));
+        g.stroke();
+      }
+      let ultimoTesto = 0;
+      function testoFarfalla() {
+        if (!S.gemella || performance.now() - ultimoTesto < 400) return;
+        ultimoTesto = performance.now();
+        const ult = S.dist[S.dist.length - 1], separate = S.dist.find(([, l]) => l > 0), m = crescita();
+        let h = `<p>Partenza: $\\delta = 10^{${Math.round(Math.log10(S.delta))}}$. Ora la distanza è $${nt(10 ** ult[1], ult[1] < -2 ? 8 : 2)}$.</p>`;
+        if (m && m > 0.02) h += `<p>La distanza si moltiplica per $10$ circa ogni $${nt(1 / m)}$ unità di tempo.</p>`;
+        if (separate) h += `<p><strong>Dopo $t \\approx ${nt(separate[0], 1)}$ le due traiettorie sono lontane più di 1</strong>: da lì in poi non dicono più la stessa cosa. Rilancia con un $\\delta$ dieci volte più piccolo: il tempo guadagnato è sempre lo stesso.</p>`;
+        else if (m !== null && m <= 0.02) h += `<p>La distanza non cresce: con questi parametri il moto non è caotico.</p>`;
+        OK.conFormule($('farfalla-testo'), h);
+      }
+
+      /* ---------- comandi ---------- */
+      function scriviFormula() {
+        OK.kt($('formula'), sys().eq, true);
+        const box = $('parametri');
+        box.textContent = '';
+        for (const [k, [v, lo, hi, st]] of Object.entries(sys().p)) {
+          const d = document.createElement('div');
+          d.className = 'cursore';
+          d.innerHTML = `<label for="p-${k}"></label><output id="o-p-${k}"></output><input type="range" id="p-${k}" min="${lo}" max="${hi}" step="${st}" value="${S.p[k]}">`;
+          OK.kt(d.querySelector('label'), sys().tex[k]);
+          box.appendChild(d);
+          const dec = st < 0.1 ? 2 : st < 1 ? 1 : 0;
+          const scr = () => { d.querySelector('output').textContent = num(S.p[k], dec); };
+          scr();
+          d.querySelector('input').addEventListener('input', (e) => {
+            S.p[k] = +e.target.value; scr(); scriviNota();
+            if (S.fuga) return;
+            riparti(null);
+          });
+        }
+        scriviNota();
+      }
+      function scriviNota() { OK.conFormule($('nota'), sys().nota(S.p)); }
+      function scriviInfo() {
+        $('info').textContent = S.fuga ? 'traiettoria scappata' : `t = ${num(S.t, 1)}`;
+        $('metodo').textContent = `Runge-Kutta del quarto ordine, passo ${num(sys().dt, 3)}: ${S.passi} passi a fotogramma.`;
+      }
+      function scegli(chiave) {
+        S.sistema = chiave;
+        S.p = Object.fromEntries(Object.entries(sys().p).map(([k, v]) => [k, v[0]]));
+        scriviFormula();
+        riparti(true);
+      }
+      function pausa() {
+        S.inPausa = !S.inPausa;
+        $('pausa').textContent = S.inPausa ? 'Continua' : 'Pausa';
+      }
+
+      for (const [k, T] of Object.entries(SISTEMI)) {
+        const o = document.createElement('option'); o.value = k; o.textContent = T.nome; $('sistema').appendChild(o);
+      }
+      $('sistema').addEventListener('change', (e) => scegli(e.target.value));
+      $('pausa').addEventListener('click', () => { if (S.fuga) return; pausa(); });
+      $('riparti').addEventListener('click', () => { S.inPausa = false; $('pausa').textContent = 'Pausa'; riparti(null); });
+      $('ruota').addEventListener('click', () => {
+        controlli.autoRotate = !controlli.autoRotate;
+        $('ruota').setAttribute('aria-pressed', String(controlli.autoRotate));
+      });
+      const cursori = {
+        velocita: [(v) => { S.passi = v; scriviInfo(); }, (v) => '×' + v],
+        scia: [(v) => { S.scia = v; if (!linea) return; const g = S.gemella; preparaLinee(); if (g) linea2.visible = testa2.visible = true; }, (v) => num(v, 0) + ' punti'],
+        delta: [(v) => { S.delta = 10 ** -v; }, (v) => '10⁻' + String(v).replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])],
+        tubo: [() => {}, (v) => num(v, 1) + ' mm'],
+      };
+      for (const [id, [fn, fmt]] of Object.entries(cursori)) {
+        const el = $(id), out = $('o-' + id);
+        const agg = () => { out.textContent = fmt(+el.value); };
+        el.addEventListener('input', () => { fn(+el.value); agg(); });
+        fn(+el.value); agg();
+      }
+      $('farfalla').addEventListener('click', lanciaFarfalla);
+      document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
+      document.querySelectorAll('.nota').forEach((el) => { if (el.id !== 'nota') OK.conFormule(el, el.innerHTML); });
+
+      /* ---------- file ---------- */
+      function salva(blob, nome) {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      function puntiScia(max) {
+        const N = S.scia, out = [], primo = scritti < N ? 0 : testaBuf, passo = Math.max(1, Math.floor(scritti / max));
+        for (let i = 0; i < scritti; i += passo) { const j = primo + i; out.push(new THREE.Vector3(buf[j * 3], buf[j * 3 + 1], buf[j * 3 + 2])); }
+        return out;
+      }
+      function obj() {
+        const p = puntiScia(S.scia), righe = ['# Chaos Lab - ' + sys().nome];
+        for (const v of p) righe.push(`v ${v.x.toFixed(4)} ${v.y.toFixed(4)} ${v.z.toFixed(4)}`);
+        for (let i = 1; i < p.length; i++) righe.push(`l ${i} ${i + 1}`);
+        return righe.join('\n') + '\n';
+      }
+      function stl() {
+        const p = puntiScia(4000);
+        if (p.length < 4) return null;
+        const box = new THREE.Box3().setFromPoints(p), dim = box.getSize(new THREE.Vector3()), k = 100 / Math.max(dim.x, dim.y, dim.z);
+        // nel file: curva scalata a 100 mm, poggiata sul piatto (z verso l'alto)
+        const q = p.map((v) => new THREE.Vector3((v.x - box.min.x) * k, -(v.z - box.max.z) * k, (v.y - box.min.y) * k));
+        const r = +$('tubo').value / 2;
+        const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), q.length * 2, r, 8, false);
+        const pos = g.attributes.position.array, idx = g.index.array, n = idx.length / 3;
+        const dv = new DataView(new ArrayBuffer(84 + n * 50));
+        dv.setUint32(80, n, true);
+        const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nr = new THREE.Vector3();
+        for (let t = 0; t < n; t++) {
+          a.fromArray(pos, idx[t * 3] * 3); b.fromArray(pos, idx[t * 3 + 1] * 3); c.fromArray(pos, idx[t * 3 + 2] * 3);
+          nr.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+          const o = 84 + t * 50;
+          [nr, a, b, c].forEach((v, i) => { dv.setFloat32(o + i * 12, v.x, true); dv.setFloat32(o + i * 12 + 4, v.y, true); dv.setFloat32(o + i * 12 + 8, v.z, true); });
+        }
+        g.dispose();
+        return dv.buffer;
+      }
+      $('png').addEventListener('click', () => { rend.render(scena, camera); rend.domElement.toBlob((b) => salva(b, `caos_${S.sistema}.png`)); });
+      $('obj').addEventListener('click', () => salva(new Blob([obj()], { type: 'text/plain' }), `caos_${S.sistema}.obj`));
+      $('stl').addEventListener('click', () => {
+        const b = stl();
+        if (!b) { OK.avviso('La scia è troppo corta: aspetta qualche secondo.', 'no'); return; }
+        salva(new Blob([b], { type: 'model/stl' }), `caos_${S.sistema}.stl`);
+      });
+
+      document.addEventListener('ok:tema', () => { leggiTinte(); colori(); disegnaDistanza(); });
+
+      /* ---------- ciclo ---------- */
+      avviaScena(); dimensioni(); leggiTinte();
+      scegli('lorenz');
+      let ultimaInfo = 0;
+      const test = /[?&]test\b/.test(location.search);
+      (function ciclo(t) {
+        requestAnimationFrame(ciclo);
+        if (!S.inPausa && !(test && window.__caos && window.__caos.fermo)) passo();
+        controlli.update();
+        rend.render(scena, camera);
+        if (S.gemella) { disegnaDistanza(); testoFarfalla(); }
+        if (t - ultimaInfo > 250) { ultimaInfo = t; scriviInfo(); }
+      })(0);
+
+      if (test) window.__caos = { SISTEMI, rk4, S, scegli, riparti, lanciaFarfalla, crescita, obj, stl, passo, fermo: false };
+    })();
+  </script>
 </body>
+
 </html>
