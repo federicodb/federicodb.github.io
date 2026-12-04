@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
 
-/** @type {{ nome: string, url: string, prima?: string[], fissi: string[], azioni: string[], clicDiretto?: boolean }[]} */
+/** @type {{ nome: string, url: string, prima?: string[], fissi: string[], azioni: string[], clicDiretto?: boolean, viste?: number[][] }[]} */
 const APP = [
   {
     nome: 'Logic Lab',
@@ -165,6 +165,7 @@ const APP = [
   {
     nome: 'Il Polinomio Ignoto',
     url: '/content/apps/polinomio_ignoto.html?test&seme=777&livello=0',
+    viste: [[1280, 860]],   // sul telefono domande e verbale stanno nel foglio in basso: caso a parte
     // cambiando livello cambia il numero di carte e di domande: crescono in fondo alle loro colonne
     fissi: ['.barra', '#messaggio', '.stato', '#lente', '#accusa', '#domande .gruppo:first-child .domanda:nth-child(1)', '#domande .gruppo:first-child .domanda:nth-child(3)'],
     azioni: ['#domande .domanda >> nth=0', '#lente', '.carta >> nth=0', '.carta >> nth=5', '#domande .domanda >> nth=2', '#lente', '#accusa', '#accusa',
@@ -227,6 +228,15 @@ const APP = [
     azioni: [...Array(g === 'cards_polinomi_memory004' ? 4 : 10).keys()].flatMap((i) => [`#tavolo .carta:nth-child(${i + 1})`, `#tavolo .carta:nth-child(${i + 3})`]),
     clicDiretto: true,
   })),
+  {
+    nome: 'Il Polinomio Ignoto, foglio del telefono',
+    url: '/content/apps/polinomio_ignoto.html?test&seme=777&livello=0',
+    viste: [[390, 844]],
+    // il foglio chiuso resta fermo: contatori, Lente, Tessere, Accusa e maniglia; aprirlo e chiederlo lo richiude
+    fissi: ['#messaggio', '.stato', '#lente', '#tessere', '#accusa', '#apri-domande', '.sospetti'],
+    azioni: ['#apri-domande|#domande .domanda >> nth=0', '#lente', '.carta >> nth=0', '.carta >> nth=5', '#apri-domande|#domande .domanda >> nth=2', '#lente', '#accusa', '#accusa',
+      '[data-liv="2"]', '#apri-domande|#domande .domanda >> nth=1', '#lente', '.carta >> nth=3', '[data-liv="1"]', '#nuovo', '[data-liv="0"]'],
+  },
   // Arcade Challenge: chiedendo tutti gli aiuti il testo scorre nel suo riquadro, risposta e tastierino restano fermi
   ...[['MCD_mcm_1el_001', ['mcm', 'mcd', 'det', 'fac']], ['arcade_challenge_scomposizioni_parabola', ['prod', 'trin', 'para', 'fac']],
     ['arcade_challenge_unita_di_misura', ['scala', 'lab', 'match', 'nastro', 'cantiere']]]
@@ -290,7 +300,7 @@ async function misura(page, fissi) {
 }
 
 for (const app of APP) {
-  for (const [w, h] of VISTE) {
+  for (const [w, h] of app.viste || VISTE) {
     test(`${app.nome}: riquadri fermi durante l'uso (${w}px)`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(app.url);

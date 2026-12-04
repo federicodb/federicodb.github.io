@@ -37,17 +37,22 @@ const ottimo = () => Math.ceil(Math.log2(S.T.carte.length));
 
 function nuovoCaso(seme = Math.floor(Math.random() * 1e9), liv = S.liv) {
   modoTessere(false);
+  clearTimeout(S.timerCpu);
   Object.assign(S, { liv, seme, T: C.tabellone(seme, liv), risposte: [], giu: new Set(), accusa: false, fase: 'indagine', rimbalzi: 0, accuse: 0, aiuti: 0, tentativi: 0 });
   const u = new URL(location.href);
   u.searchParams.set('seme', seme); u.searchParams.set('livello', liv);
+  if (S.modo === 'solo') u.searchParams.delete('modo'); else u.searchParams.set('modo', S.modo);
   history.replaceState(null, '', u);
   document.querySelectorAll('[data-liv]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.liv) === liv)));
   $('#seme').textContent = 'Caso n. ' + seme;
   disegnaCarte();
   disegnaDomande();
   $('#verbale').innerHTML = '';
+  preparaSfida();
   aggiornaStato();
-  dici(`${S.T.carte.length} sospetti, un solo colpevole. Fai una domanda: ogni risposta è un sì o un no.`);
+  dici(S.modo === 'duello' ? `${S.T.carte.length} sospetti. Tu cerchi il colpevole del computer, lui cerca il tuo: comincia tu con una domanda.`
+    : S.modo === 'squadre' ? `${S.T.carte.length} sospetti, un solo colpevole. Comincia la squadra ${S.turno}: una domanda a testa.`
+    : `${S.T.carte.length} sospetti, un solo colpevole. Fai una domanda: ogni risposta è un sì o un no.`);
 }
 
 // ---------- Carte ----------
@@ -144,6 +149,7 @@ function disegnaDomande() {
 
 function chiedi(id) {
   if (S.fase !== 'indagine') return;
+  if (S.modo === 'duello' && (S.cpu.attesa || S.cpu.pensa)) { dici('Prima tocca al computer: rispondi alla sua domanda sul tuo sospetto.'); return; }
   const d = S.T.domande.find((x) => x.id === id);
   if (!d || S.risposte.some((r) => r.d === d)) return;
   const prima = S.T.carte.filter(consistente);
@@ -159,6 +165,9 @@ function chiedi(id) {
   $('#verbale').prepend(li);
   if (vuota) dici(`Domanda a vuoto: tutti i sospetti ancora possibili rispondono «${si ? 'sì' : 'no'}». Non ne esclude nessuno.`);
   else dici(`Risposta: <b>${si ? 'sì' : 'no'}</b>. Ora scagiona chi risponderebbe «${si ? 'no' : 'sì'}»: tocca le carte.`);
+  if (foglio.matches) apriFoglio(false);   // telefono: si richiude, ora si scagiona sulle carte
+  if (S.modo === 'duello') { S.cpu.pensa = true; S.timerCpu = setTimeout(turnoCpu, TEST ? 0 : 900); }
+  if (S.modo === 'squadre') passaMano();
   aggiornaStato();
 }
 
@@ -190,12 +199,110 @@ function modoAccusa(on = !S.accusa) {
 function accusa(id) {
   const c = S.T.carte[id];
   modoAccusa(false);
+  if (S.modo === 'duello' && (S.cpu.attesa || S.cpu.pensa)) { dici('Prima tocca al computer: rispondi alla sua domanda sul tuo sospetto.'); return; }
   if (id === S.T.colpevole) { S.possibili = S.T.carte.filter(consistente).length; return confessa(); }
   S.accuse++;
   abbassa(id, true);
   const r = S.risposte.find((x) => x.d.f(c) !== x.si);
   dici(r ? `Innocente: a «${r.d.testo}» avrebbe risposto <b>${r.si ? 'no' : 'sì'}</b>.`
     : `Innocente. Con le domande fatte non potevi ancora escluderlo: ne serviva un'altra.`);
+  if (S.modo === 'squadre') passaMano(true);
+}
+
+// ---------- Duello contro il computer e squadre alla LIM (fase 4) ----------
+// Duello: il computer ha anche lui un colpevole da trovare, il «tuo sospetto segreto», e fa domande come te.
+// Rispondi tu, sul tuo polinomio: se sbagli il gioco corregge e spiega (nessuna penalità), il computer riceve la risposta giusta.
+// Squadre: stesso caso, una domanda a turno; l'accusa sbagliata fa perdere il turno, quella giusta vince il caso.
+const punti = { A: 0, B: 0 };
+const MODI = ['solo', 'duello', 'squadre'];
+
+function preparaSfida() {
+  const box = $('#sfida');
+  box.hidden = S.modo === 'solo';
+  box.dataset.modo = S.modo;
+  document.querySelectorAll('[data-modo]').forEach((b) => { if (b.closest('.modi')) b.setAttribute('aria-pressed', String(b.dataset.modo === S.modo)); });
+  if (S.modo === 'duello') {
+    const rng = C.mulberry32((S.seme ^ 0xd0e110) >>> 0);
+    const altri = S.T.carte.filter((c) => c.id !== S.T.colpevole);
+    S.mio = altri[Math.floor(rng() * altri.length)].id;
+    cartaEl(S.mio).classList.add('mia');
+    S.cpu = { rng, risposte: [], attesa: null, pensa: false, sviste: 0 };
+    $('#sfida-titolo').textContent = 'Contro il computer';
+    const mio = S.T.carte[S.mio];
+    conFormule($('#sfida-mio'), `<small>Il tuo sospetto segreto:</small> <b>N.${mio.numero}</b> $${mio.tex}$`);
+    corpoSfida(`Il computer cerca il tuo sospetto tra ${S.T.carte.length}. Fai la tua domanda: poi tocca a lui.`);
+  }
+  if (S.modo === 'squadre') {
+    S.turno = S.turno === 'B' ? 'B' : 'A';
+    $('#sfida-titolo').textContent = 'Squadre alla lavagna';
+    corpoSfida(`Tocca alla squadra <b>${S.turno}</b>: una domanda, poi passa la mano. Chi accusa giusto vince il caso; un'accusa sbagliata fa perdere il turno.`);
+  }
+  aggiornaSfida();
+}
+
+function corpoSfida(html) { conFormule($('#sfida-corpo'), html); }
+
+function aggiornaSfida() {
+  if (S.modo === 'squadre') { $('#sfida-punti').textContent = `A ${punti.A} · B ${punti.B}`; return; }
+  if (S.modo !== 'duello') return;
+  const attesa = !!S.cpu.attesa && S.fase === 'indagine';
+  $('#sfida').classList.toggle('attesa', attesa);
+  document.querySelectorAll('[data-cpu]').forEach((b) => { b.disabled = !attesa; });
+  $('#sfida-punti').textContent = `Il computer: ${possibiliCpu().length} in piedi`;
+}
+
+const possibiliCpu = () => S.T.carte.filter((c) => S.cpu.risposte.every((r) => r.d.f(c) === r.si));
+
+function turnoCpu() {
+  S.cpu.pensa = false;
+  if (S.fase !== 'indagine') return;
+  const poss = possibiliCpu();
+  if (poss.length === 1) return vinceCpu(poss[0]);
+  // domande che dividono i suoi sospetti ancora possibili; ne sceglie una a caso: un avversario che si può battere
+  const fatte = new Set(S.cpu.risposte.map((r) => r.d));
+  const utili = S.T.domande.filter((d) => !fatte.has(d) && poss.some((c) => d.f(c)) && poss.some((c) => !d.f(c)));
+  const d = utili[Math.floor(S.cpu.rng() * utili.length)];
+  S.cpu.attesa = d;
+  const testo = d.g === 'fattori' ? `$(${d.tex})$ è un fattore?` : d.testo;
+  corpoSfida(`Il computer chiede del tuo N.${S.T.carte[S.mio].numero}: <b>«${testo}»</b>`);
+  aggiornaSfida();
+}
+
+function rispondiCpu(si) {
+  const d = S.cpu.attesa;
+  if (!d || S.fase !== 'indagine') return;
+  const mio = S.T.carte[S.mio], giusta = d.f(mio);
+  S.cpu.attesa = null;
+  S.cpu.risposte.push({ d, si: giusta });
+  const resto = possibiliCpu().length;
+  if (si === giusta) corpoSfida(`<span class="giusto">Risposta giusta.</span> Il computer ora ha ${resto} sospett${resto === 1 ? 'o' : 'i'} in piedi. Tocca a te.`);
+  else {
+    S.cpu.sviste++;
+    corpoSfida(`<span class="sbagliato">Attento:</span> il tuo N.${mio.numero} risponde <b>${giusta ? 'sì' : 'no'}</b> (${motivoDi(d, mio)}). Il computer riceve la risposta giusta. Tocca a te.`);
+  }
+  aggiornaSfida();
+}
+
+function vinceCpu(c) {
+  S.fase = 'chiuso';
+  const colp = colpevole();
+  cartaEl(colp.id).classList.add('rivelato');
+  corpoSfida(`Il computer accusa N.${c.numero}: è il tuo. Ha vinto lui con ${S.cpu.risposte.length} domande. Il suo colpevole era <b>N.${colp.numero}</b>, ora evidenziato.`);
+  dici('Partita al computer. Premi <b>Nuovo caso</b> per la rivincita.');
+  aggiornaSfida();
+  aggiornaStato();
+}
+
+function passaMano(accusaSbagliata = false) {
+  S.turno = S.turno === 'A' ? 'B' : 'A';
+  corpoSfida(`${accusaSbagliata ? 'Accusa sbagliata: la mano passa. ' : ''}Tocca alla squadra <b>${S.turno}</b>: una domanda, oppure scagionate e accusate.`);
+  aggiornaSfida();
+}
+
+function cambiaModo(m) {
+  if (!MODI.includes(m) || m === S.modo) return;
+  S.modo = m;
+  nuovoCaso(undefined, S.liv);
 }
 
 function confessa() {
@@ -268,6 +375,19 @@ function chiudiCaso() {
     : n === o ? 'Ogni domanda ha dimezzato i sospetti: meglio di così, nel caso peggiore, non si può.'
     : n < o ? `Risposte fortunate: con ${N} sospetti, per essere sicuri nel caso peggiore servono almeno ${o} domande (2<sup>${o}</sup> ≥ ${N}).`
     : `Con domande sì/no che dividono a metà i sospetti, ${o} bastano per ${N} carte (2<sup>${o}</sup> ≥ ${N}). Cerca domande che dividano i sospetti in due gruppi uguali.`;
+  if (S.modo === 'duello') {
+    $('#riv-nota').innerHTML = `Duello vinto: tu ${n} domande, il computer ${S.cpu.risposte.length}. ` + $('#riv-nota').innerHTML;
+    corpoSfida(`Hai preso il colpevole del computer prima che lui prendesse il tuo.${S.cpu.sviste ? ` Risposte da correggere sul tuo sospetto: ${S.cpu.sviste}.` : ''}`);
+    clearTimeout(S.timerCpu); S.cpu.pensa = false; S.cpu.attesa = null;
+    aggiornaSfida();
+  }
+  if (S.modo === 'squadre') {
+    punti[S.turno]++;
+    $('#riv-nota').innerHTML = `Caso alla squadra ${S.turno}. ` + $('#riv-nota').innerHTML;
+    corpoSfida(`Caso vinto dalla squadra <b>${S.turno}</b>. Nel prossimo comincia l'altra squadra.`);
+    S.turno = S.turno === 'A' ? 'B' : 'A';
+    aggiornaSfida();
+  }
   coriandoli();
   aggiornaStato();
 }
@@ -368,6 +488,25 @@ document.getElementById('dlg-tessere').addEventListener('click', (e) => {
   disegnaBanco();
 });
 
+// ---------- Foglio delle domande sul telefono (fase 5) ----------
+const foglio = matchMedia('(max-width: 900px) and (min-height: 560px)');
+function apriFoglio(on) {
+  const a = $('.interrogatorio');
+  a.classList.toggle('aperto', on);
+  $('#apri-domande').setAttribute('aria-expanded', String(on));
+  $('#foglio-resto').inert = foglio.matches && !on;
+}
+// l'altezza del foglio chiuso e del messaggio danno lo spazio delle carte: il foglio non copre nulla
+function misuraFoglio() {
+  const a = $('.interrogatorio');
+  if (!foglio.matches) { $('#foglio-resto').inert = false; return; }
+  if (!a.classList.contains('aperto')) document.body.style.setProperty('--foglio-h', a.offsetHeight + 'px');
+  document.body.style.setProperty('--messaggio-h', $('#messaggio').offsetHeight + 'px');
+  $('#foglio-resto').inert = !a.classList.contains('aperto');
+}
+{ const ro = new ResizeObserver(() => requestAnimationFrame(misuraFoglio)); ro.observe(document.querySelector('.interrogatorio')); ro.observe(document.querySelector('#messaggio')); }
+foglio.addEventListener('change', () => { apriFoglio(false); misuraFoglio(); });
+
 // ---------- Stato e messaggi ----------
 function aggiornaStato() {
   if (!S.T) return;
@@ -429,6 +568,10 @@ document.addEventListener('click', (e) => {
   if (d) return chiedi(d.dataset.domanda);
   const l = e.target.closest('[data-liv]');
   if (l) return nuovoCaso(undefined, Number(l.dataset.liv));
+  const m = e.target.closest('.modi [data-modo]');
+  if (m) return cambiaModo(m.dataset.modo);
+  const r = e.target.closest('[data-cpu]');
+  if (r) return rispondiCpu(r.dataset.cpu === 'si');
 });
 $('#nuovo').addEventListener('click', () => nuovoCaso());
 $('#giorno').addEventListener('click', () => {
@@ -438,6 +581,7 @@ $('#giorno').addEventListener('click', () => {
 $('#lente').addEventListener('click', lente);
 $('#accusa').addEventListener('click', () => modoAccusa());
 $('#tessere').addEventListener('click', () => modoTessere());
+$('#apri-domande').addEventListener('click', () => apriFoglio(!$('.interrogatorio').classList.contains('aperto')));
 $('#tes-chiudi').addEventListener('click', () => $('#dlg-tessere').close());
 $('#album').addEventListener('click', apriAlbum);
 $('#album-chiudi').addEventListener('click', () => $('#dlg-album').close());
@@ -447,9 +591,11 @@ $('#dlg-confessione').addEventListener('cancel', (e) => { if (S.fase === 'confes
 // ---------- Avvio ----------
 const semeUrl = Number(qs.get('seme'));
 const livUrl = Math.min(2, Math.max(0, Number(qs.get('livello')) || 0));
+S.modo = MODI.includes(qs.get('modo')) ? qs.get('modo') : 'solo';
 riservaMessaggio();
+apriFoglio(false);
 nuovoCaso(Number.isFinite(semeUrl) && semeUrl > 0 ? semeUrl : undefined, livUrl);
 
 if (TEST) {
-  window.__ignoto = { S, C, T, chiedi, tocca, accusa, consistente, colpevole, lente, nuovoCaso, banco, disegnaBanco };
+  window.__ignoto = { S, C, T, chiedi, tocca, accusa, consistente, colpevole, lente, nuovoCaso, banco, disegnaBanco, rispondiCpu, turnoCpu, cambiaModo, punti };
 }

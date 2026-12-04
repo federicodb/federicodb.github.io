@@ -41,6 +41,26 @@
     .livelli button + button { border-left: 1px solid var(--border); }
     .livelli button[aria-pressed="true"] { background: var(--accento); color: var(--on-accento); font-weight: 700; }
     .livelli small { opacity: .75; margin-left: 4px; }
+    .modi { display: inline-flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .modi button { border: 0; background: var(--surface); padding: 8px 12px; cursor: pointer; min-height: 40px; }
+    .modi button + button { border-left: 1px solid var(--border); }
+    .modi button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accento); }
+
+    /* ---------- Duello e squadre: riquadro di misura fissa in cima all'interrogatorio ---------- */
+    .sfida { border: 1px solid var(--border); border-left: 4px solid var(--info); border-radius: 12px; padding: 10px 12px; background: var(--surface-2); display: grid; gap: 8px; }
+    .sfida-testa { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .sfida-testa b { font-family: var(--title); }
+    #sfida-punti { font-variant-numeric: tabular-nums; color: var(--text-2); white-space: nowrap; }
+    #sfida-mio { min-height: 2.4em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    #sfida-mio small { color: var(--muted); }
+    #sfida-corpo { height: 6.2em; overflow-y: auto; line-height: 1.4; }
+    #sfida-corpo .giusto { color: var(--si); } #sfida-corpo .sbagliato { color: var(--no); }
+    .sfida-risposta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sfida[data-modo="squadre"] #sfida-mio, .sfida[data-modo="squadre"] .sfida-risposta { display: none; }
+    .sfida[data-modo="squadre"] #sfida-corpo { height: 4.4em; }
+    .sfida.attesa { border-left-color: var(--accento); }
+    .carta.mia::after { content: 'il tuo'; position: absolute; top: 6px; right: 10px; font-size: .72rem; font-weight: 700; color: var(--info); letter-spacing: .04em; }
+    .carta.rivelato { outline: 3px solid var(--accento); outline-offset: 2px; }
     #seme { color: var(--muted); font-size: .85rem; margin-left: auto; min-width: 16ch; text-align: right; font-variant-numeric: tabular-nums; }
 
     .scena {
@@ -99,6 +119,35 @@
     }
     @media (max-width: 900px) { .interrogatorio { position: static; max-height: none; } }
 
+    /* ---------- Telefono in verticale: l'interrogatorio è un foglio fisso in basso (fase 5) ----------
+       Chiuso mostra contatori, Lente, Tessere, Accusa (e in duello la domanda del computer); la maniglia apre domande e verbale.
+       Dopo una domanda il foglio si richiude da solo: si vedono le carte da scagionare, senza scorrere. */
+    .maniglia { display: none; }
+    @media (max-width: 900px) and (min-height: 560px) {
+      .interrogatorio {
+        position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 30; max-height: 88dvh; overflow: hidden;
+        border-radius: 16px 16px 0 0; border-bottom: 0; padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px;
+        box-shadow: 0 -12px 30px rgba(0, 0, 0, .45);
+      }
+      .maniglia {
+        display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 34px;
+        border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer;
+      }
+      .maniglia::before { content: ''; width: 38px; height: 4px; border-radius: 2px; background: var(--border); position: absolute; top: 6px; left: calc(50% - 19px); }
+      .maniglia .freccia { transition: transform .2s; }
+      .interrogatorio.aperto .maniglia .freccia { transform: rotate(180deg); }
+      .foglio-resto { display: none; }
+      .interrogatorio.aperto .foglio-resto { display: flex; flex-direction: column; gap: 10px; min-height: 0; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; }
+      body { padding-bottom: var(--foglio-h, 160px); }
+      .sospetti { height: max(300px, calc(100dvh - var(--foglio-h, 160px) - var(--messaggio-h, 90px) - 40px)); }
+      .scena { padding-bottom: 12px; }
+      .stato div { padding: 4px; }
+      .stato b { font-size: 1.15rem; }
+      #sfida-mio { display: none; }
+      #sfida-corpo { height: 4.2em; }
+      .sfida { padding: 8px 10px; gap: 6px; }
+      .sfida-risposta .btn { min-height: 40px; }
+    }
     .stato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
     .stato div { background: var(--surface-2); border-radius: 10px; padding: 6px 4px; }
     .stato b { display: block; font-family: var(--title); font-size: 1.4rem; }
@@ -252,6 +301,11 @@
       <button type="button" data-liv="1" aria-pressed="false">Ispettore<small>16</small></button>
       <button type="button" data-liv="2" aria-pressed="false">Commissario<small>24</small></button>
     </div>
+    <div class="modi" role="group" aria-label="Come si gioca">
+      <button type="button" data-modo="solo" aria-pressed="true">Da solo</button>
+      <button type="button" data-modo="duello" aria-pressed="false">Contro il computer</button>
+      <button type="button" data-modo="squadre" aria-pressed="false">A squadre</button>
+    </div>
     <button type="button" class="btn primario" id="nuovo">Nuovo caso</button>
     <button type="button" class="btn" id="giorno" title="Stesso caso per tutta la classe, oggi">Caso del giorno</button>
     <span id="seme"></span>
@@ -263,6 +317,16 @@
       <div id="carte" class="carte"></div>
     </section>
     <aside class="interrogatorio" aria-label="Interrogatorio">
+      <button type="button" class="maniglia" id="apri-domande" aria-expanded="false" aria-controls="foglio-resto">Domande e verbale <span class="freccia" aria-hidden="true">▴</span></button>
+      <div id="sfida" class="sfida" hidden aria-live="polite">
+        <div class="sfida-testa"><b id="sfida-titolo"></b><span id="sfida-punti"></span></div>
+        <div id="sfida-mio"></div>
+        <div id="sfida-corpo"></div>
+        <div class="sfida-risposta">
+          <button type="button" class="btn" data-cpu="si" disabled>Sì</button>
+          <button type="button" class="btn" data-cpu="no" disabled>No</button>
+        </div>
+      </div>
       <div class="stato">
         <div><b id="st-domande">0</b><span>domande</span></div>
         <div><b id="st-piedi">0</b><span>in piedi</span></div>
@@ -273,10 +337,12 @@
         <button type="button" class="btn" id="tessere" aria-pressed="false" title="Prova un sospetto componendo il rettangolo delle tessere">Tessere</button>
         <button type="button" class="btn" id="accusa" aria-pressed="false">Accusa</button>
       </div>
-      <p class="titoletto">Domande</p>
-      <div id="domande"></div>
-      <p class="titoletto">Verbale</p>
-      <ol id="verbale" class="verbale"></ol>
+      <div class="foglio-resto" id="foglio-resto">
+        <p class="titoletto">Domande</p>
+        <div id="domande"></div>
+        <p class="titoletto">Verbale</p>
+        <ol id="verbale" class="verbale"></ol>
+      </div>
     </aside>
   </main>
 
@@ -334,7 +400,7 @@
     <div class="chiudi-riga"><button type="button" class="btn" id="album-chiudi">Chiudi</button></div>
   </dialog>
 
-  <script type="module" src="polinomio_ignoto_js/main.js?v=20261204_02"></script>
+  <script type="module" src="polinomio_ignoto_js/main.js?v=20261204_04"></script>
 </body>
 
 </html>

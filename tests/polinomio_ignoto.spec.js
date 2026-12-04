@@ -81,6 +81,95 @@ test.describe('Il Polinomio Ignoto', () => {
     }
   });
 
+  test('duello: il computer domanda sul tuo sospetto, corregge le risposte sbagliate e accusa quando ne resta uno', async ({ page }) => {
+    const errori = [];
+    page.on('pageerror', (e) => errori.push(e.message));
+    await page.goto(APP + '?test&seme=31337&livello=0&modo=duello');
+    await page.waitForFunction(() => window.__ignoto && window.katex);
+    await expect(page.locator('#sfida')).toBeVisible();
+    await expect(page.locator('.carta.mia')).toHaveCount(1);
+    await expect(page.locator('[data-cpu="si"]')).toBeDisabled();
+    const r = await page.evaluate(async () => {
+      const G = window.__ignoto, S = G.S;
+      const attendi = () => new Promise((ok) => setTimeout(ok, 20));
+      const log = { domandeCpu: 0, corrette: 0, bloccato: false, mioDiverso: S.mio !== S.T.colpevole };
+      // il giocatore chiede sempre la stessa prima domanda utile e sbaglia apposta la prima risposta al computer
+      let sbaglia = true;
+      for (let giro = 0; giro < 30 && S.fase === 'indagine'; giro++) {
+        const fatte = new Set(S.risposte.map((x) => x.d));
+        const poss = S.T.carte.filter(G.consistente);
+        // senza domande utili ne usa una a vuoto: passa comunque il turno al computer
+        const d = S.T.domande.find((q) => !fatte.has(q) && poss.some((c) => q.f(c)) && poss.some((c) => !q.f(c)))
+          || S.T.domande.find((q) => !fatte.has(q));
+        if (!d) break;
+        G.chiedi(d.id);
+        await attendi();
+        if (S.fase !== 'indagine') break;
+        const q = S.cpu.attesa;
+        if (!q) break;
+        log.domandeCpu++;
+        // finché il computer aspetta, il giocatore non può fare un'altra domanda
+        const prima = S.risposte.length;
+        const altra = S.T.domande.find((x) => !S.risposte.some((y) => y.d === x));
+        if (altra) { G.chiedi(altra.id); if (S.risposte.length !== prima) log.bloccato = true; }
+        const giusta = q.f(S.T.carte[S.mio]);
+        G.rispondiCpu(sbaglia ? !giusta : giusta);
+        if (sbaglia) { log.corrette = S.cpu.sviste; log.testo = document.querySelector('#sfida-corpo').textContent; sbaglia = false; }
+        // il computer ha ricevuto la risposta vera: il tuo sospetto è sempre tra i suoi possibili
+        if (!S.cpu.risposte.every((x) => x.d.f(S.T.carte[S.mio]) === x.si)) log.falso = true;
+      }
+      log.fine = S.fase;
+      return log;
+    });
+    expect(r.mioDiverso).toBe(true);
+    expect(r.domandeCpu).toBeGreaterThan(0);
+    expect(r.bloccato).toBe(false);
+    expect(r.corrette).toBe(1);
+    expect(r.testo).toContain('Attento');
+    expect(r.falso).toBeUndefined();
+    // senza mai accusare, prima o poi il computer trova il tuo sospetto
+    expect(r.fine).toBe('chiuso');
+    await expect(page.locator('.carta.rivelato')).toHaveCount(1);
+    await expect(page.locator('#sfida-corpo')).toContainText('Ha vinto lui');
+    await expectFormuleDisegnate(page, '#sfida');
+    expect(errori).toEqual([]);
+  });
+
+  test('squadre: una domanda a testa, accusa sbagliata passa la mano, accusa giusta vince il caso', async ({ page }) => {
+    await page.goto(APP + '?test&seme=4242&livello=0&modo=squadre');
+    await page.waitForFunction(() => window.__ignoto && window.katex);
+    await expect(page.locator('#sfida-corpo')).toContainText('squadra A');
+    await page.click('#domande .domanda >> nth=0');
+    await expect(page.locator('#sfida-corpo')).toContainText('squadra B');
+    const innocente = await page.evaluate(() => window.__ignoto.S.T.carte.find((c) => c.id !== window.__ignoto.S.T.colpevole).id);
+    await page.click('#accusa');
+    await page.click(`.carta[data-id="${innocente}"]`);
+    await expect(page.locator('#sfida-corpo')).toContainText('Accusa sbagliata');
+    await expect(page.locator('#sfida-corpo')).toContainText('squadra A');
+    const colpevole = await page.evaluate(() => window.__ignoto.S.T.colpevole);
+    await page.click('#accusa');
+    await page.click(`.carta[data-id="${colpevole}"]`);
+    await page.locator('#conf-opzioni .opzione[data-tipo="giusta"]').click();
+    await expect(page.locator('#riv-nota')).toContainText('Caso alla squadra A');
+    await expect(page.locator('#sfida-punti')).toHaveText('A 1 · B 0');
+  });
+
+  test('telefono: domande e verbale nel foglio in basso, che si richiude dopo la domanda', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(APP + '?test&seme=777&livello=0');
+    await page.waitForFunction(() => window.__ignoto && window.katex);
+    await expect(page.locator('#domande')).toBeHidden();
+    await expect(page.locator('#accusa')).toBeInViewport();
+    await page.click('#apri-domande');
+    await expect(page.locator('#domande .domanda').first()).toBeVisible();
+    await page.click('#domande .domanda >> nth=1');
+    await expect(page.locator('#domande')).toBeHidden();
+    await expect(page.locator('#apri-domande')).toHaveAttribute('aria-expanded', 'false');
+    // le carte non finiscono sotto il foglio: l'ultima riga del riquadro è sopra il suo bordo
+    const ok = await page.evaluate(() => document.querySelector('.sospetti').getBoundingClientRect().height >= 300);
+    expect(ok).toBe(true);
+  });
+
   for (const liv of [0, 1, 2]) {
     test(`partita completa al livello ${liv}: domande, scagionati, accusa, confessione`, async ({ page }) => {
       const errori = [];
