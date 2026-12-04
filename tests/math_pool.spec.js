@@ -542,3 +542,36 @@ test.describe('aspetto', () => {
   });
 });
 
+
+test('tavoli nuovi: in tre set di fila mai la stessa equazione, confrontata da nerdamer', async ({ page }) => {
+  test.setTimeout(150000);   // tre avvii del tavolo 3D
+  for (const tab of ['tiro', 'sponde', 'effetto']) {
+    await avvia(page, tab);
+    const out = await page.evaluate(() => {
+      const O = window.__orfini, viste = [];
+      for (let i = 0; i < 9; i++) { O.nuovaSfida(); viste.push(O.equazioneCanonica(O.S.sfida.dati)); }
+      return viste;
+    });
+    // tre tavoli di fila hanno sempre equazioni diverse; dove i numeri lo permettono (Tiro, Effetto) tutti e nove
+    for (let i = 2; i < out.length; i++) expect(new Set(out.slice(i - 2, i + 1)).size, tab + ': ' + out.join(' | ')).toBe(3);
+    if (tab !== 'sponde') expect(new Set(out).size, tab + ': ' + out.join(' | ')).toBe(9);
+    expect(out.every((e) => e.includes('x'))).toBe(true);
+  }
+});
+
+test('tema chiaro: interfaccia chiara, piano in inchiostro, linee del panno con i colori del panno', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('orfini_theme', 'light'));
+  await page.goto(URL);
+  await page.waitForSelector('#bGioca:not(.nascosto)');
+  await page.click('#bGioca');
+  const r = await page.evaluate(() => ({
+    chiaro: document.documentElement.classList.contains('theme-light'),
+    piano: window.__orfini.pianoEsteso.material.uniforms.uChiaro.value,
+    pannello: getComputedStyle(document.getElementById('pannello')).backgroundColor,
+    ok: getComputedStyle(document.getElementById('etichette')).getPropertyValue('--ok').trim(),
+  }));
+  expect(r).toMatchObject({ chiaro: true, piano: 1, ok: '#3ddc97' });
+  expect(r.pannello).toContain('255, 255, 255');
+  await page.click('[data-ok-tema]');
+  expect(await page.evaluate(() => window.__orfini.pianoEsteso.material.uniforms.uChiaro.value)).toBe(0);
+});

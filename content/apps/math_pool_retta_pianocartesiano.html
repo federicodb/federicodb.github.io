@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Math Pool: Biliardo Cartesiano e retta</title>
-<link rel="stylesheet" href="../assets/style/orfini-shared.css">
 <meta name="description" content="Biliardo 3D sul piano cartesiano con fisica vera: calcola pendenza, intercetta ed equazione della retta per mandare la palla in buca, usa pendenze e simmetrie per i tiri di sponda e la parabola (dal vertice o dagli zeri, come prodotto di due rette) per i tiri a effetto. Per smartphone, tablet, PC e LIM.">
 <meta name="keywords" content="Matematica, Geometria Analitica, Retta, Parabola, Piano Cartesiano, Biliardo, Gamification, Simmetria, 2 GP, 3 MEC">
     <meta name="allenamento" content="retta-pendenza, rette-parallele, parabola">
     <meta name="parole" content="retta, parabola">
 <meta name="date" content="2026-10-29">
-<script src="../assets/js/orfini-shared.js"></script>
+<meta name="color-scheme" content="dark light">
+<script src="../assets/kit/app-kit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
 <!--
   Math Pool 3D · serie giochi Orfini Math Lab (skill orfini-games, template 3D)
   Grafica: Three.js 0.186.1 (MIT) · Fisica del biliardo scritta per questo gioco (passo fisso 60 Hz, 4 sottopassi)
@@ -204,6 +205,33 @@
   #tastierino [data-t=","] { order: 13; } #tastierino [data-t="canc"] { order: 14; } #tastierino [data-t="succ"] { order: 15; } #tastierino [data-t="ok"] { order: 16; }
   #pannello.tastiera .passo.attivo [data-azione="verifica"] { display: none; }
   .formula { scroll-margin-top: calc(var(--u) * 2.2); }
+
+  /* ---------- tema chiaro (chiave orfini_theme, pulsante del kit) ---------- */
+  .ok-tema .luna { display: none; }
+  html.theme-light .ok-tema .sole { display: none; }
+  html.theme-light .ok-tema .luna { display: block; }
+  html.theme-light {
+    --sfondo: #eceef2; --pannello: rgba(255, 255, 255, .95); --pannello2: #f1f2f5; --bordo: rgba(15, 23, 42, .16);
+    --testo: #12131a; --testo2: #4a5060; --ok: #047857; --errore: #be123c; --avviso: #8a5a00;
+    color-scheme: light;
+  }
+  /* sopra il panno restano i colori del panno */
+  html.theme-light #etichette, html.theme-light #carica { --testo: #eef0fa; --ok: #3ddc97; --avviso: #ffb703; --errore: #ff5d73; --bordo: rgba(255,255,255,.13); }
+  html.theme-light .hud { background: rgba(255, 255, 255, .9); text-shadow: none; border: 1px solid var(--bordo); }
+  html.theme-light .hud .turno, html.theme-light .scheda h1, html.theme-light #grande { color: color-mix(in srgb, var(--accento) 45%, #000); }
+  html.theme-light #grande { text-shadow: none; }
+  html.theme-light .tabs, html.theme-light .campo, html.theme-light .eq, html.theme-light .sw { background: #fff; }
+  html.theme-light .passo, html.theme-light .scheda-lab, html.theme-light details { background: #f6f7f9; }
+  html.theme-light #aspetto, html.theme-light .scheda { background: #fff; }
+  html.theme-light .num { background: rgba(15, 23, 42, .08); }
+  html.theme-light .set i.fatto, html.theme-light .passo.fatto .num { color: #fff; }
+  html.theme-light #maniglia .tacca { background: rgba(15, 23, 42, .3); }
+  html.theme-light #corpo, html.theme-light .unariga { scrollbar-color: rgba(15, 23, 42, .3) transparent; }
+  html.theme-light #tastierino { background: rgba(255, 255, 255, .75); }
+  html.theme-light .aiuto { color: #6b4300; border-color: rgba(138, 90, 0, .4); background: rgba(138, 90, 0, .07); }
+  html.theme-light .overlay { background: rgba(15, 23, 42, .45); }
+  html.theme-light .esito { background: rgba(4, 120, 87, .06); }
+  html.theme-light .btn.scegli i, html.theme-light .sw i { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .3); }
   /* telefono in orizzontale: testata su una riga */
   @media (max-height: 520px) {
     :root[data-layout="lato"] #testata { flex-wrap: nowrap; }
@@ -346,6 +374,7 @@
     <button class="btn" id="bAspetto" aria-label="Aspetto e impostazioni" title="Aspetto e impostazioni" aria-pressed="false"></button>
     <button class="btn" id="bMuto" aria-label="Audio (M)" title="Audio (M)"></button>
     <button class="btn" id="bFull" aria-label="Schermo intero (F)" title="Schermo intero (F)"></button>
+    <button class="btn" data-ok-tema></button>
   </nav>
   <div class="hud" id="hudSx" aria-live="polite"></div>
 </div>
@@ -459,7 +488,9 @@ function distSeg(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
-const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// i colori delle linee sul panno si leggono da #etichette, che tiene la tavolozza del panno anche nel tema chiaro
+const cssVar = (n) => getComputedStyle(document.getElementById('etichette') || document.documentElement).getPropertyValue(n).trim();
+const temaChiaro = () => document.documentElement.classList.contains('theme-light');
 // una formula non va mai a capo: gli spazi attorno a = + − · → e dentro le coordinate diventano non separabili
 const NB = '\u00a0';
 const lega = (t) => t.replace(/ (?=[=+−·×→≈<>] )/g, NB).replace(/([=+−·×→≈<>]) /g, '$1' + NB).replace(/; /g, ';' + NB);
@@ -783,13 +814,14 @@ const puntiScan = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.Spher
 // sfuma nel buio con la distanza dal tavolo. Sotto il tavolo resta nero: dalle buche si vede il vuoto.
 const EST = { w: 400, h: 400 };
 const pianoEsteso = new THREE.Mesh(new THREE.PlaneGeometry(EST.w, EST.h), new THREE.ShaderMaterial({
-  uniforms: { uCol: { value: new THREE.Color() }, uFade: { value: new THREE.Vector2(60, 90) }, uBox: { value: new THREE.Vector2(BOX.w / 2, BOX.h / 2) } },
+  uniforms: { uCol: { value: new THREE.Color() }, uFade: { value: new THREE.Vector2(60, 90) }, uBox: { value: new THREE.Vector2(BOX.w / 2, BOX.h / 2) },
+    uChiaro: { value: 0 }, uCarta: { value: new THREE.Color('#eceef2') }, uForza: { value: 1 } },
   vertexShader: `varying vec2 vP;
     void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = vec2(w.x, -w.z); gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform vec3 uCol; uniform vec2 uFade; uniform vec2 uBox; varying vec2 vP;
+  fragmentShader: `uniform vec3 uCol; uniform vec2 uFade; uniform vec2 uBox; uniform float uChiaro; uniform vec3 uCarta; uniform float uForza; varying vec2 vP;
     float righe(vec2 p, float passo, float px) { vec2 c = p / passo, g = abs(fract(c - 0.5) - 0.5) / fwidth(c); return 1.0 - min(min(g.x, g.y) / px, 1.0); }
     void main() {
-      if (abs(vP.x) < uBox.x && abs(vP.y) < uBox.y) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+      if (abs(vP.x) < uBox.x && abs(vP.y) < uBox.y) { gl_FragColor = vec4(uCarta * uChiaro, 1.0); return; }
       float fw = max(fwidth(vP.x), fwidth(vP.y));
       float minori = righe(vP, 1.0, 1.0) * clamp(1.4 - fw * 2.5, 0.0, 1.0);   // le righe fitte spariscono quando diventano troppo fitte
       float maggiori = righe(vP, 5.0, 1.3);
@@ -798,7 +830,8 @@ const pianoEsteso = new THREE.Mesh(new THREE.PlaneGeometry(EST.w, EST.h), new TH
       vec2 t = abs(fract(vP - 0.5) - 0.5) / fwidth(vP);
       float tacche = (1.0 - min(t.x / 1.6, 1.0)) * step(abs(vP.y), 0.2) + (1.0 - min(t.y / 1.6, 1.0)) * step(abs(vP.x), 0.2);
       float r = length(vP), sf = 1.0 - smoothstep(uFade.x, uFade.y, r);
-      vec3 col = uCol * (minori * 0.11 + maggiori * 0.3 + min(tacche, 1.0) * 0.9 + alone * 0.35 + assi * 1.6) * sf;
+      float i = (minori * 0.11 + maggiori * 0.3 + min(tacche, 1.0) * 0.9 + alone * 0.35 + assi * 1.6) * sf;
+      vec3 col = uChiaro > 0.5 ? mix(uCarta, uCol, clamp(i * uForza * 1.4, 0.0, 1.0)) : uCol * i;   // chiaro: inchiostro sulla carta
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -834,13 +867,18 @@ const alone = (() => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(Wt, Ht).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   m.position.y = -0.025; scene.add(m); return m;
 })();
+// nel tema chiaro il neon diventa inchiostro: stessa tinta, molto più scura, su carta
+function inchiostro(hex) { const c = new THREE.Color(hex), h = {}, sr = THREE.SRGBColorSpace; c.getHSL(h, sr); return c.setHSL(h.h, Math.min(1, h.s * 0.9), Math.min(h.l, 0.3), sr); }
 function disegnaPianoEsteso() {   // colore e intensità del neon; in vista 3D il piano sfuma prima, verso l'orizzonte
-  const lc = coloreNeon(), in3D = S.vista === 'inclinata', k = asp.neonForza ?? 1;
-  pianoEsteso.material.uniforms.uCol.value.set(lc).multiplyScalar(k);
+  const chiaro = temaChiaro(), lc = chiaro ? '#' + inchiostro(coloreNeon()).getHexString() : coloreNeon(), in3D = S.vista === 'inclinata', k = asp.neonForza ?? 1;
+  scene.background.set(chiaro ? '#eceef2' : '#000000');
+  const u = pianoEsteso.material.uniforms;
+  u.uChiaro.value = chiaro ? 1 : 0; u.uForza.value = k;
+  if (chiaro) u.uCol.value.set(lc); else u.uCol.value.set(lc).multiplyScalar(k);
   pianoEsteso.material.uniforms.uFade.value.set(in3D ? 16 : 60, in3D ? 48 : 90);
   for (const m of numeriPiano.children) m.material.color.set(lc);
   contorno.material.color.set(lc); contorno.material.opacity = 0.9 * Math.min(1, k); contorno.visible = k > 0.02;
-  alone.material.color.set(lc); alone.material.opacity = 0.55 * k; numeriPiano.visible = k > 0.05;
+  alone.material.color.set(lc); alone.material.opacity = 0.55 * k; alone.visible = !chiaro; numeriPiano.visible = k > 0.05;
   richiediRender();
 }
 const fantasma = new THREE.Mesh(new THREE.RingGeometry(T.r * 0.86, T.r, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -1073,7 +1111,7 @@ const quality = {
     else { this.lentoDa = 0; this.veloceDa = 0; }
   },
 };
-const usaBloom = () => quality.livello === 2 && !stage.lim;
+const usaBloom = () => quality.livello === 2 && !stage.lim && !temaChiaro();   // sulla carta chiara il bagliore sbiadirebbe tutto
 
 // ───────────────────────────────────────────── LAYOUT, CAMERA, PROIEZIONI
 let layout = 'sotto';
@@ -1547,6 +1585,18 @@ function piazzaDecoro(n, percorsi, occupati, rnd) {
 const recenti = leggi('orfini.pool.recenti', {});
 const simile = (d) => `${d.B?.i ?? d.candidati?.map((c) => c.B.i).join(',')}|${d.m ?? d.a ?? ''}`;
 const firma = (d) => JSON.stringify([d.P, d.Q, d.I, d.V, d.x2, d.candidati?.map((c) => c.Q)]) + '#' + simile(d);
+// l'equazione che lo studente deve trovare, ridotta da nerdamer a forma canonica: due tavoli vicini non chiedono la stessa
+const equazioniRecenti = leggi('orfini.pool.equazioni', {});
+function equazioneCanonica(d) {
+  const fr = (v) => { const f = frazione(v); return f ? `(${f.n}/${f.d})` : `(${v})`; };
+  const r = (m, q) => `${fr(m)}*x+${fr(q)}`;
+  let e;
+  if (d.candidati) e = d.candidati.map((c) => r(c.m, c.q));
+  else if (d.forma) { const c = coeffParabola(d); e = [`${fr(c.A)}*x^2+${fr(c.B)}*x+${fr(c.C)}`]; }
+  else if (d.I) e = [r(d.m, d.q), r(d.mR, d.qR)];
+  else e = [r(d.m, d.q)];
+  try { return e.map((x) => window.nerdamer(x).expand().toString()).sort().join(' ; '); } catch { return e.join(' ; '); }
+}
 const setOra = () => S.sfida && !S.sfida.giorno ? sets[S.sfida.tab] : null;
 const tavoloN = (set) => Math.min(TAVOLI_SET, set.stelle.length + (S.sfida?.esito ? 0 : 1));   // tavolo in corso (o appena preso), da 1
 const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -1560,18 +1610,27 @@ function nuovaSfida(opz = {}) {
     if (opz.nuovoSet || !st || st.livello !== livello || st.stelle.length >= TAVOLI_SET) { sets[tab] = { livello, stelle: [] }; scrivi('orfini.pool.set', sets); }
   }
   const genera = tab === 'sponde' ? generaSponde : tab === 'effetto' ? generaEffetto : profiloTiro(livello).scelta ? generaScelta : generaTiro;
-  const casuale = !giorno && opz.seme === undefined, rec = (recenti[tab] ||= []);
-  for (let prova = 0; prova < (casuale ? 25 : 1); prova++) {
+  const casuale = !giorno && opz.seme === undefined, rec = (recenti[tab] ||= []), recEq = (equazioniRecenti[tab] ||= []);
+  let riserva = null;
+  for (let prova = 0; prova < (casuale ? 60 : 1); prova++) {
     if (prova) seme = Math.floor(Math.random() * 1e9);
     let x = null;
     for (let tentativi = 0; !x && tentativi < 30; tentativi++, seme++) x = genera(livello, mulberry32(seme));
     seme--;
     if (!x) continue;
     dati = x;
-    if (!casuale || (!rec.includes(firma(x)) && rec.at(-1)?.split('#')[1] !== simile(x))) break;
+    if (!casuale) break;
+    const nuovo = !rec.includes(firma(x)) && rec.at(-1)?.split('#')[1] !== simile(x), eq = equazioneCanonica(x);
+    if (nuovo && !recEq.includes(eq)) { riserva = null; break; }
+    // ai primi livelli le equazioni possibili sono poche: almeno diversa dai due tavoli appena giocati
+    if (!riserva && nuovo && !recEq.slice(-2).includes(eq)) riserva = { x, seme };
   }
+  if (riserva) { dati = riserva.x; seme = riserva.seme; }
   if (!dati && tab === 'tiro') dati = generaTiro(6, mulberry32(seme));
-  if (casuale) { rec.push(firma(dati)); if (rec.length > 24) rec.shift(); scrivi('orfini.pool.recenti', recenti); }
+  if (casuale) {
+    rec.push(firma(dati)); if (rec.length > 24) rec.shift(); scrivi('orfini.pool.recenti', recenti);
+    recEq.push(equazioneCanonica(dati)); if (recEq.length > 9) recEq.shift(); scrivi('orfini.pool.equazioni', equazioniRecenti);   // tre set di tavoli
+  }
   S.sfida = { tab, livello, giorno, seme, dati, indice: 0, errori: 0, aiuti: 0, tiri: 0, riassunti: [], aiutiVisti: {}, valori: {} };
   S.sfida.passi = tab === 'tiro' ? (dati.scelta ? passiScelta(dati) : passiTiro(dati)) : tab === 'effetto' ? passiEffetto(dati) : passiSponde(dati);
   dispostaSfida();
@@ -2830,7 +2889,7 @@ $('bGioca').addEventListener('click', () => { Suono.avvia(); Suono.clic(); $('sc
 $('bGioca').focus();
 if (DEBUG) window.__orfini = {
   S, T, FIS, BUCHE, prog, sets, TAVOLI_SET, Aptica, loop, THREE, camera, orbita, get palle() { return palle; },
-  tira, passoFisico, tuttoFermo, concludiTiro, cambiaTab, nuovaSfida, renderPannello, verificaPasso, direzioneAlgebrica, prevedi, scegliPalla, profiloTiro, cam, mostraRettaLab, asp, MESH, fx, pianoEsteso, contorno, renderAspetto, stelleTotali,
+  tira, passoFisico, tuttoFermo, concludiTiro, cambiaTab, nuovaSfida, equazioneCanonica, equazioniRecenti, generaTiro, generaScelta, generaSponde, generaEffetto, mulberry32, disegnaPianoEsteso, renderPannello, verificaPasso, direzioneAlgebrica, prevedi, scegliPalla, profiloTiro, cam, mostraRettaLab, asp, MESH, fx, pianoEsteso, contorno, renderAspetto, stelleTotali,
   avanzaFinoAFermo(max = 4000) { let n = 0; while (S.stato === 'tiro' && n < max) { passoFisico(); n++; if (tuttoFermo()) { concludiTiro(); break; } } return n; },
 };
 // ───────────────────────────────────────────── SPIEGAMI (spiegazione animata in una finestra sopra il gioco)
@@ -2872,6 +2931,7 @@ document.addEventListener('click', (e) => {
   Suono.clic();
   openExplainer(b.dataset.explain === 'mode' ? (S.tab === 'tiro' && S.sfida?.dati?.scelta ? 'scelta' : S.tab) : b.dataset.explain);
 });
+document.addEventListener('ok:tema', () => { disegnaPianoEsteso(); richiediRender(); });
 avviato = true;
 requestAnimationFrame(frame);
 </script>
