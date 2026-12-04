@@ -31,8 +31,8 @@
     .pannello { display: flex; flex-direction: column; gap: 14px; }
     .ok-segmenti { width: 100%; display: flex; }
     .ok-segmenti button { flex: 1; min-height: 44px; }
-    .modelli { display: flex; flex-wrap: wrap; gap: 6px; }
-    .modelli button { flex: 1 1 auto; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-forte);
+    .modelli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
+    .modelli button { min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-forte);
       background: var(--surface-2); color: var(--text); font: 600 .9rem var(--sans); cursor: pointer; }
     .modelli button[aria-pressed="true"] { background: var(--accento); border-color: var(--accento); color: var(--bg); }
     .modelli button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
@@ -46,7 +46,7 @@
     .pezzi li { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
     .pezzi i { width: 14px; height: 14px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
     .pezzi li.via i { background: transparent !important; box-shadow: inset 0 0 0 2px var(--muted); }
-    .cursori { display: grid; gap: 10px; }
+    .cursori { display: grid; gap: 10px; align-content: start; }
     .cursore { display: grid; gap: 4px; }
     .cursore span { display: flex; justify-content: space-between; color: var(--text-2); font-weight: 600; }
     .cursore b { color: var(--text); font-variant-numeric: tabular-nums; }
@@ -81,13 +81,14 @@
         <button type="button" data-cat="3d" aria-pressed="false">Volumi (3D)</button>
       </div>
       <div class="modelli" id="modelli" role="group" aria-label="Modello"></div>
-      <div class="identita" id="identita" aria-live="polite"></div>
       <div class="cursori" id="cursori"></div>
       <label class="cursore"><span>Vista esplosa <b id="esplosione-val">0%</b></span>
         <input type="range" id="esplosione" min="0" max="100" value="0" aria-label="Vista esplosa: allontana i pezzi"></label>
       <div class="riga">
         <button type="button" class="ok-btn" id="etichette" aria-pressed="true">Nascondi le etichette</button>
       </div>
+      <!-- in fondo, dopo i comandi: l'identità e l'elenco dei pezzi cambiano lunghezza da un modello all'altro -->
+      <div class="identita" id="identita" aria-live="polite"></div>
     </section>
 
     <section class="ok-pannello scena">
@@ -378,13 +379,14 @@
         if (sw > w) s.style.fontSize = Math.max(0.55, (w / sw) * 0.92).toFixed(3) + 'em';
       });
     }
-    function cursori() {
-      const m = S.modello, p = limita(m);
+    function cursori() { $('cursori').innerHTML = cursoriHtml(S.modello); }
+    function cursoriHtml(m) {
+      const p = limita(m);
       let h = m.par.map(([id, nome, min, , step]) => `<label class="cursore"><span>${nome} <b id="v-${id}">${n(p[id]).replace('{,}', ',')}</b></span>
         <input type="range" data-par="${id}" min="${min}" max="${massimo(m, m.par.find((q) => q[0] === id), p)}" step="${step}" value="${p[id]}" aria-label="${nome}"></label>`).join('');
       if (m.speciale) h += `<label class="cursore speciale"><span>${m.speciale[1]} <b id="v-sposta">${S.sposta}%</b></span>
         <input type="range" id="sposta" min="0" max="100" value="${S.sposta}" aria-label="${m.speciale[1]}"></label>`;
-      $('cursori').innerHTML = h;
+      return h;
     }
     function aggiornaMassimi() {
       const m = S.modello, p = limita(m);
@@ -393,9 +395,10 @@
         i.max = massimo(m, q, p); i.value = p[q[0]]; $('v-' + q[0]).textContent = n(p[q[0]]).replace('{,}', ',');
       });
     }
+    const pulsantiModelli = (cat) => MODELLI.filter((m) => m.cat === cat)
+      .map((m) => `<button type="button" data-id="${m.id}" aria-pressed="${m === S.modello}">${m.nome}</button>`).join('');
     function modelli() {
-      $('modelli').innerHTML = MODELLI.filter((m) => m.cat === S.modello.cat)
-        .map((m) => `<button type="button" data-id="${m.id}" aria-pressed="${m === S.modello}">${m.nome}</button>`).join('');
+      $('modelli').innerHTML = pulsantiModelli(S.modello.cat);
       $('categorie').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === S.modello.cat)));
     }
     function scegli(id) {
@@ -417,6 +420,10 @@
     document.addEventListener('ok:tema', colori);
     addEventListener('resize', adattaFormula);
     if (document.fonts) document.fonts.ready.then(adattaFormula);
+
+    // spazio per la categoria con più modelli e per il modello con più cursori: cambiando scelta i comandi restano fermi
+    OK.riserva($('modelli'), ['2d', '3d'].map(pulsantiModelli));
+    OK.riserva($('cursori'), MODELLI.map(cursoriHtml));
 
     avvia();
     if (cam) misuraTela();

@@ -130,6 +130,15 @@ const APP = [
     azioni: [1, 2, 10, 3, 7].map((v) => `range:#livelli=${v}`).concat(['range:#angolo=1', 'range:#angolo=89', 'range:#lato=150', 'range:#lato=10',
       'range:#torsione=14', 'range:#torsione=0', 'range:#spessore=40', 'range:#livelli=1', 'range:#livelli=10']),
   },
+  {
+    nome: 'Prodotti notevoli in aree e volumi',
+    url: '/content/apps/scomp_3d_grafica_002.html?test',
+    clicDiretto: true, // scena 3D lenta nel renderer software dei test
+    fissi: ['#categorie', '#modelli', '#cursori', '#esplosione', '#etichette', '.scena'],   // #identita è in fondo e cresce
+    azioni: ['[data-cat="3d"]', '#modelli button:nth-child(2)', '#modelli button:nth-child(3)', '#modelli button:nth-child(4)', '[data-cat="2d"]',
+      '#modelli button:nth-child(2)', 'range:#sposta=100', '#modelli button:nth-child(3)', '#modelli button:nth-child(4)', '#modelli button:nth-child(5)',
+      'range:#esplosione=100', '#etichette', '[data-cat="3d"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
