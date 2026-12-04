@@ -104,7 +104,44 @@
     .stato b { display: block; font-family: var(--title); font-size: 1.4rem; }
     .stato span { font-size: .72rem; color: var(--muted); }
 
-    .azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .azioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .carte.tessere .carta:not(.giu) { outline: 2px dashed var(--info); outline-offset: -4px; }
+
+    /* ---------- Banco delle tessere: misure fisse, cambia solo il disegno dentro ---------- */
+    #dlg-tessere { width: min(860px, 96vw); }
+    .banco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; align-items: start; margin-top: 10px; }
+    @media (max-width: 700px) { .banco { grid-template-columns: 1fr; } .tes-comandi { gap: 6px; } }
+    .tes-comandi { display: grid; gap: 10px; }
+    .riga-lato { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 4px 6px; justify-content: start; }
+    .riga-lato > span:first-child { grid-column: 1 / -1; }
+    .riga-lato > span { color: var(--text-2); font-size: .92rem; }
+    .riga-lato .per { color: var(--text); font-weight: 700; padding: 0 2px; white-space: nowrap; }
+    .passo { display: inline-grid; grid-template-columns: 36px 2.6em 36px; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+    .passo button { min-height: 36px; border: 0; background: none; color: var(--text); font-size: 1.15rem; cursor: pointer; border-radius: 9px; }
+    .passo button:hover:not(:disabled) { background: var(--surface-3); }
+    .passo button:disabled { opacity: .35; cursor: default; }
+    .passo output { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #tes-prodotto { min-height: 2.6em; display: flex; align-items: center; overflow-x: auto; padding: 4px 0; }
+    .tes-disegno { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); aspect-ratio: 440 / 300; }
+    .tes-disegno svg { display: block; width: 100%; height: 100%; }
+    .tes-disegno rect { stroke: var(--surface-1, #000); stroke-width: 1.2; }
+    .tes-disegno .t-x2 { fill: #3b82f6; }
+    .tes-disegno .t-x1 { fill: #22c55e; }
+    .tes-disegno .t-u { fill: #eab308; }
+    .tes-disegno .neg { fill: #ef4444; }
+    .tes-disegno text { font: 600 14px var(--font, system-ui); fill: #fff; text-anchor: middle; dominant-baseline: central; }
+    .tes-disegno .t-x1 + text { fill: #052e16; }
+    .tes-disegno text.lato { fill: var(--text); font-weight: 700; }
+    .tes-disegno text.lato.neg { fill: var(--no); }
+    .tes-disegno text.copie { fill: var(--text-2); text-anchor: end; dominant-baseline: auto; }
+    .tes-disegno text.vuoto { fill: var(--muted); }
+    .tes-conti { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+    .tes-conti th, .tes-conti td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: center; }
+    .tes-conti th { color: var(--text-2); font-weight: 600; font-size: .88rem; }
+    .tes-conti td.ok { color: var(--si); font-weight: 700; }
+    .tes-conti td.no { color: var(--no); font-weight: 700; }
+    #tes-esito { min-height: 4.6em; margin: 10px 0 0; }
+    #tes-esito.provato { color: var(--si); }
     #accusa { background: transparent; border-color: var(--no); color: var(--no); font-weight: 700; }
     #accusa[aria-pressed="true"] { background: var(--no); color: #fff; outline: none; }
 
@@ -233,6 +270,7 @@
       </div>
       <div class="azioni">
         <button type="button" class="btn" id="lente" title="Indica un sospetto che puoi già scagionare">Lente</button>
+        <button type="button" class="btn" id="tessere" aria-pressed="false" title="Prova un sospetto componendo il rettangolo delle tessere">Tessere</button>
         <button type="button" class="btn" id="accusa" aria-pressed="false">Accusa</button>
       </div>
       <p class="titoletto">Domande</p>
@@ -266,6 +304,29 @@
     </div>
   </dialog>
 
+  <dialog id="dlg-tessere" aria-labelledby="tes-num">
+    <div class="conf-testa">
+      <small id="tes-num"></small>
+      <div id="tes-poli"></div>
+    </div>
+    <p class="nota">Componi un rettangolo che abbia come area il sospetto: i lati sono i fattori. Le tessere rosse sono negative; una striscia <b>x</b> e una <b>−x</b> si annullano.</p>
+    <div class="banco">
+      <div class="tes-comandi">
+        <div class="riga-lato"><span>Fattore comune</span><div class="passo" data-campo="k"></div></div>
+        <div class="riga-lato"><span>Primo lato</span><div class="passo" data-campo="l1.p"></div><span class="per">x +</span><div class="passo" data-campo="l1.q"></div></div>
+        <div class="riga-lato"><span>Secondo lato</span><div class="passo" data-campo="l2.p"></div><span class="per">x +</span><div class="passo" data-campo="l2.q"></div></div>
+        <div id="tes-prodotto"></div>
+      </div>
+      <div class="tes-disegno" id="tes-disegno"></div>
+    </div>
+    <table class="tes-conti">
+      <thead><tr><th>Tessere</th><th>nel rettangolo</th><th>nel sospetto</th><th></th></tr></thead>
+      <tbody id="tes-conti"></tbody>
+    </table>
+    <p id="tes-esito" class="nota" aria-live="polite"></p>
+    <div class="chiudi-riga"><button type="button" class="btn" id="tes-chiudi">Torna alle carte</button></div>
+  </dialog>
+
   <dialog id="dlg-album" aria-labelledby="album-titolo">
     <h2 id="album-titolo" style="font-family: var(--title); margin: 0">Schedario dei sospetti</h2>
     <p class="nota" id="album-casi"></p>
@@ -273,7 +334,7 @@
     <div class="chiudi-riga"><button type="button" class="btn" id="album-chiudi">Chiudi</button></div>
   </dialog>
 
-  <script type="module" src="polinomio_ignoto_js/main.js?v=20261204_01"></script>
+  <script type="module" src="polinomio_ignoto_js/main.js?v=20261204_02"></script>
 </body>
 
 </html>

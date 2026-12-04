@@ -20,6 +20,67 @@ test.describe('Il Polinomio Ignoto', () => {
     expect(errori).toEqual([]);
   });
 
+  test('tessere: ogni sospetto con fattori di primo grado ha il suo rettangolo completo, nessun irriducibile ne ha uno', async ({ page }) => {
+    await page.goto(APP + '?test');
+    const r = await page.evaluate(async () => {
+      const C = await import('/content/apps/polinomio_ignoto_js/casi.js');
+      const T = await import('/content/apps/polinomio_ignoto_js/tessere.js');
+      const out = { senza: [], irr: [], provati: 0 };
+      const visti = new Set();
+      for (let liv = 0; liv < 3; liv++) for (let seme = 1; seme <= 60; seme++) {
+        for (const c of C.tabellone(seme * 104729, liv).carte) {
+          if (T.fuoriBanco(c) || visti.has(c.tex)) continue;
+          visti.add(c.tex);
+          const coeff = T.coefficienti(c.p);
+          let completo = null;
+          const [k0, k1] = T.LIMITI.k, [p0, p1] = T.LIMITI.p, [q0, q1] = T.LIMITI.q;
+          for (let k = k0; k <= k1 && !completo; k++) for (let a = p0; a <= p1; a++) for (let b = q0; b <= q1; b++) for (let d = p0; d <= p1; d++) for (let e = q0; e <= q1; e++) {
+            const conf = { k, l1: { p: a, q: b }, l2: { p: d, q: e } };
+            if (T.confronta(coeff, conf).completo) { completo = conf; break; }
+          }
+          // ha fattori di primo grado (o è di primo grado): il rettangolo esiste e la sua scomposizione è quella giusta
+          const lineare = c.s && c.s.f.every(({ p }) => [...p.keys()].every((key) => Number(key.split(',')[0]) <= 1));
+          if (lineare && !completo) out.senza.push(c.tex);
+          if (!c.s && completo) out.irr.push(c.tex);
+          if (completo) out.provati++;
+        }
+      }
+      return out;
+    });
+    expect(r.senza).toEqual([]);
+    expect(r.irr).toEqual([]);
+    expect(r.provati).toBeGreaterThan(150);
+  });
+
+  test('tessere: dal banco si prova un sospetto e la finestra resta ferma', async ({ page }) => {
+    await page.goto(APP + '?test&seme=4242&livello=1');
+    await page.waitForFunction(() => window.__ignoto && window.katex);
+    const id = await page.evaluate(() => window.__ignoto.S.T.carte.find((c) => c.tipo === 'sp' && !c.comune).id);
+    // x² + 7x + 10 = (x + 2)(x + 5) in questo caso
+    expect(await page.evaluate((i) => window.__ignoto.S.T.carte[i].tex, id)).toBe('x^{2}+7x+10');
+    await page.click('#tessere');
+    await page.click(`.carta[data-id="${id}"]`);
+    await expect(page.locator('#dlg-tessere')).toBeVisible();
+    const scatola = () => page.evaluate(() => ['#tes-disegno', '#tes-conti', '#tes-esito', '[data-campo="l2.q"]']
+      .map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(','); }));
+    const prima = await scatola();
+    for (let i = 0; i < 2; i++) await page.click('[data-campo="l1.q"] [data-d="1"]');
+    for (let i = 0; i < 5; i++) await page.click('[data-campo="l2.q"] [data-d="1"]');
+    await expect(page.locator('#tes-esito')).toContainText('Provato');
+    await expect(page.locator('#tes-esito')).toContainText('completa');
+    expect(await scatola()).toEqual(prima);
+    await expectFormuleDisegnate(page, '#dlg-tessere');
+    // un sospetto in due lettere o di terzo grado non apre il banco: lo dice il messaggio
+    await page.click('#tes-chiudi');
+    const fuori = await page.evaluate(() => { const { S, T } = window.__ignoto; const c = S.T.carte.find((x) => T.fuoriBanco(x)); return c ? c.id : -1; });
+    if (fuori >= 0) {
+      await page.click('#tessere');
+      await page.click(`.carta[data-id="${fuori}"]`);
+      await expect(page.locator('#dlg-tessere')).toBeHidden();
+      await expect(page.locator('#messaggio')).toContainText('Per lui usa le domande');
+    }
+  });
+
   for (const liv of [0, 1, 2]) {
     test(`partita completa al livello ${liv}: domande, scagionati, accusa, confessione`, async ({ page }) => {
       const errori = [];

@@ -1,6 +1,8 @@
 // Il Polinomio Ignoto: interfaccia. Il colpevole è una carta; si fanno domande sì/no,
 // si scagionano i sospetti (il gioco controlla, mai a caso), si accusa e si ottiene la confessione.
 import * as C from './casi.js';
+import * as A from './algebra.js';
+import * as T from './tessere.js';
 
 const $ = (s) => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -34,6 +36,7 @@ const inPiedi = () => S.T.carte.filter((c) => !S.giu.has(c.id));
 const ottimo = () => Math.ceil(Math.log2(S.T.carte.length));
 
 function nuovoCaso(seme = Math.floor(Math.random() * 1e9), liv = S.liv) {
+  modoTessere(false);
   Object.assign(S, { liv, seme, T: C.tabellone(seme, liv), risposte: [], giu: new Set(), accusa: false, fase: 'indagine', rimbalzi: 0, accuse: 0, aiuti: 0, tentativi: 0 });
   const u = new URL(location.href);
   u.searchParams.set('seme', seme); u.searchParams.set('livello', liv);
@@ -96,6 +99,7 @@ function tocca(id) {
   const c = S.T.carte[id];
   const el = cartaEl(id);
   if (S.accusa) return accusa(id);
+  if (S.tessere) return apriTessere(id);
   if (S.giu.has(id)) { abbassa(id, false); dici(`Sospetto N.${c.numero} di nuovo in piedi.`); return; }
   if (!S.risposte.length) { rimbalza(el); dici('Prima una domanda: senza indizi non si scagiona nessuno.'); return; }
   if (!consistente(c)) {
@@ -176,6 +180,7 @@ function lente() {
 }
 
 function modoAccusa(on = !S.accusa) {
+  if (on) modoTessere(false);
   S.accusa = on;
   $('#accusa').setAttribute('aria-pressed', String(on));
   $('#carte').classList.toggle('accusa', on);
@@ -295,6 +300,74 @@ function disegnaRettangolo(c) {
   box.appendChild(leg);
 }
 
+// ---------- Banco delle tessere (fase 3) ----------
+function modoTessere(on = !S.tessere) {
+  if (on && S.accusa) modoAccusa(false);
+  S.tessere = on;
+  $('#tessere').setAttribute('aria-pressed', String(on));
+  $('#carte').classList.toggle('tessere', on);
+  if (on) dici('Banco delle tessere: tocca il sospetto che vuoi provare a scomporre.');
+}
+
+const banco = { c: null, conf: T.INIZIO() };
+function apriTessere(id) {
+  const c = S.T.carte[id];
+  const fuori = T.fuoriBanco(c);
+  if (fuori) { dici(fuori); return; }
+  modoTessere(false);
+  banco.c = c;
+  banco.conf = T.INIZIO();
+  $('#tes-num').textContent = 'Sospetto N.' + c.numero;
+  kt($('#tes-poli'), c.tex, true);
+  disegnaBanco();
+  $('#dlg-tessere').showModal();
+}
+
+function campo(nome) { const [a, b] = nome.split('.'); return b ? banco.conf[a][b] : banco.conf[a]; }
+function imposta(nome, v) { const [a, b] = nome.split('.'); if (b) banco.conf[a][b] = v; else banco.conf[a] = v; }
+function limiti(nome) { return nome === 'k' ? T.LIMITI.k : nome.endsWith('.p') ? T.LIMITI.p : T.LIMITI.q; }
+
+function disegnaBanco() {
+  const conf = banco.conf, coeff = T.coefficienti(banco.c.p);
+  for (const box of document.querySelectorAll('#dlg-tessere .passo')) {
+    const n = box.dataset.campo, [lo, hi] = limiti(n), v = campo(n);
+    if (!box.firstChild) box.innerHTML = `<button type="button" data-d="-1" aria-label="meno">−</button><output></output><button type="button" data-d="1" aria-label="più">+</button>`;
+    box.querySelector('output').textContent = v < 0 ? '−' + -v : v;
+    box.querySelector('[data-d="-1"]').disabled = v <= lo;
+    box.querySelector('[data-d="1"]').disabled = v >= hi;
+  }
+  const a = T.area(conf);
+  const svil = a.every((x) => !x) ? '0' : A.tex(A.poly([[a[2], 2, 0], [a[1], 1, 0], [a[0], 0, 0]].filter((t) => t[0])));
+  kt($('#tes-prodotto'), `\\text{Area: } ${T.prodottoTex(conf)} = ${svil}`);
+  $('#tes-disegno').innerHTML = T.svg(conf);
+  const r = T.confronta(coeff, conf);
+  const n = (v) => (v < 0 ? '−' + -v : String(v));
+  const body = $('#tes-conti');
+  body.innerHTML = '';
+  for (const x of r.righe) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td></td><td>${n(x.rett)}</td><td>${n(x.sosp)}</td><td class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</td>`;
+    kt(tr.firstChild, x.tex);
+    body.appendChild(tr);
+  }
+  const esito = $('#tes-esito');
+  esito.classList.toggle('provato', r.completo);
+  const nulle = r.annullate ? ` Nel rettangolo ${r.annullate} ${r.annullate === 1 ? 'striscia' : 'strisce'} $x$ e altrettante $-x$ si annullano: per questo il termine in $x$ è ${a[1] === 0 ? 'sparito' : 'più piccolo delle strisce'}.` : '';
+  conFormule(esito, r.completo
+    ? `Provato: $${banco.c.tex} = ${T.prodottoTex(conf)}$, e la scomposizione è completa.${nulle}`
+    : r.provato
+      ? `L'area torna, ma il lato $${T.latoTex(r.sporco)}$ ${r.sporco.p ? 'ha ancora un fattore comune' : 'è un numero'}: ${r.sporco.p ? 'portalo nel fattore comune' : 'mettilo nel fattore comune'} e la scomposizione sarà completa.${nulle}`
+      : 'Il rettangolo non ha ancora l\'area del sospetto: confronta le tessere riga per riga.' + nulle);
+}
+
+document.getElementById('dlg-tessere').addEventListener('click', (e) => {
+  const b = e.target.closest('.passo button');
+  if (!b || b.disabled) return;
+  const n = b.parentElement.dataset.campo, [lo, hi] = limiti(n);
+  imposta(n, Math.min(hi, Math.max(lo, campo(n) + Number(b.dataset.d))));
+  disegnaBanco();
+});
+
 // ---------- Stato e messaggi ----------
 function aggiornaStato() {
   if (!S.T) return;
@@ -303,6 +376,7 @@ function aggiornaStato() {
   $('#st-ottimo').textContent = ottimo();
   $('#lente').disabled = S.fase !== 'indagine';
   $('#accusa').disabled = S.fase !== 'indagine';
+  $('#tessere').disabled = S.fase !== 'indagine';
 }
 function dici(html) { conFormule($('#messaggio'), html); }
 
@@ -363,6 +437,8 @@ $('#giorno').addEventListener('click', () => {
 });
 $('#lente').addEventListener('click', lente);
 $('#accusa').addEventListener('click', () => modoAccusa());
+$('#tessere').addEventListener('click', () => modoTessere());
+$('#tes-chiudi').addEventListener('click', () => $('#dlg-tessere').close());
 $('#album').addEventListener('click', apriAlbum);
 $('#album-chiudi').addEventListener('click', () => $('#dlg-album').close());
 $('#riv-nuovo').addEventListener('click', () => { $('#dlg-confessione').close(); nuovoCaso(); });
@@ -375,5 +451,5 @@ riservaMessaggio();
 nuovoCaso(Number.isFinite(semeUrl) && semeUrl > 0 ? semeUrl : undefined, livUrl);
 
 if (TEST) {
-  window.__ignoto = { S, C, chiedi, tocca, accusa, consistente, colpevole, lente, nuovoCaso };
+  window.__ignoto = { S, C, T, chiedi, tocca, accusa, consistente, colpevole, lente, nuovoCaso, banco, disegnaBanco };
 }
