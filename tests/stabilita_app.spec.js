@@ -24,6 +24,12 @@ const APP = [
     fissi: ['#case-list', '#case-detail', '#case-detail > .chip-btn:last-child'],
     azioni: [...Array(15).keys()].flatMap((i) => [`.case-item[data-i="${i}"]`, '#case-detail .val-toggle >> nth=0', '#case-detail .val-toggle >> nth=-1']),
   },
+  {
+    nome: 'Metodo di esaustione',
+    url: '/content/apps/esaustione_01.html?test',
+    fissi: ['.scena', '#n-slider', '#toggle-anim', '#archimede', '.comandi > .ok-pannello:nth-child(2)', '#forbice', '#nota', '.comandi > .ok-pannello:nth-child(3)'],
+    azioni: ['#toggle-anim', ...[3, 4, 6, 7, 12, 39, 40, 95].map((v) => `range:#n-slider=${v}`), '#archimede', '#toggle-anim', '#toggle-anim'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
