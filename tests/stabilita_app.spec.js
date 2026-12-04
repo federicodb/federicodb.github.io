@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
 
-/** @type {{ nome: string, url: string, prima?: string[], fissi: string[], azioni: string[] }[]} */
+/** @type {{ nome: string, url: string, prima?: string[], fissi: string[], azioni: string[], clicDiretto?: boolean }[]} */
 const APP = [
   {
     nome: 'Logic Lab',
@@ -29,6 +29,15 @@ const APP = [
     url: '/content/apps/esaustione_01.html?test',
     fissi: ['.scena', '#n-slider', '#toggle-anim', '#archimede', '.comandi > .ok-pannello:nth-child(2)', '#forbice', '#nota', '.comandi > .ok-pannello:nth-child(3)'],
     azioni: ['#toggle-anim', ...[3, 4, 6, 7, 12, 39, 40, 95].map((v) => `range:#n-slider=${v}`), '#archimede', '#toggle-anim', '#toggle-anim'],
+  },
+  {
+    nome: 'φ è irrazionale',
+    url: '/content/apps/phi_is_irrational_01.html?test',
+    clicDiretto: true, // il disegno 3D è lento nel renderer software dei test: si clicca senza aspettare fotogrammi stabili
+    fissi: ['.scena', '#rapporti', '#info-rapporto', '#quasi', '#quasi-fib', '#val-giri', '#btn-play', '#btn-reset', '#slider-time', '#slider-hue'],
+    prima: ['range:#slider-density=5'],
+    azioni: ['[data-p="3"]', 'range:#slider-time=40', '[data-p="5"]', 'range:#slider-time=150', '[data-p="21"]', 'range:#slider-time=300',
+      '[data-p="phi"]', 'range:#slider-time=5', 'range:#slider-time=60', 'range:#slider-time=300', '#btn-play', '#btn-play', '#btn-reset', 'range:#slider-sphere=1', 'range:#slider-hue=3'],
   },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
@@ -52,12 +61,13 @@ const APP = [
   })),
 ];
 
-async function fai(page, azione) {
+async function fai(page, azione, diretto = false) {
   for (const a of azione.split('|')) {
     if (a.startsWith('range:')) {
       const [sel, v] = a.slice(6).split('=');
       await page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
-    } else await page.click(a);
+    } else if (diretto) await page.$eval(a, (e) => e.click());
+    else await page.click(a);
   }
 }
 
@@ -76,13 +86,13 @@ for (const app of APP) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(app.url);
       await page.waitForLoadState('load');
-      for (const c of app.prima || []) await fai(page, c);
+      for (const c of app.prima || []) await fai(page, c, app.clicDiretto);
       await page.waitForTimeout(300);
       const base = await misura(page, app.fissi);
       expect(base.every(Boolean), 'tutti i riquadri esistono').toBe(true);
       const salti = [];
       for (const a of app.azioni) {
-        await fai(page, a);
+        await fai(page, a, app.clicDiretto);
         await page.waitForTimeout(60);
         const ora = await misura(page, app.fissi);
         app.fissi.forEach((s, i) => {

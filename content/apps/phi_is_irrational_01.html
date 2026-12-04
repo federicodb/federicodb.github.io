@@ -40,6 +40,10 @@
     .info { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--raggio-s); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: .94rem; line-height: 1.5; }
     .info b { color: var(--text); }
     .chiuso { color: var(--si); font-weight: 700; }
+    #info-rapporto { min-height: 90px; }
+    #quasi { min-height: 90px; }
+    #val-giri { min-width: 4.6em; text-align: right; }
+    #btn-play { flex: 0 0 7.5rem; }
     .giri { float: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .86rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; font-size: .92rem; }
     th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--border); }
@@ -100,7 +104,9 @@
           <button type="button" class="ok-btn" data-p="phi" aria-pressed="true">φ</button>
         </div>
         <p class="info" id="info-rapporto" aria-live="polite"></p>
+        <p class="nota" id="quasi-come">Ogni volta che il punto interno torna al via si guarda quanto manca al punto esterno per tornare anche lui al via.</p>
         <p class="info" id="quasi" aria-live="polite"></p>
+        <p class="nota" id="quasi-fib">Con <span data-tex="\varphi"></span> i giri migliori sono numeri di Fibonacci, e lo scarto si riduce ogni volta di circa <span data-tex="\varphi"></span> volte, senza mai arrivare a zero.</p>
         <div class="riga">
           <button type="button" class="ok-btn ok-btn--primario" data-explain="">▶ Spiegami</button>
           <a class="ok-btn" href="fibonacci_anim.html">Successione di Fibonacci →</a>
@@ -390,11 +396,11 @@
         } else html = `φ ≈ 1,618 non è una frazione: dopo <b>${n} ${n === 1 ? 'giro' : 'giri'}</b> il disegno <b>non si è ancora chiuso</b>, e non si chiuderà mai.`;
         const rec = record(ratio, Math.max(1, n));
         const ultimo = n >= 1 ? rec[rec.length - 1] : null;
-        let q = 'Ogni volta che il punto interno torna al via si guarda quanto manca al punto esterno per tornare anche lui al via.';
+        // solo la parte che cambia sta nel riquadro (altezza riservata); le spiegazioni fisse sono fuori
+        let q = 'Il punto interno non ha ancora finito il primo giro.';
         if (ultimo) {
-          q += ultimo[1] === 0 ? ` Dopo <b>${ultimo[0]} giri</b> non manca niente: il disegno si chiude.`
-            : ` Finora è andato più vicino dopo <b>${rec.map((r) => r[0]).join(', ')}</b> giri; dopo ${ultimo[0]} giri mancavano <b>${dec(ultimo[1], 2)}°</b>.` +
-              (ratioFrac ? '' : ' I giri migliori sono numeri di Fibonacci, e lo scarto si riduce ogni volta di circa φ volte, senza mai arrivare a zero.');
+          q = ultimo[1] === 0 ? `Dopo <b>${ultimo[0]} giri</b> non manca niente: il disegno si chiude.`
+            : `Finora più vicino dopo <b>${rec.map((r) => r[0]).join(', ')}</b> giri; dopo ${ultimo[0]} giri mancavano <b>${dec(ultimo[1], 2)}°</b>.`;
         }
         const tutto = html + '|' + q;
         if (tutto !== ultimoInfo) { ultimoInfo = tutto; $('info-rapporto').innerHTML = html; $('quasi').innerHTML = q; }
