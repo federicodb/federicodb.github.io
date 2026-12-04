@@ -6,8 +6,6 @@
 
     <title>FuncLab AI: Esploratore di Funzioni</title>
 
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
 
     <meta name="description" content="Laboratorio interattivo di analisi matematica: descrivi una funzione a parole e l'AI la disegna su un piano cartesiano navigabile (zoom, trascinamento, lettura dei punti), con zeri, massimi e minimi evidenziati, più funzioni sovrapposte e Tutor Socratico con sintesi vocale.">
     <meta name="keywords" content="Matematica, Analisi, Funzioni, Studio di Funzione, Grafici, AI, Gemini, Tutor Socratico, Piano Cartesiano, Education, Laboratorio, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni">
@@ -16,51 +14,44 @@
     <meta name="date" content="2026-10-22">
     <meta name="theme-color" content="#000000">
 
+    <meta name="color-scheme" content="dark light">
+    <script src="../assets/kit/app-kit.js"></script>
+    <link rel="stylesheet" href="../assets/kit/app-kit.css">
     <!-- L'app vive su Google AI Studio, che inserisce la chiave Gemini tramite il suo proxy:
          gli studenti non devono avere né incollare una chiave. Qui la si incorpora a tutta pagina. -->
     <style>
-        :root { color-scheme: dark; --bar: 44px; }
-        html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: Inter, system-ui, -apple-system, sans-serif; }
+        html, body { height: 100%; }
+        [hidden] { display: none !important; }
+        a.ok-btn { text-decoration: none; color: var(--text); }
+        .gate-box a:not(.ok-btn) { color: var(--info); }
         body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-        .bar {
-            flex: none; height: var(--bar); display: flex; align-items: center; gap: 10px;
-            padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
-            background: #0a0a0a; border-bottom: 1px solid #262626; font-size: 13px;
-        }
-        .bar a { color: #d4d4d4; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #262626; white-space: nowrap; }
-        .bar a:hover, .bar a:focus-visible { color: #fff; border-color: #6366f1; outline: none; }
-        .bar .title { flex: 1; min-width: 0; text-align: center; color: #a3a3a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .bar .title b { color: #fff; }
-        /* il pulsante del sito è già nella barra: niente FAB sovrapposto all'app */
-        .bar .orfini-back-btn { position: static !important; width: auto !important; height: auto !important; box-shadow: none !important; background: none !important; }
         .stage { position: relative; flex: 1; min-height: 0; }
         .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
-        .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #737373; font-size: 14px; pointer-events: none; }
+        .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; }
         .gate { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto; }
-        .gate-box { max-width: 520px; background: #0a0a0a; border: 1px solid #262626; border-radius: 16px; padding: 22px; }
-        .gate-box h1 { margin: 0 0 8px; font-size: 1.5rem; }
-        .gate-box p { margin: 0 0 12px; color: #d4d4d4; line-height: 1.5; }
-        .gate-box .gate-note { font-size: .88rem; color: #a3a3a3; }
-        .gate-box a { color: #a5b4fc; }
-        .gate-box button { font: inherit; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 0; background: #6366f1; color: #fff; cursor: pointer; }
-        .gate-box button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-        @media (max-width: 520px) { .bar .title, .bar .long { display: none; } .bar { justify-content: space-between; } }
+        .gate-box { max-width: 520px; }
+        .gate-box h2 { margin: 0 0 8px; font-family: var(--title); font-size: 1.5rem; }
+        .gate-box p { margin: 0 0 12px; color: var(--text-2); line-height: 1.5; }
+        .gate-box .gate-note { font-size: .88rem; color: var(--muted); }
+        @media (max-width: 520px) { .long { display: none; } }
     </style>
 </head>
 <body>
-    <nav class="bar" aria-label="Navigazione">
-        <a class="orfini-back-btn" href="../../index.html" title="Torna a Orfini Math Lab">← <span>Orfini Math Lab</span></a>
-        <span class="title"><b>FuncLab AI</b> · Esploratore di Funzioni</span>
-        <a href="https://funclab-ai-esploratore-di-funzioni.ai.studio/" target="_blank" rel="noopener" title="Apri FuncLab AI in una nuova scheda">Apri <span class="long">a tutto schermo</span> ↗</a>
-    </nav>
+    <header class="ok-testata">
+        <div class="ok-testata-in">
+            <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+            <div class="ok-logo"><small>Esploratore di funzioni</small><h1>FuncLab <span>AI</span></h1></div>
+            <div class="ok-azioni"><a class="ok-btn" href="https://funclab-ai-esploratore-di-funzioni.ai.studio/" target="_blank" rel="noopener" title="Apri FuncLab AI in una nuova scheda">Apri <span class="long">a tutto schermo</span> ↗</a><button data-ok-tema></button></div>
+        </div>
+    </header>
     <main class="stage">
         <!-- FuncLab vive su Google AI Studio: si carica solo dopo un clic (o con il consenso ai contenuti di terze parti già dato) -->
         <div class="gate" id="gate">
-            <div class="gate-box">
-                <h1>FuncLab AI</h1>
+            <div class="gate-box ok-pannello">
+                <h2>FuncLab AI</h2>
                 <p>Descrivi una funzione a parole e l'intelligenza artificiale la disegna sul piano cartesiano, con un tutor che ti fa domande.</p>
                 <p class="gate-note">FuncLab è ospitato su <b>Google AI Studio</b> e usa Gemini: premendo il pulsante la pagina si collega ai server di Google. Non scrivere dati personali nelle richieste. <a href="../../privacy-policy.html">Informativa</a></p>
-                <button type="button" id="gateGo">Carica FuncLab AI</button>
+                <button type="button" class="ok-btn ok-btn--primario" id="gateGo">Carica FuncLab AI</button>
             </div>
         </div>
         <div class="loading" id="loading" hidden>Caricamento di FuncLab AI…</div>
