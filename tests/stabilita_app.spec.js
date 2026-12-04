@@ -154,6 +154,14 @@ const APP = [
     azioni: ['#verifica', 'fill:#risposta=(x+', '#verifica', 'fill:#risposta=x(x+1)(x+2)', '#verifica', '#aiuto', '[data-livello="base"]', '#aiuto',
       'fill:#risposta=2(x+3)', '#verifica', '[data-livello="medio"]', 'fill:#risposta=3x^2', '#verifica', '[data-livello="avanzato"]', '#aiuto', '[data-livello="training"]'],
   },
+  {
+    nome: 'Aree e volumi dei polinomi',
+    url: '/content/apps/visualizzatore%20polinomi%202d%203d%20001.html?test&seme=4',
+    clicDiretto: true, // scena 3D lenta nel renderer software dei test
+    fissi: ['#gradi', '#coeff', '#costruisci', '#casuale', '#esplosione', '#scala', '#avviso-stampa', '#stl', '.scena'],
+    azioni: ['#casuale', '#casuale', '[data-grado="3"]', '#casuale', '#casuale', 'fill:#scala=60', '#costruisci', 'fill:#scala=5', '#costruisci',
+      '[data-grado="2"]', '#casuale', 'range:#esplosione=200', '#prospettiva', '#prospettiva'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

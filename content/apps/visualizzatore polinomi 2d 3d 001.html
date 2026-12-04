@@ -27,7 +27,8 @@
     body { min-height: 100dvh; display: flex; flex-direction: column; }
     main { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 14px 16px 24px;
       display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
-    @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } .scena { order: -1; } }
+    #aiuto-vista { flex: 1; min-width: 0; }
     .pannello { display: flex; flex-direction: column; gap: 14px; }
     .ok-segmenti { width: 100%; display: flex; }
     .ok-segmenti button { flex: 1; min-height: 44px; }
@@ -53,10 +54,12 @@
     .stampa { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
     .stampa label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-2); }
     .stampa input { width: 84px; min-height: 40px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--bg); color: var(--text); text-align: center; font: 600 1rem var(--sans); }
-    #avviso-stampa { color: var(--accento); margin: 0; font-size: .92rem; }
+    #avviso-stampa { color: var(--muted); margin: 0; font-size: .92rem; }
+    #avviso-stampa.troppo { color: var(--accento); }
     .scena { position: sticky; top: 76px; padding: 0; overflow: hidden; }
     @media (max-width: 900px) { .scena { position: static; } }
     #tela { height: clamp(320px, 70vh, 720px); touch-action: none; }
+    @media (max-width: 900px) { #tela { height: 52vh; } }
     #tela canvas { display: block; outline: none; }
     .vista { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: .88rem; }
   </style>
@@ -88,15 +91,16 @@
         <button type="button" class="ok-btn ok-btn--primario" id="costruisci">Costruisci</button>
         <button type="button" class="ok-btn" id="casuale">Casuale</button>
       </div>
-      <div class="esito" id="esito" aria-live="polite"></div>
       <label class="cursore"><span>Vista esplosa <b id="esplosione-val">0%</b></span>
         <input type="range" id="esplosione" min="0" max="200" value="0" aria-label="Vista esplosa: allontana i pezzi"></label>
       <div class="stampa">
         <p class="ok-etichetta">Stampa 3D</p>
         <label>Millimetri per unità <input type="number" id="scala" value="20" min="5" max="60"></label>
-        <p id="avviso-stampa" hidden></p>
+        <p id="avviso-stampa"></p>
         <button type="button" class="ok-btn" id="stl">Scarica il modello .STL</button>
       </div>
+      <!-- in fondo, dopo i comandi: la spiegazione e l'elenco dei pezzi cambiano lunghezza -->
+      <div class="esito" id="esito" aria-live="polite"></div>
     </section>
 
     <section class="ok-pannello scena">
@@ -291,14 +295,20 @@
     addEventListener('resize', adattaFormula);
     if (document.fonts) document.fonts.ready.then(adattaFormula);
     if (document.fonts) document.fonts.addEventListener('loadingdone', adattaFormula);
+    const AVVISI_STAMPA = ['Nessun modello da stampare: questo polinomio non si scompone in tessere.',
+      'Lato più lungo 1234 mm: oltre i 180 mm di un piatto piccolo. Riduci i millimetri per unità.'];
+    OK.riserva($('avviso-stampa'), AVVISI_STAMPA);
+    OK.riserva($('aiuto-vista'), ['Trascina per ruotare · rotella o due dita per lo zoom', 'Vista dall\'alto']);
     function controllaStampa() {
       const av = $('avviso-stampa'), s = +$('scala').value || 20;
-      if (!blocchi || !blocchi.children.length) { av.hidden = true; $('stl').disabled = true; return; }
+      // sempre una riga di misura (con lo spazio della più lunga): comparendo l'avviso non sposta nulla
+      if (!blocchi || !blocchi.children.length) { av.textContent = AVVISI_STAMPA[0]; av.classList.remove('troppo'); $('stl').disabled = true; return; }
       $('stl').disabled = false;
       const b = new THREE.Box3().setFromObject(blocchi), d = new THREE.Vector3(); b.getSize(d);
       const max = Math.max(d.x, d.y, d.z) * s;
-      av.hidden = max <= 180;
-      av.textContent = `Lato più lungo ${Math.round(max)} mm: oltre i 180 mm di un piatto piccolo. Riduci i millimetri per unità.`;
+      av.classList.toggle('troppo', max > 180);
+      av.textContent = max > 180 ? `Lato più lungo ${Math.round(max)} mm: oltre i 180 mm di un piatto piccolo. Riduci i millimetri per unità.`
+        : `Lato più lungo ${Math.round(max)} mm: entra in un piatto da 180 mm.`;
     }
 
     // STL binario scritto qui: ogni blocco è un parallelepipedo di 12 triangoli, misure in millimetri
