@@ -170,6 +170,13 @@ const APP = [
     azioni: ['#domande .domanda >> nth=0', '#lente', '.carta >> nth=0', '.carta >> nth=5', '#domande .domanda >> nth=2', '#lente', '#accusa', '#accusa',
       '[data-liv="2"]', '#domande .domanda >> nth=1', '#lente', '.carta >> nth=3', '[data-liv="1"]', '#nuovo', '#domande .domanda >> nth=4', '[data-liv="0"]'],
   },
+  {
+    nome: 'Sistemi lineari',
+    url: '/content/apps/sistemi_lineari_interattivi.html?test',
+    fissi: ['#statusBox', '.method-tabs', '#btn-cramer'],
+    azioni: ['range:#sl_p1=0.5', 'range:#sl_p2=-3.5', 'range:#sl_p1=-7.5', 'range:#sl_p2=11.5', 'range:#sl_p1=3', 'range:#sl_p2=0',
+      'select:#sel_p1=3', 'range:#sl_p1=1.5', 'select:#sel_p2=4', 'range:#sl_p2=2.5'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
