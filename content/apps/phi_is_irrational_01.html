@@ -139,9 +139,9 @@
         <details>
           <summary>Aspetto delle linee</summary>
           <div class="cursore"><label for="slider-density">Linee per unità di tempo</label><output id="val-density">30</output><input type="range" id="slider-density" min="5" max="80" step="1" value="30"></div>
-          <div class="cursore"><label for="slider-fade">Dissolvenza delle linee</label><output id="val-fade">no</output><input type="range" id="slider-fade" min="0" max="1" step="0.01" value="0"></div>
+          <div class="cursore"><label for="slider-fade">Durata delle linee</label><output id="val-fade">24 giri</output><input type="range" id="slider-fade" min="2" max="61" step="1" value="24"></div>
           <div class="cursore"><label for="slider-scia">Scia luminosa</label><output id="val-scia">100%</output><input type="range" id="slider-scia" min="0" max="1" step="0.01" value="1"></div>
-          <div class="cursore"><label for="slider-hue">Colori che cambiano nel tempo</label><output id="val-hue">no</output><input type="range" id="slider-hue" min="0" max="3" step="0.05" value="0"></div>
+          <div class="cursore"><label for="slider-hue">Colori che cambiano nel tempo</label><output id="val-hue">1,00</output><input type="range" id="slider-hue" min="0" max="3" step="0.05" value="1"></div>
           <label class="colore">Punto interno (raggio 1)<input type="color" id="col-inner"></label>
           <label class="colore">Punto esterno (raggio φ)<input type="color" id="col-outer"></label>
           <label class="colore">Linee<input type="color" id="col-trace"></label>
@@ -176,6 +176,9 @@
       const R_OUTER = R_INNER * PHI;
       const R_S = 3.0;                 // raggio della sfera
       const MAX_TRACES = 80000;
+      // durata delle linee in giri del punto interno (2π di tempo ciascuno); oltre 60 restano per sempre.
+      // Di partenza 24 giri: bastano a vedere intera la figura più lunga (21/13 si chiude dopo 13 giri).
+      const durataInFade = (giri) => (giri > 60 ? 0 : 1 / (giri * 2 * Math.PI));
       const CURVE_SEGMENTS = 16;
       const SEG_N = 24;
 
@@ -201,7 +204,7 @@
       const cInner = new THREE.Color(), cOuter = new THREE.Color(), cTrace = new THREE.Color();
       const transformUniforms = { uMorph: { value: 0.0 } };
       const traceUniforms = {
-        uTime: { value: 0.0 }, uFadeRate: { value: 0.0 }, uBaseOpacity: { value: 0.15 }, uHueSpeed: { value: 0.0 },
+        uTime: { value: 0.0 }, uFadeRate: { value: durataInFade(24) }, uBaseOpacity: { value: 0.15 }, uHueSpeed: { value: 1.0 },
         uColorInner: { value: new THREE.Color() }, uColorOuter: { value: new THREE.Color() }, uColorTrace: { value: new THREE.Color() },
         uScia: { value: 1.0 }, uLuce: { value: new THREE.Color(1, 1, 1) }, uMorph: transformUniforms.uMorph,
       };
@@ -352,7 +355,7 @@
           $('nota-sfera').hidden = !(latFreq > 0 && sphereMorph < 0.05);
           rebuildTraceBuffer(0, globalTime);
         });
-        $('slider-fade').addEventListener('input', (e) => { traceUniforms.uFadeRate.value = +e.target.value; $('val-fade').textContent = +e.target.value === 0 ? 'no' : dec(+e.target.value, 2); });
+        $('slider-fade').addEventListener('input', (e) => { const g = +e.target.value; traceUniforms.uFadeRate.value = durataInFade(g); $('val-fade').textContent = g > 60 ? 'per sempre' : g + ' giri'; });
         $('slider-density').addEventListener('input', (e) => { timeStep = 1 / +e.target.value; $('val-density').textContent = e.target.value; rebuildTraceBuffer(0, globalTime); });
         $('slider-scia').addEventListener('input', (e) => { traceUniforms.uScia.value = +e.target.value; $('val-scia').textContent = Math.round(e.target.value * 100) + '%'; });
         $('slider-hue').addEventListener('input', (e) => { traceUniforms.uHueSpeed.value = +e.target.value; $('val-hue').textContent = +e.target.value === 0 ? 'no' : dec(+e.target.value, 2); });
