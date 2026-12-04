@@ -46,3 +46,26 @@ test('interfaccia: tastierino, tavola, tema chiaro, telefono', async ({ page }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errori).toEqual([]);
 });
+
+test('circuito: con tre proposizioni le pillole non si toccano e la formula resta nel blocco', async ({ page }) => {
+  for (const [w, h] of [[390, 844], [1280, 860]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(URL);
+    await page.waitForFunction(() => window.__logica);
+    await page.click('#vars-3');
+    await page.click('#clear-btn');
+    for (const t of ['¬', '(', 'p', '∧', 'q', ')', '⇔', '(', '¬', 'p', '∨', '¬', 'q', ')', '⊕', 'r']) await page.click(`#panel-lab [data-tok="${t}"]`);
+    const c = await page.evaluate(() => window.__logica.circuito());
+    expect(c.pillole).toHaveLength(3);
+    for (let i = 1; i < 3; i++) {
+      const sopra = c.pillole[i - 1], sotto = c.pillole[i];
+      expect(sotto.y - (sopra.y + sopra.h), `aria fra le pillole a ${w}px`).toBeGreaterThanOrEqual(12);
+    }
+    for (const p of c.pillole) {
+      const filo = p.y + p.h / 2;
+      expect(filo).toBeGreaterThan(c.blocco.y + 8);
+      expect(filo).toBeLessThan(c.blocco.y + c.blocco.h - 8);
+    }
+    expect(c.testo.larghezza).toBeLessThanOrEqual(c.testo.spazio);
+  }
+});

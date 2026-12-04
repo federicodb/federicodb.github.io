@@ -370,7 +370,7 @@
             <section class="card">
                 <div class="card-head">
                     <h2 class="card-title">Flusso del segnale</h2>
-                    <span style="font-size:0.76rem; color:var(--muted);">Si aggiorna in tempo reale con p, q, r</span>
+                    <span style="font-size:0.76rem; color:var(--muted);">Si aggiorna con i valori scelti</span>
                 </div>
                 <div class="canvas-wrap">
                     <canvas id="circuit-canvas"></canvas>
@@ -585,6 +585,7 @@
         drawCircuit(res.value);
     }
 
+    let circuito = null; // ultima impaginazione del circuito (per i test)
     function drawCircuit(outVal) {
         const cs = getComputedStyle(document.documentElement), cv = (k) => cs.getPropertyValue(k).trim();
         const VERO = cv('--true-col'), FALSO = cv('--false-col'), TESTO = cv('--text'), BLOCCO = cv('--surface-3'), SPENTO = cv('--muted');
@@ -599,12 +600,20 @@
         ctx.clearRect(0, 0, w, h);
 
         const vars = state.numVars === 3 ? ['p', 'q', 'r'] : ['p', 'q'];
-        const boxX = Math.round(w * 0.42), boxW = Math.round(w * 0.28), boxH = Math.round(h * 0.56);
+        // Ingressi a passo fisso (pillole alte 30 px, 22 px d'aria fra l'una e l'altra), centrati in verticale;
+        // il blocco formula cresce quanto serve perché ogni filo vi entri con margine.
+        const PILLOLA = 30, PASSO = Math.min(52, Math.floor((h - 24 - PILLOLA) / Math.max(1, vars.length - 1)));
+        const campata = PASSO * (vars.length - 1);
+        const ys = vars.map((_, idx) => Math.round(h / 2 - campata / 2 + idx * PASSO));
+        const boxX = Math.round(w * 0.42), boxW = Math.round(w * 0.28);
+        const boxH = Math.min(h - 16, Math.max(Math.round(h * 0.56), campata + 2 * 28));
         const boxY = Math.round((h - boxH) / 2);
+        circuito = { pillole: [], blocco: { x: boxX, y: boxY, w: boxW, h: boxH }, testo: null };
 
         // Fili di ingresso p, q, (r)
         vars.forEach((v, idx) => {
-            const y = Math.round(boxY + ((idx + 1) / (vars.length + 1)) * boxH);
+            const y = ys[idx];
+            circuito.pillole.push({ x: 14, y: y - PILLOLA / 2, w: 50, h: PILLOLA });
             const on = state.vals[v];
             ctx.save();
             ctx.strokeStyle = on ? VERO : FALSO;
@@ -620,7 +629,7 @@
             ctx.strokeStyle = on ? VERO : FALSO;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.roundRect(14, y - 15, 50, 30, 999);
+            ctx.roundRect(14, y - PILLOLA / 2, 50, PILLOLA, 999);
             ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = TESTO;
@@ -639,10 +648,19 @@
         ctx.roundRect(boxX, boxY, boxW, boxH, 14);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = TESTO;
-        ctx.font = '700 14px "JetBrains Mono", monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const exprTxt = state.tokens.join(' ').slice(0, 18) || '…';
+        // la formula resta dentro il blocco: si rimpicciolisce fino a 11 px, poi si accorcia con i puntini
+        const spazio = boxW - 20;
+        let exprTxt = state.tokens.join(' ') || '…', corpo = 14;
+        const font = () => { ctx.font = `700 ${corpo}px "JetBrains Mono", monospace`; };
+        font();
+        while (corpo > 11 && ctx.measureText(exprTxt).width > spazio) { corpo--; font(); }
+        if (ctx.measureText(exprTxt).width > spazio) {
+            while (exprTxt.length > 1 && ctx.measureText(exprTxt + '…').width > spazio) exprTxt = exprTxt.slice(0, -1);
+            exprTxt = exprTxt.trimEnd() + '…';
+        }
         ctx.fillText(exprTxt, boxX + boxW / 2, boxY + boxH / 2);
+        circuito.testo = { larghezza: ctx.measureText(exprTxt).width, spazio };
         ctx.restore();
 
         // Filo di uscita + lampada finale
@@ -993,7 +1011,7 @@
 
     window.addEventListener('resize', () => renderAll());
     document.addEventListener('ok:tema', () => renderAll());
-    if (/[?&]test\b/.test(location.search)) window.__logica = { evalTokens, state, renderAll };
+    if (/[?&]test\b/.test(location.search)) window.__logica = { evalTokens, state, renderAll, circuito: () => circuito };
     window.addEventListener('load', () => renderAll());
     renderAll();
 })();
