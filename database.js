@@ -2132,7 +2132,7 @@ const db = [
     },
     {
         "title": "C.E. Match: Palestra Matematica",
-        "excerpt": "Gioco Memory sul riconoscimento delle condizioni di esistenza di frazioni algebriche.",
+        "excerpt": "Memory sulle condizioni di esistenza delle frazioni algebriche: ogni frazione ha la sua C.E., trovata scomponendo il denominatore (raccoglimento, differenza di quadrati, quadrato di binomio, trinomio somma e prodotto) e una sola trappola che esiste sempre. Le coppie sbagliate sono spiegate con la scomposizione.",
         "tags": [
             "1 EL",
             "2 EL",
@@ -2934,23 +2934,25 @@ const db = [
     },
     {
         "title": "Percent Lab: Calcolo di percentuali",
-        "excerpt": "Calcola e visualizza le percentuali su griglie e barre, esercita il calcolo mentale su sconti e ricarichi e affronta i quiz a tempo.",
+        "excerpt": "Le percentuali su una griglia da cento e su una barra: la percentuale di un numero, sconti e aumenti con il moltiplicatore, che percentuale è una parte del tutto. Poi un allenamento a mente, senza tempo, con l'aiuto del trucco giusto.",
         "tags": [
             "1 EL",
             "ARITMETICA",
+            "AUMENTO",
             "CALCOLO MENTALE",
-            "GAMIFICATION",
             "MATEMATICA",
             "MAT_A1:CALCOLO NEGLI INSIEMI NUMERICI",
             "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "PERCENTUALI"
+            "PERCENTUALI",
+            "PROPORZIONI",
+            "SCONTO"
         ],
         "date": "2025-12-10",
         "url": "content/apps/percentuali_001.html",
         "type": "app",
         "icon": "🍰",
-        "game_type": "arcade",
+        "game_type": "standard",
         "thumbnail": "content/assets/thumbnails/percentuali_001.webp",
         "allenamento": [
             {
@@ -3072,7 +3074,7 @@ const db = [
     },
     {
         "title": "Laboratorio di operazioni tra Frazioni",
-        "excerpt": "Cambia numeratori, denominatori ed esponenti per confrontare frazioni a torta, posizione sulla retta numerica e passaggi di somma, sottrazione, moltiplicazione, divisione e potenza.",
+        "excerpt": "Cambia numeratori, denominatori ed esponenti per confrontare frazioni a torta, posizione sulla retta numerica e passaggi di somma, sottrazione, moltiplicazione (anche come area), divisione e potenza, con semplificazione in croce, numero misto e decimale periodico.",
         "tags": [
             "1 EL",
             "2 EL",
@@ -3620,7 +3622,7 @@ const db = [
     },
     {
         "title": "Caccia all'Errore: Memory su Operazioni in Z",
-        "excerpt": "Missione di addestramento sui Numeri Interi (Z) e le Potenze. Trova le corrispondenze corrette ed evita le trappole degli errori comuni di calcolo.",
+        "excerpt": "Memory sui numeri interi e sulle potenze: ogni conto ha il suo risultato, e ogni coppia sbagliata è spiegata con la regola giusta (precedenze, segni, potenze, esponente zero e negativo, operazioni impossibili). Da soli, guardando prima le carte o in due.",
         "tags": [
             "1 EL",
             "ARITMETICA",
