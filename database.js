@@ -948,14 +948,15 @@ const db = [
     },
     {
         "title": "φ è irrazionale: il rapporto aureo",
-        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8) o aureo ($\\phi$) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con $\\phi$ non si chiude mai.",
+        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.",
         "tags": [
-            "$\\PHI$",
             "3D",
             "FILLOTASSI",
             "GEOMETRIA",
             "INCOMMENSURABILITÀ",
             "MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
             "RAPPORTO AUREO",
             "SEZIONE AUREA",
@@ -1888,15 +1889,16 @@ const db = [
     },
     {
         "title": "Fibonacci e rapporto aureo: spirale, conigli e fillotassi",
-        "excerpt": "Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.",
+        "excerpt": "Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia, costruire φ con riga e compasso e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.",
         "tags": [
             "FIBONACCI",
             "FILLOTASSI",
             "GEOMETRIA",
             "MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
             "NATURA",
-            "P5.JS",
             "PHI",
             "SEZIONE AUREA",
             "SPIRALE AUREA",
@@ -1994,7 +1996,7 @@ const db = [
     },
     {
         "title": "Random Walk 3D: Passeggiate aleatorie e frattali",
-        "excerpt": "Simula passeggiate aleatorie e curve frattali (Koch, Hilbert, Peano) nello spazio 3D, regolando curvatura, angolo ortogonale, rumore casuale e gradiente cromatico del tracciato.",
+        "excerpt": "Passeggiate aleatorie sul reticolo nel piano e nello spazio, con la distanza che cresce come la radice del numero di passi, e curve frattali vere (Koch, Hilbert in 2D e 3D, Peano) costruite livello per livello; in più l'armonografo 3D.",
         "tags": [
             "3D",
             "4 EL",
@@ -2004,6 +2006,8 @@ const db = [
             "FRATTALI",
             "IND_C2:CODING",
             "MAT_K3:GEOMETRIA",
+            "MAT_K4:STATISTICA DESCRITTIVA E PROBABILITÀ",
+            "PROBABILITÀ",
             "RANDOM WALK",
             "SOFT_2:METACOGNIZIONE",
             "WEBGL"
