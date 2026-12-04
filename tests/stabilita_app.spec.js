@@ -114,6 +114,14 @@ const APP = [
     azioni: ['[data-asse="y"][data-scala="logarithmic"]', '[data-asse="x"][data-scala="logarithmic"]', '[data-asse="y"][data-scala="linear"]', '#indizio-btn',
       '[data-risposta="potenza"]', '#nuovo', '[data-risposta="lineare"]', '#nuovo', '#indizio-btn', '[data-asse="x"][data-scala="linear"]', '#nuovo'],
   },
+  {
+    nome: 'Chaos Lab',
+    url: '/content/apps/attrattori_001_dec25.html?test',
+    clicDiretto: true, // scena 3D lenta nel renderer software dei test
+    fissi: ['#sistema', '#formula', '#parametri', '#nota', '#pausa', '#velocita', '#farfalla', '#png', '#tubo', '.scena'],
+    azioni: ['select:#sistema=1', 'select:#sistema=2', 'select:#sistema=3', 'select:#sistema=4', 'select:#sistema=0', 'range:#p-rho=0.5', 'range:#p-rho=60',
+      'range:#p-sigma=1', 'range:#p-beta=5', 'range:#p-sigma=20', '#pausa', '#pausa', 'select:#sistema=3', 'select:#sistema=4'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

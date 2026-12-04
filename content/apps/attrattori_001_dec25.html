@@ -53,6 +53,12 @@
     .cursore label { font-weight: 700; }
     .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
     .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 30px; }
+    /* sei posti per i parametri (Aizawa ne ha sei), su due colonne: cambiando sistema i pannelli sotto restano fermi */
+    #parametri { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    #parametri .vuoto { visibility: hidden; }
+    #parametri .posto { grid-column: 1 / -1; min-height: 30px; }
+    #parametri input { margin: 0; }
+    #parametri label, #parametri output { height: 1.5em; line-height: 1.5em; overflow: hidden; }
     .nota { color: var(--text-2); font-size: .9rem; margin: 10px 0 0; }
     .nota strong { color: var(--text); }
     .file { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -459,12 +465,19 @@
         OK.kt($('formula'), sys().eq, true);
         const box = $('parametri');
         box.textContent = '';
-        for (const [k, [v, lo, hi, st]] of Object.entries(sys().p)) {
+        const quanti = Object.keys(sys().p).length;
+        for (let i = quanti; i < POSTI_PARAMETRI; i++) {
+          const d = document.createElement('div');
+          d.className = 'cursore vuoto'; d.inert = true; d.setAttribute('aria-hidden', 'true');
+          d.innerHTML = '<label>&nbsp;</label><output>&nbsp;</output><span class="posto"></span>';
+          box.appendChild(d);
+        }
+        for (const [k, [v, lo, hi, st]] of Object.entries(sys().p).reverse()) {
           const d = document.createElement('div');
           d.className = 'cursore';
           d.innerHTML = `<label for="p-${k}"></label><output id="o-p-${k}"></output><input type="range" id="p-${k}" min="${lo}" max="${hi}" step="${st}" value="${S.p[k]}">`;
           OK.kt(d.querySelector('label'), sys().tex[k]);
-          box.appendChild(d);
+          box.prepend(d);
           const dec = st < 0.1 ? 2 : st < 1 ? 1 : 0;
           const scr = () => { d.querySelector('output').textContent = num(S.p[k], dec); };
           scr();
@@ -475,6 +488,15 @@
           });
         }
         scriviNota();
+      }
+      const POSTI_PARAMETRI = Math.max(...Object.values(SISTEMI).map((T) => Object.keys(T.p).length));
+      function riservaComandi() {
+        OK.riserva($('formula'), Object.values(SISTEMI).map((T) => katex.renderToString(T.eq, { displayMode: true, throwOnError: false })));
+        // note: tutte quelle fisse e, per Lorenz, i rami con numeri lunghi
+        const note = Object.values(SISTEMI).map((T) => T.nota(Object.fromEntries(Object.entries(T.p).map(([k, v]) => [k, v[0]]))));
+        for (const sigma of [1, 10.7, 19.9]) for (const rho of [0.5, 13.7, 28, 59.9]) for (const beta of [0.51, 8 / 3, 4.99])
+          note.push(SISTEMI.lorenz.nota({ sigma, rho, beta }));
+        OK.riserva($('nota'), note);
       }
       function scriviNota() { OK.conFormule($('nota'), sys().nota(S.p)); }
       function scriviInfo() {
@@ -567,6 +589,7 @@
 
       /* ---------- ciclo ---------- */
       avviaScena(); dimensioni(); leggiTinte();
+      riservaComandi();
       scegli('lorenz');
       let ultimaInfo = 0;
       const test = /[?&]test\b/.test(location.search);
