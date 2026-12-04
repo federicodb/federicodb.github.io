@@ -177,6 +177,12 @@ const APP = [
     azioni: ['range:#sl_p1=0.5', 'range:#sl_p2=-3.5', 'range:#sl_p1=-7.5', 'range:#sl_p2=11.5', 'range:#sl_p1=3', 'range:#sl_p2=0',
       'select:#sel_p1=3', 'range:#sl_p1=1.5', 'select:#sel_p2=4', 'range:#sl_p2=2.5'],
   },
+  {
+    nome: 'Corrente alternata',
+    url: '/content/apps/corrente_4el_sincos.html?test',
+    fissi: ['.scena', '#gioca', '#passo', '#rete', '#reset', '.formule', '.potenza'],
+    azioni: ['#gioca', '#gioca', '#gioca', 'range:#fi=-90', 'range:#fi=37', 'range:#fi=90', '#passo', '#rete', '#reset', '#gioca', 'range:#fi=-12'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
