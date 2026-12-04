@@ -1,1346 +1,540 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Fibonacci e rapporto aureo: spirale, conigli e fillotassi</title>
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-
-    <meta name="description" content="Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.">
-    <meta name="keywords" content="Fibonacci, sezione aurea, phi, spirale aurea, fillotassi, p5.js, matematica, geometria, natura, trasversale">
-    <meta name="allenamento" content="fibonacci, rapporto-aureo">
-    <meta name="parole" content="fibonacci">
-    <meta name="date" content="2026-05-27">
-    
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js?sw2" integrity="sha384-bOv+b6RV+dlZvdQAx6+cJ+FK9ab8JCSVWyJ1JPhMVQjPW+4C8V2cOKK+qZDfnRnx" crossorigin="anonymous"></script>
-    
-    <script>
-        MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            },
-            svg: { fontCache: 'global' },
-            chtml: {
-                displayAlign: 'center',
-                scale: 1.1 
-            }
-        };
-    </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js?sw2" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous"></script>
-
-    <style>
-        body { 
-            margin: 0; 
-            overflow: hidden; 
-            background-color: #0f172a; 
-            color: #f8fafc; 
-            touch-action: none; 
-        }
-        
-        #app-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            height: 100dvh; 
-        }
-
-        #canvas-wrapper {
-            position: relative;
-            flex: 1; 
-            width: 100%;
-            background-color: #020617; 
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
-        }
-
-        canvas { 
-            display: block; 
-            touch-action: none; 
-        }
-
-        #control-panel {
-            flex-shrink: 0;
-            height: 45vh; 
-            background-color: #1e293b; 
-            border-top: 1px solid #334155; 
-            display: flex;
-            flex-direction: column;
-            z-index: 10;
-            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        @media (max-width: 767px) {
-            #control-panel.collapsed {
-                height: 56px;
-            }
-            #control-panel.collapsed .scrollable-area,
-            #control-panel.collapsed nav {
-                display: none !important;
-            }
-        }
-
-        @media (min-width: 768px) or (orientation: landscape) {
-            #app-container { flex-direction: row-reverse; }
-            #canvas-wrapper { height: 100%; border-left: 1px solid #334155; }
-            #control-panel { width: 340px; height: 100% !important; border-top: none; }
-            #control-panel.collapsed { width: 0 !important; }
-            #control-panel.collapsed .scrollable-area,
-            #control-panel.collapsed nav,
-            #control-panel.collapsed header > *:not(:first-child) {
-                display: none !important;
-            }
-        }
-
-        .math-block { 
-            background-color: #0f172a; 
-            padding: 0.75rem; 
-            border-radius: 0.375rem; 
-            margin-bottom: 1rem; 
-            overflow-x: auto; 
-            border: 1px solid #334155;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-        }
-        @media (max-width: 767px) {
-            .math-block {
-                font-size: 0.8rem;
-                padding: 0.5rem;
-            }
-        }
-        
-        .scrollable-area {
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: #475569 #1e293b;
-            overscroll-behavior: contain; 
-        }
-        .scrollable-area::-webkit-scrollbar { width: 6px; }
-        .scrollable-area::-webkit-scrollbar-track { background: #1e293b; }
-        .scrollable-area::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
-
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-            margin: 10px 0;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 24px; 
-            width: 24px;
-            border-radius: 50%;
-            background: #f59e0b; 
-            cursor: pointer;
-            margin-top: -10px; 
-            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
-            transition: transform 0.1s;
-        }
-        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.1); }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #475569;
-            border-radius: 2px;
-        }
-        input[type=range]:focus { outline: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Fibonacci e rapporto aureo: spirale, conigli e fillotassi</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Muovi i cursori per costruire la spirale di Fibonacci, contare le coppie di conigli, sommare le diagonali del triangolo di Tartaglia, costruire φ con riga e compasso e variare l'angolo di divergenza nei girasoli per vedere perché l'angolo aureo (137,51°) evita l'allineamento dei semi.">
+  <meta name="keywords" content="Fibonacci, sezione aurea, phi, spirale aurea, fillotassi, matematica, geometria, natura, trasversale, MAT_K1:Insiemi numerici e calcolo letterale, MAT_C2:Pensiero razionale in contesti reali">
+  <meta name="allenamento" content="fibonacci, rapporto-aureo">
+  <meta name="parole" content="fibonacci">
+  <meta name="date" content="2026-05-27">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    }
+    .comandi { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .scena { position: relative; padding: 0; overflow: hidden; min-height: 0; }
+    #tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+    .ok-segmenti { display: flex; width: 100%; flex-wrap: wrap; }
+    .ok-segmenti button { flex: 1 1 auto; padding: 8px 6px; }
+    h2 { font-size: 1.08rem; margin: 0 0 6px; }
+    .cursore { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; margin-top: 12px; }
+    .cursore label { font-weight: 700; }
+    .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
+    .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 30px; }
+    .riga { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .riga .ok-btn { flex: 1 1 auto; }
+    .nota { color: var(--text-2); font-size: .94rem; margin: 10px 0 0; line-height: 1.5; }
+    .nota strong { color: var(--text); }
+    .piccolo { color: var(--muted); font-size: .84rem; margin: 8px 0 0; line-height: 1.45; }
+    .formula { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 10px 12px; margin-top: 10px; overflow-x: auto; text-align: center; }
+    .conti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
+    .conti div { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 6px 4px; }
+    .conti small { display: block; color: var(--muted); font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; }
+    .conti b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+    .storia { border-left: 3px solid var(--accento); padding-left: 10px; }
+    .legame { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border-forte); border-radius: var(--raggio-s); color: var(--text); text-decoration: none; font-weight: 600; }
+    .legame:hover { background: var(--surface-2); }
+    .passi { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: p; }
+    .passi li { counter-increment: p; padding: 6px 0 6px 30px; position: relative; color: var(--muted); font-size: .94rem; line-height: 1.45; }
+    .passi li::before { content: counter(p); position: absolute; left: 0; top: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-forte); display: grid; place-items: center; font-size: .78rem; }
+    .passi li.fatto { color: var(--text-2); }
+    .passi li.ora { color: var(--text); }
+    .passi li.ora::before { background: var(--accento); color: var(--on-accento); border-color: var(--accento); }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .scena { order: -1; height: 56dvh; flex: none; }
+      .comandi { overflow: visible; }
+    }
+    @media (max-width: 520px) { .ok-logo small { display: none; } }
+  </style>
 </head>
+
 <body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Fibonacci e rapporto aureo</small>
+        <h1>Laboratorio <span>Aureo</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
+    </div>
+  </header>
 
-<div id="app-container">
-    
-    <main id="canvas-wrapper">
-    </main>
-
-    <aside id="control-panel" class="collapsed">
-        <header class="p-4 border-b border-slate-700 bg-slate-900 shadow-md flex justify-between items-center cursor-pointer" onclick="toggleCollapseMobile()">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<h1 class="text-xl font-bold text-amber-500 flex items-center gap-2">
-                <span class="text-3xl font-serif leading-none">$\phi$</span> 
-                <span class="tracking-tight">Laboratorio Aureo</span>
-            </h1>
-            <button id="btn-toggle-panel" class="md:hidden text-amber-500 focus:outline-none p-1 hover:bg-slate-800 rounded transition-colors" aria-label="Espandi o collassa controlli">
-                <svg id="toggle-icon-svg" class="w-6 h-6 transform transition-transform duration-300 rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <polyline points="18 15 12 9 6 15"></polyline>
-                </svg>
-            </button>
-        </header>
-
-        <nav class="flex overflow-x-auto border-b border-slate-700 bg-slate-800 shrink-0 hide-scrollbar" aria-label="Moduli">
-            <button onclick="setModule('fibonacci')" id="btn-fibonacci" class="module-btn flex-1 py-2.5 md:py-3 px-1 md:px-2 text-center text-[11px] md:text-sm font-medium border-b-[3px] border-amber-500 text-amber-500 transition-colors focus:outline-none hover:bg-slate-700/50">
-                Spirale
-            </button>
-            <button onclick="setModule('rabbits')" id="btn-rabbits" class="module-btn flex-1 py-2.5 md:py-3 px-1 md:px-2 text-center text-[11px] md:text-sm font-medium border-b-[3px] border-transparent text-slate-400 hover:text-slate-200 transition-colors focus:outline-none hover:bg-slate-700/50">
-                Conigli
-            </button>
-            <button onclick="setModule('pascal')" id="btn-pascal" class="module-btn flex-1 py-2.5 md:py-3 px-1 md:px-2 text-center text-[11px] md:text-sm font-medium border-b-[3px] border-transparent text-slate-400 hover:text-slate-200 transition-colors focus:outline-none hover:bg-slate-700/50">
-                Tartaglia
-            </button>
-            <button onclick="setModule('formula')" id="btn-formula" class="module-btn flex-1 py-2.5 md:py-3 px-1 md:px-2 text-center text-[11px] md:text-sm font-medium border-b-[3px] border-transparent text-slate-400 hover:text-slate-200 transition-colors focus:outline-none hover:bg-slate-700/50">
-                Formula
-            </button>
-            <button onclick="setModule('nature')" id="btn-nature" class="module-btn flex-1 py-2.5 md:py-3 px-1 md:px-2 text-center text-[11px] md:text-sm font-medium border-b-[3px] border-transparent text-slate-400 hover:text-slate-200 transition-colors focus:outline-none hover:bg-slate-700/50">
-                Natura
-            </button>
-        </nav>
-
-        <div class="flex-1 p-4 md:p-6 scrollable-area relative">
-            
-            <section id="content-fibonacci" class="module-content">
-                <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> La Spirale Logaritmica
-                </h2>
-                <p class="text-slate-300 text-sm mb-3 leading-relaxed">
-                    La successione di Fibonacci si costruisce sommando i due termini precedenti:
-                </p>
-                <div class="math-block text-center text-sm">
-                    $$ F_n = F_{n-1} + F_{n-2} $$
-                </div>
-                
-                <div class="mt-5 p-4 bg-slate-800/80 rounded-lg border border-slate-700 shadow-inner">
-                    <div class="flex justify-between items-end mb-3">
-                        <label for="fib-slider" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Iterazioni (n)</label>
-                        <span id="fib-step-display" class="text-amber-400 font-mono text-lg font-bold bg-slate-900 px-2 py-1 rounded">1</span>
-                    </div>
-                    <input type="range" id="fib-slider" min="1" max="10" value="1" step="1" oninput="updateFibStep(this.value)" aria-label="Seleziona iterazioni">
-                </div>
-
-                <div class="mt-5">
-                    <p class="text-sm text-slate-300 mb-2">Convergenza del rapporto al valore $\phi$:</p>
-                    <div id="fib-ratio-calc" class="font-mono text-sm bg-slate-900 p-3 rounded-lg text-center text-emerald-400 border border-slate-700 shadow-inner">
-                        $F_2 / F_1 = 1 / 1 = 1.000000$
-                    </div>
-                </div>
-            </section>
-
-            <section id="content-rabbits" class="module-content hidden">
-                <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Il Problema dei Conigli
-                </h2>
-                
-                <!-- Scheda Storica -->
-                <div class="mb-4 p-3 bg-slate-900/60 rounded-lg border border-slate-700/50 text-xs text-slate-300 leading-relaxed shadow-inner">
-                    <h3 class="text-amber-500 font-bold mb-1 uppercase tracking-wider text-[10px]">Scheda Storica: Fibonacci</h3>
-                    <p class="mb-1">
-                        <b>Leonardo Pisano</b> (Pisa, c. 1170 - 1240), noto storicamente come <i>Fibonacci</i> (figlio di Bonaccio), è stato il più influente matematico dell'Occidente medievale. Compì i suoi studi a Bugia (l'odierna Bejaïa, in Algeria) per conto del padre, mercante pisano, apprendendo qui i metodi di calcolo indo-arabi.
-                    </p>
-                    <p>
-                        Nel suo trattato fondamentale, il <b>Liber Abaci</b> (1202), descrisse ed introdusse in Europa lo zero e le cifre arabe posizionali, rimpiazzando i laboriosi calcoli con l'abaco romano e ponendo le basi della matematica commerciale ed accademica moderna.
-                    </p>
-                </div>
-
-                <!-- Il Problema -->
-                <div class="mb-4 text-xs text-slate-300 leading-relaxed">
-                    <h3 class="text-emerald-400 font-bold mb-1 uppercase tracking-wider text-[10px]">La Riproduzione delle Coppie</h3>
-                    <p>
-                        Nel <i>Liber Abaci</i>, Fibonacci pose questo celebre problema speculativo: supponiamo di posizionare una coppia iniziale di conigli neonati in un recinto. Ogni coppia diventa fertile (adulta) dopo un mese e genera una nuova coppia (un maschio ed una femmina) ogni mese successivo. Sapendo che i conigli non muoiono mai, quante coppie ci saranno dopo $t$ mesi?
-                    </p>
-                </div>
-
-                <!-- Slider -->
-                <div class="mt-4 p-4 bg-slate-800/80 rounded-lg border border-slate-700 shadow-inner">
-                    <div class="flex justify-between items-end mb-2">
-                        <label for="rabbits-slider" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mese Corrente (t)</label>
-                        <span id="rabbits-month-display" class="text-emerald-400 font-mono text-lg font-bold bg-slate-900 px-2 py-1 rounded">1</span>
-                    </div>
-                    <input type="range" id="rabbits-slider" min="1" max="10" value="1" step="1" oninput="updateRabbitsMonth(this.value)" aria-label="Seleziona mese conigli">
-                    
-                    <!-- Contatori -->
-                    <div class="grid grid-cols-3 gap-2 mt-3 text-center text-[10px]">
-                        <div class="bg-slate-900 p-2 rounded border border-slate-800">
-                            <span class="block text-slate-500 font-semibold uppercase">Adulte</span>
-                            <span id="rabbits-adults-count" class="text-emerald-400 font-mono text-sm font-bold">0</span>
-                        </div>
-                        <div class="bg-slate-900 p-2 rounded border border-slate-800">
-                            <span class="block text-slate-500 font-semibold uppercase">Giovani</span>
-                            <span id="rabbits-young-count" class="text-pink-400 font-mono text-sm font-bold">1</span>
-                        </div>
-                        <div class="bg-slate-900 p-2 rounded border border-slate-800">
-                            <span class="block text-slate-500 font-semibold uppercase">Totale</span>
-                            <span id="rabbits-total-count" class="text-emerald-400 font-mono text-sm font-bold">1</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Relazione Matematica -->
-                <div class="mt-4">
-                    <p class="text-slate-300 text-xs leading-relaxed mb-2">
-                        Le coppie al mese $t$ sono la somma delle coppie del mese precedente ($F_{t-1}$) e delle coppie nate in questo mese. Poiché nascono nuove coppie solo da quelle che erano già adulte al mese scorso, le neonate sono pari alle coppie presenti due mesi prima ($F_{t-2}$):
-                    </p>
-                    <div id="rabbits-math-calc" class="math-block text-center text-sm text-emerald-400">
-                        $$ F_1 = \mathbf{1} $$
-                    </div>
-                </div>
-            </section>
-
-            <section id="content-pascal" class="module-content hidden">
-                <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> Il Triangolo di Tartaglia
-                </h2>
-                
-                <!-- Scheda Storica -->
-                <div class="mb-4 p-3 bg-slate-900/60 rounded-lg border border-slate-700/50 text-xs text-slate-300 leading-relaxed shadow-inner">
-                    <h3 class="text-amber-500 font-bold mb-1 uppercase tracking-wider text-[10px]">Scheda Storica: Tartaglia e Pascal</h3>
-                    <p class="mb-1">
-                        Il <b>Triangolo di Tartaglia</b> (noto in Asia come <i>Triangolo di Yang Hui</i> e in Occidente come <i>Triangolo di Pascal</i>) è una disposizione piramidale dei coefficienti binomiali. In Italia prende il nome da Niccolò Fontana (detto Tartaglia, 1500-1557) che ne studiò le proprietà combinatorie.
-                    </p>
-                    <p>
-                        Sommando i numeri lungo le <b>diagonali ascendenti</b> (diagonali oblique "poco inclinate"), si ottiene la successione di Fibonacci.
-                    </p>
-                </div>
-
-                <!-- Slider -->
-                <div class="mt-4 p-4 bg-slate-800/80 rounded-lg border border-slate-700 shadow-inner">
-                    <div class="flex justify-between items-end mb-2">
-                        <label for="pascal-slider" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Diagonale (d)</label>
-                        <span id="pascal-diag-display" class="text-amber-400 font-mono text-lg font-bold bg-slate-900 px-2 py-1 rounded">0</span>
-                    </div>
-                    <input type="range" id="pascal-slider" min="0" max="9" value="0" step="1" oninput="updatePascalDiag(this.value)" aria-label="Seleziona diagonale Tartaglia">
-                    
-                    <!-- Somma e risultato -->
-                    <div class="mt-3 bg-slate-900 p-3 rounded border border-slate-800 text-center">
-                        <span class="block text-[10px] text-slate-500 font-semibold uppercase mb-1">Somma della Diagonale</span>
-                        <div id="pascal-sum-display" class="text-amber-400 font-mono text-sm font-bold">1</div>
-                    </div>
-                </div>
-
-                <!-- Spiegazione Matematica -->
-                <div class="mt-4">
-                    <p class="text-slate-300 text-xs leading-relaxed mb-2">
-                        Ciascun elemento del triangolo corrisponde al coefficiente binomiale $\binom{r}{c}$ (riga $r$, colonna $c$). Gli elementi che compongono la diagonale $d$ sono quelli che soddisfano la relazione:
-                    </p>
-                    <div class="math-block text-center text-xs text-amber-500">
-                        $$ r + c = d \quad \text{con } 0 \le c \le \lfloor d/2 \rfloor $$
-                    </div>
-                    <div id="pascal-math-calc" class="math-block text-center text-sm text-amber-400">
-                        $$ \binom{0}{0} = \mathbf{1} $$
-                    </div>
-                </div>
-            </section>
-
-            <section id="content-formula" class="module-content hidden">
-                <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span> La Geometria di $\phi$
-                </h2>
-                
-                <!-- Definizione Euclidea -->
-                <div class="mb-4 text-xs text-slate-300 leading-relaxed">
-                    <h3 class="text-cyan-400 font-bold mb-1 uppercase tracking-wider text-[10px]">La Proporzione Divina (Euclide)</h3>
-                    <p class="mb-2">
-                        Dividere un segmento di lunghezza $1$ in <i>media ed estrema ragione</i> significa posizionare un punto in modo che l'intero segmento stia alla parte maggiore ($x$) come la parte maggiore sta alla parte minore ($1-x$):
-                    </p>
-                    <div class="math-block text-center text-sm">
-                        $$ \frac{1}{x} = \frac{x}{1-x} $$
-                    </div>
-                </div>
-
-                <!-- L'Equazione algebrica -->
-                <div class="mb-4 text-xs text-slate-300 leading-relaxed">
-                    <h3 class="text-cyan-400 font-bold mb-1 uppercase tracking-wider text-[10px]">Dalla Proporzione all'Equazione</h3>
-                    <p class="mb-2">
-                        Risolvendo il prodotto dei medi e degli estremi otteniamo $x^2 + x - 1 = 0$. 
-                        Definendo il rapporto aureo $\phi = \frac{1}{x}$ (il tutto diviso la parte maggiore) e sostituendo $x = \frac{1}{\phi}$, si giunge all'equazione di secondo grado di $\phi$:
-                    </p>
-                    <div class="math-block text-cyan-400 text-sm">
-                        $$ \phi^2 - \phi - 1 = 0 $$
-                    </div>
-                    <p class="mb-2">
-                        La cui unica soluzione reale positiva è la nota costante irrazionale:
-                    </p>
-                    <div class="math-block text-amber-500 font-bold text-base">
-                        $$ \phi = \frac{1 + \sqrt{5}}{2} \approx 1.61803398... $$
-                    </div>
-                </div>
-
-                <!-- Ruolo del Triangolo -->
-                <div class="mb-4 p-3 bg-slate-900/60 rounded-lg border border-slate-700/50 text-xs text-slate-300 leading-relaxed shadow-inner">
-                    <h3 class="text-amber-500 font-bold mb-1 uppercase tracking-wider text-[10px]">Il Triangolo è necessario e sufficiente?</h3>
-                    <p class="mb-2">
-                        Il triangolo rettangolo con cateti $1$ e $\frac{1}{2}$ visualizzato sul canvas è lo strumento geometrico <b>necessario e sufficiente</b> per la costruzione con riga e compasso di $\phi$:
-                    </p>
-                    <ul class="list-disc list-inside space-y-1 text-slate-400">
-                        <li>L'ipotenusa $c$ calcolata con il teorema di Pitagora genera esattamente il termine irrazionale: $c = \sqrt{1^2 + (\frac{1}{2})^2} = \frac{\sqrt{5}}{2}$.</li>
-                        <li>Sottraendo il cateto minore ($\frac{1}{2}$) all'ipotenusa si ottiene la parte maggiore: $x = \frac{\sqrt{5}}{2} - \frac{1}{2} \approx 0.618$.</li>
-                        <li>Proiettando l'ipotenusa sul prolungamento (come nell'animazione), sommiamo $\frac{\sqrt{5}}{2}$ a $\frac{1}{2}$, tracciando graficamente la lunghezza esatta di $\phi$.</li>
-                    </ul>
-                </div>
-                <a href="phi_is_irrational_01.html" class="mt-4 flex items-center justify-between gap-3 p-3 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                    <span>Perché $\phi$ è irrazionale? Guardalo con due punti che girano</span><span aria-hidden="true">→</span>
-                </a>
-            </section>
-
-            <section id="content-nature" class="module-content hidden">
-                <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> La Fillotassi (Girasole)
-                </h2>
-                <p class="text-slate-300 text-sm mb-3 leading-relaxed">
-                    Il modello di Vogel descrive come l'Angolo Aureo ($\approx 137.5^\circ$) disponga i semi in modo da ottimizzare lo spazio vitale.
-                </p>
-                
-                <div class="mt-5 p-4 bg-slate-800/80 rounded-lg border border-slate-700 shadow-inner">
-                    <div class="flex justify-between items-end mb-3">
-                        <label for="nature-slider" class="text-xs font-bold text-slate-400 uppercase tracking-wider">Angolo di Divergenza</label>
-                        <span id="nature-angle-display" class="text-amber-400 font-mono text-lg font-bold bg-slate-900 px-2 py-1 rounded">137.51°</span>
-                    </div>
-                    <input type="range" id="nature-slider" min="130" max="145" value="137.5077" step="0.01" oninput="updateNatureAngle(this.value)">
-                    <div class="mt-4 flex justify-end">
-                        <button onclick="resetGoldenAngle()" class="text-xs font-bold uppercase tracking-wider bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded text-slate-200 transition-colors focus:ring-2 focus:ring-amber-500 focus:outline-none">
-                            Ripristina $\phi$
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mt-4 text-xs text-slate-400 bg-slate-900 p-3 rounded-lg border border-slate-800 leading-relaxed">
-                    Selezionando una frazione razionale (es. 135°) i semi si allineano su raggi definiti. L'irrazionalità di $\phi$ impedisce la sovrapposizione.
-                </div>
-                <a href="phi_is_irrational_01.html" class="mt-4 flex items-center justify-between gap-3 p-3 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/20 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                    <span>Lo stesso motivo in un altro esperimento: $\phi$ è irrazionale</span><span aria-hidden="true">→</span>
-                </a>
-            </section>
-
+  <main>
+    <aside class="comandi">
+      <section class="ok-pannello">
+        <div class="ok-segmenti" id="moduli" role="group" aria-label="Che cosa esplorare">
+          <button type="button" data-modulo="spirale" aria-pressed="true">Spirale</button>
+          <button type="button" data-modulo="conigli" aria-pressed="false">Conigli</button>
+          <button type="button" data-modulo="tartaglia" aria-pressed="false">Tartaglia</button>
+          <button type="button" data-modulo="sezione" aria-pressed="false">Sezione aurea</button>
+          <button type="button" data-modulo="girasole" aria-pressed="false">Girasole</button>
         </div>
+      </section>
+
+      <!-- SPIRALE -->
+      <section class="ok-pannello" data-pannello="spirale">
+        <h2>Quadrati di Fibonacci</h2>
+        <p class="nota" style="margin-top:0">Ogni numero è la somma dei due precedenti: <span data-tex="F_{n+1} = F_n + F_{n-1}"></span>. Un quadrato nuovo si appoggia sul lato lungo del rettangolo e lo fa diventare più grande.</p>
+        <div class="cursore">
+          <label for="n-spirale">Quadrati</label><output id="o-spirale"></output>
+          <input type="range" id="n-spirale" min="1" max="13" value="6" step="1">
+        </div>
+        <div class="formula" id="rapporto"></div>
+        <p class="nota" id="nota-rapporto"></p>
+        <div class="formula" id="somma-quadrati"></div>
+        <p class="piccolo">La curva è fatta di quarti di cerchio, uno per quadrato: assomiglia alla spirale aurea (una spirale logaritmica) ma non è la stessa, e le due si avvicinano sempre di più man mano che i quadrati crescono.</p>
+      </section>
+
+      <!-- CONIGLI -->
+      <section class="ok-pannello" data-pannello="conigli" hidden>
+        <h2>Il problema dei conigli</h2>
+        <p class="nota storia" style="margin-top:0">Leonardo Pisano, detto Fibonacci (Pisa, circa 1170–1240), pose questo problema nel <em>Liber Abaci</em> del 1202, il libro con cui fece conoscere in Europa le cifre indo-arabe e lo zero.</p>
+        <p class="nota">Una coppia di conigli appena nati entra in un recinto. Dopo un mese diventa adulta e da allora genera una coppia nuova ogni mese. Nessuno muore. Quante coppie ci sono al mese <span data-tex="t"></span>?</p>
+        <div class="cursore">
+          <label for="mese">Mese</label><output id="o-mese"></output>
+          <input type="range" id="mese" min="1" max="10" value="6" step="1">
+        </div>
+        <div class="conti">
+          <div><small>Adulte</small><b id="adulte">0</b></div>
+          <div><small>Appena nate</small><b id="giovani">1</b></div>
+          <div><small>Totale</small><b id="totale">1</b></div>
+        </div>
+        <div class="formula" id="formula-conigli"></div>
+        <p class="nota" id="nota-conigli"></p>
+        <p class="piccolo">Nel disegno: cerchio pieno = coppia adulta, anello = coppia nata questo mese; ogni riga è un mese.</p>
+      </section>
+
+      <!-- TARTAGLIA -->
+      <section class="ok-pannello" data-pannello="tartaglia" hidden>
+        <h2>Le diagonali del triangolo di Tartaglia</h2>
+        <p class="nota" style="margin-top:0">Ogni numero è un coefficiente binomiale <span data-tex="\binom{r}{c}"></span> (riga <span data-tex="r"></span>, posto <span data-tex="c"></span>). Somma i numeri lungo una diagonale poco inclinata, quella con <span data-tex="r + c = d"></span>.</p>
+        <div class="cursore">
+          <label for="diagonale">Diagonale</label><output id="o-diagonale"></output>
+          <input type="range" id="diagonale" min="0" max="11" value="5" step="1">
+        </div>
+        <div class="formula" id="formula-diagonale"></div>
+        <p class="nota" id="nota-diagonale"></p>
+        <p class="piccolo">Il triangolo è chiamato di Tartaglia in Italia (Niccolò Fontana, 1500–1557), di Pascal in Francia, di Yang Hui in Cina.</p>
+      </section>
+
+      <!-- SEZIONE AUREA -->
+      <section class="ok-pannello" data-pannello="sezione" hidden>
+        <h2>Costruire φ con riga e compasso</h2>
+        <p class="nota" style="margin-top:0">Dividere un segmento in media ed estrema ragione vuol dire trovare il punto <span data-tex="P"></span> per cui il tutto sta alla parte maggiore come la parte maggiore sta alla minore:</p>
+        <div class="formula" data-tex-blocco="\begin{gathered}\frac{AB}{AP} = \frac{AP}{PB} \quad\text{con } AB = 1,\ AP = x\\ \frac{1}{x} = \frac{x}{1-x} \;\Longrightarrow\; x^2 + x - 1 = 0\end{gathered}"></div>
+        <ol class="passi" id="passi"></ol>
+        <div class="riga">
+          <button class="ok-btn" id="passo-indietro">← Indietro</button>
+          <button class="ok-btn ok-btn--primario" id="passo-avanti">Avanti →</button>
+        </div>
+        <div class="formula" data-tex-blocco="\varphi = \frac{1+\sqrt5}{2} \approx 1{,}618 \qquad \frac{1}{\varphi} = \varphi - 1 \approx 0{,}618"></div>
+        <a class="legame" href="phi_is_irrational_01.html"><span>Perché <span data-tex="\varphi"></span> è irrazionale? Guardalo con due punti che girano</span><span aria-hidden="true">→</span></a>
+      </section>
+
+      <!-- GIRASOLE -->
+      <section class="ok-pannello" data-pannello="girasole" hidden>
+        <h2>I semi del girasole</h2>
+        <p class="nota" style="margin-top:0">Modello di Vogel: il seme numero <span data-tex="k"></span> sta a distanza <span data-tex="\sqrt{k}"></span> dal centro, girato di <span data-tex="k"></span> volte l'angolo di divergenza.</p>
+        <div class="cursore">
+          <label for="angolo">Angolo di divergenza</label><output id="o-angolo"></output>
+          <input type="range" id="angolo" min="130" max="145" value="137.51" step="0.01">
+        </div>
+        <div class="riga" id="preset">
+          <button class="ok-btn" data-angolo="135">135° = 3/8 di giro</button>
+          <button class="ok-btn" data-angolo="138.4615384615">5/13 di giro</button>
+          <button class="ok-btn" data-angolo="137.1428571429">8/21 di giro</button>
+          <button class="ok-btn ok-btn--primario" data-angolo="aureo">Angolo aureo</button>
+        </div>
+        <div class="cursore">
+          <label for="semi">Semi</label><output id="o-semi"></output>
+          <input type="range" id="semi" min="100" max="1000" value="500" step="50">
+        </div>
+        <p class="ok-etichetta" style="margin-top:12px">Colora le spirali</p>
+        <div class="ok-segmenti" id="spirali" role="group" aria-label="Colora le spirali">
+          <button type="button" data-m="0" aria-pressed="true">No</button>
+          <button type="button" data-m="13" aria-pressed="false">13</button>
+          <button type="button" data-m="21" aria-pressed="false">21</button>
+          <button type="button" data-m="34" aria-pressed="false">34</button>
+        </div>
+        <p class="nota" id="nota-girasole"></p>
+        <p class="nota" id="misura-girasole"></p>
+        <a class="legame" href="phi_is_irrational_01.html"><span>Lo stesso motivo in un altro esperimento: <span data-tex="\varphi"></span> è irrazionale</span><span aria-hidden="true">→</span></a>
+      </section>
     </aside>
 
-</div>
+    <section class="ok-pannello scena" aria-label="Disegno">
+      <canvas id="tela" role="img" aria-label="Disegno del modulo scelto"></canvas>
+    </section>
+  </main>
 
-<script>
-    let activeModule = 'fibonacci';
-    
-    function setModule(modId) {
-        activeModule = modId;
-        
-        document.querySelectorAll('.module-btn').forEach(btn => {
-            btn.classList.remove('border-amber-500', 'text-amber-500');
-            btn.classList.add('border-transparent', 'text-slate-400');
+  <script>
+    (function () {
+      'use strict';
+      const OK = window.OK;
+      const $ = (id) => document.getElementById(id);
+      const test = /[?&]test\b/.test(location.search);
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const AUREO = 360 * (2 - PHI);            // 137,5077…°
+      const dec = (x, c) => x.toFixed(c).replace('.', ',');
+      const tdec = (x, c) => x.toFixed(c).replace('.', '{,}');
+
+      /* ================= matematica ================= */
+      function fib(n) { let a = 0, b = 1; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; }   // F₁ = F₂ = 1
+      function binom(n, k) { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+
+      /* quadrati di lato F₁ … Fₙ: ogni quadrato ha il suo quarto di cerchio (centro c, angoli a0 → a1 con y verso il basso) */
+      function quadrati(n) {
+        const q = [{ x: 0, y: 0, s: 1, c: [1, 1], a0: 180, a1: 270 }];
+        let minX = 0, minY = 0, maxX = 1, maxY = 1;
+        for (let i = 1; i < n; i++) {
+          const s = fib(i + 1), d = (i - 1) % 4;
+          let x, y, c, a0;
+          if (d === 0) { x = maxX; y = minY; c = [x, y + s]; a0 = 270; maxX += s; }
+          else if (d === 1) { x = minX; y = maxY; c = [x, y]; a0 = 0; maxY += s; }
+          else if (d === 2) { x = minX - s; y = minY; c = [x + s, y]; a0 = 90; minX -= s; }
+          else { x = minX; y = minY - s; c = [x + s, y + s]; a0 = 180; minY -= s; }
+          q.push({ x, y, s, c, a0, a1: a0 + 90 });
+        }
+        return { q, box: [minX, minY, maxX, maxY] };
+      }
+      const puntoArco = (k, a) => [k.c[0] + k.s * Math.cos(a * Math.PI / 180), k.c[1] + k.s * Math.sin(a * Math.PI / 180)];
+
+      /* conigli: ogni coppia nasce in un mese, è adulta dal mese dopo e partorisce dal mese ancora dopo */
+      function generaConigli(mesi) {
+        const coppie = [{ id: 0, nata: 1, madre: null }];
+        for (let m = 2; m <= mesi; m++) {
+          const n = coppie.length;
+          for (let i = 0; i < n; i++) if (m - coppie[i].nata >= 2) coppie.push({ id: coppie.length, nata: m, madre: coppie[i].id });
+        }
+        return coppie;
+      }
+      const CONIGLI = generaConigli(10);
+      function conigli(m) {
+        const vive = CONIGLI.filter((p) => p.nata <= m);
+        return { totale: vive.length, giovani: vive.filter((p) => p.nata === m).length, adulte: vive.filter((p) => p.nata < m).length };
+      }
+      // ordine nella riga: metà delle figlie a sinistra, la madre, le altre a destra (così l'albero non si incrocia)
+      function ordine(p, m) {
+        if (p.nata > m) return [];
+        const figlie = CONIGLI.filter((f) => f.madre === p.id && f.nata <= m);
+        const meta = Math.floor(figlie.length / 2);
+        return [...figlie.slice(0, meta).flatMap((f) => ordine(f, m)), p, ...figlie.slice(meta).flatMap((f) => ordine(f, m))];
+      }
+
+      function diagonale(d) { const t = []; for (let c = 0; c <= Math.floor(d / 2); c++) t.push({ r: d - c, c, v: binom(d - c, c) }); return t; }
+
+      /* sezione aurea: A(0,0), B(1,0), C(1,½) con y verso l'alto */
+      function costruzione() {
+        const A = [0, 0], B = [1, 0], C = [1, 0.5], AC = Math.hypot(1, 0.5);
+        const AE = AC - 0.5, E = [AE / AC, 0.5 * AE / AC], P = [AE, 0], D = [1, 0.5 + AC];
+        return { A, B, C, E, P, D, AC, AE };
+      }
+
+      function semi(alfa, n) { const p = []; for (let k = 0; k < n; k++) { const t = k * alfa * Math.PI / 180, r = Math.sqrt(k); p.push([r * Math.cos(t), r * Math.sin(t)]); } return p; }
+      function distanzaMinima(p) {
+        let m = Infinity;
+        for (let i = 1; i < p.length; i++) for (let j = 0; j < i; j++) { const d = (p[i][0] - p[j][0]) ** 2 + (p[i][1] - p[j][1]) ** 2; if (d < m) m = d; }
+        return Math.sqrt(m);
+      }
+      // la frazione di giro più semplice vicina all'angolo (denominatore fino a 55)
+      function frazione(alfa) {
+        const x = alfa / 360;
+        for (let q = 1; q <= 55; q++) { const p = Math.round(x * q); if (Math.abs(x - p / q) < 2e-5) return [p, q]; }
+        return null;
+      }
+
+      /* ================= stato e colori ================= */
+      const S = { modulo: 'spirale', n: 6, mese: 6, d: 5, passo: 1, alfa: AUREO, semi: 500, m: 0 };
+      const V = { n: 6, mese: 6, d: 5, passo: 1, vista: null };   // valori mostrati (inseguono S)
+      let colori = {};
+      function leggiColori() {
+        const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim();
+        colori = { bg: v('--surface'), testo: v('--text'), t2: v('--text-2'), muto: v('--muted'), bordo: v('--border-forte'), acc: v('--accento'),
+          si: v('--si'), no: v('--no'), info: v('--info'), t: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => v('--t' + i)),
+          font: v('--sans') || 'system-ui, sans-serif', chiaro: document.documentElement.getAttribute('data-theme') === 'light' };
+      }
+
+      /* ================= tela ================= */
+      const tela = $('tela'), ctx = tela.getContext('2d');
+      let W = 0, H = 0;
+      function misura() {
+        const r = tela.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+        W = r.width; H = r.height;
+        tela.width = Math.max(1, Math.round(W * dpr)); tela.height = Math.max(1, Math.round(H * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        V.vista = null; chiedi();
+      }
+      new ResizeObserver(misura).observe(tela);
+
+      let richiesto = false;
+      function chiedi() { if (!richiesto) { richiesto = true; requestAnimationFrame(passoAnimazione); } }
+      function insegui(chiave, fine) {
+        if (OK.effettiRidotti() || Math.abs(V[chiave] - fine) < 0.004) { V[chiave] = fine; return false; }
+        V[chiave] += (fine - V[chiave]) * 0.14; return true;
+      }
+      function passoAnimazione() {
+        richiesto = false;
+        let ancora = false;
+        if (S.modulo === 'spirale') ancora = insegui('n', S.n);
+        else if (S.modulo === 'conigli') ancora = insegui('mese', S.mese);
+        else if (S.modulo === 'tartaglia') ancora = insegui('d', S.d);
+        else if (S.modulo === 'sezione') ancora = insegui('passo', S.passo);
+        disegna();
+        if (ancora) chiedi();
+      }
+      function disegna() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = colori.bg; ctx.fillRect(0, 0, W, H);
+        ({ spirale: disegnaSpirale, conigli: disegnaConigli, tartaglia: disegnaTartaglia, sezione: disegnaSezione, girasole: disegnaGirasole })[S.modulo]();
+      }
+      const facile = (t) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+      function scritta(t, x, y, dim, col, alline, base) { ctx.fillStyle = col; ctx.font = `600 ${dim}px ${colori.font}`; ctx.textAlign = alline || 'center'; ctx.textBaseline = base || 'middle'; ctx.fillText(t, x, y); }
+
+      /* ---------- spirale ---------- */
+      function disegnaSpirale() {
+        const intero = Math.floor(V.n + 1e-6), parte = V.n - intero;
+        const quanti = Math.min(13, parte > 0.001 ? intero + 1 : intero);
+        const { q } = quadrati(quanti), fine = quadrati(S.n).box, iniz = quadrati(Math.max(1, intero)).box;
+        // la vista va dal riquadro dei quadrati già completi a quello finale
+        const box = iniz.map((v, i) => v + (fine[i] - v) * (S.n > intero ? facile(parte) : 1));
+        const bw = box[2] - box[0], bh = box[3] - box[1];
+        const k = Math.min((W - 40) / bw, (H - 40) / bh), ox = W / 2 - (box[0] + bw / 2) * k, oy = H / 2 - (box[1] + bh / 2) * k;
+        const X = (x) => ox + x * k, Y = (y) => oy + y * k;
+        q.forEach((sq, i) => {
+          const alfa = i < intero ? 1 : facile(parte);
+          if (alfa <= 0) return;
+          ctx.globalAlpha = alfa;
+          ctx.fillStyle = colori.t[i % 8] + '22'; ctx.fillRect(X(sq.x), Y(sq.y), sq.s * k, sq.s * k);
+          ctx.strokeStyle = colori.bordo; ctx.lineWidth = 1.2; ctx.strokeRect(X(sq.x), Y(sq.y), sq.s * k, sq.s * k);
+          if (sq.s * k > 22) scritta(String(sq.s), X(sq.x + sq.s / 2), Y(sq.y + sq.s / 2), Math.min(sq.s * k * 0.32, 34), colori.muto);
+          ctx.strokeStyle = colori.acc; ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          const a1 = sq.a0 + (sq.a1 - sq.a0) * alfa;
+          ctx.arc(X(sq.c[0]), Y(sq.c[1]), sq.s * k, sq.a0 * Math.PI / 180, a1 * Math.PI / 180);
+          ctx.stroke();
         });
-        const activeBtn = document.getElementById(`btn-${modId}`);
-        activeBtn.classList.remove('border-transparent', 'text-slate-400');
-        activeBtn.classList.add('border-amber-500', 'text-amber-500');
-        
-        document.querySelectorAll('.module-content').forEach(content => content.classList.add('hidden'));
-        document.getElementById(`content-${modId}`).classList.remove('hidden');
+        ctx.globalAlpha = 1;
+      }
+      function aggiornaSpirale() {
+        const n = S.n, a = fib(n + 1), b = fib(n), r = a / b, sc = r - PHI;
+        $('o-spirale').textContent = n;
+        OK.kt($('rapporto'), `\\frac{F_{${n + 1}}}{F_{${n}}} = \\frac{${a}}{${b}} \\approx ${tdec(r, 6)}`, true);
+        $('nota-rapporto').textContent = Math.abs(sc) < 5e-7 ? 'Coincide con φ fino alla sesta cifra decimale, ma non è uguale: nessuna frazione lo è.'
+          : `${sc > 0 ? 'Sopra' : 'Sotto'} φ ≈ 1,618034 di ${dec(Math.abs(sc), 6)}: i rapporti cadono una volta sopra e una volta sotto, sempre più vicini.`;
+        const lati = Array.from({ length: n }, (_, i) => fib(i + 1));
+        const somma = lati.length <= 6 ? lati.map((x) => `${x}^2`).join(' + ') : `${lati.slice(0, 3).map((x) => `${x}^2`).join(' + ')} + \\dots + ${lati[n - 1]}^2`;
+        OK.conFormule($('somma-quadrati'), `<span class="piccolo" style="display:block;margin:0 0 4px">Area del rettangolo = somma delle aree dei quadrati</span>$${somma} = ${b} \\cdot ${a} = ${b * a}$`);
+        chiedi();
+      }
 
-        if(typeof forceRedraw === 'function') forceRedraw();
-    }
-
-    function updateFibStep(val) {
-        targetFibStep = parseInt(val);
-        document.getElementById('fib-step-display').innerText = targetFibStep;
-        
-        let f_n = fibSeq[targetFibStep];
-        let f_n1 = fibSeq[targetFibStep-1];
-        let ratio = f_n / f_n1;
-        
-        const ratioContainer = document.getElementById('fib-ratio-calc');
-        ratioContainer.innerHTML = `\\[ \\frac{F_{${targetFibStep+1}}}{F_{${targetFibStep}}} = \\frac{${f_n}}{${f_n1}} = \\mathbf{${ratio.toFixed(6)}} \\]`;
-        
-        if (window.MathJax && MathJax.typesetPromise) {
-            MathJax.typesetPromise([ratioContainer]).catch((err) => console.log(err.message));
+      /* ---------- conigli ---------- */
+      function disegnaConigli() {
+        const intero = Math.floor(V.mese + 1e-6), parte = V.mese - intero, ultimo = parte > 0.001 ? intero + 1 : intero;
+        const margineSx = Math.min(130, W * 0.24), x0 = margineSx, x1 = W - 20, y0 = 34, y1 = H - 30;
+        const passoY = S.mese > 1 ? (y1 - y0) / (S.mese - 1) : 0;
+        const pos = {};
+        for (let m = 1; m <= ultimo; m++) {
+          const riga = ordine(CONIGLI[0], m), y = y0 + (m - 1) * passoY;
+          pos[m] = {};
+          riga.forEach((p, i) => { pos[m][p.id] = [riga.length > 1 ? x0 + (x1 - x0) * i / (riga.length - 1) : (x0 + x1) / 2, y]; });
         }
-        
-        forceRedraw();
-    }
-
-    function updateNatureAngle(val) {
-        natureAngle = parseFloat(val);
-        document.getElementById('nature-angle-display').innerText = natureAngle.toFixed(2) + "°";
-        forceRedraw();
-    }
-
-    function resetGoldenAngle() {
-        let slider = document.getElementById('nature-slider');
-        slider.value = 137.5077;
-        updateNatureAngle(137.5077);
-    }
-
-    function updateRabbitsMonth(val) {
-        targetRabbitsMonth = parseInt(val);
-        document.getElementById('rabbits-month-display').innerText = targetRabbitsMonth;
-        
-        let totalPairs = rabbitPairs.filter(p => p.birthMonth <= targetRabbitsMonth);
-        let adultsCount = totalPairs.filter(p => targetRabbitsMonth - p.birthMonth >= 1).length;
-        let youngCount = totalPairs.filter(p => p.birthMonth === targetRabbitsMonth).length;
-        
-        document.getElementById('rabbits-adults-count').innerText = adultsCount;
-        document.getElementById('rabbits-young-count').innerText = youngCount;
-        document.getElementById('rabbits-total-count').innerText = totalPairs.length;
-        
-        const mathContainer = document.getElementById('rabbits-math-calc');
-        if (targetRabbitsMonth === 1) {
-            mathContainer.innerHTML = `\\[ F_1 = \\mathbf{1} \\]`;
-        } else if (targetRabbitsMonth === 2) {
-            mathContainer.innerHTML = `\\[ F_2 = \\mathbf{1} \\]`;
-        } else {
-            let fn = fibSeq[targetRabbitsMonth - 1];
-            let fn1 = fibSeq[targetRabbitsMonth - 2];
-            let fn2 = fibSeq[targetRabbitsMonth - 3];
-            mathContainer.innerHTML = `\\[ F_{${targetRabbitsMonth}} = ${fn1} + ${fn2} = \\mathbf{${fn}} \\]`;
+        for (let m = 1; m <= ultimo; m++) {
+          const alfa = m <= intero ? 1 : facile(parte);
+          ctx.globalAlpha = alfa;
+          const riga = ordine(CONIGLI[0], m), r = Math.max(2.5, Math.min(13, (x1 - x0) / riga.length * 0.36));
+          if (m > 1) for (const p of riga) {
+            const da = p.nata < m ? pos[m - 1][p.id] : pos[m - 1][p.madre], a = pos[m][p.id];
+            if (!da) continue;
+            ctx.strokeStyle = p.nata === m ? colori.t[(m - 1) % 8] : colori.bordo; ctx.lineWidth = p.nata === m ? 2 : 1;
+            ctx.beginPath(); ctx.moveTo(da[0], da[1]); ctx.lineTo(a[0], a[1]); ctx.stroke();
+          }
+          for (const p of riga) {
+            const [x, y] = pos[m][p.id], col = colori.t[(p.nata - 1) % 8];
+            ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+            if (p.nata === m) { ctx.fillStyle = colori.bg; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.5, r * 0.35); ctx.stroke(); }
+            else { ctx.fillStyle = col; ctx.fill(); }
+          }
+          const c = conigli(m).totale;
+          scritta(`Mese ${m}: ${c} ${c === 1 ? 'coppia' : 'coppie'}`, 10, y0 + (m - 1) * passoY, W < 500 ? 11 : 13, colori.t2, 'left');
         }
-        
-        if (window.MathJax && MathJax.typesetPromise) {
-            MathJax.typesetPromise([mathContainer]).catch((err) => console.log(err.message));
+        ctx.globalAlpha = 1;
+      }
+      function aggiornaConigli() {
+        const t = S.mese, c = conigli(t);
+        $('o-mese').textContent = t;
+        $('adulte').textContent = c.adulte; $('giovani').textContent = c.giovani; $('totale').textContent = c.totale;
+        if (t <= 2) OK.kt($('formula-conigli'), `F_{${t}} = 1`, true);
+        else OK.kt($('formula-conigli'), `F_{${t}} = \\underbrace{F_{${t - 1}}}_{\\text{c'erano}} + \\underbrace{F_{${t - 2}}}_{\\text{nate}} = ${fib(t - 1)} + ${fib(t - 2)} = ${fib(t)}`, true);
+        $('nota-conigli').textContent = t <= 2 ? (t === 1 ? 'La prima coppia è appena nata: non può ancora avere figli.' : 'La coppia è adulta, ma partorisce solo dal mese prossimo.')
+          : `Restano tutte le ${fib(t - 1)} coppie del mese scorso; nascono tante coppie quante erano le adulte del mese scorso, cioè tutte quelle che c'erano due mesi fa: ${fib(t - 2)}.`;
+        chiedi();
+      }
+
+      /* ---------- tartaglia ---------- */
+      const RIGHE = 12;
+      function disegnaTartaglia() {
+        const dx = Math.min(60, (W - 30) / RIGHE), dy = Math.min(dx * 0.95, (H - 50) / (RIGHE - 0.4));
+        const r0 = Math.min(dx, dy) * 0.42, y0 = (H - dy * (RIGHE - 1)) / 2;
+        const P = (r, c) => [W / 2 + (c - r / 2) * dx, y0 + r * dy];
+        ctx.strokeStyle = colori.bordo; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+        for (let r = 0; r < RIGHE - 1; r++) for (let c = 0; c <= r; c++) {
+          const a = P(r, c), b = P(r + 1, c), e = P(r + 1, c + 1);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(a[0], a[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
         }
-        
-        forceRedraw();
-    }
-
-    function updatePascalDiag(val) {
-        targetPascalDiag = parseInt(val);
-        document.getElementById('pascal-diag-display').innerText = targetPascalDiag;
-        
-        let sum = 0;
-        let terms = [];
-        let binomials = [];
-        
-        for (let c = 0; c <= Math.floor(targetPascalDiag / 2); c++) {
-            let r = targetPascalDiag - c;
-            if (r >= 0 && r < 10 && c <= r) {
-                let v = pascalTriangle[r][c];
-                sum += v;
-                terms.push(v);
-                binomials.push(`\\binom{${r}}{${c}}`);
-            }
-        }
-        
-        const sumContainer = document.getElementById('pascal-sum-display');
-        sumContainer.innerHTML = terms.join(" + ") + ` = <span class="text-amber-500 font-bold text-lg">${sum}</span> (F_{${targetPascalDiag + 1}})`;
-        
-        const mathContainer = document.getElementById('pascal-math-calc');
-        mathContainer.innerHTML = `\\[ ${binomials.join(" + ")} = ${terms.join(" + ")} = \\mathbf{${sum}} \\]`;
-        
-        if (window.MathJax && MathJax.typesetPromise) {
-            MathJax.typesetPromise([mathContainer]).catch((err) => console.log(err.message));
-        }
-        
-        forceRedraw();
-    }
-
-    function toggleCollapseMobile() {
-        const panel = document.getElementById('control-panel');
-        const iconSvg = document.getElementById('toggle-icon-svg');
-        
-        panel.classList.toggle('collapsed');
-        
-        if (panel.classList.contains('collapsed')) {
-            iconSvg.classList.add('rotate-180');
-        } else {
-            iconSvg.classList.remove('rotate-180');
-        }
-        
-        setTimeout(() => {
-            if (typeof windowResized === 'function') windowResized();
-        }, 310);
-    }
-
-    function forceRedraw() {
-        formulaT = 0; 
-        loop(); 
-    }
-
-    let p5canvas;
-    
-    let fibSeq = [1, 1];
-    const maxFibSteps = 10; 
-    let currentFibStep = 1;
-    let targetFibStep = 1;  
-    
-    let globalScale = 1;
-    let globalTx = 0, globalTy = 0;
-
-    let formulaT = 0; 
-
-    let natureAngle = 137.5077;
-    let maxSeeds = 450; 
-
-    // Variabili per il modulo conigli
-    let rabbitsMonth = 1;
-    let targetRabbitsMonth = 1;
-    let currentRabbitsMonth = 1;
-    let rabbitPairs = [];
-
-    const monthColors = [
-        '#a855f7', // Mese 1: Viola
-        '#3b82f6', // Mese 2: Blu
-        '#06b6d4', // Mese 3: Ciano
-        '#10b981', // Mese 4: Smeraldo
-        '#84cc16', // Mese 5: Lime
-        '#eab308', // Mese 6: Giallo
-        '#f97316', // Mese 7: Arancio
-        '#ef4444', // Mese 8: Rosso
-        '#ec4899', // Mese 9: Rosa
-        '#f43f5e'  // Mese 10: Rosa scuro
-    ];
-
-    // Variabili per il modulo Tartaglia
-    let pascalDiag = 0;
-    let targetPascalDiag = 0;
-    let currentPascalDiag = 0;
-    let pascalTriangle = [];
-
-    function setup() {
-        let wrapper = document.getElementById('canvas-wrapper');
-        p5canvas = createCanvas(wrapper.clientWidth, wrapper.clientHeight);
-        p5canvas.parent('canvas-wrapper');
-        
-        angleMode(DEGREES);
-        
-        for (let i = 2; i <= maxFibSteps; i++) {
-            fibSeq.push(fibSeq[i-1] + fibSeq[i-2]);
-        }
-        
-        generateRabbits();
-        generatePascalTriangle();
-        updateFibStep(1);
-        updateRabbitsMonth(1);
-        updatePascalDiag(0);
-    }
-
-    function windowResized() {
-        let wrapper = document.getElementById('canvas-wrapper');
-        resizeCanvas(wrapper.clientWidth, wrapper.clientHeight);
-        forceRedraw();
-    }
-
-    function draw() {
-        background(2, 6, 23); 
-        translate(width / 2, height / 2);
-
-        if (activeModule === 'fibonacci') {
-            drawFibonacci();
-        } else if (activeModule === 'rabbits') {
-            drawRabbits();
-        } else if (activeModule === 'pascal') {
-            drawPascal();
-        } else if (activeModule === 'formula') {
-            drawFormula();
-        } else if (activeModule === 'nature') {
-            drawNature();
-        }
-    }
-
-    function drawFibonacci() {
-        textFont('sans-serif');
-        
-        let baseU = 15; 
-        let stepInt = Math.floor(currentFibStep);
-        let stepFract = currentFibStep - stepInt;
-        
-        let rects = [];
-        let arcs = [];
-        
-        let s0 = fibSeq[0] * baseU;
-        rects.push({x: 0, y: 0, w: s0, h: s0, val: fibSeq[0]});
-        arcs.push({x: s0, y: s0, r: s0*2, start: 180, end: 270});
-        
-        let minX = 0, minY = 0, maxX = s0, maxY = s0;
-        let dir = 0; 
-        
-        for (let i = 1; i <= stepInt; i++) {
-            let s = fibSeq[i] * baseU;
-            let rx, ry, ax, ay, startA, endA;
-
-            if (dir === 0) { 
-                rx = maxX; ry = minY;
-                ax = rx; ay = ry + s; 
-                startA = 270; endA = 360;
-                maxX += s;
-                if (ry + s > maxY) maxY = ry + s;
-            } else if (dir === 1) { 
-                rx = maxX - s; ry = maxY;
-                ax = rx; ay = ry; 
-                startA = 0; endA = 90;
-                maxY += s;
-                if (rx < minX) minX = rx;
-            } else if (dir === 2) { 
-                rx = minX - s; ry = maxY - s;
-                ax = rx + s; ay = ry; 
-                startA = 90; endA = 180;
-                minX -= s;
-                if (ry < minY) minY = ry;
-            } else if (dir === 3) { 
-                rx = minX; ry = minY - s;
-                ax = rx + s; ay = ry + s; 
-                startA = 180; endA = 270;
-                minY -= s;
-                if (rx + s > maxX) maxX = rx + s;
-            }
-            
-            rects.push({x: rx, y: ry, w: s, h: s, val: fibSeq[i]});
-            arcs.push({x: ax, y: ay, r: s*2, start: startA, end: endA});
-            
-            dir = (dir + 1) % 4;
-        }
-
-        let boundingW = maxX - minX;
-        let boundingH = maxY - minY;
-        
-        let targetGlobalScale = min(width / max(boundingW, 1), height / max(boundingH, 1)) * 0.75;
-        let cx = (minX + maxX) / 2;
-        let cy = (minY + maxY) / 2;
-
-        let isStepStable = abs(currentFibStep - targetFibStep) < 0.005;
-        let isScaleStable = abs(globalScale - targetGlobalScale) < 0.002;
-        let isTxStable = abs(globalTx - (-cx)) < 0.1;
-        let isTyStable = abs(globalTy - (-cy)) < 0.1;
-
-        if (!isStepStable || !isScaleStable || !isTxStable || !isTyStable) {
-            currentFibStep = lerp(currentFibStep, targetFibStep, 0.12);
-            globalScale = lerp(globalScale, targetGlobalScale, 0.12);
-            globalTx = lerp(globalTx, -cx, 0.12);
-            globalTy = lerp(globalTy, -cy, 0.12);
-            loop();
-        } else {
-            currentFibStep = targetFibStep;
-            globalScale = targetGlobalScale;
-            globalTx = -cx;
-            globalTy = -cy;
-            noLoop();
-        }
-
-        scale(globalScale);
-        translate(globalTx, globalTy);
-
-        push();
-        for (let i = 0; i <= stepInt; i++) {
-            let rObj = rects[i];
-            let aObj = arcs[i];
-            
-            let alpha = 255;
-            let drawArcEnd = aObj.end;
-            
-            if (i === stepInt && stepFract > 0) {
-                let ease = 1 - Math.pow(1 - stepFract, 3);
-                alpha = 255 * ease;
-                drawArcEnd = aObj.start + (aObj.end - aObj.start) * ease;
-            } else if (i === stepInt && stepFract === 0 && targetFibStep !== stepInt) {
-                 continue; 
-            }
-
-            stroke(71, 85, 105, alpha * 0.8); 
-            strokeWeight(1.5 / globalScale); 
-            noFill();
-            rect(rObj.x, rObj.y, rObj.w, rObj.h);
-
-            if (rObj.w * globalScale > 22) {
-                noStroke();
-                fill(148, 163, 184, alpha * 0.9);
-                textSize(min(rObj.w * 0.4, 32 / globalScale));
-                textAlign(CENTER, CENTER);
-                text(rObj.val, rObj.x + rObj.w/2, rObj.y + rObj.h/2);
-            }
-
-            stroke(245, 158, 11, alpha); 
-            strokeWeight(3 / globalScale);
-            noFill();
-            arc(aObj.x, aObj.y, aObj.r, aObj.r, aObj.start, drawArcEnd);
-        }
-        pop();
-    }
-
-    function drawFormula() {
-        textFont('serif'); // Rendering pulito per radice e testo matematico
-        formulaT += deltaTime * 0.001; 
-        let phase = formulaT % 7; 
-        
-        let u = min(width, height) * 0.38; 
-        
-        translate(-u/2, u/4); 
-        strokeCap(ROUND);
-        strokeJoin(ROUND);
-
-        let w = u;       
-        let h = u / 2;   
-        let ipo = sqrt(w*w + h*h); 
-
-        stroke(255); strokeWeight(3);
-        line(0, 0, w, 0);
-        noStroke(); fill(255); textSize(20); textAlign(CENTER, TOP);
-        text("1", w/2, 12);
-
-        let drawH = h * constrain(phase * 2, 0, 1); 
-        stroke(255); strokeWeight(3);
-        line(w, 0, w, -drawH);
-        
-        if (phase > 0.5) {
-            noStroke(); fill(255); textSize(20); textAlign(LEFT, CENTER);
-            text("1/2", w + 18, -h/2); // Marginatura corretta per allineamento testo verticale
-        }
-
-        if (phase > 1) {
-            let t = constrain((phase - 1) * 2, 0, 1);
-            let hX = lerp(w, 0, t);
-            let hY = lerp(-h, 0, t);
-            
-            stroke(34, 211, 238); 
-            strokeWeight(4);
-            line(w, -h, hX, hY);
-            
-            if (phase > 1.5) {
-                push();
-                translate(w/2, -h/2);
-                rotate(atan2(-h, w)); // Rotazione esatta in coordinate p5.js (Degrees)
-                noStroke(); fill(34, 211, 238); textSize(20); textAlign(CENTER, BOTTOM);
-                text("√5 / 2", 0, -10);
-                pop();
-            }
-        }
-
-        if (phase > 2) {
-            let t = constrain((phase - 2) * 1.5, 0, 1); 
-            
-            let cx = w;
-            let cy = -h;
-            let r = ipo;
-            
-            let startAng = 180 + atan2(h, w);
-            let endAng = 90; 
-            
-            stroke(245, 158, 11, 150); 
-            strokeWeight(2);
-            noFill();
-            
-            beginShape();
-            let currentEnd = map(t, 0, 1, startAng, endAng);
-            for(let a = startAng; a <= currentEnd; a += 1) {
-                vertex(cx + r * cos(a), cy + r * sin(a));
-            }
-            endShape();
-
-            if (phase > 2.8) {
-                let phiLen = h + ipo; 
-                let yOff = 45;
-                
-                stroke(245, 158, 11); 
-                strokeWeight(5);
-                line(w, yOff, w - phiLen, yOff);
-                
-                strokeWeight(2);
-                line(w, yOff-8, w, yOff+8);
-                line(w - phiLen, yOff-8, w - phiLen, yOff+8);
-                
-                stroke(100, 116, 139); 
-                line(w - h, yOff-8, w - h, yOff+8); 
-                
-                noStroke(); fill(245, 158, 11); textSize(22); textAlign(CENTER, TOP);
-                text("φ ≈ 1.618", w - phiLen/2, yOff + 15);
-            }
-        }
-    }
-
-    function drawNature() {
-        textFont('sans-serif');
-        let maxRadius = min(width, height) / 2 * 0.85;
-        let c = maxRadius / sqrt(maxSeeds);
-        
-        noStroke();
-        
-        let isGolden = abs(natureAngle - 137.5077) < 0.08;
-
-        for (let n = 0; n < maxSeeds; n++) {
-            let a = n * natureAngle;
-            let r = c * sqrt(n);
-            
-            let x = r * cos(a);
-            let y = r * sin(a);
-            
-            let pct = n / maxSeeds;
-            
-            let colR = lerp(20, 245, pct);
-            let colG = lerp(100, 158, pct);
-            let colB = lerp(20, 11, pct);
-            
-            if (!isGolden) {
-                colR = lerp(colR, 70, 0.6);
-                colG = lerp(colG, 80, 0.6);
-                colB = lerp(colB, 100, 0.6);
-            }
-            
-            fill(colR, colG, colB);
-            
-            let s = c * 0.6 + (pct * c * 0.6);
-            circle(x, y, s);
-        }
-        
-        if (isGolden) {
-            fill(16, 185, 129); 
-            textSize(15);
-            textAlign(CENTER, BOTTOM);
-            text("Impacchettamento Ottimale: Nessun vuoto", 0, -maxRadius - 15);
-        } else {
-            fill(239, 68, 68); 
-            textSize(15);
-            textAlign(CENTER, BOTTOM);
-            text("Configurazione Inefficiente: Spazi vuoti visibili", 0, -maxRadius - 15);
-        }
-        noLoop();
-    }
-
-    function generateRabbits() {
-        rabbitPairs = [];
-        let nextPairId = 1;
-        
-        let root = {
-            id: nextPairId++,
-            birthMonth: 1,
-            parentId: null,
-            generation: 0
+        ctx.globalAlpha = 1;
+        // la diagonale scelta (sfuma verso la nuova)
+        const linea = (d, alfa) => {
+          const t = diagonale(d); if (t.length < 2) return;
+          ctx.globalAlpha = alfa; ctx.strokeStyle = colori.acc; ctx.lineWidth = Math.max(3, r0 * 0.5); ctx.lineCap = 'round';
+          ctx.beginPath(); t.forEach((k, i) => { const p = P(k.r, k.c); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+          ctx.globalAlpha = 1;
         };
-        rabbitPairs.push(root);
-        
-        for (let m = 2; m <= 10; m++) {
-            let currentLength = rabbitPairs.length;
-            for (let i = 0; i < currentLength; i++) {
-                let p = rabbitPairs[i];
-                if (m - p.birthMonth >= 2) {
-                    let child = {
-                        id: nextPairId++,
-                        birthMonth: m,
-                        parentId: p.id,
-                        generation: p.generation + 1
-                    };
-                    rabbitPairs.push(child);
-                }
-            }
+        const vicino = Math.round(V.d);
+        linea(vicino, 1 - Math.min(1, Math.abs(V.d - vicino) * 2) * 0.7);
+        for (let r = 0; r < RIGHE; r++) for (let c = 0; c <= r; c++) {
+          const [x, y] = P(r, c), acceso = Math.max(0, 1 - Math.abs(r + c - V.d)) * (c <= r ? 1 : 0), su = acceso > 0.5;
+          ctx.beginPath(); ctx.arc(x, y, r0, 0, 2 * Math.PI);
+          ctx.fillStyle = su ? colori.acc : colori.bg; ctx.fill();
+          ctx.strokeStyle = su ? colori.acc : colori.bordo; ctx.lineWidth = 1.2; ctx.stroke();
+          const v = String(binom(r, c));
+          scritta(v, x, y + 0.5, Math.min(r0 * 0.95, r0 * 2.6 / Math.max(2, v.length)), su ? (colori.chiaro ? '#ffffff' : '#000000') : colori.t2);
         }
-    }
+      }
+      function aggiornaTartaglia() {
+        const d = S.d, t = diagonale(d), s = t.reduce((a, k) => a + k.v, 0);
+        $('o-diagonale').textContent = d;
+        OK.kt($('formula-diagonale'), `${t.map((k) => `\\tbinom{${k.r}}{${k.c}}`).join(' + ')} = ${t.map((k) => k.v).join(' + ')} = ${s}`, true);
+        OK.conFormule($('nota-diagonale'), `La somma è $F_{${d + 1}} = ${fib(d + 1)}$, un numero di Fibonacci. Il motivo: ogni numero del triangolo è la somma dei due sopra, e quei due stanno sulle diagonali $d - 1$ e $d - 2$, così la somma della diagonale $d$ è la somma delle due diagonali precedenti, come nella successione.`);
+        chiedi();
+      }
 
-    function getOrderedPairsForMonth(pair, m) {
-        let result = [];
-        if (pair.birthMonth > m) return result;
-        
-        let activeChildren = rabbitPairs.filter(p => p.parentId === pair.id && p.birthMonth <= m);
-        activeChildren.sort((a, b) => a.birthMonth - b.birthMonth);
-        
-        let mid = Math.floor(activeChildren.length / 2);
-        
-        for (let i = 0; i < mid; i++) {
-            result = result.concat(getOrderedPairsForMonth(activeChildren[i], m));
+      /* ---------- sezione aurea ---------- */
+      const PASSI = [
+        'Disegna il segmento $AB$ lungo $1$.',
+        'Alza in $B$ il segmento $BC$ perpendicolare, lungo $\\tfrac12$.',
+        'Traccia $AC$. Per il teorema di Pitagora $AC = \\sqrt{1 + \\tfrac14} = \\tfrac{\\sqrt5}{2} \\approx 1{,}118$.',
+        'Con centro in $C$ e raggio $CB = \\tfrac12$ taglia $AC$ in $E$: $AE = \\tfrac{\\sqrt5}{2} - \\tfrac12 \\approx 0{,}618$.',
+        'Con centro in $A$ e raggio $AE$ taglia $AB$ in $P$. Ora $\\tfrac{AB}{AP} = \\tfrac{AP}{PB} = \\varphi$: $AB$ è diviso in media ed estrema ragione.',
+        'Con centro in $C$ e raggio $CA$ porta l\'ipotenusa sul prolungamento di $BC$, fino a $D$: $BD = \\tfrac12 + \\tfrac{\\sqrt5}{2} = \\varphi$.',
+      ];
+      function disegnaSezione() {
+        const K = costruzione(), p = V.passo;
+        const k = Math.min((W - 90) / 1.25, (H - 70) / (PHI + 0.1)), ox = (W - 1.0 * k) / 2 - 0.05 * k, oy = H - 40;
+        const X = (x) => ox + x * k, Y = (y) => oy - y * k;
+        const t = (i) => facile(p - i + 1);                    // avanzamento del passo i (1…6)
+        const linea = (a, b, f, col, w, tratt) => { if (f <= 0) return; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(tratt || []); ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(a[0] + (b[0] - a[0]) * f), Y(a[1] + (b[1] - a[1]) * f)); ctx.stroke(); ctx.setLineDash([]); };
+        const arco = (c, r, da, a, f, col) => { if (f <= 0) return; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); const n = 60; for (let i = 0; i <= n; i++) { const g = (da + (a - da) * f * i / n) * Math.PI / 180, x = X(c[0] + r * Math.cos(g)), y = Y(c[1] + r * Math.sin(g)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]); };
+        const punto = (q, nome, f, col, dx, dy) => { if (f < 0.6) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 4.5, 0, 2 * Math.PI); ctx.fill(); scritta(nome, X(q[0]) + (dx || 0), Y(q[1]) + (dy || 0), 16, colori.testo); };
+        const gr = (v) => Math.atan2(v[1], v[0]) * 180 / Math.PI;
+        const dim = W < 500 ? 12 : 14;
+        linea(K.A, K.B, t(1), colori.testo, 3); punto(K.A, 'A', t(1), colori.testo, -14, 14); punto(K.B, 'B', t(1), colori.testo, 14, 14);
+        if (t(1) > 0.9 && p < 4.5) scritta('1', X(0.5), Y(0) + 18, dim, colori.t2);
+        linea(K.B, K.C, t(2), colori.testo, 3); punto(K.C, 'C', t(2), colori.testo, 16, -2);
+        if (t(2) > 0.9) scritta('½', X(1) + 16, Y(0.25), dim + 2, colori.t2, 'left');
+        linea(K.A, K.C, t(3), colori.info, 3);
+        if (t(3) > 0.9) scritta('√5 / 2', X(0.42), Y(0.21) - 14, dim, colori.info);
+        arco(K.C, 0.5, -90, gr([K.A[0] - K.C[0], K.A[1] - K.C[1]]), t(4), colori.muto); punto(K.E, 'E', t(4), colori.si, -6, -16);
+        if (t(4) > 0.9) linea(K.A, K.E, 1, colori.si, 5);
+        arco(K.A, K.AE, gr(K.E), 0, t(5), colori.muto); punto(K.P, 'P', t(5), colori.acc, 0, 18);
+        if (t(5) > 0.9) {
+          linea(K.A, K.P, 1, colori.acc, 6); linea(K.P, K.B, 1, colori.no, 6);
+          scritta(dec(K.AE, 3), X(K.AE / 2), Y(0) + 32, dim, colori.acc); scritta(dec(1 - K.AE, 3), X((1 + K.AE) / 2), Y(0) + 32, dim, colori.no);
         }
-        
-        result.push(pair);
-        
-        for (let i = mid; i < activeChildren.length; i++) {
-            result = result.concat(getOrderedPairsForMonth(activeChildren[i], m));
-        }
-        
-        return result;
-    }
+        arco(K.C, K.AC, gr([K.A[0] - K.C[0], K.A[1] - K.C[1]]), -270, t(6), colori.muto);
+        if (t(6) > 0) linea(K.C, K.D, t(6), colori.bordo, 2, [3, 4]);
+        punto(K.D, 'D', t(6), colori.acc, 16, 0);
+        if (t(6) > 0.9) { linea([1.08, 0], [1.08, K.D[1]], 1, colori.acc, 4); scritta('φ ≈ 1,618', X(1.08) + 10, Y(K.D[1] / 2), dim + 2, colori.acc, 'left'); }
+      }
+      function aggiornaSezione() {
+        $('passi').innerHTML = PASSI.slice(0, S.passo).map((t, i) => `<li class="${i + 1 === S.passo ? 'ora' : 'fatto'}">${t}</li>`).join('');
+        $('passi').querySelectorAll('li').forEach((li) => OK.conFormule(li, li.innerHTML));
+        $('passo-indietro').disabled = S.passo <= 1;
+        $('passo-avanti').textContent = S.passo >= PASSI.length ? 'Ricomincia' : 'Avanti →';
+        chiedi();
+      }
 
-    function drawRabbits() {
-        textFont('sans-serif');
-        if (abs(currentRabbitsMonth - targetRabbitsMonth) > 0.005) {
-            currentRabbitsMonth = lerp(currentRabbitsMonth, targetRabbitsMonth, 0.12);
-            loop();
-        } else {
-            currentRabbitsMonth = targetRabbitsMonth;
-            noLoop();
-        }
+      /* ---------- girasole ---------- */
+      let cacheMisura = {};
+      function misuraGirasole(alfa, n) {
+        const k = alfa.toFixed(6) + ':' + n;
+        if (!(k in cacheMisura)) cacheMisura[k] = distanzaMinima(semi(alfa, n).slice(1));   // il seme 0 è il centro
+        return cacheMisura[k];
+      }
+      function disegnaGirasole() {
+        const p = semi(S.alfa, S.semi), R = Math.min(W, H) / 2 - 18, c = R / Math.sqrt(S.semi), dim = Math.max(2, c * 0.42);
+        p.forEach(([x, y], k) => {
+          ctx.beginPath(); ctx.arc(W / 2 + x * c, H / 2 + y * c, dim * (0.8 + 0.5 * k / S.semi), 0, 2 * Math.PI);
+          ctx.fillStyle = S.m ? `hsl(${Math.round((k % S.m) / S.m * 360)}, 75%, ${colori.chiaro ? 38 : 60}%)` : colori.acc;
+          ctx.globalAlpha = S.m ? 1 : 0.35 + 0.65 * k / S.semi;
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+      function aggiornaGirasole() {
+        const a = S.alfa, aureo = Math.abs(a - AUREO) < 1e-6;
+        $('o-angolo').textContent = aureo ? '137,51° (aureo)' : dec(a, 2) + '°';
+        $('o-semi').textContent = S.semi;
+        $('angolo').value = a;
+        const f = frazione(a);
+        $('nota-girasole').textContent = aureo
+          ? `L'angolo aureo è ${dec(AUREO, 4)}° = 360° · (2 − φ). Non è nessuna frazione di giro: nessun seme torna mai sulla direzione di un altro e i semi riempiono il disco senza lasciare raggi vuoti. Si vedono spirali in numero di Fibonacci: prova a colorarne 13, 21 o 34.`
+          : f ? `${dec(a, 2)}° sono ${f[0]}/${f[1]} di giro: ogni ${f[1]} semi si torna sulla stessa direzione, così i semi si mettono su ${f[1]} raggi diritti e fra un raggio e l'altro resta spazio vuoto.${[8, 13, 21, 34].includes(f[1]) ? ` ${f[0]}/${f[1]} è un rapporto fra numeri di Fibonacci: si avvicina all'angolo aureo, ma da lontano i raggi si vedono.` : ''}`
+          : `${dec(a, 2)}° è vicino a una frazione di giro: lontano dal centro i semi si allineano su raggi o su spirali molto strette.`;
+        const dm = misuraGirasole(a, S.semi), dAureo = misuraGirasole(AUREO, S.semi);
+        OK.conFormule($('misura-girasole'), `Distanza minima fra due semi: <strong>${dec(dm, 3)}</strong> (con l'angolo aureo ${dec(dAureo, 3)}, cioè il ${Math.round(dm / dAureo * 100)}%). Più è grande, meglio i semi si dividono lo spazio: con l'angolo aureo resta la stessa anche aggiungendo semi.`);
+        document.querySelectorAll('#preset button').forEach((b) => b.classList.toggle('ok-btn--primario', b.dataset.angolo === 'aureo' ? aureo : Math.abs(+b.dataset.angolo - a) < 1e-6));
+        chiedi();
+      }
 
-        let mInt = Math.floor(currentRabbitsMonth);
-        let mFract = currentRabbitsMonth - mInt;
-        
-        let maxDisplayMonth = mInt;
-        if (mFract > 0 && mInt < 10) {
-            maxDisplayMonth = mInt + 1;
-        }
+      /* ================= comandi ================= */
+      const AGGIORNA = { spirale: aggiornaSpirale, conigli: aggiornaConigli, tartaglia: aggiornaTartaglia, sezione: aggiornaSezione, girasole: aggiornaGirasole };
+      function scegli(m) {
+        S.modulo = m;
+        document.querySelectorAll('#moduli button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modulo === m)));
+        document.querySelectorAll('[data-pannello]').forEach((p) => { p.hidden = p.dataset.pannello !== m; });
+        AGGIORNA[m]();
+      }
+      document.querySelectorAll('#moduli button').forEach((b) => b.addEventListener('click', () => scegli(b.dataset.modulo)));
+      $('n-spirale').addEventListener('input', (e) => { S.n = +e.target.value; aggiornaSpirale(); });
+      $('mese').addEventListener('input', (e) => { S.mese = +e.target.value; aggiornaConigli(); });
+      $('diagonale').addEventListener('input', (e) => { S.d = +e.target.value; aggiornaTartaglia(); });
+      $('passo-avanti').addEventListener('click', () => { if (S.passo >= PASSI.length) { S.passo = 1; V.passo = 0; } else S.passo++; aggiornaSezione(); });
+      $('passo-indietro').addEventListener('click', () => { if (S.passo > 1) { S.passo--; V.passo = S.passo; } aggiornaSezione(); });
+      $('angolo').addEventListener('input', (e) => { S.alfa = +e.target.value; aggiornaGirasole(); });
+      $('semi').addEventListener('input', (e) => { S.semi = +e.target.value; aggiornaGirasole(); });
+      $('preset').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.alfa = b.dataset.angolo === 'aureo' ? AUREO : +b.dataset.angolo; aggiornaGirasole(); });
+      $('spirali').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.m = +b.dataset.m; document.querySelectorAll('#spirali button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); chiedi(); });
+      document.addEventListener('ok:tema', () => { leggiColori(); chiedi(); });
 
-        let positions = {};
-        
-        let paddingX = width * 0.08;
-        let drawWidth = width - paddingX * 2;
-        let startY = -height * 0.38;
-        let endY = height * 0.38;
-        let totalHeight = endY - startY;
-        
-        let rowHeight = maxDisplayMonth > 1 ? totalHeight / (maxDisplayMonth - 1) : 0;
+      document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
+      document.querySelectorAll('[data-tex-blocco]').forEach((el) => OK.kt(el, el.dataset.texBlocco, true));
+      leggiColori();
+      V.passo = 0;
+      ['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].forEach((m) => AGGIORNA[m]());
+      scegli('spirale');
+      misura();
 
-        let root = rabbitPairs[0];
-
-        for (let m = 1; m <= maxDisplayMonth; m++) {
-            positions[m] = {};
-            let orderedPairs = getOrderedPairsForMonth(root, m);
-            let F_m = orderedPairs.length;
-            
-            let y = startY + (m - 1) * rowHeight;
-            
-            for (let i = 0; i < F_m; i++) {
-                let p = orderedPairs[i];
-                let x = 0;
-                if (F_m > 1) {
-                    x = map(i, 0, F_m - 1, -drawWidth / 2, drawWidth / 2);
-                }
-                positions[m][p.id] = { x: x, y: y };
-            }
-        }
-
-        // 1. DISEGNO DELLE LINEE DI COLLEGAMENTO
-        for (let m = 2; m <= maxDisplayMonth; m++) {
-            let orderedPairs = getOrderedPairsForMonth(root, m);
-            
-            let alpha = 255;
-            let lineScale = 1.0;
-            if (m === mInt + 1) {
-                let ease = 1 - Math.pow(1 - mFract, 3);
-                alpha = 255 * ease;
-                lineScale = ease;
-            }
-
-            for (let p of orderedPairs) {
-                let posCurr = positions[m][p.id];
-                if (!posCurr) continue;
-
-                if (p.birthMonth < m) {
-                    let posPrev = positions[m-1][p.id];
-                    if (posPrev) {
-                        stroke(71, 85, 105, alpha * 0.3);
-                        strokeWeight(1.5);
-                        let targetX = lerp(posPrev.x, posCurr.x, lineScale);
-                        let targetY = lerp(posPrev.y, posCurr.y, lineScale);
-                        line(posPrev.x, posPrev.y, targetX, targetY);
-                    }
-                } else if (p.birthMonth === m) {
-                    let posParentPrev = positions[m-1][p.parentId];
-                    if (posParentPrev) {
-                        let colHex = monthColors[m - 1];
-                        let col = color(colHex);
-                        col.setAlpha(alpha * 0.6);
-                        stroke(col);
-                        strokeWeight(2.5);
-                        let targetX = lerp(posParentPrev.x, posCurr.x, lineScale);
-                        let targetY = lerp(posParentPrev.y, posCurr.y, lineScale);
-                        line(posParentPrev.x, posParentPrev.y, targetX, targetY);
-                    }
-                }
-            }
-        }
-
-        // 2. DISEGNO DEI CONIGLIETTI
-        for (let m = 1; m <= maxDisplayMonth; m++) {
-            let orderedPairs = getOrderedPairsForMonth(root, m);
-            let F_m = orderedPairs.length;
-            
-            let alpha = 255;
-            let scaleFactor = 1.0;
-            if (m === mInt + 1) {
-                let ease = 1 - Math.pow(1 - mFract, 3);
-                alpha = 255 * ease;
-                scaleFactor = ease;
-            }
-
-            // Calcolo dimensione proporzionale per non sovrapporsi con F_10 = 55
-            let baseSize = min(36, drawWidth / (F_m * 1.5));
-            baseSize = max(baseSize, 10); // Dimensione minima leggibile
-
-            for (let p of orderedPairs) {
-                let pos = positions[m][p.id];
-                if (!pos) continue;
-
-                let isYoung = (m - p.birthMonth === 0);
-                let currentSize = isYoung ? baseSize * 0.65 : baseSize;
-                currentSize *= scaleFactor;
-
-                let colHex = monthColors[p.birthMonth - 1];
-                let col = color(colHex);
-
-                let dx = currentSize * 0.45;
-                drawRabbit(pos.x - dx, pos.y, currentSize, col, alpha);
-                drawRabbit(pos.x + dx, pos.y, currentSize, col, alpha);
-
-                // Mostra un piccolo indicatore di nascita
-                if (isYoung && alpha > 120 && F_m < 20) {
-                    push();
-                    fill(244, 63, 94, alpha * 0.8);
-                    noStroke();
-                    textSize(currentSize * 0.4);
-                    textAlign(CENTER, BOTTOM);
-                    text("New", pos.x, pos.y - currentSize * 0.7);
-                    pop();
-                }
-            }
-        }
-        
-        // Etichette dei mesi sul lato sinistro (con opacità controllata)
-        for (let m = 1; m <= maxDisplayMonth; m++) {
-            let y = startY + (m - 1) * rowHeight;
-            let alpha = 255;
-            if (m === mInt + 1) {
-                alpha = 255 * (1 - Math.pow(1 - mFract, 3));
-            }
-            
-            push();
-            fill(148, 163, 184, alpha * 0.9);
-            noStroke();
-            textSize(11);
-            textAlign(LEFT, CENTER);
-            let count = fibSeq[m - 1];
-            let labelText = `Mese ${m}: ${count} ${count === 1 ? 'coppia' : 'coppie'}`;
-            text(labelText, -width/2 + 10, y);
-            pop();
-        }
-    }
-
-    function drawRabbit(x, y, size, col, alpha) {
-        push();
-        translate(x, y);
-        
-        let c = color(col);
-        c.setAlpha(alpha);
-        
-        // Orecchie
-        fill(c);
-        noStroke();
-        ellipse(-size * 0.22, -size * 0.35, size * 0.18, size * 0.45);
-        ellipse(size * 0.22, -size * 0.35, size * 0.18, size * 0.45);
-        
-        // Interno orecchie (rosa chiaro)
-        let innerCol = color(254, 205, 211);
-        innerCol.setAlpha(alpha);
-        fill(innerCol);
-        ellipse(-size * 0.22, -size * 0.35, size * 0.08, size * 0.3);
-        ellipse(size * 0.22, -size * 0.35, size * 0.08, size * 0.3);
-        
-        // Testa
-        fill(c);
-        circle(0, 0, size * 0.65);
-        
-        // Occhietti
-        let whiteCol = color(255);
-        whiteCol.setAlpha(alpha);
-        fill(whiteCol);
-        circle(-size * 0.1, -size * 0.05, size * 0.1);
-        circle(size * 0.1, -size * 0.05, size * 0.1);
-        
-        let blackCol = color(0);
-        blackCol.setAlpha(alpha);
-        fill(blackCol);
-        circle(-size * 0.1, -size * 0.05, size * 0.05);
-        circle(size * 0.1, -size * 0.05, size * 0.05);
-        
-        // Nasino (rosa)
-        let noseCol = color(244, 63, 94);
-        noseCol.setAlpha(alpha);
-        fill(noseCol);
-        circle(0, size * 0.08, size * 0.07);
-        pop();
-    }
-
-    function generatePascalTriangle() {
-        pascalTriangle = [];
-        for (let r = 0; r < 10; r++) {
-            pascalTriangle[r] = [];
-            for (let c = 0; c <= r; c++) {
-                if (c === 0 || c === r) {
-                    pascalTriangle[r][c] = 1;
-                } else {
-                    pascalTriangle[r][c] = pascalTriangle[r - 1][c - 1] + pascalTriangle[r - 1][c];
-                }
-            }
-        }
-    }
-
-    function drawPascal() {
-        textFont('sans-serif');
-        if (abs(currentPascalDiag - targetPascalDiag) > 0.005) {
-            currentPascalDiag = lerp(currentPascalDiag, targetPascalDiag, 0.12);
-            loop();
-        } else {
-            currentPascalDiag = targetPascalDiag;
-            noLoop();
-        }
-
-        let numRows = 10;
-        let startY = -height * 0.38;
-        let endY = height * 0.35;
-        let totalHeight = endY - startY;
-        let rowHeight = totalHeight / (numRows - 1);
-        
-        let maxColWidth = min(50, width * 0.75 / 9);
-        
-        let positions = [];
-        for (let r = 0; r < numRows; r++) {
-            positions[r] = [];
-            let y = startY + r * rowHeight;
-            for (let c = 0; c <= r; c++) {
-                let x = (c - r / 2) * maxColWidth;
-                positions[r][c] = { x: x, y: y };
-            }
-        }
-
-        // 1. DISEGNO DEI COLLEGAMENTI STANDARD
-        stroke(51, 65, 85, 100);
-        strokeWeight(1);
-        for (let r = 0; r < numRows - 1; r++) {
-            for (let c = 0; c <= r; c++) {
-                let pCurr = positions[r][c];
-                let pLeft = positions[r+1][c];
-                let pRight = positions[r+1][c+1];
-                line(pCurr.x, pCurr.y, pLeft.x, pLeft.y);
-                line(pCurr.x, pCurr.y, pRight.x, pRight.y);
-            }
-        }
-
-        // 2. DISEGNO DELLA LINEA DIAGONALE DI FIBONACCI
-        let dVal = currentPascalDiag;
-        let maxC = Math.floor(dVal / 2);
-        let diagPoints = [];
-        for (let c = 0; c <= maxC; c++) {
-            let r = dVal - c;
-            let rFloor = Math.floor(r);
-            let rCeil = Math.ceil(r);
-            
-            if (rFloor >= 0 && rFloor < numRows && rCeil >= 0 && rCeil < numRows) {
-                let pFloor = positions[rFloor][c];
-                let pCeil = positions[rCeil][c];
-                
-                let weight = r - rFloor;
-                let x = lerp(pFloor.x, pCeil.x, weight);
-                let y = lerp(pFloor.y, pCeil.y, weight);
-                diagPoints.push({ x: x, y: y });
-            }
-        }
-
-        if (diagPoints.length > 1) {
-            stroke(245, 158, 11, 200);
-            strokeWeight(4);
-            noFill();
-            beginShape();
-            for (let pt of diagPoints) {
-                vertex(pt.x, pt.y);
-            }
-            endShape();
-        }
-
-        // 3. DISEGNO DEI NODI DEL TRIANGOLO
-        for (let r = 0; r < numRows; r++) {
-            for (let c = 0; c <= r; c++) {
-                let pt = positions[r][c];
-                let v = pascalTriangle[r][c];
-                
-                let distance = abs((r + c) - currentPascalDiag);
-                let highlightIntensity = constrain(1 - distance, 0, 1);
-                
-                let nodeSize = maxColWidth * 0.72;
-                if (highlightIntensity > 0) {
-                    nodeSize += highlightIntensity * 6;
-                }
-                
-                let bgColor;
-                let textColor;
-                let strokeColor;
-                
-                if (highlightIntensity > 0) {
-                    let colNormalBg = color(30, 41, 59, 230);
-                    let colNormalStr = color(71, 85, 105, 230);
-                    let colActiveBg = color(245, 158, 11, 240);
-                    let colActiveStr = color(255, 251, 235, 255);
-                    
-                    bgColor = lerpColor(colNormalBg, colActiveBg, highlightIntensity);
-                    strokeColor = lerpColor(colNormalStr, colActiveStr, highlightIntensity);
-                    
-                    let colTextNormal = color(148, 163, 184);
-                    let colTextActive = color(15, 23, 42);
-                    textColor = lerpColor(colTextNormal, colTextActive, highlightIntensity);
-                } else {
-                    bgColor = color(30, 41, 59, 180);
-                    strokeColor = color(71, 85, 105, 120);
-                    textColor = color(148, 163, 184, 150);
-                }
-                
-                fill(bgColor);
-                stroke(strokeColor);
-                strokeWeight(highlightIntensity > 0 ? 2 + highlightIntensity : 1);
-                circle(pt.x, pt.y, nodeSize);
-                
-                if (highlightIntensity > 0.1) {
-                    push();
-                    noStroke();
-                    fill(245, 158, 11, highlightIntensity * 40);
-                    circle(pt.x, pt.y, nodeSize * 1.4);
-                    pop();
-                }
-                
-                fill(textColor);
-                noStroke();
-                textSize(nodeSize * 0.36);
-                textAlign(CENTER, CENTER);
-                text(v, pt.x, pt.y + (textSize() * 0.05));
-            }
-        }
-    }
-</script>
-<script src="../assets/js/orfini-shared.js"></script>
+      if (test) window.__fibo = { fib, binom, quadrati, puntoArco, conigli, CONIGLI, diagonale, costruzione, semi, distanzaMinima, frazione, PHI, AUREO, S, V, scegli };
+    })();
+  </script>
 </body>
+
 </html>
