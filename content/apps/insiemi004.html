@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Logic Lab: Insiemi &amp; Venn</title>
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
+    <script src="../assets/kit/app-kit.js"></script>
+    <link rel="stylesheet" href="../assets/kit/app-kit.css">
 
     <meta name="description"
         content="Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.">
@@ -16,20 +16,26 @@
     <meta name="date" content="2025-12-08">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark light">
     <link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
     <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
     <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
 
     <style>
+        /* sfondi, testi e bordi vengono dal kit (tema scuro e chiaro); qui solo i colori propri */
         :root {
-            --bg: #000000;
-            --surface: #0b0b0e;
-            --surface-2: #131318;
-            --surface-3: #1d1d24;
-            --border: rgba(255, 255, 255, 0.12);
-            --border-strong: rgba(255, 255, 255, 0.2);
-            --text: #eef1f6;
-            --muted: #9aa3b2;
+            --border-strong: var(--border-forte);
+            --campo: #08090d;
+            --su-accent: #050507;
+            --azzurro: #7dd3fc;
+            --rosa: #fda4af;
+            --verde-chiaro: #86efac;
+            --rosa-chiaro: #fecdd3;
+            --tela-bg: radial-gradient(circle at 50% 45%, #0e131d 0%, #06070a 100%);
+            --pillola-bg: rgba(10, 12, 18, 0.82);
+            --ombra-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --ombra-stage: 0 14px 40px rgba(0, 0, 0, 0.45);
             --accent: #38bdf8;
             --accent-dim: rgba(56, 189, 248, 0.16);
             --set-a: #f87171;
@@ -44,7 +50,29 @@
             --radius: 16px;
             --radius-sm: 10px;
             --mono: 'JetBrains Mono', ui-monospace, monospace;
-            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        :root[data-theme="light"] {
+            --campo: #f8f9fb;
+            --su-accent: #ffffff;
+            --azzurro: #0369a1;
+            --rosa: #be123c;
+            --verde-chiaro: #047857;
+            --rosa-chiaro: #be123c;
+            --tela-bg: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef1f5 100%);
+            --pillola-bg: rgba(255, 255, 255, 0.9);
+            --ombra-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --ombra-stage: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --accent: #0369a1;
+            --accent-dim: rgba(3, 105, 161, 0.10);
+            --set-a: #b91c1c;
+            --set-a-bg: rgba(185, 28, 28, 0.07);
+            --set-b: #047857;
+            --set-b-bg: rgba(4, 120, 87, 0.08);
+            --set-c: #0369a1;
+            --set-c-bg: rgba(3, 105, 161, 0.08);
+            --good: #047857;
+            --warn: #b45309;
+            --bad: #be123c;
         }
 
         * {
@@ -72,48 +100,13 @@
             padding: 16px 16px 48px;
         }
 
-        /* Header */
-        .app-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 14px;
-            margin-bottom: 18px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .title-block h1 {
-            margin: 0;
-            font-size: clamp(1.25rem, 2.5vw, 1.65rem);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-        }
-
-        .title-block h1 span {
-            color: var(--accent);
-        }
-
-        .title-block p {
-            margin: 2px 0 0;
-            font-size: 0.82rem;
-            color: var(--muted);
-        }
-
-        .header-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+        /* Introduzione e barra delle modalità (sotto la testata del kit) */
+        .intro-lab { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+        .barra-modi { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+        @media (max-width: 640px) {
+            .barra-modi { display: grid; grid-template-columns: minmax(0, 1fr); }
+            .barra-modi .segmented { display: flex; }
+            .barra-modi .segmented button { flex: 1 1 0; padding: 8px 6px; }
         }
 
         /* Segmented controls */
@@ -147,7 +140,7 @@
 
         .segmented button[aria-pressed="true"] {
             background: var(--accent);
-            color: #050507;
+            color: var(--su-accent);
         }
 
         .segmented button:active {
@@ -160,16 +153,6 @@
             grid-template-columns: 370px minmax(0, 1fr);
             gap: 18px;
             align-items: start;
-        }
-
-        @media (max-width: 960px) {
-            .workspace {
-                grid-template-columns: 1fr;
-            }
-
-            .stage-column {
-                order: -1;
-            }
         }
 
         @media (max-width: 640px) {
@@ -199,7 +182,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 14px 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            box-shadow: var(--ombra-card);
         }
 
         .card-head {
@@ -297,7 +280,7 @@
 
         .set-input {
             width: 100%;
-            background: #08090d;
+            background: var(--campo);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 9px 11px;
@@ -331,15 +314,15 @@
 
         /* Expression builder */
         .expr-display-wrap {
-            background: #08090d;
+            background: var(--campo);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 10px 12px;
-            min-height: 54px;
+            height: 72px;   /* fissa: il tastierino sotto non si sposta, anche con complementi e parentesi */
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow-x: auto;
+            overflow: auto hidden;
             margin-bottom: 10px;
             gap: 6px;
         }
@@ -416,13 +399,13 @@
 
         .key-btn.op {
             background: rgba(56, 189, 248, 0.1);
-            color: #7dd3fc;
+            color: var(--azzurro);
             border-color: rgba(56, 189, 248, 0.25);
         }
 
         .key-btn.danger {
             background: rgba(251, 113, 133, 0.12);
-            color: #fda4af;
+            color: var(--rosa);
             border-color: rgba(251, 113, 133, 0.28);
             font-family: var(--sans);
             font-size: 0.78rem;
@@ -453,7 +436,7 @@
         }
 
         .challenge-prompt {
-            background: #08090d;
+            background: var(--campo);
             border: 1px solid rgba(56, 189, 248, 0.3);
             border-radius: var(--radius-sm);
             padding: 12px;
@@ -471,7 +454,7 @@
             appearance: none;
             border: 0;
             background: var(--accent);
-            color: #050507;
+            color: var(--su-accent);
             font-family: var(--sans);
             font-size: 0.85rem;
             font-weight: 700;
@@ -523,13 +506,13 @@
         .challenge-feedback.ok {
             background: rgba(34, 197, 94, 0.12);
             border-color: rgba(34, 197, 94, 0.35);
-            color: #86efac;
+            color: var(--verde-chiaro);
         }
 
         .challenge-feedback.err {
             background: rgba(251, 113, 133, 0.12);
             border-color: rgba(251, 113, 133, 0.35);
-            color: #fecdd3;
+            color: var(--rosa-chiaro);
         }
 
         /* Canvas stage */
@@ -544,7 +527,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+            box-shadow: var(--ombra-stage);
         }
 
         .stage-toolbar {
@@ -569,7 +552,7 @@
             position: relative;
             width: 100%;
             height: clamp(360px, 54vh, 520px);
-            background: radial-gradient(circle at 50% 45%, #0e131d 0%, #06070a 100%);
+            background: var(--tela-bg);
             touch-action: none;
             user-select: none;
         }
@@ -604,7 +587,7 @@
         }
 
         .hint-pill {
-            background: rgba(10, 12, 18, 0.82);
+            background: var(--pillola-bg);
             border: 1px solid var(--border);
             padding: 4px 10px;
             border-radius: 999px;
@@ -614,7 +597,7 @@
         /* Results & inclusion-exclusion bar */
         .results-grid {
             display: grid;
-            grid-template-columns: 1fr auto;
+            grid-template-columns: minmax(0, 1fr);
             gap: 12px;
             align-items: stretch;
         }
@@ -653,6 +636,8 @@
             color: var(--text);
             word-break: break-word;
             line-height: 1.5;
+            height: calc(3 * 1.5em);   /* tre righe fisse; un insieme più lungo scorre qui dentro */
+            overflow-y: auto;
         }
 
         .ie-card {
@@ -680,12 +665,15 @@
         }
 
         /* Region inspector */
+        /* barra della regione: due righe fisse, il pulsante sempre al suo posto */
         .inspector-bar {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "regione bottone" "elementi bottone";
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
+            column-gap: 10px;
+            row-gap: 2px;
+            min-height: 64px;
             padding: 10px 14px;
             background: var(--surface);
             border: 1px solid var(--border);
@@ -743,7 +731,7 @@
             justify-content: space-between;
             gap: 8px;
             padding: 6px 8px;
-            background: #08090d;
+            background: var(--campo);
             border: 1px solid var(--border);
             border-radius: 10px;
             font-size: 0.84rem;
@@ -853,7 +841,7 @@
             padding: 8px 10px;
             border-radius: 10px;
             border: 1px solid var(--border);
-            background: #08090d;
+            background: var(--campo);
             font-size: 0.84rem;
             line-height: 1.4;
             margin-bottom: 10px;
@@ -883,7 +871,7 @@
             text-align: left;
             padding: 6px 8px;
             min-height: 44px;
-            background: #08090d;
+            background: var(--campo);
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -926,6 +914,46 @@
             cursor: not-allowed;
         }
 
+        .insp-regione { grid-area: regione; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .insp-elementi { grid-area: elementi; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #clear-focus-btn { grid-area: bottone; }
+        #clear-focus-btn:disabled { opacity: .4; cursor: default; }
+        .expr-stato { display: block; margin: -4px 0 8px; min-height: 1.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spento { opacity: .42; }
+        .key-btn:disabled, .q-toggle:disabled, .set-input:disabled { cursor: not-allowed; }
+        .key-btn:disabled { opacity: .35; }
+        .q-toggle:disabled { opacity: .3; }
+        .challenge-feedback:empty::before { content: 'Seleziona le regioni sul diagramma, poi premi Verifica.'; color: var(--muted); }
+        .challenge-feedback { min-height: calc(3 * 1.45em + 22px); }
+        /* le tre file di esempi stanno nella stessa cella: il riquadro ha sempre l'altezza della più alta */
+        .presets-pila { display: grid; grid-template-columns: minmax(0, 1fr); }
+        /* Esplora e Sfida nella stessa cella: il riquadro ha l'altezza del più alto, nulla sotto si sposta */
+        .pila-modo { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .pila-modo > .card { grid-area: 1 / 1; }
+        .pila-modo > .card[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
+        .presets-pila > .presets-row { grid-area: 1 / 1; align-content: flex-start; }
+        .presets-pila > .presets-row[hidden] { display: flex !important; visibility: hidden; pointer-events: none; }
+        /* con Oggetti ed Emoji si sceglie nell'elenco e si tocca il diagramma: l'elenco sale accanto agli esempi */
+        .panel-stack > .ord-esempi { order: 1; }
+        .panel-stack > .ord-espr { order: 2; }
+        .panel-stack > .ord-insiemi { order: 3; }
+        :root[data-dati="emoji"] .panel-stack > .ord-insiemi, :root[data-dati="objects"] .panel-stack > .ord-insiemi { order: 2; }
+        :root[data-dati="emoji"] .panel-stack > .ord-espr, :root[data-dati="objects"] .panel-stack > .ord-espr { order: 3; }
+        @media (max-width: 960px) {
+            /* telefono e tablet: esempi, espressione, diagramma, regione, risultati; la definizione degli insiemi in fondo */
+            .workspace { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+            .panel-stack, .stage-column { display: contents; }
+            .workspace .ord-esempi { order: 1; } .workspace .ord-espr { order: 2; } .workspace .ord-diagramma { order: 3; }
+            .workspace .ord-ispettore { order: 4; } .workspace .ord-risultati { order: 5; } .workspace .ord-insiemi { order: 6; }
+            .results-grid { grid-template-columns: minmax(0, 1fr); }
+            .ie-numbers { min-height: calc(2 * 1.5em); line-height: 1.5; }
+            :root[data-dati="emoji"] .workspace .ord-insiemi, :root[data-dati="objects"] .workspace .ord-insiemi { order: 2; }
+            :root[data-dati="emoji"] .workspace .ord-diagramma, :root[data-dati="objects"] .workspace .ord-diagramma { order: 3; }
+            :root[data-dati="emoji"] .workspace .ord-ispettore, :root[data-dati="objects"] .workspace .ord-ispettore { order: 4; }
+            :root[data-dati="emoji"] .workspace .ord-espr, :root[data-dati="objects"] .workspace .ord-espr { order: 5; }
+            :root[data-dati="emoji"] .workspace .ord-risultati, :root[data-dati="objects"] .workspace .ord-risultati { order: 6; }
+        }
+
         .emoji-nota {
             margin-top: 10px;
             font-size: 0.78rem;
@@ -933,60 +961,23 @@
             line-height: 1.4;
         }
 
-        /* Back button */
-        .orfini-back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(15, 23, 42, 0.85);
-            color: #e2e8f0 !important;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 9999px;
-            padding: 6px 14px;
-            font-family: var(--sans);
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-            transition: transform 0.18s ease, background-color 0.18s ease;
-            line-height: 1.2;
-        }
-
-        .orfini-back-btn:hover {
-            background: rgba(30, 41, 59, 0.95);
-            transform: translateY(-1px);
-        }
-
-        @media (max-width: 640px) {
-            .orfini-back-btn .orfini-back-text {
-                display: none;
-            }
-
-            .orfini-back-btn {
-                padding: 6px 10px;
-            }
-        }
     </style>
 </head>
 
 <body>
-    <main class="app-shell">
-        <header class="app-header">
-            <div class="header-left">
-                <!-- ORFINI-BACK START -->
-                <a href="../../index.html" class="orfini-back-btn" title="Torna a Orfini Math Lab"
-                    aria-label="Torna a Orfini Math Lab">
-                    <span aria-hidden="true">←</span>
-                    <span class="orfini-back-text">Orfini Math Lab</span>
-                </a>
-                <!-- ORFINI-BACK END -->
-                <div class="title-block">
-                    <h1>Logic Lab: <span>Insiemi &amp; Venn</span></h1>
-                    <p>Trascina insiemi ed elementi sul diagramma, componi operazioni e verifica le regioni.</p>
-                </div>
+    <header class="ok-testata">
+        <div class="ok-testata-in">
+            <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+            <div class="ok-logo">
+                <small>Logic Lab</small>
+                <h1>Insiemi <span>&amp; Venn</span></h1>
             </div>
-
-            <div class="header-controls">
+            <div class="ok-azioni"><button data-ok-tema></button></div>
+        </div>
+    </header>
+    <main class="app-shell">
+        <p class="intro-lab">Trascina insiemi ed elementi sul diagramma, componi operazioni e verifica le regioni.</p>
+        <div class="barra-modi">
                 <div class="segmented" role="group" aria-label="Tipo di contenuto">
                     <button type="button" id="data-sets" aria-pressed="true">Insiemi</button>
                     <button type="button" id="data-objects" aria-pressed="false">Oggetti e qualità</button>
@@ -1000,19 +991,18 @@
                     <button type="button" id="tab-explore" aria-pressed="true">Esplora</button>
                     <button type="button" id="tab-challenge" aria-pressed="false">Sfida</button>
                 </div>
-            </div>
-        </header>
+        </div>
 
         <div class="workspace">
             <!-- Colonna sinistra: Controlli -->
             <div class="panel-stack">
                 <!-- Preset & Casuale -->
-                <section class="card" aria-labelledby="presets-heading">
+                <section class="card ord-esempi" aria-labelledby="presets-heading">
                     <div class="card-head">
                         <h2 id="presets-heading" class="card-title">Esempi rapidi</h2>
                         <button type="button" id="randomize-btn" class="chip-btn">Casuale</button>
                     </div>
-                    <p class="emoji-nota" id="sets-problema" hidden aria-live="polite"></p>
+                    <div class="presets-pila">
                     <div class="presets-row" id="presets-sets">
                         <button type="button" class="chip-btn" data-preset="classe">Classe 25 (calcio/nuoto)</button>
                         <button type="button" class="chip-btn" data-preset="numeri">Numeri 1–12</button>
@@ -1027,14 +1017,81 @@
                         <button type="button" class="chip-btn" data-obj-preset="figure">Figure</button>
                     </div>
                     <div class="presets-row" id="presets-emoji" role="group" aria-label="Macrotema delle emoji" hidden></div>
+                    </div>
                 </section>
 
+                <!-- Espressione (Modalità Esplora) -->
+                <div class="pila-modo ord-espr">
+                <section class="card" id="explore-panel" aria-labelledby="expr-heading">
+                    <div class="card-head">
+                        <h2 id="expr-heading" class="card-title">Espressione logica</h2>
+                    </div>
+
+                    <div id="expression-display" class="expr-display-wrap" aria-live="polite">
+                        <span class="expr-raw">A ∪ B</span>
+                    </div>
+                    <div class="set-count expr-stato" id="expr-status">Valida</div>
+
+                    <div class="keypad">
+                        <button type="button" data-token="A" class="key-btn set-a">A</button>
+                        <button type="button" data-token="B" class="key-btn set-b">B</button>
+                        <button type="button" data-token="C" id="key-C" class="key-btn set-c">C</button>
+                        <button type="button" id="backspace-btn" class="key-btn" title="Cancella ultimo simbolo"
+                            aria-label="Cancella ultimo simbolo">⌫</button>
+
+                        <button type="button" data-token="∪" class="key-btn op" title="Unione (almeno uno)">∪</button>
+                        <button type="button" data-token="∩" class="key-btn op"
+                            title="Intersezione (tutti e due)">∩</button>
+                        <button type="button" data-token="\" class="key-btn op"
+                            title="Differenza (solo il primo)">\</button>
+                        <button type="button" data-token="Δ" class="key-btn op"
+                            title="Differenza simmetrica (uno solo)">Δ</button>
+
+                        <button type="button" data-token="'" class="key-btn op"
+                            title="Complemento rispetto a U">′</button>
+                        <button type="button" data-token="U" class="key-btn" title="Insieme Universo U">U</button>
+                        <button type="button" data-token="(" class="key-btn" title="Parentesi aperta">(</button>
+                        <button type="button" data-token=")" class="key-btn" title="Parentesi chiusa">)</button>
+
+                        <button type="button" id="clear-expr-btn" class="key-btn danger span-2">Pulisci</button>
+                        <button type="button" id="invert-expr-btn" class="key-btn span-2"
+                            style="font-family: var(--sans); font-size: 0.78rem;"
+                            title="Applica il complemento all'intera espressione">Complemento (…)'</button>
+                    </div>
+
+                    <div class="op-legend">
+                        <span><b>∪</b> unione</span>
+                        <span><b>∩</b> intersezione</span>
+                        <span><b>\</b> differenza</span>
+                        <span><b>Δ</b> diff. simm.</span>
+                        <span><b>′</b> complemento</span>
+                    </div>
+                </section>
+
+                <!-- Sfida (Modalità Sfida) -->
+                <section class="card challenge-box" id="challenge-panel" hidden aria-labelledby="challenge-heading">
+                    <div class="card-head">
+                        <h2 id="challenge-heading" class="card-title">Sfida sulle regioni</h2>
+                        <span class="set-count" id="challenge-score">0 risolte</span>
+                    </div>
+                    <div id="challenge-prompt" class="challenge-prompt">
+                        Clicca sul diagramma tutte le regioni che appartengono all'espressione indicata.
+                    </div>
+                    <div class="challenge-actions">
+                        <button type="button" id="challenge-check" class="btn-primary">Verifica</button>
+                        <button type="button" id="challenge-next" class="btn-secondary">Nuova sfida</button>
+                    </div>
+                    <div id="challenge-feedback" class="challenge-feedback" aria-live="polite"></div>
+                </section>
+                </div>
+
                 <!-- Definizione insiemi -->
-                <section class="card" aria-labelledby="sets-heading">
+                <section class="card ord-insiemi" aria-labelledby="sets-heading">
                     <div class="card-head">
                         <h2 id="sets-heading" class="card-title">Insiemi e Universo</h2>
                         <span class="set-count" id="universe-count">|U| = 0</span>
                     </div>
+                    <p class="emoji-nota" id="sets-problema" hidden aria-live="polite"></p>
                     <div class="sets-form" id="sets-form">
                         <div class="set-field">
                             <div class="set-field-header">
@@ -1060,7 +1117,7 @@
                                 placeholder="es. 3, 4, 5">
                         </div>
 
-                        <div class="set-field" id="fieldC">
+                        <div class="set-field" id="fieldC" title="Scegli «3 Insiemi» per usare C">
                             <div class="set-field-header">
                                 <label for="setC" class="set-badge" style="color: var(--set-c);">
                                     <span class="set-dot" style="background: var(--set-c);"></span>
@@ -1129,74 +1186,11 @@
                             è proprio qui che serve la matematica.</p>
                     </div>
                 </section>
-
-                <!-- Espressione (Modalità Esplora) -->
-                <section class="card" id="explore-panel" aria-labelledby="expr-heading">
-                    <div class="card-head">
-                        <h2 id="expr-heading" class="card-title">Espressione logica</h2>
-                        <span class="set-count" id="expr-status">Valida</span>
-                    </div>
-
-                    <div id="expression-display" class="expr-display-wrap" aria-live="polite">
-                        <span class="expr-raw">A ∪ B</span>
-                    </div>
-
-                    <div class="keypad">
-                        <button type="button" data-token="A" class="key-btn set-a">A</button>
-                        <button type="button" data-token="B" class="key-btn set-b">B</button>
-                        <button type="button" data-token="C" id="key-C" class="key-btn set-c">C</button>
-                        <button type="button" id="backspace-btn" class="key-btn" title="Cancella ultimo simbolo"
-                            aria-label="Cancella ultimo simbolo">⌫</button>
-
-                        <button type="button" data-token="∪" class="key-btn op" title="Unione (almeno uno)">∪</button>
-                        <button type="button" data-token="∩" class="key-btn op"
-                            title="Intersezione (tutti e due)">∩</button>
-                        <button type="button" data-token="\" class="key-btn op"
-                            title="Differenza (solo il primo)">\</button>
-                        <button type="button" data-token="Δ" class="key-btn op"
-                            title="Differenza simmetrica (uno solo)">Δ</button>
-
-                        <button type="button" data-token="'" class="key-btn op"
-                            title="Complemento rispetto a U">′</button>
-                        <button type="button" data-token="U" class="key-btn" title="Insieme Universo U">U</button>
-                        <button type="button" data-token="(" class="key-btn" title="Parentesi aperta">(</button>
-                        <button type="button" data-token=")" class="key-btn" title="Parentesi chiusa">)</button>
-
-                        <button type="button" id="clear-expr-btn" class="key-btn danger span-2">Pulisci</button>
-                        <button type="button" id="invert-expr-btn" class="key-btn span-2"
-                            style="font-family: var(--sans); font-size: 0.78rem;"
-                            title="Applica il complemento all'intera espressione">Complemento (…)'</button>
-                    </div>
-
-                    <div class="op-legend">
-                        <span><b>∪</b> unione</span>
-                        <span><b>∩</b> intersezione</span>
-                        <span><b>\</b> differenza</span>
-                        <span><b>Δ</b> diff. simm.</span>
-                        <span><b>′</b> complemento</span>
-                    </div>
-                </section>
-
-                <!-- Sfida (Modalità Sfida) -->
-                <section class="card challenge-box" id="challenge-panel" hidden aria-labelledby="challenge-heading">
-                    <div class="card-head">
-                        <h2 id="challenge-heading" class="card-title">Sfida sulle regioni</h2>
-                        <span class="set-count" id="challenge-score">0 risolte</span>
-                    </div>
-                    <div id="challenge-prompt" class="challenge-prompt">
-                        Clicca sul diagramma tutte le regioni che appartengono all'espressione indicata.
-                    </div>
-                    <div class="challenge-actions">
-                        <button type="button" id="challenge-check" class="btn-primary">Verifica</button>
-                        <button type="button" id="challenge-next" class="btn-secondary">Nuova sfida</button>
-                    </div>
-                    <div id="challenge-feedback" class="challenge-feedback" hidden aria-live="polite"></div>
-                </section>
             </div>
 
             <!-- Colonna destra: Diagramma elastico & Risultati -->
             <div class="stage-column">
-                <section class="stage-card" aria-label="Diagramma di Venn interattivo">
+                <section class="stage-card ord-diagramma" aria-label="Diagramma di Venn interattivo">
                     <div class="stage-toolbar">
                         <div class="toolbar-group">
                             <div class="segmented" role="group" aria-label="Visualizzazione nel diagramma">
@@ -1220,14 +1214,14 @@
                 </section>
 
                 <!-- Ispettore regione selezionata / hover -->
-                <div class="inspector-bar" id="region-inspector">
-                    <span>Regione: <strong id="insp-formula">—</strong></span>
-                    <span>Elementi: <strong id="insp-elements">passa o clicca sul diagramma</strong></span>
-                    <button type="button" id="clear-focus-btn" class="chip-btn" hidden>Mostra tutto</button>
+                <div class="inspector-bar ord-ispettore" id="region-inspector">
+                    <span class="insp-regione">Regione: <strong id="insp-formula">—</strong></span>
+                    <span class="insp-elementi">Elementi: <strong id="insp-elements">passa o clicca sul diagramma</strong></span>
+                    <button type="button" id="clear-focus-btn" class="chip-btn" disabled>Mostra tutto</button>
                 </div>
 
                 <!-- Risultato + Principio di Inclusione-Esclusione -->
-                <div class="results-grid">
+                <div class="results-grid ord-risultati">
                     <section class="result-card" aria-live="polite">
                         <div class="result-label">
                             <span>Risultato dell'espressione</span>
@@ -1756,6 +1750,58 @@
                 p.vy *= 0.4;
             }
 
+            // Posti delle pillole: per ogni zona, punti di una griglia fine ordinati per vicinanza al centro della zona;
+            // si prende un punto solo se il rettangolo della pillola (con margine) sta tutto nella zona e non tocca
+            // i posti già presi. Così nessuna pillola copre un'altra, nemmeno con molte emoji fuori dai cerchi.
+            // Si ricalcola solo quando cambiano tela, cerchi o pillole (non mentre si trascina un cerchio).
+            let postiChiave = '', postiCache = new Map();
+            function calcolaPosti(w, h) {
+                const attivi = state.numSets === 3 ? ['A', 'B', 'C'] : ['A', 'B'];
+                const chiave = [Math.round(w), Math.round(h), state.numSets,
+                    ...attivi.map(k => `${Math.round(circles[k].tx)},${Math.round(circles[k].ty)},${Math.round(circles[k].r)}`),
+                    ...[...pills.values()].map(p => `${p.label}:${p.region}:${p.w}x${p.h}`).sort()].join('|');
+                if (chiave === postiChiave || state.draggingCircle) return postiCache;
+                postiChiave = chiave;
+                const per = {};
+                for (const p of pills.values()) (per[p.region] ||= []).push(p);
+                // zona di un punto con i cerchi nella posizione d'arrivo (senza le oscillazioni elastiche)
+                const zonaArrivo = (x, y) => {
+                    const den = attivi.filter(k => Math.hypot(x - circles[k].tx, y - circles[k].ty) <= circles[k].r);
+                    return den.length ? den.join('') : 'U';
+                };
+                const presi = [], posti = new Map(), PASSO = 10, MARGINE = 6;
+                const dentro = (x, y, pw, ph, reg) => {
+                    if (x - pw / 2 < 24 || x + pw / 2 > w - 24 || y - ph / 2 < 24 || y + ph / 2 > h - 24) return false;
+                    if (x - pw / 2 < 46 && y - ph / 2 < 46) return false;   // la «U» della cornice resta leggibile
+                    for (const [dx, dy] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]])
+                        if (zonaArrivo(x + dx * (pw / 2 + 3), y + dy * (ph / 2 + 3)) !== reg) return false;
+                    return true;
+                };
+                const libero = (x, y, pw, ph) => presi.every(q => Math.abs(q.x - x) >= (q.w + pw) / 2 + MARGINE || Math.abs(q.y - y) >= (q.h + ph) / 2 + MARGINE);
+                // le zone più piccole scelgono per prime
+                const zone = Object.keys(per).sort((a, b) => (a === 'U') - (b === 'U') || b.length - a.length);
+                for (const reg of zone) {
+                    const lista = per[reg].sort((a, b) => String(a.label).localeCompare(String(b.label), 'it', { numeric: true }));
+                    const pw = Math.max(...lista.map(p => p.w)), ph = Math.max(...lista.map(p => p.h));
+                    const c = getRawRegionAnchor(reg);
+                    const candidati = [];
+                    for (let y = 24 + ph / 2; y <= h - 24 - ph / 2; y += PASSO)
+                        for (let x = 24 + pw / 2; x <= w - 24 - pw / 2; x += PASSO)
+                            candidati.push([x, y, (x - c.x) ** 2 + ((y - c.y) * 1.3) ** 2]);
+                    candidati.sort((a, b) => a[2] - b[2]);
+                    let i = 0;
+                    for (const [x, y] of candidati) {
+                        if (i >= lista.length) break;
+                        if (!libero(x, y, pw, ph) || !dentro(x, y, pw, ph, reg)) continue;
+                        posti.set(lista[i].label, { x, y });
+                        presi.push({ x, y, w: pw, h: ph });
+                        i++;
+                    }
+                }
+                postiCache = posti;
+                return posti;
+            }
+
             // Le emoji si guardano da lontano (LIM): pillole tonde e grandi
             const pillW = (el) => state.dataMode === 'emoji' ? 42 : Math.max(28, el.length * 8.5 + 16);
             const pillH = () => state.dataMode === 'emoji' ? 42 : 24;
@@ -1888,7 +1934,9 @@
 
             function renderObjectsList() {
                 const univ = [...getUniverse()].sort((a, b) => String(a).localeCompare(String(b), 'it', { numeric: true }));
-                dom.qualRowC.hidden = (state.numSets === 2);
+                // C resta al suo posto anche con due insiemi (spento): niente righe che compaiono e spariscono
+                dom.qualRowC.classList.toggle('spento', state.numSets === 2);
+                dom.qualRowC.querySelector('input').disabled = (state.numSets === 2);
                 dom.objectsList.innerHTML = '';
                 for (const item of univ) {
                     const row = document.createElement('div');
@@ -1907,7 +1955,7 @@
                         btn.className = 'q-toggle';
                         btn.dataset.q = q;
                         btn.textContent = q;
-                        btn.hidden = (q === 'C' && state.numSets === 2);
+                        btn.disabled = (q === 'C' && state.numSets === 2);
                         const active = state.baseSets[q].has(item);
                         btn.setAttribute('aria-pressed', String(active));
                         btn.title = `${item}: ${state.qualities[q] || q}`;
@@ -1926,7 +1974,7 @@
             function updateInspector() {
                 const firstFocus = state.focusedRegions.size === 1 ? [...state.focusedRegions][0] : null;
                 const key = state.hoveredRegion || firstFocus || state.selectedRegion;
-                dom.clearFocusBtn.hidden = (state.focusedRegions.size === 0);
+                dom.clearFocusBtn.disabled = (state.focusedRegions.size === 0);
                 if (state.focusedRegions.size > 1 && !state.hoveredRegion) {
                     const labels = [...state.focusedRegions].map(regionFormulaText).join(' ∪ ');
                     dom.inspFormula.textContent = `${state.focusedRegions.size} regioni (${labels})`;
@@ -2038,13 +2086,39 @@
                 targetCtx.restore();
             }
 
+            // Tavolozza del disegno: tema scuro a luce (fusione «screen», inchiostro bianco), tema chiaro a stampa
+            // (fusione «multiply», inchiostro scuro, colori più profondi). Si aggiorna al cambio di tema.
+            const TAVOLOZZE = {
+                scuro: {
+                    ink: '255, 255, 255', fondoPillola: '#0b0d13', fondoPillolaAccesa: '#161b26', testoPillola: '#eef1f6',
+                    trascina: '#38bdf8', testoTrascina: '#050507', bordoForte: '#ffffff', selezione: '#facc15', fusione: 'screen',
+                    universo: '148, 163, 184', alone: true,
+                    rgb: { A: [248, 113, 113], B: [52, 211, 153], C: [56, 189, 248] }
+                },
+                chiaro: {
+                    ink: '18, 19, 26', fondoPillola: '#ffffff', fondoPillolaAccesa: '#eef2f7', testoPillola: '#12131a',
+                    trascina: '#0369a1', testoTrascina: '#ffffff', bordoForte: '#12131a', selezione: '#b45309', fusione: 'multiply',
+                    universo: '100, 116, 139', alone: false,
+                    rgb: { A: [185, 28, 28], B: [4, 120, 87], C: [3, 105, 161] }
+                }
+            };
+            let PAL = TAVOLOZZE.scuro;
+            function applicaTavolozza() {
+                PAL = document.documentElement.getAttribute('data-theme') === 'light' ? TAVOLOZZE.chiaro : TAVOLOZZE.scuro;
+                for (const k of ['A', 'B', 'C']) { circles[k].rgb = PAL.rgb[k]; circles[k].color = `rgb(${PAL.rgb[k].join(', ')})`; }
+            }
+            applicaTavolozza();
+            document.addEventListener('ok:tema', applicaTavolozza);
+            const inchiostro = (a) => `rgba(${PAL.ink}, ${a})`;
+
             function regionColor(key, alpha = 0.36) {
-                if (key === 'U') return `rgba(148, 163, 184, ${alpha * 0.45})`;
+                if (key === 'U') return `rgba(${PAL.universo}, ${alpha * 0.45})`;
                 const { inA, inB, inC } = regionMembership(key);
                 let r = 0, g = 0, b = 0, n = 0;
-                if (inA) { r += 248; g += 113; b += 113; n++; }
-                if (inB) { r += 52; g += 211; b += 153; n++; }
-                if (inC) { r += 56; g += 189; b += 248; n++; }
+                for (const [dentro, k] of [[inA, 'A'], [inB, 'B'], [inC, 'C']]) {
+                    if (!dentro) continue;
+                    const c = PAL.rgb[k]; r += c[0]; g += c[1]; b += c[2]; n++;
+                }
                 return `rgba(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)}, ${alpha})`;
             }
 
@@ -2111,18 +2185,15 @@
                     state.pulse.t = fast ? 1 : Math.min(1, state.pulse.t + 0.045);
                 }
 
-                // 3. Attrazione morbida verso il centroide + repulsione multi-passaggio senza sovrapposizioni
+                // 3. Ogni pillola va verso il suo posto (distinto, dentro la sua zona) + repulsione senza sovrapposizioni
                 const pillArr = [...pills.values()];
-                const regionCounters = {};
+                const posti = calcolaPosti(w, h);
                 for (const p of pillArr) {
                     if (state.draggingPill === p.label) continue;
-                    const anchor = getRegionAnchor(p.region);
+                    const anchor = posti.get(p.label) || getRegionAnchor(p.region);
                     if (fast) {
-                        const idx = (regionCounters[p.region] = (regionCounters[p.region] || 0) + 1) - 1;
-                        const ang = idx * 2.39996;
-                        const rad = idx === 0 ? 0 : 18 + Math.sqrt(idx) * 14;
-                        p.x = anchor.x + Math.cos(ang) * rad;
-                        p.y = anchor.y + Math.sin(ang) * rad;
+                        p.x = anchor.x;
+                        p.y = anchor.y;
                     } else {
                         // Attrazione dolce per non schiacciare le pillole tra loro
                         p.vx = (p.vx + (anchor.x - p.x) * 0.045) * 0.72;
@@ -2183,15 +2254,15 @@
                 // Cornice Universo U
                 ctx.save();
                 ctx.strokeStyle = hasFocus && !state.focusedRegions.has('U')
-                    ? 'rgba(255, 255, 255, 0.06)'
-                    : 'rgba(255, 255, 255, 0.18)';
+                    ? inchiostro(0.06)
+                    : inchiostro(0.18);
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
                 ctx.roundRect(14, 14, w - 28, h - 28, 14);
                 ctx.stroke();
                 ctx.fillStyle = hasFocus && !state.focusedRegions.has('U')
-                    ? 'rgba(255, 255, 255, 0.2)'
-                    : 'rgba(255, 255, 255, 0.5)';
+                    ? inchiostro(0.2)
+                    : inchiostro(0.5);
                 ctx.font = '700 13px Inter, sans-serif';
                 ctx.fillText('U', 26, 34);
                 ctx.restore();
@@ -2200,7 +2271,7 @@
                 if (state.mode === 'explore' && state.expressionTokens.length === 0) {
                     const setsList = state.numSets === 2 ? ['A', 'B'] : ['A', 'B', 'C'];
                     ctx.save();
-                    ctx.globalCompositeOperation = 'screen';
+                    ctx.globalCompositeOperation = PAL.fusione;
                     const baseA = hasFocus ? 0.11 : 0.28;
                     for (const k of setsList) {
                         const c = circles[k];
@@ -2237,14 +2308,14 @@
                     maskCtx.globalCompositeOperation = 'source-in';
                     maskCtx.fillStyle = (isLit || isFocused)
                         ? regionColor(key, alpha)
-                        : `rgba(255, 255, 255, ${alpha})`;
+                        : inchiostro(alpha);
                     maskCtx.fillRect(0, 0, w, h);
                     maskCtx.restore();
 
                     ctx.save();
                     if (isFocused) {
                         ctx.shadowColor = regionColor(key, 0.9);
-                        ctx.shadowBlur = 24;
+                        ctx.shadowBlur = PAL.alone ? 24 : 6;
                     }
                     ctx.drawImage(maskCanvas, 0, 0, w, h);
                     ctx.restore();
@@ -2254,7 +2325,7 @@
                         const anc = getRegionAnchor(key);
                         ctx.save();
                         ctx.globalAlpha = dim;
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                        ctx.fillStyle = inchiostro(0.45);
                         ctx.font = '600 13px "JetBrains Mono", monospace';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -2286,7 +2357,7 @@
                     buildCirclePath(ctx, c);
                     if (state.draggingCircle === k) {
                         ctx.shadowColor = c.color;
-                        ctx.shadowBlur = 16;
+                        ctx.shadowBlur = PAL.alone ? 16 : 6;
                     }
                     ctx.strokeStyle = c.color;
                     ctx.lineWidth = state.draggingCircle === k ? 3.5 : 2.2;
@@ -2324,10 +2395,10 @@
 
                         if (isFocusedPill) {
                             ctx.shadowColor = regionColor(p.region, 0.85);
-                            ctx.shadowBlur = 14;
+                            ctx.shadowBlur = PAL.alone ? 14 : 6;
                         }
-                        ctx.fillStyle = isDrag ? '#38bdf8' : (isLit || isFocusedPill ? '#161b26' : '#0b0d13');
-                        ctx.strokeStyle = isDrag ? '#ffffff' : (isFocusedPill ? '#ffffff' : (isLit ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.2)'));
+                        ctx.fillStyle = isDrag ? PAL.trascina : (isLit || isFocusedPill ? PAL.fondoPillolaAccesa : PAL.fondoPillola);
+                        ctx.strokeStyle = isDrag ? PAL.bordoForte : (isFocusedPill ? PAL.bordoForte : (isLit ? inchiostro(0.55) : inchiostro(0.2)));
                         ctx.lineWidth = (isDrag || isFocusedPill) ? 2 : 1.2;
                         ctx.beginPath();
                         ctx.roundRect(-p.w / 2, -p.h / 2, p.w, p.h, 999);
@@ -2335,13 +2406,13 @@
                         ctx.stroke();
 
                         ctx.shadowBlur = 0;
-                        ctx.fillStyle = isDrag ? '#050507' : '#eef1f6';
+                        ctx.fillStyle = isDrag ? PAL.testoTrascina : PAL.testoPillola;
                         ctx.font = state.dataMode === 'emoji' ? '26px sans-serif' : '700 12px "JetBrains Mono", monospace';
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
                         ctx.fillText(p.label, 0, state.dataMode === 'emoji' ? 2 : 0.5);
                         if (state.dataMode === 'emoji' && state.emoji.sel === p.label) {
-                            ctx.strokeStyle = '#facc15';
+                            ctx.strokeStyle = PAL.selezione;
                             ctx.lineWidth = 3;
                             ctx.beginPath();
                             ctx.arc(0, 0, p.w / 2 + 4, 0, Math.PI * 2);
@@ -2359,9 +2430,9 @@
                         ctx.globalAlpha = isFocused ? 1 : Math.max(0.22, dim);
                         if (isFocused) {
                             ctx.shadowColor = regionColor(key, 0.9);
-                            ctx.shadowBlur = 14;
+                            ctx.shadowBlur = PAL.alone ? 14 : 6;
                         }
-                        ctx.fillStyle = (highlighted.has(key) || isFocused) ? '#ffffff' : 'rgba(255, 255, 255, 0.68)';
+                        ctx.fillStyle = (highlighted.has(key) || isFocused) ? inchiostro(1) : inchiostro(0.68);
                         ctx.font = `800 ${isFocused ? 26 : 22}px "JetBrains Mono", monospace`;
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
@@ -2573,8 +2644,10 @@
                 state.numSets = n;
                 document.getElementById('mode-2sets').setAttribute('aria-pressed', String(n === 2));
                 document.getElementById('mode-3sets').setAttribute('aria-pressed', String(n === 3));
-                dom.fieldC.hidden = (n === 2);
-                dom.keyC.hidden = (n === 2);
+                dom.fieldC.classList.toggle('spento', n === 2);
+                dom.setC.disabled = (n === 2);
+                dom.keyC.disabled = (n === 2);
+                dom.keyC.title = n === 2 ? 'Scegli «3 Insiemi» per usare C' : '';
                 if (n === 2 && state.expressionTokens.includes('C')) {
                     state.expressionTokens = ['A', '∪', 'B'];
                 }
@@ -2620,7 +2693,8 @@
                 if (advance) state.challenge.idx = (state.challenge.idx + 1) % pool.length;
                 state.challenge.targetExpr = pool[state.challenge.idx];
                 state.challenge.selectedRegions.clear();
-                dom.challengeFeedback.hidden = true;
+                dom.challengeFeedback.textContent = '';
+                dom.challengeFeedback.className = 'challenge-feedback';
                 const tex = tokensToLatex(state.challenge.targetExpr);
                 dom.challengePrompt.innerHTML = 'Seleziona sul diagramma tutte le regioni che appartengono a: <div style="margin-top:8px; font-size:1.15rem;" id="ch-tex"></div>';
                 renderKatexSafe(document.getElementById('ch-tex'), tex, state.challenge.targetExpr.join(' '));
@@ -2632,7 +2706,6 @@
                 const missing = [...result].filter(r => !sel.has(r));
                 const extra = [...sel].filter(r => !result.has(r));
 
-                dom.challengeFeedback.hidden = false;
                 if (missing.length === 0 && extra.length === 0) {
                     state.challenge.score++;
                     dom.challengeScore.textContent = `${state.challenge.score} risolte`;
@@ -3017,14 +3090,24 @@
                 writeSetsToDOM();
             }
 
-            function renderEmojiDefs() {
+            function htmlDefs(props) {
                 const col = { A: 'var(--set-a)', B: 'var(--set-b)', C: 'var(--set-c)' };
                 const bg = { A: 'var(--set-a-bg)', B: 'var(--set-b-bg)', C: 'var(--set-c-bg)' };
-                document.getElementById('emoji-defs').innerHTML = state.emoji.props.map((p, i) => {
+                return props.map((p, i) => {
                     const s = 'ABC'[i];
                     return `<div class="emoji-def"><span class="quality-tag" style="background:${bg[s]};color:${col[s]}">${s}</span>
                         <div><b>${p.l}<span class="def-tipo ${p.tipo === DIZIONARIO ? 'dizionario' : ''}">${p.tipo}</span></b>${p.def}</div></div>`;
                 }).join('');
+            }
+            // spazio delle tre definizioni più lunghe di ogni macrotema: i pulsanti sotto non si spostano cambiando tema o giro
+            let defsRiservate = false;
+            function renderEmojiDefs() {
+                if (!defsRiservate) {
+                    defsRiservate = true;
+                    OK.riserva(document.getElementById('emoji-defs'), Object.values(EMOJI_TEMI).map((t) =>
+                        htmlDefs([...t.props].sort((x, y) => (y.l + y.def).length - (x.l + x.def).length).slice(0, 3))));
+                }
+                document.getElementById('emoji-defs').innerHTML = htmlDefs(state.emoji.props);
                 document.querySelectorAll('#presets-emoji [data-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === state.emoji.tema)));
             }
 
@@ -3034,8 +3117,16 @@
                 m.textContent = testo;
             }
 
+            // spazio di un giro a tre insiemi (10 emoji, nomi lunghi): passando da 2 a 3 insiemi l'elenco non si allunga
+            let carteRiservate = false;
             function renderEmojiCards() {
                 const box = document.getElementById('emoji-cards');
+                if (!carteRiservate) {
+                    carteRiservate = true;
+                    const carta = '<button type="button" class="emoji-card"><span class="em">😀</span><span>nome piuttosto lungo<small>fuori dai cerchi</small></span></button>';
+                    OK.riserva(box, [carta.repeat(10)]);
+                    OK.riserva(document.getElementById('emoji-msg'), ['10 su 10 al posto giusto. Quelle bordate di rosso vanno spostate. Per esempio 🫡 saluto militare → sta in A ∩ B ∩ C′: ha la proprietà della prima e della seconda definizione ma non quella della terza.']);
+                }
                 box.innerHTML = '';
                 for (const it of state.emoji.items) {
                     const b = document.createElement('button');
@@ -3124,6 +3215,7 @@
 
             function setDataMode(dm) {
                 state.dataMode = dm;
+                document.documentElement.dataset.dati = dm;
                 document.getElementById('data-sets').setAttribute('aria-pressed', String(dm === 'sets'));
                 document.getElementById('data-objects').setAttribute('aria-pressed', String(dm === 'objects'));
                 document.getElementById('data-emoji').setAttribute('aria-pressed', String(dm === 'emoji'));

@@ -67,6 +67,29 @@ const APP = [
     fissi: ['#box-tavola'],   // il dettaglio (#isp-tavola) cresce a destra su desktop e su telefono è un foglio fisso in basso
     azioni: ['#griglia td[data-r="7"][data-c="8"]', '#griglia td[data-r="1"][data-c="1"]', '#griglia td[data-r="10"][data-c="10"]', '#griglia td[data-r="6"][data-c="6"]', '#e-primi', '#e-quadrati', '#griglia td[data-r="2"][data-c="3"]'],
   },
+  {
+    nome: 'Insiemi, esplora',
+    url: '/content/apps/insiemi004.html?test',
+    fissi: ['.barra-modi', '.ord-esempi', '.pila-modo', '#expression-display', '.keypad', '#key-C', '.stage-card', '#region-inspector', '#clear-focus-btn', '.result-card'],
+    azioni: ['[data-preset="classe"]', '[data-preset="numeri"]', '[data-preset="demorgan"]', '[data-preset="simmetrica"]', '#randomize-btn', '#randomize-btn',
+      '#mode-2sets', '#mode-3sets', '[data-token="A"]', '[data-token="∪"]', `[data-token="'"]`, '[data-token="("]', '#clear-expr-btn',
+      '[data-token="A"]|[data-token="∩"]|[data-token="B"]|[data-token="∩"]|[data-token="C"]', '#invert-expr-btn', '#view-counts', '#view-elements', '#tab-challenge', '#tab-explore'],
+  },
+  {
+    nome: 'Insiemi, sfida',
+    url: '/content/apps/insiemi004.html?test',
+    prima: ['#tab-challenge'],
+    fissi: ['.pila-modo', '#challenge-prompt', '#challenge-check', '#challenge-next', '#challenge-feedback', '.stage-card'],
+    azioni: ['#challenge-check', '#challenge-next', '#challenge-check', '#mode-2sets', '#challenge-check', '#challenge-next', '#mode-3sets', '#challenge-check'],
+  },
+  {
+    nome: 'Insiemi, emoji',
+    url: '/content/apps/insiemi004.html?test',
+    prima: ['#data-emoji'],
+    fissi: ['.ord-esempi', '#emoji-defs', '#emoji-new', '#emoji-check', '#emoji-solve', '#emoji-msg', '#emoji-cards', '.pila-modo', '.stage-card'],
+    azioni: ['#emoji-new', '#emoji-check', '#emoji-solve', '#presets-emoji button:nth-child(2)', '#emoji-check', '#presets-emoji button:nth-child(3)', '#emoji-check',
+      '#mode-2sets', '#emoji-new', '#emoji-check', '#mode-3sets', '#presets-emoji button:nth-child(4)', '#emoji-check'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
