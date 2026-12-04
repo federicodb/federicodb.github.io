@@ -1,1773 +1,443 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="date" content="2026-04-24">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>C.E. Match: Palestra Matematica</title>
-    <!-- Shared Orfini Design System: disattivato in questa app (era rimasto chiuso in un commento rotto insieme al titolo)
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-    -->
-
- <meta name="description" content="Gioco Memory sul riconoscimento delle condizioni di esistenza di frazioni algebriche.">
- <meta name="keywords" content="Matematica, Algebra, Polinomi, Scomposizioni, Prodotti Notevoli, Mat:Calcolo, EU:ImparareImparare, Gamification, 1 EL, 2 EL, 2 GP">
-    <meta name="allenamento" content="scomposizioni, prodotti-notevoli">
-    <meta name="parole" content="frazione-algebrica, scomposizione">
-
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    
-    <!-- Configurazione Tailwind per Dark Mode -->
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--bg-app)',
-                        'on-background': 'var(--text-app)',
-                        surface: 'var(--surface)',
-                        'surface-container': 'var(--surface-container)',
-                        'outline-variant': 'var(--border)',
-                        primary: 'var(--primary)',
-                        secondary: 'var(--secondary)',
-                    },
-                    fontFamily: {
-                        sans: ['"Exo 2"', 'sans-serif'],
-                        mono: ['"Fira Code"', 'monospace'],
-                        math: ['Noto Serif', 'serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- KaTeX per la matematica -->
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script src="/content/assets/vendor/katex/katex.min.js"></script>
-    
-    <!-- React & ReactDOM -->
-    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js?sw2" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js?sw2" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
-
-    <style>
-        @import url('/content/assets/fonts/exo2-firacode-notoserif-53fd25.css');
-        
-        :root {
-            /* Light Mode Defaults */
-            --bg-app: #f8fafc;
-            --text-app: #0f172a;
-            --surface: #ffffff;
-            --surface-container: #f1f5f9;
-            --border: #cbd5e1;
-            --primary: #00bcd4;
-            --secondary: #ff4081;
-        }
-
-        :root[class~="dark"], .dark {
-            /* Dark Mode - Index Match */
-            --bg-app: #050510;
-            --text-app: #ffffff;
-            --surface: rgba(10, 20, 40, 0.6);
-            --surface-container: rgba(255, 255, 255, 0.03);
-            --border: rgba(255, 255, 255, 0.15);
-            --primary: #00bcd4;
-            --secondary: #ff4081;
-        }
-
-        body { 
-            font-family: 'Exo 2', sans-serif; 
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            touch-action: manipulation;
-            -webkit-user-select: none;
-            user-select: none;
-            background-color: var(--bg-app);
-            color: var(--text-app);
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        
-        /* --- SCROLLBARS (Index Style) --- */
-        * { 
-            box-sizing: border-box; 
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.2) transparent;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
-
-        /* --- 3D ENGINE --- */
-        .perspective-1000 { perspective: 1000px; }
-        
-        .flipper {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
-            will-change: transform;
-        }
-
-        .flipper.flipped { transform: rotateY(180deg); }
-
-        .face {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            border-radius: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
-        }
-
-        .face-front { transform: rotateY(0deg); }
-        .face-back { transform: rotateY(180deg); }
-
-        /* Tipografia Matematica */
-        .font-math { font-family: 'Noto Serif', serif; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>C.E. Match: Palestra Matematica</title>
+  <link rel="icon" href="data:,">
+  <meta name="description"
+    content="Memory sulle condizioni di esistenza delle frazioni algebriche: ogni frazione ha la sua C.E., trovata scomponendo il denominatore (raccoglimento, differenza di quadrati, quadrato di binomio, trinomio somma e prodotto) e una sola trappola che esiste sempre. Le coppie sbagliate sono spiegate con la scomposizione.">
+  <meta name="keywords" content="Matematica, Algebra, Polinomi, Scomposizioni, Prodotti Notevoli, Mat:Calcolo, EU:ImparareImparare, Gamification, 1 EL, 2 EL, 2 GP">
+  <meta name="allenamento" content="scomposizioni, prodotti-notevoli">
+  <meta name="parole" content="frazione-algebrica, scomposizione">
+  <meta name="date" content="2026-04-24">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; overflow-x: hidden; }
+    [hidden] { display: none !important; }
+    /* menu */
+    .menu { flex: 1; max-width: 1400px; width: 100%; margin: 0 auto; padding: 18px 16px 28px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .menu { grid-template-columns: minmax(0, 1fr); } }
+    .lancio h2 { font-family: var(--title); font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1.05; margin: 4px 0 8px; }
+    .lancio h2 em { font-style: normal; color: var(--accento); }
+    .lancio > p { color: var(--text-2); margin: 0 0 16px; max-width: 58ch; }
+    .gruppo { margin-bottom: 14px; }
+    .scelte { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .scelta { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--raggio); padding: 10px 12px; cursor: pointer; min-height: 44px; color: var(--text); font: inherit; }
+    .scelta b { display: block; font-family: var(--title); }
+    .scelta span { color: var(--muted); font-size: .84rem; }
+    .scelta[aria-pressed="true"] { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 9%, var(--surface)); }
+    .giocatore { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+    .giocatore button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 1.4rem; cursor: pointer; }
+    .giocatore input { min-height: 44px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--bg); color: var(--text); padding: 0 12px; font: 600 1rem var(--sans); }
+    .interruttore { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px 6px 6px; cursor: pointer; min-height: 40px; font: inherit; }
+    .interruttore::before { content: ''; width: 34px; height: 20px; border-radius: 99px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border);
+      background-image: radial-gradient(circle at 10px 50%, var(--muted) 7px, transparent 7.5px); }
+    .interruttore[aria-pressed="true"]::before { background-color: var(--si); background-image: radial-gradient(circle at 24px 50%, #fff 7px, transparent 7.5px); }
+    .opzioni { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gioca { width: 100%; max-width: 420px; }
+    .ripasso { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+    .ripasso div { border: 1px solid var(--border); background: var(--surface); border-radius: var(--raggio); padding: 10px 12px; }
+    .ripasso b { display: block; font-family: var(--title); font-size: .92rem; }
+    .ripasso .f { display: block; margin-top: 4px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+    .ripasso .trappola { border-color: color-mix(in srgb, var(--no) 45%, var(--border)); }
+    .classifica ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+    .classifica li { display: grid; grid-template-columns: 26px 28px 1fr auto; gap: 8px; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 6px 10px; font-size: .9rem; }
+    .classifica li small { color: var(--muted); display: block; font-size: .76rem; }
+    .classifica li .pos { color: var(--muted); font-family: var(--title); }
+    .classifica li.vuota { display: block; color: var(--muted); background: none; }
+    /* partita */
+    .partita { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; max-width: 1500px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+    .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .hud .nome-liv { font-family: var(--title); font-weight: 700; }
+    .progressi { display: flex; gap: 4px; flex: 1; min-width: 120px; }
+    .progressi i { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-3); transition: background .4s; }
+    .progressi i.preso { background: var(--si); }
+    .misura { display: flex; flex-direction: column; align-items: center; min-width: 56px; line-height: 1.1; }
+    .misura b { font-family: var(--title); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .misura span { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .misura.tempo b { color: var(--accento); }
+    @media (max-width: 640px) { .progressi { order: 9; flex-basis: 100%; } }
+    .commento { min-height: 3.1em; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--border-forte);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: .98rem; color: var(--text-2); }
+    .commento.si { border-left-color: var(--si); color: var(--text); }
+    .commento.no { border-left-color: var(--no); color: var(--text); }
+    .commento .katex { font-size: 1.08em; }
+    .tavolo { flex: 1; min-height: 0; display: grid; gap: 10px; align-content: safe center; justify-content: safe center; }
+    .carta { position: relative; border: 0; padding: 0; background: none; cursor: pointer; perspective: 900px; min-width: 0; aspect-ratio: 4 / 3; }
+    .carta .giro { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s var(--dolce); }
+    .carta.su .giro, .carta.presa .giro { transform: rotateY(180deg); }
+    .carta .dorso, .carta .fronte { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--raggio);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .carta .dorso { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--text) 4%, transparent) 9px 10px), linear-gradient(160deg, var(--surface-2), var(--surface));
+      border: 1.5px solid var(--border-forte); transition: border-color .15s, transform .2s var(--molla); }
+    .carta[data-faccia="condizione"] .dorso { border-style: dashed; }
+    .carta:hover:not(.su):not(.presa) .dorso { border-color: var(--accento); transform: translateY(-3px); }
+    .carta .emoji { font-size: clamp(1.5rem, 4vmin, 2.8rem); line-height: 1; }
+    .carta .tipo { position: absolute; left: 8px; bottom: 6px; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .carta .fantasma { position: absolute; inset: 10px 6px 18px; display: none; align-items: center; justify-content: center; opacity: .55; white-space: nowrap; }
+    .tavolo.aiuto .carta.vista .fantasma { display: flex; }
+    .tavolo.aiuto .carta.vista .emoji { display: none; }
+    .carta .fronte { transform: rotateY(180deg); background: var(--surface); border: 1.5px solid var(--border-forte); padding: 8px; color: var(--text); }
+    .carta[data-faccia="condizione"] .fronte { border-style: dashed; }
+    .carta .contenuto { white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+    .carta.presa .fronte { border-color: var(--si); border-style: solid; background: color-mix(in srgb, var(--si) 12%, var(--surface)); }
+    .carta.presa .fronte::after { content: '✓'; position: absolute; top: 4px; right: 8px; font-size: .8rem; font-weight: 800; color: var(--si); }
+    .carta.sbaglio .giro { animation: scuoti .45s; }
+    @keyframes scuoti { 20% { translate: -7px 0; } 45% { translate: 6px 0; } 70% { translate: -3px 0; } }
+    .carta:focus-visible { outline: 3px solid var(--info); outline-offset: 3px; border-radius: var(--raggio); }
+    .barra-guarda { display: flex; justify-content: center; }
+    /* fine */
+    .fine { text-align: center; }
+    .fine h2 { font-family: var(--title); font-size: 1.7rem; margin: 0; }
+    .fine .punti { font-family: var(--title); font-size: 3rem; line-height: 1; color: var(--accento); font-variant-numeric: tabular-nums; margin: 6px 0; }
+    .fine p { color: var(--text-2); }
+    .fine .azioni { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .fine .nota { font-size: .86rem; color: var(--muted); max-width: 40ch; margin: 10px auto 0; }
+  </style>
 </head>
+
 <body>
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-left" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Frazioni algebriche</small>
+        <h1>C.E. <span>Match</span></h1>
+      </div>
+      <div class="ok-azioni"><button type="button" class="ok-btn" id="esci" hidden>Menu</button><button data-ok-tema></button></div>
+    </div>
+  </header>
 
-<div id="root" class="h-full w-full"></div>
+  <main class="menu" id="menu">
+    <section>
+      <div class="lancio">
+        <p class="ok-etichetta">Memory · condizioni di esistenza</p>
+        <h2>Ogni frazione ha la sua <em>C.E.</em></h2>
+        <p>Gira due carte: una frazione (bordo pieno) e una condizione di esistenza (bordo tratteggiato). Per trovare la coppia scomponi il denominatore e chiediti quando vale zero. In ogni mazzo c'è una sola trappola: un denominatore che non si annulla mai.</p>
+      </div>
+      <div class="gruppo"><p class="ok-etichetta">Livello</p><div class="scelte" id="livelli"></div></div>
+      <div class="gruppo giocatore"><button type="button" id="av1" aria-label="Cambia avatar"></button><input id="nome1" maxlength="20" placeholder="Il tuo nome" aria-label="Il tuo nome"></div>
+      <div class="gruppo opzioni">
+        <button type="button" class="interruttore" id="aiuto" aria-pressed="false" title="Le carte già viste restano in trasparenza sul dorso">Aiuto memoria</button>
+        <button type="button" class="interruttore" id="suoni" aria-pressed="true">Suoni</button>
+      </div>
+      <button type="button" class="ok-btn ok-btn--primario ok-btn--grande gioca" id="gioca">Gioca</button>
+    </section>
+    <section>
+      <div class="gruppo"><p class="ok-etichetta">Ripasso: denominatore scomposto, valori esclusi</p><div class="ripasso" id="ripasso"></div></div>
+      <div class="ok-pannello classifica"><p class="ok-etichetta">Classifica su questo dispositivo</p><ol id="classifica"></ol></div>
+    </section>
+  </main>
 
-    <script type="text/x-jsx-sorgente" id="jsx-sorgente">
-        const { useState, useEffect, useRef, useMemo } = React;
+  <main class="partita" id="partita" hidden>
+    <div class="hud" id="hud"></div>
+    <div class="commento" id="commento" aria-live="polite"></div>
+    <div class="barra-guarda" id="barra-guarda" hidden><button type="button" class="ok-btn ok-btn--primario" id="pronto">Sono pronto: copri le carte</button></div>
+    <div class="tavolo" id="tavolo"></div>
+  </main>
 
-        // --- CONFIGURAZIONE ---
-        const RUSH_MEM_TIME = 15;
-        const RUSH_PLAY_TIME = 90;
+  <dialog class="ok-finestra fine" id="dlg-fine" aria-labelledby="fine-titolo">
+    <h2 id="fine-titolo"></h2>
+    <div class="punti" id="fine-punti"></div>
+    <p id="fine-testo"></p>
+    <div class="azioni">
+      <button type="button" class="ok-btn ok-btn--primario" id="raddoppio">Raddoppio</button>
+      <button type="button" class="ok-btn" id="ancora">Nuova partita</button>
+      <button type="button" class="ok-btn" id="al-menu">Salva e torna al menu</button>
+    </div>
+    <p class="nota" id="nota-raddoppio">Raddoppio, se vuoi: 15 secondi per guardare tutte le carte, poi 90 per trovarle. Se ce la fai il punteggio raddoppia; se il tempo finisce, i punti restano quelli di prima.</p>
+  </dialog>
 
-        const AVATARS = ['👨‍🚀', '👩‍🔬', '🥷', '🧙‍♂️', '🧛‍♀️', '🧜‍♂️', '🧚‍♀️', '🧞‍♂️', '🦸‍♀️', '🦹‍♂️', '🕵️‍♀️', '🧑‍🎨'];
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
+    const qs = new URLSearchParams(location.search);
+    const PROVA = qs.has('test');
 
-        // EMOJI AD ALTO CONTRASTO
-        const EMOJI_POOL = [
-            '🚀','💎','🌶️','🍄','🎱','🎸','🌵','🔥','⚡','🌈','🪐','🧩',
-            '🎲','🎯','🎨','🎭','🎪','🎡','🎢','🎃','🎄','🎈','🎁','🏆',
-            '🥇','⚽','🏀','🎾','🍩','🍕','🍟','🍔','🦄','🤖','👾','👻'
-        ];
+    const AVATAR = ['👨‍🚀', '👩‍🔬', '🥷', '🧙‍♂️', '🧛‍♀️', '🧜‍♂️', '🧚‍♀️', '🧞‍♂️', '🦸‍♀️', '🦹‍♂️', '🕵️‍♀️', '🧑‍🎨'];
+    const EMOJI = ['🚀', '💎', '🌶️', '🍄', '🎱', '🎸', '🌵', '🔥', '⚡', '🌈', '🪐', '🧩', '🎲', '🎯', '🎨', '🎭', '🎪', '🎡', '🎢', '🎃', '🎈', '🎁', '🏆', '⚽', '🏀', '🎾', '🍩', '🍕', '🦄', '🤖', '👾', '👻'];
+    // stessi livelli e stessi punti della versione precedente: la classifica (ce_match_lb) resta confrontabile
+    const LIVELLI = [
+      { id: 0, nome: 'Allenamento', carte: '6 carte', coppie: 3, punti: 300 },
+      { id: 1, nome: 'Base', carte: '12 carte', coppie: 6, punti: 600 },
+      { id: 2, nome: 'Intermedio', carte: '16 carte', coppie: 8, punti: 1200 },
+      { id: 3, nome: 'Avanzato', carte: '20 carte', coppie: 10, punti: 2000 }];
+    const TEMPI = { guarda: 15, gioco: 90 };
+    // famiglie di denominatori: nome, esempio per il ripasso, regola detta quando si trova la coppia
+    const FAMIGLIE = {
+      lineare: { nome: 'Denominatore di primo grado', es: '\\dfrac{1}{x-5} \\;\\to\\; x \\neq 5', regola: 'Il denominatore di primo grado si annulla per un solo valore.' },
+      raccoglimento: { nome: 'Raccoglimento', es: '\\dfrac{1}{x^2-3x} = \\dfrac{1}{x(x-3)} \\;\\to\\; x \\neq 0,\\ 3', regola: 'Raccogli x: il prodotto è zero se lo è x oppure l\'altro fattore.' },
+      differenza: { nome: 'Differenza di quadrati', es: '\\dfrac{1}{x^2-9} = \\dfrac{1}{(x-3)(x+3)} \\;\\to\\; x \\neq \\pm 3', regola: 'Differenza di quadrati: due fattori, due valori opposti da escludere.' },
+      quadrato: { nome: 'Quadrato di binomio', es: '\\dfrac{1}{x^2-4x+4} = \\dfrac{1}{(x-2)^2} \\;\\to\\; x \\neq 2', regola: 'Quadrato di binomio: lo stesso fattore due volte, un solo valore da escludere.' },
+      trinomio: { nome: 'Trinomio somma e prodotto', es: '\\dfrac{1}{x^2-x-6} = \\dfrac{1}{(x-3)(x+2)} \\;\\to\\; x \\neq -2,\\ 3', regola: 'Trinomio: cerca due numeri con la somma e il prodotto giusti.' },
+      trappola: { nome: 'Trappola: non si annulla mai', es: '\\dfrac{1}{x^2+4} \\;\\to\\; \\forall x \\in \\mathbb{R}', regola: 'Un quadrato più un numero positivo è sempre positivo: la frazione esiste per ogni x reale.' }
+    };
 
-        const PAIR_COLORS = [
-            'bg-rose-50 text-rose-950 border-rose-300 dark:bg-rose-900/40 dark:text-rose-100 dark:border-rose-500',
-            'bg-orange-50 text-orange-950 border-orange-300 dark:bg-orange-900/40 dark:text-orange-100 dark:border-orange-500',
-            'bg-amber-50 text-amber-950 border-amber-300 dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-500',
-            'bg-emerald-50 text-emerald-950 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-500',
-            'bg-cyan-50 text-cyan-950 border-cyan-300 dark:bg-cyan-900/40 dark:text-cyan-100 dark:border-cyan-500',
-            'bg-blue-50 text-blue-950 border-blue-300 dark:bg-blue-900/40 dark:text-blue-100 dark:border-blue-500',
-            'bg-violet-50 text-violet-950 border-violet-300 dark:bg-violet-900/40 dark:text-violet-100 dark:border-violet-500',
-            'bg-fuchsia-50 text-fuchsia-950 border-fuchsia-300 dark:bg-fuchsia-900/40 dark:text-fuchsia-100 dark:border-fuchsia-500',
-        ];
-
-        const LEVELS = [
-            { id: 0, label: "Training", desc: "6 Carte (3 Coppie)", pairs: 3, points: 300, ghost: true },
-            { id: 1, label: "Base", desc: "12 Carte (6 Coppie)", pairs: 6, points: 600, ghost: false },
-            { id: 2, label: "Intermedio", desc: "16 Carte (8 Coppie)", pairs: 8, points: 1200, ghost: false },
-            { id: 3, label: "Avanzato", desc: "20 Carte (10 Coppie)", pairs: 10, points: 2000, ghost: false }
-        ];
-
-        const EXPLANATIONS = {
-            "trap": "Denominatore mai nullo (Somma di quadrati)",
-            "simple": "Equazione lineare semplice",
-            "diffSq": "Differenza di Quadrati: x²-a² → x ≠ ±a",
-            "sqBin": "Quadrato di Binomio: (x-a)² → x ≠ a",
-            "trinom": "Trinomio Speciale: Scomponi e annulla",
-            "common": "Raccoglimento a fattor comune x(x-a)",
-        };
-
-        const BRIEFING_ITEMS = [
-            { title: "Denominatore Lineare", tex: "\\dfrac{1}{x-a} \\rightarrow x \\neq a", color: "border-outline-variant bg-surface dark:bg-white/5" },
-            { title: "Raccoglimento Totale", tex: "\\dfrac{1}{x(x-a)} \\rightarrow x \\neq 0, a", color: "border-outline-variant bg-surface dark:bg-white/5" },
-            { title: "Differenza di Quadrati", tex: "\\dfrac{1}{x^2-a^2} \\rightarrow x \\neq \\pm a", color: "border-outline-variant bg-surface dark:bg-white/5" },
-            { title: "Quadrato di Binomio", tex: "\\dfrac{1}{(x-a)^2} \\rightarrow x \\neq a", color: "border-outline-variant bg-surface dark:bg-white/5" },
-            { title: "Trinomio Speciale", tex: "\\dfrac{1}{x^2+Sx+P} \\rightarrow x \\neq -a, -b", color: "border-outline-variant bg-surface dark:bg-white/5" },
-            { title: "Trappola (Irriducibile)", tex: "\\dfrac{1}{x^2+a^2} \\rightarrow \\forall x \\in \\mathbb{R}", color: "border-red-200 bg-red-50 text-red-900 dark:bg-red-900/20 dark:text-red-200 dark:border-red-800" },
-        ];
-
-        // --- ICONE SVG ---
-        const Icon = ({ d, size=20, className="" }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d={d}/></svg>
-        );
-        const Icons = {
-            Trophy: <Icon d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17 M14 14.66V17 M12 2v10 M12 17a5 5 0 0 0-5 4 M12 17a5 5 0 0 1 5 4" />,
-            Check: <Icon d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01" />,
-            Play: <Icon d="M5 3l14 9-14 9V3z" />,
-            Zap: <Icon d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
-            Timer: <Icon d="M10 2h4 M12 14l3-3 M12 14v-4 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" />,
-            Target: <Icon d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4z" />,
-            Book: <Icon d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />,
-            Sun: <Icon d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />,
-            Moon: <Icon d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        };
-
-        // --- LOGICA MATEMATICA ---
-        const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-        const mkFrac = (den) => `\\dfrac{1}{${den}}`;
-
-        const generators = {
-            trap: () => {
-                const k = getRandomInt(1, 4);
-                return { poly: mkFrac(`x^2 + ${k*k}`), fact: `\\forall x \\in \\mathbb{R}`, type: "trap" };
-            },
-            simple: () => {
-                const a = getRandomInt(1, 6);
-                const sign = Math.random() > 0.5 ? '+' : '-';
-                const val = sign === '+' ? -a : a;
-                return { poly: mkFrac(`x ${sign} ${a}`), fact: `x \\neq ${val}`, type: "simple" };
-            },
-            common: () => {
-                const a = getRandomInt(1, 6);
-                return { poly: mkFrac(`x^2 - ${a}x`), fact: `x \\neq 0, ${a}`, type: "common" };
-            },
-            diffSq: () => {
-                const a = getRandomInt(1, 5);
-                return { poly: mkFrac(`x^2 - ${a*a}`), fact: `x \\neq \\pm ${a}`, type: "diffSq" };
-            },
-            sqBin: () => {
-                const a = getRandomInt(1, 5);
-                const s = Math.random() > 0.5 ? '+' : '-';
-                const res = s === '+' ? -a : a;
-                return { poly: mkFrac(`x^2 ${s} ${2*a}x + ${a*a}`), fact: `x \\neq ${res}`, type: "sqBin" };
-            },
-            trinom: () => {
-                let a = getRandomInt(1, 4), b = getRandomInt(1, 4);
-                if (a === b) b++;
-                const sA = Math.random() > 0.5 ? 1 : -1;
-                const sB = Math.random() > 0.5 ? 1 : -1;
-                const sum = (a*sA) + (b*sB);
-                const prod = (a*sA) * (b*sB);
-                let termX = "";
-                if (sum !== 0) termX = sum > 0 ? (sum === 1 ? "+x" : `+${sum}x`) : (sum === -1 ? "-x" : `${sum}x`);
-                const termKnown = prod > 0 ? `+${prod}` : `${prod}`;
-                const resA = -1 * a * sA;
-                const resB = -1 * b * sB;
-                return { poly: mkFrac(`x^2 ${termX} ${termKnown}`), fact: `x \\neq ${resA}, ${resB}`, type: "trinom" };
-            }
-        };
-
-        const generateCards = (levelId) => {
-            const levelConfig = LEVELS.find(l => l.id === levelId);
-            const pairsCount = levelConfig.pairs;
-            const pairs = [];
-            const usedSignatures = new Set();
-            
-            // 1. INSERIMENTO OBBLIGATORIO (e UNICO) della TRAPPOLA
-            const trapItem = generators.trap();
-            pairs.push(trapItem);
-            usedSignatures.add(trapItem.poly);
-
-            // Rimuoviamo 'trap' dai generatori disponibili per le prossime carte
-            const otherTypes = Object.keys(generators).filter(k => k !== 'trap');
-            
-            let attempts = 0;
-            while(pairs.length < pairsCount && attempts < 500) {
-                attempts++;
-                const rndType = otherTypes[Math.floor(Math.random() * otherTypes.length)];
-                const item = generators[rndType]();
-                if (!usedSignatures.has(item.poly)) {
-                    usedSignatures.add(item.poly);
-                    pairs.push(item);
-                }
-            }
-
-            // Filler di sicurezza
-            while(pairs.length < pairsCount) {
-                 const n = pairs.length + 2;
-                 const filler = { poly: mkFrac(`x - ${n}`), fact: `x \\neq ${n}`, type: "simple" };
-                 if(!usedSignatures.has(filler.poly)) {
-                     usedSignatures.add(filler.poly);
-                     pairs.push(filler);
-                 }
-            }
-            
-            const deck = [];
-            const shuffledEmojis = [...EMOJI_POOL].sort(()=>Math.random()-0.5);
-            
-            pairs.forEach((p, i) => {
-                const color = PAIR_COLORS[i % PAIR_COLORS.length];
-                deck.push({ 
-                    id: `p${i}a`, 
-                    pairId: i, 
-                    content: p.poly, 
-                    cardType: 'fraction', 
-                    emoji: shuffledEmojis[i * 2], 
-                    color, 
-                    ...p 
-                });
-                deck.push({ 
-                    id: `p${i}b`, 
-                    pairId: i, 
-                    content: p.fact, 
-                    cardType: 'condition', 
-                    emoji: shuffledEmojis[i * 2 + 1], 
-                    color, 
-                    ...p 
-                });
-            });
-            return deck.sort(() => Math.random() - 0.5).map(c => ({...c, isFlipped: false, isMatched: false, seen: false}));
-        };
-
-        // Math Rendering
-        const MathText = ({ txt, className = "" }) => {
-            const defaultCardSize = "text-xl md:text-3xl"; 
-            const appliedClass = className || defaultCardSize;
-
-            const html = useMemo(() => {
-                try {
-                    return window.katex ? window.katex.renderToString(txt, { throwOnError: false, displayMode: true }) : txt;
-                } catch (e) { return txt; }
-            }, [txt]);
-
-            return (
-                <div 
-                    className={`font-math flex items-center justify-center w-full h-full p-1 leading-relaxed ${appliedClass}`} 
-                    dangerouslySetInnerHTML={{__html: html}} 
-                />
-            );
-        };
-
-        const saveScore = (entry) => {
-            const lb = JSON.parse(localStorage.getItem('ce_match_lb') || '[]');
-            lb.push(entry);
-            lb.sort((a, b) => b.score - a.score || a.moves - b.moves);
-            localStorage.setItem('ce_match_lb', JSON.stringify(lb.slice(0, 50)));
-            return lb.slice(0, 50);
-        };
-
-        // --- APP ---
-        function App() {
-            const [theme, setTheme] = useState(localStorage.getItem('ce_theme') || 'light');
-            const [view, setView] = useState('menu');
-            const [nick, setNick] = useState(localStorage.getItem('ce_nick') || '');
-            const [userAvatar, setUserAvatar] = useState(localStorage.getItem('ce_avatar') || AVATARS[0]);
-            const [lvl, setLvl] = useState(1);
-            const [lb, setLb] = useState([]);
-            // Scaffolding State
-            const [scaffolding, setScaffolding] = useState(localStorage.getItem('ce_scaffolding') === 'true');
-
-            const [cards, setCards] = useState([]);
-            const [moves, setMoves] = useState(0);
-            const [score, setScore] = useState(0);
-            const [accumulatedScore, setAccumulatedScore] = useState(0); // Punti delle partite precedenti (Rush)
-            
-            const [flipped, setFlipped] = useState([]); 
-            const [lock, setLock] = useState(false);
-            const [matchMsg, setMatchMsg] = useState(null);
-            const [isRush, setIsRush] = useState(false);
-            const [rushPhase, setRushPhase] = useState(null);
-            const [timeLeft, setTimeLeft] = useState(0);
-
-            useEffect(() => {
-                const root = document.documentElement;
-                if (theme === 'dark') {
-                    root.classList.add('dark');
-                    root.setAttribute('data-theme', 'dark');
-                } else {
-                    root.classList.remove('dark');
-                    root.setAttribute('data-theme', 'light');
-                }
-                let cs = document.querySelector('meta[name="color-scheme"]');
-                if (!cs && document.head) { cs = document.createElement('meta'); cs.name = 'color-scheme'; document.head.appendChild(cs); }
-                if (cs) cs.content = theme === 'dark' ? 'dark' : 'light';
-                localStorage.setItem('ce_theme', theme);
-            }, [theme]);
-
-            useEffect(() => {
-                setLb(JSON.parse(localStorage.getItem('ce_match_lb') || '[]'));
-                if (!localStorage.getItem('ce_avatar')) {
-                    const rnd = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-                    setUserAvatar(rnd);
-                    localStorage.setItem('ce_avatar', rnd);
-                }
-            }, [view]);
-
-            // Persist Scaffolding
-            useEffect(() => {
-                localStorage.setItem('ce_scaffolding', scaffolding);
-            }, [scaffolding]);
-
-            // Calcolo Punteggio Dinamico
-            useEffect(() => {
-                if (view !== 'game') return;
-
-                const levelData = LEVELS.find(l => l.id === lvl);
-                const minMoves = levelData.pairs; // Minimo mosse teoriche (1 mossa = 1 coppia trovata)
-                const maxPoints = levelData.points;
-                
-                const matchesFound = cards.filter(c => c.isMatched).length / 2;
-                
-                // Se non abbiamo fatto mosse, il fattore è 1.
-                // Se moves > minMoves, il fattore decresce.
-                // moves qui conta i TENTATIVI (click su coppia), quindi minMoves è corretto come base.
-                const effectiveMoves = Math.max(minMoves, moves);
-                const efficiencyFactor = minMoves / Math.max(minMoves, effectiveMoves || 1);
-                
-                // Punteggio proporzionale al completamento E all'efficienza
-                const completionRatio = matchesFound / minMoves;
-                
-                // Formula: MaxPoints * %Completamento * %Efficienza
-                const currentLevelScore = Math.floor(maxPoints * completionRatio * efficiencyFactor);
-                
-                setScore(accumulatedScore + currentLevelScore);
-
-            }, [moves, cards, view, accumulatedScore, lvl]);
-
-            useEffect(() => {
-                let timer;
-                if (isRush && rushPhase) {
-                    if (timeLeft > 0) {
-                        timer = setInterval(() => setTimeLeft(t => t - 1), 1000);
-                    } else {
-                        if (rushPhase === 'mem') {
-                            setRushPhase('play');
-                            setTimeLeft(RUSH_PLAY_TIME);
-                            setCards(c => c.map(card => ({ ...card, isFlipped: false })));
-                        } else {
-                            handleRushEnd(false);
-                        }
-                    }
-                }
-                return () => clearInterval(timer);
-            }, [isRush, rushPhase, timeLeft]);
-
-            const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light');
-
-            const handleCardClick = (id) => {
-                if (lock || (isRush && rushPhase === 'mem')) return;
-                const card = cards.find(c => c.id === id);
-                if (card.isFlipped || card.isMatched) return;
-                setCards(prev => prev.map(c => c.id === id ? { ...c, isFlipped: true, seen: true } : c));
-                const newFlipped = [...flipped, id];
-                setFlipped(newFlipped);
-                if (newFlipped.length === 2) {
-                    setLock(true);
-                    if (!isRush) setMoves(m => m + 1); 
-                    setTimeout(() => checkForMatch(newFlipped), 500); 
-                }
-            };
-
-            const checkForMatch = ([id1, id2]) => {
-                setCards(currentCards => {
-                    const c1 = currentCards.find(c => c.id === id1);
-                    const c2 = currentCards.find(c => c.id === id2);
-                    let nextCards = [...currentCards];
-                    
-                    if (c1.pairId === c2.pairId) {
-                        nextCards = nextCards.map(c => (c.id === id1 || c.id === id2) ? { ...c, isMatched: true, isFlipped: true } : c);
-                        
-                        setMatchMsg({ text: "C.E. Individuata!", sub: EXPLANATIONS[c1.type] || "Ben fatto.", color: c1.color });
-                        setTimeout(() => setMatchMsg(null), 3000);
-                        setLock(false);
-                        if (nextCards.filter(c => !c.isMatched).length === 0) {
-                            if (isRush) handleRushEnd(true); else setTimeout(() => setView('win'), 1000);
-                        }
-                    } else {
-                        setTimeout(() => {
-                            setCards(prev => prev.map(c => (c.id === id1 || c.id === id2) ? { ...c, isFlipped: false } : c));
-                            setLock(false);
-                        }, 1200);
-                    }
-                    setFlipped([]);
-                    return nextCards;
-                });
-            };
-
-            const handleRushEnd = (won) => {
-                setIsRush(false);
-                setRushPhase(null);
-                // Il raddoppio agisce sul punteggio finale calcolato
-                // Poiché setScore nel render dipende dall'effect, qui dobbiamo forzare lo stato finale
-                if (won) {
-                    setScore(s => s * 2);
-                    setMatchMsg({ text: "RADDOPPIO RIUSCITO!", sub: "Punteggio duplicato.", color: "bg-yellow-100 text-yellow-900 dark:text-yellow-100 dark:bg-yellow-900" });
-                } else {
-                    setScore(s => Math.floor(s / 2)); 
-                    setMatchMsg({ text: "TEMPO SCADUTO", sub: "Punteggio dimezzato.", color: "bg-red-100 text-red-900 dark:text-red-100 dark:bg-red-900" });
-                }
-                setTimeout(() => setView('final'), 2000);
-            };
-
-            const startGame = (rush = false) => {
-                if (!rush) {
-                    if (!nick.trim()) return alert("Inserisci un nome!");
-                    localStorage.setItem('ce_nick', nick);
-                    setAccumulatedScore(0);
-                    setMoves(0);
-                    setScore(0);
-                } else {
-                    // Inizio Rush: congelo il punteggio attuale come base
-                    setAccumulatedScore(score);
-                    setMoves(0);
-                    // Il punteggio non si azzera visivamente, ma riparte il conteggio del livello rush
-                }
-                let newCards = generateCards(lvl);
-                setCards(newCards);
-                setFlipped([]);
-                setLock(false);
-                if (rush) {
-                    setIsRush(true); setRushPhase('mem'); setTimeLeft(RUSH_MEM_TIME);
-                    setCards(prev => prev.map(c => ({ ...c, isFlipped: true })));
-                    setView('game');
-                } else {
-                    setIsRush(false); setView('game');
-                }
-            };
-
-            const saveAndExit = () => {
-                const currentLvl = LEVELS.find(l => l.id === lvl);
-                saveScore({ name: nick, avatar: userAvatar, score: score, moves: moves, minMoves: currentLvl.pairs, lvl: currentLvl.label, date: new Date().toLocaleDateString() });
-                setView('menu');
-            };
-
-            // --- RENDER UI ---
-            if (view === 'menu') {
-                return (
-                    <div className="flex h-screen w-screen bg-background text-on-background">
-                        <aside className="w-full md:w-1/3 max-w-md bg-surface border-r border-outline-variant flex flex-col shadow-xl z-20 h-full">
-                            <div className="p-6 border-b border-outline-variant flex justify-between items-center">
-                                <div>
-                                    <h1 className="text-3xl font-black text-on-background tracking-tight">C.E. Match <span className="text-primary text-lg">v2</span></h1>
-                                    <p className="text-xs text-outline-variant uppercase font-bold tracking-widest mt-1">Dominio Frazioni Algebriche</p>
-                                </div>
-                                <button onClick={toggleTheme} className="p-2 rounded-full bg-surface-container text-primary hover:bg-outline-variant transition-colors">
-                                    {theme === 'light' ? Icons.Moon : Icons.Sun}
-                                </button>
-                            </div>
-                            
-                            <div className="flex-1 overflow-y-auto p-6 space-y-8 scroller">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold uppercase text-outline-variant">Identità Analista</label>
-                                    <div className="flex gap-2">
-                                        <button onClick={() => {
-                                            const nextIdx = (AVATARS.indexOf(userAvatar) + 1) % AVATARS.length;
-                                            setUserAvatar(AVATARS[nextIdx]);
-                                            localStorage.setItem('ce_avatar', AVATARS[nextIdx]);
-                                        }} className="bg-surface-container hover:bg-outline-variant cursor-pointer text-2xl w-12 h-12 flex items-center justify-center rounded-xl select-none transition-colors border border-outline-variant">
-                                            {userAvatar}
-                                        </button>
-                                        <input value={nick} onChange={e => setNick(e.target.value)} placeholder="Il tuo nome..." className="w-full bg-surface-container rounded-xl px-4 font-bold text-on-background focus:ring-2 ring-primary outline-none transition-all border border-outline-variant"/>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <div className="flex justify-between items-end">
-                                        <label className="text-xs font-bold uppercase text-outline-variant">Configurazione</label>
-                                        <button onClick={() => setScaffolding(!scaffolding)} className={`text-[10px] px-2 py-0.5 rounded-full border transition-all ${scaffolding ? 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' : 'bg-surface-container text-outline-variant border-transparent'}`}>
-                                            SCAFFOLDING {scaffolding ? 'ON' : 'OFF'}
-                                        </button>
-                                    </div>
-                                    <div className="grid gap-2">
-                                        {LEVELS.map(l => (
-                                            <button key={l.id} onClick={() => setLvl(l.id)}
-                                                className={`text-left p-3 rounded-xl border-2 transition-all flex justify-between items-center ${lvl === l.id ? 'border-primary bg-surface-container' : 'border-outline-variant hover:border-primary hover:bg-surface-container'}`}
-                                            >
-                                                <div>
-                                                    <div className="font-bold text-sm text-on-background">{l.label}</div>
-                                                    <div className="text-[10px] opacity-60 text-on-background">{l.desc}</div>
-                                                </div>
-                                                {lvl === l.id && <div className="text-primary">{Icons.Check}</div>}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                                
-                                <div className="bg-background rounded-2xl border border-outline-variant p-4">
-                                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-outline-variant">
-                                        <div className="text-yellow-500">{Icons.Trophy}</div>
-                                        <span className="font-bold text-xs uppercase tracking-wide text-outline-variant">Hall of Fame</span>
-                                    </div>
-                                    <div className="max-h-40 overflow-y-auto scroller space-y-2">
-                                        {lb.length === 0 && <div className="text-xs text-center py-4 opacity-40 text-on-background">Nessun dato</div>}
-                                        {lb.map((row, i) => (
-                                            <div key={i} className="flex justify-between items-center text-xs p-2 bg-surface rounded-lg shadow-sm border border-outline-variant">
-                                                <div className="flex gap-2 items-center">
-                                                    <span className={`w-4 h-4 rounded-full flex items-center justify-center font-mono font-bold ${i<3 ? 'bg-yellow-100 text-yellow-700' : 'bg-surface-container text-outline-variant'}`}>{i+1}</span>
-                                                    <span className="text-lg leading-none">{row.avatar || '👤'}</span>
-                                                    <span className="font-bold text-on-background truncate max-w-[80px]">{row.name}</span>
-                                                </div>
-                                                <div className="flex flex-col items-end">
-                                                    <div className="text-primary font-bold">{row.score}pt</div>
-                                                    <div className="text-[9px] text-outline-variant font-mono">
-                                                        {row.moves} / {row.minMoves || '-'}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="p-6 border-t border-outline-variant">
-                                <button onClick={() => startGame(false)} className="w-full py-4 bg-primary hover:opacity-90 text-on-background rounded-xl font-bold shadow-xl active:scale-95 transition-all flex justify-center gap-2">
-                                    INIZIA {Icons.Play}
-                                </button>
-                            </div>
-                        </aside>
-
-                        <main className="hidden md:flex flex-1 bg-background items-center justify-center relative overflow-hidden">
-                             <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/graphy.png')] dark:opacity-[0.05] dark:invert"></div>
-                             <div className="w-full max-w-7xl p-4 md:p-8">
-                                <div className="bg-surface p-6 md:p-10 rounded-3xl shadow-2xl border border-outline-variant h-full flex flex-col">
-                                    <div className="flex items-center gap-4 mb-6 md:mb-8 shrink-0">
-                                        <div className="p-4 bg-surface-container text-primary rounded-2xl">{Icons.Book}</div>
-                                        <div>
-                                            <h2 className="text-2xl md:text-3xl font-black text-on-background">BRIEFING C.E.</h2>
-                                            <p className="text-outline-variant font-medium">Analisi delle singolarità</p>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-6 flex-1 overflow-y-auto scroller pr-2">
-                                        <div className="p-5 bg-amber-50 rounded-xl border border-amber-100 flex gap-4 items-start dark:bg-amber-900/20 dark:border-amber-800">
-                                            <div className="text-amber-600 mt-1 shrink-0 dark:text-amber-400">{Icons.Target}</div>
-                                            <div>
-                                                <h3 className="font-bold text-amber-900 text-sm mb-1 uppercase tracking-widest dark:text-amber-200">Obiettivo Primario</h3>
-                                                <p className="text-amber-800 text-sm leading-relaxed font-medium dark:text-amber-300">Associa ogni <strong>Frazione Algebrica</strong> alla sua <strong>Condizione di Esistenza</strong>.</p>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-4">
-                                            <h3 className="font-bold text-outline-variant text-xs uppercase tracking-widest border-b border-outline-variant pb-2">Tipi di frazioni e C.E.</h3>
-                                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                                {BRIEFING_ITEMS.map((item, idx) => (
-                                                    <div key={idx} className={`p-3 rounded-xl border-2 transition-colors flex flex-col justify-center min-h-[120px] w-full ${item.color}`}>
-                                                        <div className="text-[10px] font-bold opacity-50 mb-1 uppercase tracking-wider text-center text-on-background">{item.title}</div>
-                                                        <div className="w-full flex justify-center flex-wrap">
-                                                            <MathText txt={item.tex} className="text-base text-on-background"/>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                             </div>
-                        </main>
-                    </div>
-                );
-            }
-
-            // RENDER GAME
-            const isGameView = view === 'game' || view === 'win' || view === 'final';
-            if (isGameView) {
-                const n = cards.length;
-                let gridClass = "";
-                if (n === 6) gridClass = "grid-cols-3 grid-rows-2";
-                else if (n === 12) gridClass = "grid-cols-4 grid-rows-3";
-                else if (n === 16) gridClass = "grid-cols-4 grid-rows-4";
-                else if (n === 20) gridClass = "grid-cols-5 grid-rows-4";
-                else gridClass = "grid-cols-4"; 
-
-                return (
-                    <div className="h-screen w-screen flex flex-col bg-background overflow-hidden">
-                        <header className="h-16 bg-surface shadow-sm flex items-center justify-between px-4 z-20 shrink-0 border-b border-outline-variant">
-                            <div className="flex items-center gap-4">
-                                <button onClick={() => setView('menu')} className="text-xs font-bold text-outline-variant hover:text-red-500 uppercase tracking-wider transition-colors">ESCI</button>
-                                {isRush && (
-                                    <div className={`flex items-center gap-2 px-3 py-1 rounded-lg font-mono font-bold ${rushPhase==='mem'?'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-100':'bg-red-100 text-red-700 animate-pulse dark:bg-red-900 dark:text-red-100'}`}>
-                                        {Icons.Timer} {timeLeft}s
-                                    </div>
-                                )}
-                                {!isRush && (
-                                    <div className="flex flex-col">
-                                        <span className="text-[10px] font-bold text-outline-variant uppercase leading-none">Punti</span>
-                                        <span className="text-xl font-mono font-bold text-primary leading-none">{score}</span>
-                                    </div>
-                                )}
-                            </div>
-                            {matchMsg && (
-                                <div className={`absolute top-24 left-1/2 -translate-x-1/2 px-6 py-3 rounded-xl shadow-2xl border-2 flex items-center gap-3 animate-bounce z-50 bg-surface ${matchMsg.color || 'border-indigo-100'} dark:bg-slate-800 dark:border-slate-600`}>
-                                    <div className="bg-green-100 text-green-600 rounded-full p-1 dark:bg-green-900 dark:text-green-300">{Icons.Check}</div>
-                                    <div className="text-left">
-                                        <div className="font-black text-on-background text-sm">{matchMsg.text}</div>
-                                        <div className="text-xs font-bold text-outline-variant uppercase">{matchMsg.sub}</div>
-                                    </div>
-                                </div>
-                            )}
-                        </header>
-                        <main className="flex-1 p-2 md:p-6 overflow-hidden flex items-center justify-center bg-background">
-                            <div className={`grid gap-3 w-full max-w-6xl h-full max-h-full ${gridClass}`}>
-                                {cards.map(card => {
-                                    // LOGICA SCAFFOLDING
-                                    // Se scaffolding è attivo, usiamo la proprietà 'ghost' del livello O forziamo true se vogliamo che sia sempre attivo col tasto.
-                                    // Interpretazione richiesta: il tasto "scaffolding" attiva la modalità ghost (vedere le carte girate) 
-                                    const showGhostContent = (card.seen && scaffolding); 
-                                    const isFaceUp = card.isFlipped || card.isMatched;
-                                    
-                                    let flipperStyle = "bg-surface border-outline-variant"; 
-                                    if (card.isMatched) {
-                                        flipperStyle = `${card.color} border-solid`;
-                                    } else if (card.cardType === 'fraction') {
-                                        flipperStyle = "bg-surface border-slate-300 border-solid dark:border-slate-500";
-                                    } else {
-                                        flipperStyle = "bg-background border-slate-400 border-dashed dark:border-slate-500";
-                                    }
-
-                                    return (
-                                        <div key={card.id} onClick={() => handleCardClick(card.id)} className="perspective-1000 relative cursor-pointer w-full h-full min-h-0 group">
-                                            <div className={`flipper w-full h-full shadow-sm rounded-xl border-2 transition-all duration-500
-                                                ${flipperStyle}
-                                                ${isFaceUp ? 'flipped' : 'hover:border-primary hover:-translate-y-1'}
-                                            `}>
-                                                <div className="face face-front rounded-xl overflow-hidden flex items-center justify-center bg-transparent">
-                                                    {showGhostContent ? (
-                                                        <div className="opacity-60 w-full h-full flex items-center justify-center p-2 text-on-background">
-                                                             <MathText txt={card.content} className="" />
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-4xl md:text-5xl select-none transform transition-transform duration-300 group-hover:scale-110">
-                                                            {card.emoji}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className="face face-back p-1 rounded-xl flex items-center justify-center bg-transparent">
-                                                    <div className="w-full h-full flex items-center justify-center text-center text-on-background">
-                                                        <MathText 
-                                                            txt={card.content} 
-                                                            className="font-black tracking-tight break-words w-full" 
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </main>
-                        {view === 'win' && (
-                            <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
-                                <div className="bg-surface p-8 rounded-3xl shadow-2xl text-center max-w-md w-full relative overflow-hidden border border-outline-variant">
-                                    <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary to-secondary"></div>
-                                    <h2 className="text-4xl font-black text-on-background mb-2">OTTIMO LAVORO!</h2>
-                                    <p className="text-outline-variant mb-8">C.E. Identificate. Punti: <strong className="text-primary">{score}</strong></p>
-                                    <div className="space-y-3">
-                                        <button onClick={() => startGame(true)} className="w-full py-4 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 rounded-2xl font-black shadow-lg hover:shadow-xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
-                                            {Icons.Zap} RADDOPPIA (RUSH)
-                                        </button>
-                                        <p className="text-xs text-outline-variant italic">Trova {cards.length/2} coppie in {isRush ? RUSH_MEM_TIME + RUSH_PLAY_TIME : 'tempo libero'}.</p>
-                                        <div className="h-px bg-surface-container my-4"></div>
-                                        <button onClick={saveAndExit} className="w-full py-3 bg-surface border-2 border-outline-variant text-on-background rounded-2xl font-bold hover:bg-surface-container transition-colors">
-                                            SALVA ED ESCI
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                         {view === 'final' && (
-                            <div className="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in zoom-in-95">
-                                <div className="text-center text-on-background">
-                                    <div className="text-6xl mb-4">{score > 100 ? '🚀' : '📉'}</div>
-                                    <h2 className="text-5xl font-black mb-2">{score} PT</h2>
-                                    <p className="text-xl opacity-70 mb-8 font-medium">RISULTATO FINALE</p>
-                                    <button onClick={saveAndExit} className="px-8 py-3 bg-surface text-on-background rounded-full font-bold hover:scale-105 transition-transform">
-                                        TORNA AL MENU
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                );
-            }
-            return null;
+    // ================= matematica =================
+    // termine con segno davanti: segno(3,'x') = ' + 3x', segno(-1,'x') = ' - x', segno(0,…) = ''
+    const segno = (k, v) => (k === 0 ? '' : `${k > 0 ? ' + ' : ' - '}${Math.abs(k) === 1 && v ? '' : Math.abs(k)}${v}`);
+    const fattore = (r) => (r === 0 ? 'x' : `x${segno(-r, '')}`); // fattore che si annulla in r
+    const poli = (b, c) => `x^2${segno(b, 'x')}${segno(c, '')}`;
+    // condizione scritta come nelle schede della classe: x ≠ 3; x ≠ ±3; x ≠ −2, 3
+    function condizione(rad) {
+      if (!rad.length) return '\\forall x \\in \\mathbb{R}';
+      if (rad.length === 2 && rad[0] === -rad[1]) return `x \\neq \\pm ${Math.abs(rad[0])}`;
+      return `x \\neq ${rad.join(',\\ ')}`;
+    }
+    // ogni coppia nasce dalle radici del denominatore: den = coefficienti [a2, a1, a0], scomp = forma scomposta
+    function genera(fam, r) {
+      const n = (a, b) => a + Math.floor(r() * (b - a + 1));
+      const sg = () => (r() < 0.5 ? -1 : 1);
+      switch (fam) {
+        case 'lineare': { const z = n(1, 6) * sg(); return { den: [0, 1, -z], tex: `x${segno(-z, '')}`, scomp: null, rad: [z] }; }
+        case 'raccoglimento': { const z = n(1, 6) * sg(); return { den: [1, -z, 0], tex: poli(-z, 0), scomp: `x(${fattore(z)})`, rad: [0, z] }; }
+        case 'differenza': { const a = n(1, 5); return { den: [1, 0, -a * a], tex: poli(0, -a * a), scomp: `(${fattore(a)})(${fattore(-a)})`, rad: [-a, a] }; }
+        case 'quadrato': { const z = n(1, 5) * sg(); return { den: [1, -2 * z, z * z], tex: poli(-2 * z, z * z), scomp: `(${fattore(z)})^2`, rad: [z] }; }
+        case 'trinomio': {
+          // due radici non nulle con valori assoluti diversi (altrimenti sarebbe una differenza di quadrati)
+          let p, q; do { p = n(1, 5) * sg(); q = n(1, 5) * sg(); } while (Math.abs(p) === Math.abs(q));
+          return { den: [1, -(p + q), p * q], tex: poli(-(p + q), p * q), scomp: `(${fattore(p)})(${fattore(q)})`, rad: [p, q] };
         }
-
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
-    <script data-jsx-compilato="25ecdc57db33">
-// Tradotto da tools/compila_jsx.mjs dal sorgente qui sopra: non modificare, modifica il sorgente e rilancia.
-document.addEventListener('DOMContentLoaded', function () {
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function _toConsumableArray(a) { return _arrayWithoutHoles(a) || _iterableToArray(a) || _unsupportedIterableToArray(a) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
-function _arrayWithoutHoles(a) { if (Array.isArray(a)) return _arrayLikeToArray(a); }
-function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
-function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
-function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == _typeof(o) ? o : o + ""; }
-function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
-var _React = React,
-  useState = _React.useState,
-  useEffect = _React.useEffect,
-  useRef = _React.useRef,
-  useMemo = _React.useMemo;
-
-// --- CONFIGURAZIONE ---
-var RUSH_MEM_TIME = 15;
-var RUSH_PLAY_TIME = 90;
-var AVATARS = ['👨‍🚀', '👩‍🔬', '🥷', '🧙‍♂️', '🧛‍♀️', '🧜‍♂️', '🧚‍♀️', '🧞‍♂️', '🦸‍♀️', '🦹‍♂️', '🕵️‍♀️', '🧑‍🎨'];
-
-// EMOJI AD ALTO CONTRASTO
-var EMOJI_POOL = ['🚀', '💎', '🌶️', '🍄', '🎱', '🎸', '🌵', '🔥', '⚡', '🌈', '🪐', '🧩', '🎲', '🎯', '🎨', '🎭', '🎪', '🎡', '🎢', '🎃', '🎄', '🎈', '🎁', '🏆', '🥇', '⚽', '🏀', '🎾', '🍩', '🍕', '🍟', '🍔', '🦄', '🤖', '👾', '👻'];
-var PAIR_COLORS = ['bg-rose-50 text-rose-950 border-rose-300 dark:bg-rose-900/40 dark:text-rose-100 dark:border-rose-500', 'bg-orange-50 text-orange-950 border-orange-300 dark:bg-orange-900/40 dark:text-orange-100 dark:border-orange-500', 'bg-amber-50 text-amber-950 border-amber-300 dark:bg-amber-900/40 dark:text-amber-100 dark:border-amber-500', 'bg-emerald-50 text-emerald-950 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-100 dark:border-emerald-500', 'bg-cyan-50 text-cyan-950 border-cyan-300 dark:bg-cyan-900/40 dark:text-cyan-100 dark:border-cyan-500', 'bg-blue-50 text-blue-950 border-blue-300 dark:bg-blue-900/40 dark:text-blue-100 dark:border-blue-500', 'bg-violet-50 text-violet-950 border-violet-300 dark:bg-violet-900/40 dark:text-violet-100 dark:border-violet-500', 'bg-fuchsia-50 text-fuchsia-950 border-fuchsia-300 dark:bg-fuchsia-900/40 dark:text-fuchsia-100 dark:border-fuchsia-500'];
-var LEVELS = [{
-  id: 0,
-  label: "Training",
-  desc: "6 Carte (3 Coppie)",
-  pairs: 3,
-  points: 300,
-  ghost: true
-}, {
-  id: 1,
-  label: "Base",
-  desc: "12 Carte (6 Coppie)",
-  pairs: 6,
-  points: 600,
-  ghost: false
-}, {
-  id: 2,
-  label: "Intermedio",
-  desc: "16 Carte (8 Coppie)",
-  pairs: 8,
-  points: 1200,
-  ghost: false
-}, {
-  id: 3,
-  label: "Avanzato",
-  desc: "20 Carte (10 Coppie)",
-  pairs: 10,
-  points: 2000,
-  ghost: false
-}];
-var EXPLANATIONS = {
-  "trap": "Denominatore mai nullo (Somma di quadrati)",
-  "simple": "Equazione lineare semplice",
-  "diffSq": "Differenza di Quadrati: x²-a² → x ≠ ±a",
-  "sqBin": "Quadrato di Binomio: (x-a)² → x ≠ a",
-  "trinom": "Trinomio Speciale: Scomponi e annulla",
-  "common": "Raccoglimento a fattor comune x(x-a)"
-};
-var BRIEFING_ITEMS = [{
-  title: "Denominatore Lineare",
-  tex: "\\dfrac{1}{x-a} \\rightarrow x \\neq a",
-  color: "border-outline-variant bg-surface dark:bg-white/5"
-}, {
-  title: "Raccoglimento Totale",
-  tex: "\\dfrac{1}{x(x-a)} \\rightarrow x \\neq 0, a",
-  color: "border-outline-variant bg-surface dark:bg-white/5"
-}, {
-  title: "Differenza di Quadrati",
-  tex: "\\dfrac{1}{x^2-a^2} \\rightarrow x \\neq \\pm a",
-  color: "border-outline-variant bg-surface dark:bg-white/5"
-}, {
-  title: "Quadrato di Binomio",
-  tex: "\\dfrac{1}{(x-a)^2} \\rightarrow x \\neq a",
-  color: "border-outline-variant bg-surface dark:bg-white/5"
-}, {
-  title: "Trinomio Speciale",
-  tex: "\\dfrac{1}{x^2+Sx+P} \\rightarrow x \\neq -a, -b",
-  color: "border-outline-variant bg-surface dark:bg-white/5"
-}, {
-  title: "Trappola (Irriducibile)",
-  tex: "\\dfrac{1}{x^2+a^2} \\rightarrow \\forall x \\in \\mathbb{R}",
-  color: "border-red-200 bg-red-50 text-red-900 dark:bg-red-900/20 dark:text-red-200 dark:border-red-800"
-}];
-
-// --- ICONE SVG ---
-var Icon = function Icon(_ref) {
-  var d = _ref.d,
-    _ref$size = _ref.size,
-    size = _ref$size === void 0 ? 20 : _ref$size,
-    _ref$className = _ref.className,
-    className = _ref$className === void 0 ? "" : _ref$className;
-  return /*#__PURE__*/React.createElement("svg", {
-    xmlns: "http://www.w3.org/2000/svg",
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "2",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    className: className
-  }, /*#__PURE__*/React.createElement("path", {
-    d: d
-  }));
-};
-var Icons = {
-  Trophy: /*#__PURE__*/React.createElement(Icon, {
-    d: "M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17 M14 14.66V17 M12 2v10 M12 17a5 5 0 0 0-5 4 M12 17a5 5 0 0 1 5 4"
-  }),
-  Check: /*#__PURE__*/React.createElement(Icon, {
-    d: "M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4 12 14.01 9 11.01"
-  }),
-  Play: /*#__PURE__*/React.createElement(Icon, {
-    d: "M5 3l14 9-14 9V3z"
-  }),
-  Zap: /*#__PURE__*/React.createElement(Icon, {
-    d: "M13 2L3 14h9l-1 8 10-12h-9l1-8z"
-  }),
-  Timer: /*#__PURE__*/React.createElement(Icon, {
-    d: "M10 2h4 M12 14l3-3 M12 14v-4 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"
-  }),
-  Target: /*#__PURE__*/React.createElement(Icon, {
-    d: "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6z M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4z"
-  }),
-  Book: /*#__PURE__*/React.createElement(Icon, {
-    d: "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
-  }),
-  Sun: /*#__PURE__*/React.createElement(Icon, {
-    d: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-  }),
-  Moon: /*#__PURE__*/React.createElement(Icon, {
-    d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-  })
-};
-
-// --- LOGICA MATEMATICA ---
-var getRandomInt = function getRandomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-};
-var mkFrac = function mkFrac(den) {
-  return "\\dfrac{1}{".concat(den, "}");
-};
-var generators = {
-  trap: function trap() {
-    var k = getRandomInt(1, 4);
-    return {
-      poly: mkFrac("x^2 + ".concat(k * k)),
-      fact: "\\forall x \\in \\mathbb{R}",
-      type: "trap"
-    };
-  },
-  simple: function simple() {
-    var a = getRandomInt(1, 6);
-    var sign = Math.random() > 0.5 ? '+' : '-';
-    var val = sign === '+' ? -a : a;
-    return {
-      poly: mkFrac("x ".concat(sign, " ").concat(a)),
-      fact: "x \\neq ".concat(val),
-      type: "simple"
-    };
-  },
-  common: function common() {
-    var a = getRandomInt(1, 6);
-    return {
-      poly: mkFrac("x^2 - ".concat(a, "x")),
-      fact: "x \\neq 0, ".concat(a),
-      type: "common"
-    };
-  },
-  diffSq: function diffSq() {
-    var a = getRandomInt(1, 5);
-    return {
-      poly: mkFrac("x^2 - ".concat(a * a)),
-      fact: "x \\neq \\pm ".concat(a),
-      type: "diffSq"
-    };
-  },
-  sqBin: function sqBin() {
-    var a = getRandomInt(1, 5);
-    var s = Math.random() > 0.5 ? '+' : '-';
-    var res = s === '+' ? -a : a;
-    return {
-      poly: mkFrac("x^2 ".concat(s, " ").concat(2 * a, "x + ").concat(a * a)),
-      fact: "x \\neq ".concat(res),
-      type: "sqBin"
-    };
-  },
-  trinom: function trinom() {
-    var a = getRandomInt(1, 4),
-      b = getRandomInt(1, 4);
-    if (a === b) b++;
-    var sA = Math.random() > 0.5 ? 1 : -1;
-    var sB = Math.random() > 0.5 ? 1 : -1;
-    var sum = a * sA + b * sB;
-    var prod = a * sA * (b * sB);
-    var termX = "";
-    if (sum !== 0) termX = sum > 0 ? sum === 1 ? "+x" : "+".concat(sum, "x") : sum === -1 ? "-x" : "".concat(sum, "x");
-    var termKnown = prod > 0 ? "+".concat(prod) : "".concat(prod);
-    var resA = -1 * a * sA;
-    var resB = -1 * b * sB;
-    return {
-      poly: mkFrac("x^2 ".concat(termX, " ").concat(termKnown)),
-      fact: "x \\neq ".concat(resA, ", ").concat(resB),
-      type: "trinom"
-    };
-  }
-};
-var generateCards = function generateCards(levelId) {
-  var levelConfig = LEVELS.find(function (l) {
-    return l.id === levelId;
-  });
-  var pairsCount = levelConfig.pairs;
-  var pairs = [];
-  var usedSignatures = new Set();
-
-  // 1. INSERIMENTO OBBLIGATORIO (e UNICO) della TRAPPOLA
-  var trapItem = generators.trap();
-  pairs.push(trapItem);
-  usedSignatures.add(trapItem.poly);
-
-  // Rimuoviamo 'trap' dai generatori disponibili per le prossime carte
-  var otherTypes = Object.keys(generators).filter(function (k) {
-    return k !== 'trap';
-  });
-  var attempts = 0;
-  while (pairs.length < pairsCount && attempts < 500) {
-    attempts++;
-    var rndType = otherTypes[Math.floor(Math.random() * otherTypes.length)];
-    var item = generators[rndType]();
-    if (!usedSignatures.has(item.poly)) {
-      usedSignatures.add(item.poly);
-      pairs.push(item);
-    }
-  }
-
-  // Filler di sicurezza
-  while (pairs.length < pairsCount) {
-    var n = pairs.length + 2;
-    var filler = {
-      poly: mkFrac("x - ".concat(n)),
-      fact: "x \\neq ".concat(n),
-      type: "simple"
-    };
-    if (!usedSignatures.has(filler.poly)) {
-      usedSignatures.add(filler.poly);
-      pairs.push(filler);
-    }
-  }
-  var deck = [];
-  var shuffledEmojis = [].concat(EMOJI_POOL).sort(function () {
-    return Math.random() - 0.5;
-  });
-  pairs.forEach(function (p, i) {
-    var color = PAIR_COLORS[i % PAIR_COLORS.length];
-    deck.push(_objectSpread({
-      id: "p".concat(i, "a"),
-      pairId: i,
-      content: p.poly,
-      cardType: 'fraction',
-      emoji: shuffledEmojis[i * 2],
-      color: color
-    }, p));
-    deck.push(_objectSpread({
-      id: "p".concat(i, "b"),
-      pairId: i,
-      content: p.fact,
-      cardType: 'condition',
-      emoji: shuffledEmojis[i * 2 + 1],
-      color: color
-    }, p));
-  });
-  return deck.sort(function () {
-    return Math.random() - 0.5;
-  }).map(function (c) {
-    return _objectSpread(_objectSpread({}, c), {}, {
-      isFlipped: false,
-      isMatched: false,
-      seen: false
-    });
-  });
-};
-
-// Math Rendering
-var MathText = function MathText(_ref2) {
-  var txt = _ref2.txt,
-    _ref2$className = _ref2.className,
-    className = _ref2$className === void 0 ? "" : _ref2$className;
-  var defaultCardSize = "text-xl md:text-3xl";
-  var appliedClass = className || defaultCardSize;
-  var html = useMemo(function () {
-    try {
-      return window.katex ? window.katex.renderToString(txt, {
-        throwOnError: false,
-        displayMode: true
-      }) : txt;
-    } catch (e) {
-      return txt;
-    }
-  }, [txt]);
-  return /*#__PURE__*/React.createElement("div", {
-    className: "font-math flex items-center justify-center w-full h-full p-1 leading-relaxed ".concat(appliedClass),
-    dangerouslySetInnerHTML: {
-      __html: html
-    }
-  });
-};
-var saveScore = function saveScore(entry) {
-  var lb = JSON.parse(localStorage.getItem('ce_match_lb') || '[]');
-  lb.push(entry);
-  lb.sort(function (a, b) {
-    return b.score - a.score || a.moves - b.moves;
-  });
-  localStorage.setItem('ce_match_lb', JSON.stringify(lb.slice(0, 50)));
-  return lb.slice(0, 50);
-};
-
-// --- APP ---
-function App() {
-  var _useState = useState(localStorage.getItem('ce_theme') || 'light'),
-    _useState2 = _slicedToArray(_useState, 2),
-    theme = _useState2[0],
-    setTheme = _useState2[1];
-  var _useState3 = useState('menu'),
-    _useState4 = _slicedToArray(_useState3, 2),
-    view = _useState4[0],
-    setView = _useState4[1];
-  var _useState5 = useState(localStorage.getItem('ce_nick') || ''),
-    _useState6 = _slicedToArray(_useState5, 2),
-    nick = _useState6[0],
-    setNick = _useState6[1];
-  var _useState7 = useState(localStorage.getItem('ce_avatar') || AVATARS[0]),
-    _useState8 = _slicedToArray(_useState7, 2),
-    userAvatar = _useState8[0],
-    setUserAvatar = _useState8[1];
-  var _useState9 = useState(1),
-    _useState0 = _slicedToArray(_useState9, 2),
-    lvl = _useState0[0],
-    setLvl = _useState0[1];
-  var _useState1 = useState([]),
-    _useState10 = _slicedToArray(_useState1, 2),
-    lb = _useState10[0],
-    setLb = _useState10[1];
-  // Scaffolding State
-  var _useState11 = useState(localStorage.getItem('ce_scaffolding') === 'true'),
-    _useState12 = _slicedToArray(_useState11, 2),
-    scaffolding = _useState12[0],
-    setScaffolding = _useState12[1];
-  var _useState13 = useState([]),
-    _useState14 = _slicedToArray(_useState13, 2),
-    cards = _useState14[0],
-    setCards = _useState14[1];
-  var _useState15 = useState(0),
-    _useState16 = _slicedToArray(_useState15, 2),
-    moves = _useState16[0],
-    setMoves = _useState16[1];
-  var _useState17 = useState(0),
-    _useState18 = _slicedToArray(_useState17, 2),
-    score = _useState18[0],
-    setScore = _useState18[1];
-  var _useState19 = useState(0),
-    _useState20 = _slicedToArray(_useState19, 2),
-    accumulatedScore = _useState20[0],
-    setAccumulatedScore = _useState20[1]; // Punti delle partite precedenti (Rush)
-
-  var _useState21 = useState([]),
-    _useState22 = _slicedToArray(_useState21, 2),
-    flipped = _useState22[0],
-    setFlipped = _useState22[1];
-  var _useState23 = useState(false),
-    _useState24 = _slicedToArray(_useState23, 2),
-    lock = _useState24[0],
-    setLock = _useState24[1];
-  var _useState25 = useState(null),
-    _useState26 = _slicedToArray(_useState25, 2),
-    matchMsg = _useState26[0],
-    setMatchMsg = _useState26[1];
-  var _useState27 = useState(false),
-    _useState28 = _slicedToArray(_useState27, 2),
-    isRush = _useState28[0],
-    setIsRush = _useState28[1];
-  var _useState29 = useState(null),
-    _useState30 = _slicedToArray(_useState29, 2),
-    rushPhase = _useState30[0],
-    setRushPhase = _useState30[1];
-  var _useState31 = useState(0),
-    _useState32 = _slicedToArray(_useState31, 2),
-    timeLeft = _useState32[0],
-    setTimeLeft = _useState32[1];
-  useEffect(function () {
-    var root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      root.setAttribute('data-theme', 'light');
-    }
-    var cs = document.querySelector('meta[name="color-scheme"]');
-    if (!cs && document.head) {
-      cs = document.createElement('meta');
-      cs.name = 'color-scheme';
-      document.head.appendChild(cs);
-    }
-    if (cs) cs.content = theme === 'dark' ? 'dark' : 'light';
-    localStorage.setItem('ce_theme', theme);
-  }, [theme]);
-  useEffect(function () {
-    setLb(JSON.parse(localStorage.getItem('ce_match_lb') || '[]'));
-    if (!localStorage.getItem('ce_avatar')) {
-      var rnd = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-      setUserAvatar(rnd);
-      localStorage.setItem('ce_avatar', rnd);
-    }
-  }, [view]);
-
-  // Persist Scaffolding
-  useEffect(function () {
-    localStorage.setItem('ce_scaffolding', scaffolding);
-  }, [scaffolding]);
-
-  // Calcolo Punteggio Dinamico
-  useEffect(function () {
-    if (view !== 'game') return;
-    var levelData = LEVELS.find(function (l) {
-      return l.id === lvl;
-    });
-    var minMoves = levelData.pairs; // Minimo mosse teoriche (1 mossa = 1 coppia trovata)
-    var maxPoints = levelData.points;
-    var matchesFound = cards.filter(function (c) {
-      return c.isMatched;
-    }).length / 2;
-
-    // Se non abbiamo fatto mosse, il fattore è 1.
-    // Se moves > minMoves, il fattore decresce.
-    // moves qui conta i TENTATIVI (click su coppia), quindi minMoves è corretto come base.
-    var effectiveMoves = Math.max(minMoves, moves);
-    var efficiencyFactor = minMoves / Math.max(minMoves, effectiveMoves || 1);
-
-    // Punteggio proporzionale al completamento E all'efficienza
-    var completionRatio = matchesFound / minMoves;
-
-    // Formula: MaxPoints * %Completamento * %Efficienza
-    var currentLevelScore = Math.floor(maxPoints * completionRatio * efficiencyFactor);
-    setScore(accumulatedScore + currentLevelScore);
-  }, [moves, cards, view, accumulatedScore, lvl]);
-  useEffect(function () {
-    var timer;
-    if (isRush && rushPhase) {
-      if (timeLeft > 0) {
-        timer = setInterval(function () {
-          return setTimeLeft(function (t) {
-            return t - 1;
-          });
-        }, 1000);
-      } else {
-        if (rushPhase === 'mem') {
-          setRushPhase('play');
-          setTimeLeft(RUSH_PLAY_TIME);
-          setCards(function (c) {
-            return c.map(function (card) {
-              return _objectSpread(_objectSpread({}, card), {}, {
-                isFlipped: false
-              });
-            });
-          });
-        } else {
-          handleRushEnd(false);
-        }
+        case 'trappola': { const k = n(1, 4); return { den: [1, 0, k * k], tex: poli(0, k * k), scomp: null, rad: [] }; }
       }
     }
-    return function () {
-      return clearInterval(timer);
-    };
-  }, [isRush, rushPhase, timeLeft]);
-  var toggleTheme = function toggleTheme() {
-    return setTheme(function (t) {
-      return t === 'light' ? 'dark' : 'light';
-    });
-  };
-  var handleCardClick = function handleCardClick(id) {
-    if (lock || isRush && rushPhase === 'mem') return;
-    var card = cards.find(function (c) {
-      return c.id === id;
-    });
-    if (card.isFlipped || card.isMatched) return;
-    setCards(function (prev) {
-      return prev.map(function (c) {
-        return c.id === id ? _objectSpread(_objectSpread({}, c), {}, {
-          isFlipped: true,
-          seen: true
-        }) : c;
-      });
-    });
-    var newFlipped = [].concat(_toConsumableArray(flipped), [id]);
-    setFlipped(newFlipped);
-    if (newFlipped.length === 2) {
-      setLock(true);
-      if (!isRush) setMoves(function (m) {
-        return m + 1;
-      });
-      setTimeout(function () {
-        return checkForMatch(newFlipped);
-      }, 500);
-    }
-  };
-  var checkForMatch = function checkForMatch(_ref3) {
-    var _ref4 = _slicedToArray(_ref3, 2),
-      id1 = _ref4[0],
-      id2 = _ref4[1];
-    setCards(function (currentCards) {
-      var c1 = currentCards.find(function (c) {
-        return c.id === id1;
-      });
-      var c2 = currentCards.find(function (c) {
-        return c.id === id2;
-      });
-      var nextCards = _toConsumableArray(currentCards);
-      if (c1.pairId === c2.pairId) {
-        nextCards = nextCards.map(function (c) {
-          return c.id === id1 || c.id === id2 ? _objectSpread(_objectSpread({}, c), {}, {
-            isMatched: true,
-            isFlipped: true
-          }) : c;
-        });
-        setMatchMsg({
-          text: "C.E. Individuata!",
-          sub: EXPLANATIONS[c1.type] || "Ben fatto.",
-          color: c1.color
-        });
-        setTimeout(function () {
-          return setMatchMsg(null);
-        }, 3000);
-        setLock(false);
-        if (nextCards.filter(function (c) {
-          return !c.isMatched;
-        }).length === 0) {
-          if (isRush) handleRushEnd(true);else setTimeout(function () {
-            return setView('win');
-          }, 1000);
+    function mescola(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    // mazzo: una sola trappola, famiglie a rotazione, nessuna condizione ripetuta (due carte uguali non si potrebbero distinguere)
+    function mazzo(livello, seme) {
+      const r = OK.mulberry32(seme), L = LIVELLI[livello];
+      const fonte = ['lineare', 'raccoglimento', 'differenza', 'quadrato', 'trinomio'];
+      let giro = []; while (giro.length < L.coppie - 1) giro = giro.concat(mescola(fonte.slice(), r));
+      giro = giro.slice(0, L.coppie - 1);
+      giro.splice(Math.floor(r() * (giro.length + 1)), 0, 'trappola');
+      const usate = new Set(), coppie = [];
+      for (const f of giro) {
+        let it = null;
+        for (let k = 0; k < 200 && !it; k++) {
+          const x = genera(f, r); x.rad.sort((a, b) => a - b);
+          const ch = x.rad.join(',') || 'R';
+          if (!usate.has(ch)) { usate.add(ch); it = Object.assign({ fam: f }, x); }
         }
-      } else {
-        setTimeout(function () {
-          setCards(function (prev) {
-            return prev.map(function (c) {
-              return c.id === id1 || c.id === id2 ? _objectSpread(_objectSpread({}, c), {}, {
-                isFlipped: false
-              }) : c;
-            });
-          });
-          setLock(false);
-        }, 1200);
+        it.q = `\\dfrac{1}{${it.tex}}`; it.a = condizione(it.rad);
+        coppie.push(it);
       }
-      setFlipped([]);
-      return nextCards;
-    });
-  };
-  var handleRushEnd = function handleRushEnd(won) {
-    setIsRush(false);
-    setRushPhase(null);
-    // Il raddoppio agisce sul punteggio finale calcolato
-    // Poiché setScore nel render dipende dall'effect, qui dobbiamo forzare lo stato finale
-    if (won) {
-      setScore(function (s) {
-        return s * 2;
+      const em = mescola(EMOJI.slice(), r), carte = [];
+      coppie.forEach((c, i) => {
+        carte.push({ id: `p${i}a`, coppia: i, faccia: 'frazione', tex: c.q, emoji: em[2 * i] });
+        carte.push({ id: `p${i}b`, coppia: i, faccia: 'condizione', tex: c.a, emoji: em[2 * i + 1] });
       });
-      setMatchMsg({
-        text: "RADDOPPIO RIUSCITO!",
-        sub: "Punteggio duplicato.",
-        color: "bg-yellow-100 text-yellow-900 dark:text-yellow-100 dark:bg-yellow-900"
-      });
-    } else {
-      setScore(function (s) {
-        return Math.floor(s / 2);
-      });
-      setMatchMsg({
-        text: "TEMPO SCADUTO",
-        sub: "Punteggio dimezzato.",
-        color: "bg-red-100 text-red-900 dark:text-red-100 dark:bg-red-900"
-      });
+      return { coppie, carte: mescola(carte, r) };
     }
-    setTimeout(function () {
-      return setView('final');
-    }, 2000);
-  };
-  var startGame = function startGame() {
-    var rush = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
-    if (!rush) {
-      if (!nick.trim()) return alert("Inserisci un nome!");
-      localStorage.setItem('ce_nick', nick);
-      setAccumulatedScore(0);
-      setMoves(0);
-      setScore(0);
-    } else {
-      // Inizio Rush: congelo il punteggio attuale come base
-      setAccumulatedScore(score);
-      setMoves(0);
-      // Il punteggio non si azzera visivamente, ma riparte il conteggio del livello rush
+    // il passaggio che porta alla C.E.: scomposizione e valori esclusi
+    function passaggio(c, conclusione) {
+      if (c.fam === 'trappola') return `${c.tex} > 0 \\text{ per ogni } x`;
+      const s = c.scomp ? `${c.tex} = ${c.scomp}` : `${c.tex} \\neq 0`;
+      return conclusione ? `${s} \\;\\Rightarrow\\; ${c.a}` : s;
     }
-    var newCards = generateCards(lvl);
-    setCards(newCards);
-    setFlipped([]);
-    setLock(false);
-    if (rush) {
-      setIsRush(true);
-      setRushPhase('mem');
-      setTimeLeft(RUSH_MEM_TIME);
-      setCards(function (prev) {
-        return prev.map(function (c) {
-          return _objectSpread(_objectSpread({}, c), {}, {
-            isFlipped: true
-          });
-        });
-      });
-      setView('game');
-    } else {
-      setIsRush(false);
-      setView('game');
-    }
-  };
-  var saveAndExit = function saveAndExit() {
-    var currentLvl = LEVELS.find(function (l) {
-      return l.id === lvl;
-    });
-    saveScore({
-      name: nick,
-      avatar: userAvatar,
-      score: score,
-      moves: moves,
-      minMoves: currentLvl.pairs,
-      lvl: currentLvl.label,
-      date: new Date().toLocaleDateString()
-    });
-    setView('menu');
-  };
 
-  // --- RENDER UI ---
-  if (view === 'menu') {
-    return /*#__PURE__*/React.createElement("div", {
-      className: "flex h-screen w-screen bg-background text-on-background"
-    }, /*#__PURE__*/React.createElement("aside", {
-      className: "w-full md:w-1/3 max-w-md bg-surface border-r border-outline-variant flex flex-col shadow-xl z-20 h-full"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "p-6 border-b border-outline-variant flex justify-between items-center"
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
-      className: "text-3xl font-black text-on-background tracking-tight"
-    }, "C.E. Match ", /*#__PURE__*/React.createElement("span", {
-      className: "text-primary text-lg"
-    }, "v2")), /*#__PURE__*/React.createElement("p", {
-      className: "text-xs text-outline-variant uppercase font-bold tracking-widest mt-1"
-    }, "Dominio Frazioni Algebriche")), /*#__PURE__*/React.createElement("button", {
-      onClick: toggleTheme,
-      className: "p-2 rounded-full bg-surface-container text-primary hover:bg-outline-variant transition-colors"
-    }, theme === 'light' ? Icons.Moon : Icons.Sun)), /*#__PURE__*/React.createElement("div", {
-      className: "flex-1 overflow-y-auto p-6 space-y-8 scroller"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "space-y-2"
-    }, /*#__PURE__*/React.createElement("label", {
-      className: "text-xs font-bold uppercase text-outline-variant"
-    }, "Identit\xE0 Analista"), /*#__PURE__*/React.createElement("div", {
-      className: "flex gap-2"
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        var nextIdx = (AVATARS.indexOf(userAvatar) + 1) % AVATARS.length;
-        setUserAvatar(AVATARS[nextIdx]);
-        localStorage.setItem('ce_avatar', AVATARS[nextIdx]);
-      },
-      className: "bg-surface-container hover:bg-outline-variant cursor-pointer text-2xl w-12 h-12 flex items-center justify-center rounded-xl select-none transition-colors border border-outline-variant"
-    }, userAvatar), /*#__PURE__*/React.createElement("input", {
-      value: nick,
-      onChange: function onChange(e) {
-        return setNick(e.target.value);
-      },
-      placeholder: "Il tuo nome...",
-      className: "w-full bg-surface-container rounded-xl px-4 font-bold text-on-background focus:ring-2 ring-primary outline-none transition-all border border-outline-variant"
-    }))), /*#__PURE__*/React.createElement("div", {
-      className: "space-y-2"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex justify-between items-end"
-    }, /*#__PURE__*/React.createElement("label", {
-      className: "text-xs font-bold uppercase text-outline-variant"
-    }, "Configurazione"), /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        return setScaffolding(!scaffolding);
-      },
-      className: "text-[10px] px-2 py-0.5 rounded-full border transition-all ".concat(scaffolding ? 'bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' : 'bg-surface-container text-outline-variant border-transparent')
-    }, "SCAFFOLDING ", scaffolding ? 'ON' : 'OFF')), /*#__PURE__*/React.createElement("div", {
-      className: "grid gap-2"
-    }, LEVELS.map(function (l) {
-      return /*#__PURE__*/React.createElement("button", {
-        key: l.id,
-        onClick: function onClick() {
-          return setLvl(l.id);
-        },
-        className: "text-left p-3 rounded-xl border-2 transition-all flex justify-between items-center ".concat(lvl === l.id ? 'border-primary bg-surface-container' : 'border-outline-variant hover:border-primary hover:bg-surface-container')
-      }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-        className: "font-bold text-sm text-on-background"
-      }, l.label), /*#__PURE__*/React.createElement("div", {
-        className: "text-[10px] opacity-60 text-on-background"
-      }, l.desc)), lvl === l.id && /*#__PURE__*/React.createElement("div", {
-        className: "text-primary"
-      }, Icons.Check));
-    }))), /*#__PURE__*/React.createElement("div", {
-      className: "bg-background rounded-2xl border border-outline-variant p-4"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-2 mb-3 pb-2 border-b border-outline-variant"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "text-yellow-500"
-    }, Icons.Trophy), /*#__PURE__*/React.createElement("span", {
-      className: "font-bold text-xs uppercase tracking-wide text-outline-variant"
-    }, "Hall of Fame")), /*#__PURE__*/React.createElement("div", {
-      className: "max-h-40 overflow-y-auto scroller space-y-2"
-    }, lb.length === 0 && /*#__PURE__*/React.createElement("div", {
-      className: "text-xs text-center py-4 opacity-40 text-on-background"
-    }, "Nessun dato"), lb.map(function (row, i) {
-      return /*#__PURE__*/React.createElement("div", {
-        key: i,
-        className: "flex justify-between items-center text-xs p-2 bg-surface rounded-lg shadow-sm border border-outline-variant"
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "flex gap-2 items-center"
-      }, /*#__PURE__*/React.createElement("span", {
-        className: "w-4 h-4 rounded-full flex items-center justify-center font-mono font-bold ".concat(i < 3 ? 'bg-yellow-100 text-yellow-700' : 'bg-surface-container text-outline-variant')
-      }, i + 1), /*#__PURE__*/React.createElement("span", {
-        className: "text-lg leading-none"
-      }, row.avatar || '👤'), /*#__PURE__*/React.createElement("span", {
-        className: "font-bold text-on-background truncate max-w-[80px]"
-      }, row.name)), /*#__PURE__*/React.createElement("div", {
-        className: "flex flex-col items-end"
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "text-primary font-bold"
-      }, row.score, "pt"), /*#__PURE__*/React.createElement("div", {
-        className: "text-[9px] text-outline-variant font-mono"
-      }, row.moves, " / ", row.minMoves || '-')));
-    })))), /*#__PURE__*/React.createElement("div", {
-      className: "p-6 border-t border-outline-variant"
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        return startGame(false);
-      },
-      className: "w-full py-4 bg-primary hover:opacity-90 text-on-background rounded-xl font-bold shadow-xl active:scale-95 transition-all flex justify-center gap-2"
-    }, "INIZIA ", Icons.Play))), /*#__PURE__*/React.createElement("main", {
-      className: "hidden md:flex flex-1 bg-background items-center justify-center relative overflow-hidden"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/graphy.png')] dark:opacity-[0.05] dark:invert"
-    }), /*#__PURE__*/React.createElement("div", {
-      className: "w-full max-w-7xl p-4 md:p-8"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "bg-surface p-6 md:p-10 rounded-3xl shadow-2xl border border-outline-variant h-full flex flex-col"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-4 mb-6 md:mb-8 shrink-0"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "p-4 bg-surface-container text-primary rounded-2xl"
-    }, Icons.Book), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
-      className: "text-2xl md:text-3xl font-black text-on-background"
-    }, "BRIEFING C.E."), /*#__PURE__*/React.createElement("p", {
-      className: "text-outline-variant font-medium"
-    }, "Analisi delle singolarit\xE0"))), /*#__PURE__*/React.createElement("div", {
-      className: "space-y-6 flex-1 overflow-y-auto scroller pr-2"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "p-5 bg-amber-50 rounded-xl border border-amber-100 flex gap-4 items-start dark:bg-amber-900/20 dark:border-amber-800"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "text-amber-600 mt-1 shrink-0 dark:text-amber-400"
-    }, Icons.Target), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
-      className: "font-bold text-amber-900 text-sm mb-1 uppercase tracking-widest dark:text-amber-200"
-    }, "Obiettivo Primario"), /*#__PURE__*/React.createElement("p", {
-      className: "text-amber-800 text-sm leading-relaxed font-medium dark:text-amber-300"
-    }, "Associa ogni ", /*#__PURE__*/React.createElement("strong", null, "Frazione Algebrica"), " alla sua ", /*#__PURE__*/React.createElement("strong", null, "Condizione di Esistenza"), "."))), /*#__PURE__*/React.createElement("div", {
-      className: "space-y-4"
-    }, /*#__PURE__*/React.createElement("h3", {
-      className: "font-bold text-outline-variant text-xs uppercase tracking-widest border-b border-outline-variant pb-2"
-    }, "Tipi di frazioni e C.E."), /*#__PURE__*/React.createElement("div", {
-      className: "grid grid-cols-2 md:grid-cols-3 gap-4"
-    }, BRIEFING_ITEMS.map(function (item, idx) {
-      return /*#__PURE__*/React.createElement("div", {
-        key: idx,
-        className: "p-3 rounded-xl border-2 transition-colors flex flex-col justify-center min-h-[120px] w-full ".concat(item.color)
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "text-[10px] font-bold opacity-50 mb-1 uppercase tracking-wider text-center text-on-background"
-      }, item.title), /*#__PURE__*/React.createElement("div", {
-        className: "w-full flex justify-center flex-wrap"
-      }, /*#__PURE__*/React.createElement(MathText, {
-        txt: item.tex,
-        className: "text-base text-on-background"
-      })));
-    }))))))));
-  }
+    // ================= stato =================
+    const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+    const scrivi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* niente */ } };
+    const S = {
+      livello: 1, aiuto: leggi('ce_scaffolding', 'false') === 'true', suoni: leggi('ce_sound', 'true') !== 'false',
+      av: leggi('ce_avatar', AVATAR[0]), nome: leggi('ce_nick', ''),
+      carte: [], coppie: [], su: [], blocco: false, mosse: 0, prese: 0, fase: 'menu', viste: new Set(),
+      punti: 0, raddoppio: null, salvato: false
+    };
+    const classifica = () => { try { return JSON.parse(leggi('ce_match_lb', '[]')) || []; } catch (e) { return []; } };
+    const suono = (t) => { if (S.suoni) OK.suono(t); };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // RENDER GAME
-  var isGameView = view === 'game' || view === 'win' || view === 'final';
-  if (isGameView) {
-    var n = cards.length;
-    var gridClass = "";
-    if (n === 6) gridClass = "grid-cols-3 grid-rows-2";else if (n === 12) gridClass = "grid-cols-4 grid-rows-3";else if (n === 16) gridClass = "grid-cols-4 grid-rows-4";else if (n === 20) gridClass = "grid-cols-5 grid-rows-4";else gridClass = "grid-cols-4";
-    return /*#__PURE__*/React.createElement("div", {
-      className: "h-screen w-screen flex flex-col bg-background overflow-hidden"
-    }, /*#__PURE__*/React.createElement("header", {
-      className: "h-16 bg-surface shadow-sm flex items-center justify-between px-4 z-20 shrink-0 border-b border-outline-variant"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-4"
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        return setView('menu');
-      },
-      className: "text-xs font-bold text-outline-variant hover:text-red-500 uppercase tracking-wider transition-colors"
-    }, "ESCI"), isRush && /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-2 px-3 py-1 rounded-lg font-mono font-bold ".concat(rushPhase === 'mem' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-100' : 'bg-red-100 text-red-700 animate-pulse dark:bg-red-900 dark:text-red-100')
-    }, Icons.Timer, " ", timeLeft, "s"), !isRush && /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-col"
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "text-[10px] font-bold text-outline-variant uppercase leading-none"
-    }, "Punti"), /*#__PURE__*/React.createElement("span", {
-      className: "text-xl font-mono font-bold text-primary leading-none"
-    }, score))), matchMsg && /*#__PURE__*/React.createElement("div", {
-      className: "absolute top-24 left-1/2 -translate-x-1/2 px-6 py-3 rounded-xl shadow-2xl border-2 flex items-center gap-3 animate-bounce z-50 bg-surface ".concat(matchMsg.color || 'border-indigo-100', " dark:bg-slate-800 dark:border-slate-600")
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "bg-green-100 text-green-600 rounded-full p-1 dark:bg-green-900 dark:text-green-300"
-    }, Icons.Check), /*#__PURE__*/React.createElement("div", {
-      className: "text-left"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "font-black text-on-background text-sm"
-    }, matchMsg.text), /*#__PURE__*/React.createElement("div", {
-      className: "text-xs font-bold text-outline-variant uppercase"
-    }, matchMsg.sub)))), /*#__PURE__*/React.createElement("main", {
-      className: "flex-1 p-2 md:p-6 overflow-hidden flex items-center justify-center bg-background"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "grid gap-3 w-full max-w-6xl h-full max-h-full ".concat(gridClass)
-    }, cards.map(function (card) {
-      // LOGICA SCAFFOLDING
-      // Se scaffolding è attivo, usiamo la proprietà 'ghost' del livello O forziamo true se vogliamo che sia sempre attivo col tasto.
-      // Interpretazione richiesta: il tasto "scaffolding" attiva la modalità ghost (vedere le carte girate) 
-      var showGhostContent = card.seen && scaffolding;
-      var isFaceUp = card.isFlipped || card.isMatched;
-      var flipperStyle = "bg-surface border-outline-variant";
-      if (card.isMatched) {
-        flipperStyle = "".concat(card.color, " border-solid");
-      } else if (card.cardType === 'fraction') {
-        flipperStyle = "bg-surface border-slate-300 border-solid dark:border-slate-500";
+    // ================= menu =================
+    function menu() {
+      $('livelli').innerHTML = LIVELLI.map((l) => `<button type="button" class="scelta" data-liv="${l.id}" aria-pressed="${l.id === S.livello}"><b>${l.nome}</b><span>${l.carte}</span></button>`).join('');
+      $('av1').textContent = S.av; $('nome1').value = S.nome;
+      $('aiuto').setAttribute('aria-pressed', String(S.aiuto)); $('suoni').setAttribute('aria-pressed', String(S.suoni));
+      const lb = classifica();
+      $('classifica').innerHTML = lb.length ? lb.slice(0, 10).map((e, i) => `<li><span class="pos">${i + 1}</span><span>${esc(e.avatar || '')}</span><span>${esc(e.name || '')}<small>${esc(e.lvl || '')}${e.moves ? ` · ${+e.moves} mosse` : ''}${e.aiuto ? ' · con aiuto' : ''} · ${esc(e.date || '')}</small></span><b>${+e.score || 0}</b></li>`).join('')
+        : '<li class="vuota">Ancora nessuna partita: la prima finisce qui.</li>';
+    }
+    $('ripasso').innerHTML = Object.entries(FAMIGLIE).map(([k, f]) => `<div class="${k === 'trappola' ? 'trappola' : ''}"><b>${f.nome}</b><span class="f" data-tex="${f.es}"></span></div>`).join('');
+    function adattaRipasso() { $('ripasso').querySelectorAll('.f').forEach((s) => { const w = s.parentElement.clientWidth - 26; s.style.fontSize = ''; const f = Math.min(1, w / Math.max(1, s.scrollWidth)); if (f < 1) s.style.fontSize = (f * 0.98).toFixed(3) + 'em'; }); }
+    $('ripasso').querySelectorAll('[data-tex]').forEach((s) => OK.kt(s, s.dataset.tex));
+    if (document.fonts) document.fonts.ready.then(adattaRipasso); adattaRipasso();
+    $('livelli').addEventListener('click', (e) => { const b = e.target.closest('[data-liv]'); if (b) { S.livello = +b.dataset.liv; menu(); } });
+    $('av1').addEventListener('click', () => { S.av = AVATAR[(AVATAR.indexOf(S.av) + 1) % AVATAR.length]; scrivi('ce_avatar', S.av); menu(); });
+    $('nome1').addEventListener('input', (e) => { S.nome = e.target.value; scrivi('ce_nick', S.nome); });
+    $('aiuto').addEventListener('click', () => { S.aiuto = !S.aiuto; scrivi('ce_scaffolding', String(S.aiuto)); menu(); });
+    $('suoni').addEventListener('click', () => { S.suoni = !S.suoni; scrivi('ce_sound', String(S.suoni)); menu(); });
+
+    // ================= partita =================
+    let seme = +qs.get('seme') || (Date.now() % 1e9);
+    function nuova(raddoppio) {
+      const m = mazzo(S.livello, seme++);
+      S.coppie = m.coppie; S.carte = m.carte.map((c) => Object.assign(c, { su: false, presa: false }));
+      S.su = []; S.blocco = false; S.mosse = 0; S.prese = 0; S.viste = new Set(); S.fase = 'gioco';
+      if (!raddoppio) { S.punti = 0; S.salvato = false; }
+      $('menu').hidden = true; $('partita').hidden = false; $('esci').hidden = false;
+      if ($('dlg-fine').open) $('dlg-fine').close();
+      if (raddoppio) {
+        S.raddoppio = { fase: 'guarda', resta: TEMPI.guarda, base: S.punti };
+        S.carte.forEach((c) => { c.su = true; }); S.blocco = true; $('barra-guarda').hidden = false;
+        commento('', `Raddoppio: guarda le carte, hai ${TEMPI.guarda} secondi (oppure copri quando sei pronto).`);
+        orologio();
       } else {
-        flipperStyle = "bg-background border-slate-400 border-dashed dark:border-slate-500";
+        S.raddoppio = null; $('barra-guarda').hidden = true;
+        commento('', 'Gira due carte: una frazione e la sua condizione di esistenza.');
       }
-      return /*#__PURE__*/React.createElement("div", {
-        key: card.id,
-        onClick: function onClick() {
-          return handleCardClick(card.id);
-        },
-        className: "perspective-1000 relative cursor-pointer w-full h-full min-h-0 group"
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "flipper w-full h-full shadow-sm rounded-xl border-2 transition-all duration-500\n                                                ".concat(flipperStyle, "\n                                                ").concat(isFaceUp ? 'flipped' : 'hover:border-primary hover:-translate-y-1', "\n                                            ")
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "face face-front rounded-xl overflow-hidden flex items-center justify-center bg-transparent"
-      }, showGhostContent ? /*#__PURE__*/React.createElement("div", {
-        className: "opacity-60 w-full h-full flex items-center justify-center p-2 text-on-background"
-      }, /*#__PURE__*/React.createElement(MathText, {
-        txt: card.content,
-        className: ""
-      })) : /*#__PURE__*/React.createElement("span", {
-        className: "text-4xl md:text-5xl select-none transform transition-transform duration-300 group-hover:scale-110"
-      }, card.emoji)), /*#__PURE__*/React.createElement("div", {
-        className: "face face-back p-1 rounded-xl flex items-center justify-center bg-transparent"
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "w-full h-full flex items-center justify-center text-center text-on-background"
-      }, /*#__PURE__*/React.createElement(MathText, {
-        txt: card.content,
-        className: "font-black tracking-tight break-words w-full"
-      })))));
-    }))), view === 'win' && /*#__PURE__*/React.createElement("div", {
-      className: "fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "bg-surface p-8 rounded-3xl shadow-2xl text-center max-w-md w-full relative overflow-hidden border border-outline-variant"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary to-secondary"
-    }), /*#__PURE__*/React.createElement("h2", {
-      className: "text-4xl font-black text-on-background mb-2"
-    }, "OTTIMO LAVORO!"), /*#__PURE__*/React.createElement("p", {
-      className: "text-outline-variant mb-8"
-    }, "C.E. Identificate. Punti: ", /*#__PURE__*/React.createElement("strong", {
-      className: "text-primary"
-    }, score)), /*#__PURE__*/React.createElement("div", {
-      className: "space-y-3"
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        return startGame(true);
-      },
-      className: "w-full py-4 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 rounded-2xl font-black shadow-lg hover:shadow-xl transition-all transform hover:scale-105 flex items-center justify-center gap-2"
-    }, Icons.Zap, " RADDOPPIA (RUSH)"), /*#__PURE__*/React.createElement("p", {
-      className: "text-xs text-outline-variant italic"
-    }, "Trova ", cards.length / 2, " coppie in ", isRush ? RUSH_MEM_TIME + RUSH_PLAY_TIME : 'tempo libero', "."), /*#__PURE__*/React.createElement("div", {
-      className: "h-px bg-surface-container my-4"
-    }), /*#__PURE__*/React.createElement("button", {
-      onClick: saveAndExit,
-      className: "w-full py-3 bg-surface border-2 border-outline-variant text-on-background rounded-2xl font-bold hover:bg-surface-container transition-colors"
-    }, "SALVA ED ESCI")))), view === 'final' && /*#__PURE__*/React.createElement("div", {
-      className: "fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in zoom-in-95"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "text-center text-on-background"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "text-6xl mb-4"
-    }, score > 100 ? '🚀' : '📉'), /*#__PURE__*/React.createElement("h2", {
-      className: "text-5xl font-black mb-2"
-    }, score, " PT"), /*#__PURE__*/React.createElement("p", {
-      className: "text-xl opacity-70 mb-8 font-medium"
-    }, "RISULTATO FINALE"), /*#__PURE__*/React.createElement("button", {
-      onClick: saveAndExit,
-      className: "px-8 py-3 bg-surface text-on-background rounded-full font-bold hover:scale-105 transition-transform"
-    }, "TORNA AL MENU"))));
-  }
-  return null;
-}
-var root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(/*#__PURE__*/React.createElement(App, null));
-});
-</script>
+      hud(); tavolo();
+    }
+    function hud() {
+      const L = LIVELLI[S.livello], R = S.raddoppio;
+      const pr = S.coppie.map((_, i) => `<i class="${i < S.prese ? 'preso' : ''}"></i>`).join('');
+      $('hud').innerHTML = `<span class="nome-liv">${L.nome}${R ? ' · Raddoppio' : ''}</span><div class="progressi" aria-label="Coppie trovate: ${S.prese} su ${L.coppie}">${pr}</div>`
+        + (R ? `<div class="misura tempo"><b id="secondi">${R.resta}</b><span>${R.fase === 'guarda' ? 'guarda' : 'secondi'}</span></div>`
+          : `<div class="misura"><b>${S.mosse}</b><span>mosse</span></div>`)
+        + `<div class="misura"><b>${S.prese}/${L.coppie}</b><span>coppie</span></div><div class="misura"><b>${R ? R.base : giro()}</b><span>punti</span></div>`;
+    }
+    function colonne() {
+      const t = $('tavolo'), n = S.carte.length, w = t.clientWidth || innerWidth;
+      const h = Math.max(240, innerHeight - (t.getBoundingClientRect().top || innerHeight * 0.3) - 16);
+      let best = 2, bestW = 0;
+      for (let c = 2; c <= 6; c++) {
+        const r = Math.ceil(n / c), cw = Math.min((w - 10 * (c - 1)) / c, ((h - 10 * (r - 1)) / r) * 4 / 3);
+        if (cw > bestW) { bestW = cw; best = c; }
+      }
+      return { c: best, w: Math.max(80, Math.floor(bestW)) };
+    }
+    const etichetta = (c) => (c.presa ? 'Coppia trovata' : c.su ? 'Carta scoperta' : `Carta coperta: ${c.faccia}`);
+    function tavolo() {
+      const t = $('tavolo'), g = colonne();
+      t.style.gridTemplateColumns = `repeat(${g.c}, ${g.w}px)`;
+      t.classList.toggle('aiuto', S.aiuto);
+      t.innerHTML = S.carte.map((c) => `<button type="button" class="carta ${c.su ? 'su' : ''} ${c.presa ? 'presa' : ''} ${S.viste.has(c.id) ? 'vista' : ''}" data-id="${c.id}" data-faccia="${c.faccia}" aria-label="${etichetta(c)}">
+        <span class="giro"><span class="dorso"><span class="emoji">${c.emoji}</span><span class="fantasma" data-tex="${c.tex}"></span><span class="tipo">${c.faccia}</span></span>
+        <span class="fronte"><span class="contenuto" data-tex="${c.tex}"></span></span></span></button>`).join('');
+      t.querySelectorAll('[data-tex]').forEach((s) => OK.kt(s, s.dataset.tex));
+      adatta();
+    }
+    function adatta() {
+      const w = colonne().w;
+      $('tavolo').querySelectorAll('.contenuto').forEach((s) => OK.adatta(s, Math.max(16, Math.min(32, w * 0.15)), 14));
+      $('tavolo').querySelectorAll('.fantasma').forEach((s) => OK.adatta(s, Math.max(11, w * 0.09), 6));
+    }
+    function aggiornaCarta(c) {
+      const b = $('tavolo').querySelector(`[data-id="${c.id}"]`); if (!b) return;
+      b.classList.toggle('su', c.su); b.classList.toggle('presa', c.presa); b.classList.toggle('vista', S.viste.has(c.id));
+      b.setAttribute('aria-label', etichetta(c));
+    }
+    function commento(tipo, html) {
+      const el = $('commento'); el.className = 'commento ' + (tipo || ''); el.innerHTML = html;
+      el.querySelectorAll('[data-tex]').forEach((s) => OK.kt(s, s.dataset.tex));
+    }
+    const tx = (t) => `<span data-tex="${t}"></span>`;
+    function gira(id) {
+      const c = S.carte.find((x) => x.id === id);
+      if (!c || S.blocco || c.su || c.presa || S.fase !== 'gioco') return;
+      c.su = true; S.viste.add(c.id); S.su.push(c); aggiornaCarta(c); suono('gira');
+      if (S.su.length < 2) return;
+      const [a, b] = S.su; S.blocco = true;
+      if (!S.raddoppio) S.mosse++;
+      const f = a.faccia === 'frazione' ? a : b, C = S.coppie[f.coppia];
+      if (a.coppia === b.coppia) {
+        setTimeout(() => {
+          a.presa = b.presa = true; S.su = []; S.blocco = false; S.prese++;
+          commento('si', `<b>C.E. trovata!</b> ${tx(passaggio(C, true))} <span>${FAMIGLIE[C.fam].regola}</span>`);
+          suono('si'); aggiornaCarta(a); aggiornaCarta(b); hud();
+          if (S.prese === S.coppie.length) setTimeout(fine, PROVA ? 0 : 700);
+        }, PROVA ? 0 : 350);
+      } else {
+        // si mostra la scomposizione della frazione girata, non la risposta: la conclusione la trae chi gioca
+        const msg = a.faccia === b.faccia
+          ? (a.faccia === 'frazione' ? 'Due frazioni: serve una frazione e la sua condizione.' : 'Due condizioni: serve una frazione e la sua condizione.')
+          : `<b>Non sono una coppia.</b> <span>Guarda il denominatore: ${tx(passaggio(C, false))}${C.fam === 'trappola' ? ': non si annulla mai.' : ', quando vale zero?'}</span>`;
+        commento('no', msg); suono('no');
+        $('tavolo').querySelectorAll(`[data-id="${a.id}"], [data-id="${b.id}"]`).forEach((el) => { el.classList.remove('sbaglio'); void el.offsetWidth; el.classList.add('sbaglio'); });
+        setTimeout(() => { a.su = b.su = false; S.su = []; S.blocco = false; aggiornaCarta(a); aggiornaCarta(b); hud(); }, PROVA ? 0 : 1500);
+      }
+    }
+    // formula della versione precedente: punti del livello × coppie trovate × efficienza (coppie / mosse)
+    function giro() {
+      const L = LIVELLI[S.livello];
+      return Math.floor(L.punti * (S.prese / L.coppie) * (L.coppie / Math.max(L.coppie, S.mosse)));
+    }
+    function orologio() {
+      const R = S.raddoppio; if (!R) return;
+      clearTimeout(R.timer);
+      R.timer = setTimeout(() => {
+        if (S.raddoppio !== R) return;
+        R.resta--;
+        const s = $('secondi'); if (s) s.textContent = R.resta;
+        if (R.resta > 0) return orologio();
+        if (R.fase === 'guarda') copri(); else fineRaddoppio(false);
+      }, 1000);
+    }
+    function copri() {
+      const R = S.raddoppio;
+      S.carte.forEach((c) => { c.su = false; S.viste.add(c.id); }); S.blocco = false; $('barra-guarda').hidden = true;
+      S.carte.forEach(aggiornaCarta);
+      if (R) { R.fase = 'gioco'; R.resta = TEMPI.gioco; orologio(); commento('', `Ora trovale a memoria: ${TEMPI.gioco} secondi.`); }
+      hud();
+    }
+    function fine() {
+      if (S.raddoppio) return fineRaddoppio(true);
+      S.fase = 'fine'; suono('vittoria'); OK.coriandoli();
+      const L = LIVELLI[S.livello];
+      S.punti = giro();
+      $('fine-titolo').textContent = 'C.E. tutte trovate!';
+      $('fine-punti').textContent = S.punti;
+      $('fine-testo').textContent = `${L.coppie} coppie in ${S.mosse} mosse${S.mosse === L.coppie ? ': perfetto, nessun giro a vuoto' : ''}${S.aiuto ? ', con aiuto memoria' : ''}.`;
+      $('raddoppio').hidden = false; $('nota-raddoppio').hidden = false;
+      $('dlg-fine').showModal();
+    }
+    function fineRaddoppio(vinto) {
+      const R = S.raddoppio; clearTimeout(R.timer); S.raddoppio = null; S.fase = 'fine';
+      if (vinto) { S.punti = R.base * 2; suono('vittoria'); OK.coriandoli(); }
+      $('fine-titolo').textContent = vinto ? 'Raddoppio riuscito!' : 'Tempo finito';
+      $('fine-punti').textContent = S.punti;
+      $('fine-testo').textContent = vinto ? `Tutte le coppie in tempo: ${R.base} × 2.` : `Hai trovato ${S.prese} coppie su ${S.coppie.length}: i tuoi ${S.punti} punti restano.`;
+      $('raddoppio').hidden = true; $('nota-raddoppio').hidden = true;
+      $('dlg-fine').showModal();
+    }
+    function salva() {
+      if (S.salvato || !S.punti) return;
+      const L = LIVELLI[S.livello];
+      const e = { name: S.nome.trim() || 'Analista', avatar: S.av, score: S.punti, moves: S.mosse, minMoves: L.coppie, lvl: L.nome, date: new Date().toLocaleDateString('it-IT') };
+      if (S.aiuto) e.aiuto = true;
+      const lb = classifica().concat([e]).sort((x, y) => y.score - x.score || x.moves - y.moves).slice(0, 50);
+      scrivi('ce_match_lb', JSON.stringify(lb)); S.salvato = true;
+    }
+    function alMenu() {
+      if (S.raddoppio) { clearTimeout(S.raddoppio.timer); S.raddoppio = null; }
+      if (S.fase === 'fine') salva();
+      S.fase = 'menu'; if ($('dlg-fine').open) $('dlg-fine').close();
+      $('menu').hidden = false; $('partita').hidden = true; $('esci').hidden = true; menu();
+    }
+    $('tavolo').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) gira(b.dataset.id); });
+    $('pronto').addEventListener('click', () => { if (S.raddoppio && S.raddoppio.fase === 'guarda') copri(); });
+    $('gioca').addEventListener('click', () => nuova(false));
+    $('raddoppio').addEventListener('click', () => nuova(true));
+    $('ancora').addEventListener('click', () => { if (S.fase === 'fine') salva(); nuova(false); });
+    $('al-menu').addEventListener('click', alMenu);
+    $('esci').addEventListener('click', alMenu);
+    $('dlg-fine').addEventListener('cancel', (e) => e.preventDefault());
+    let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { if (S.fase !== 'menu') { const g = colonne(); $('tavolo').style.gridTemplateColumns = `repeat(${g.c}, ${g.w}px)`; adatta(); } else adattaRipasso(); }, 120); });
+
+    menu();
+    if (PROVA) window.__ce = { S, FAMIGLIE, LIVELLI, TEMPI, genera, mazzo, condizione, nuova, gira, giro, copri, alMenu };
+  })();
+  </script>
 </body>
+
 </html>
