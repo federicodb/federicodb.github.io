@@ -162,6 +162,14 @@ const APP = [
     azioni: ['#casuale', '#casuale', '[data-grado="3"]', '#casuale', '#casuale', 'fill:#scala=60', '#costruisci', 'fill:#scala=5', '#costruisci',
       '[data-grado="2"]', '#casuale', 'range:#esplosione=200', '#prospettiva', '#prospettiva'],
   },
+  {
+    nome: 'Il Polinomio Ignoto',
+    url: '/content/apps/polinomio_ignoto.html?test&seme=777&livello=0',
+    // cambiando livello cambia il numero di carte e di domande: crescono in fondo alle loro colonne
+    fissi: ['.barra', '#messaggio', '.stato', '#lente', '#accusa', '#domande .gruppo:first-child .domanda:nth-child(1)', '#domande .gruppo:first-child .domanda:nth-child(3)'],
+    azioni: ['#domande .domanda >> nth=0', '#lente', '.carta >> nth=0', '.carta >> nth=5', '#domande .domanda >> nth=2', '#lente', '#accusa', '#accusa',
+      '[data-liv="2"]', '#domande .domanda >> nth=1', '#lente', '.carta >> nth=3', '[data-liv="1"]', '#nuovo', '#domande .domanda >> nth=4', '[data-liv="0"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',

@@ -107,7 +107,7 @@ function tocca(id) {
   S.rimbalzi++;
   rimbalza(el);
   const r = S.risposte[S.risposte.length - 1];
-  const motivo = r.d.ragione ? r.d.ragione(c) : (c.s ? `$${c.tex} = ${c.soluzione}$` : `$${c.tex}$ non si scompone`);
+  const motivo = motivoDi(r.d, c);
   dici(`N.${c.numero} non si può scagionare: a «${r.d.testo}» risponde <b>${r.si ? 'sì' : 'no'}</b> come il colpevole (${motivo}).`);
   aggiornaStato();
 }
@@ -306,6 +306,27 @@ function aggiornaStato() {
 }
 function dici(html) { conFormule($('#messaggio'), html); }
 
+// ---------- Spazio del messaggio ----------
+// Il messaggio in alto ha sempre l'altezza dei più lunghi che il gioco può scrivere (su casi di prova dei tre livelli):
+// cambiando testo, caso o livello carte e interrogatorio non si spostano.
+const motivoDi = (d, c) => (d.ragione ? d.ragione(c) : (c.s ? `$${c.tex} = ${c.soluzione}$` : `$${c.tex}$ non si scompone`));
+function riservaMessaggio() {
+  const cand = ['Pulito: chi è ancora in piedi è compatibile con tutte le risposte. Serve un\'altra domanda.',
+    'Domanda a vuoto: tutti i sospetti ancora possibili rispondono «sì». Non ne esclude nessuno.',
+    'Innocente. Con le domande fatte non potevi ancora escluderlo: ne serviva un\'altra.'];
+  for (const liv of [0, 1, 2]) for (const seme of [11, 222, 3333, 44444]) {
+    const T = C.tabellone(seme, liv);
+    for (const d of T.domande) {
+      cand.push(`Guarda N.${T.carte.length}: a «${d.testo}» risponderebbe <b>no</b>, il colpevole <b>sì</b>.`);
+      for (const c of T.carte) cand.push(`N.${c.numero} non si può scagionare: a «${d.testo}» risponde <b>sì</b> come il colpevole (${motivoDi(d, c)}).`);
+    }
+  }
+  // lunghezza a vista: le formule contano circa due terzi del loro sorgente
+  const lung = (h) => h.replace(/<[^>]+>/g, '').replace(/\$([^$]*)\$/g, (m, t) => 'x'.repeat(Math.ceil(t.length * 0.66))).length;
+  cand.sort((a, b) => lung(b) - lung(a));
+  window.OK.riserva($('#messaggio'), cand.slice(0, 10));
+}
+
 // ---------- Album ----------
 function apriAlbum() {
   const a = leggi();
@@ -350,6 +371,7 @@ $('#dlg-confessione').addEventListener('cancel', (e) => { if (S.fase === 'confes
 // ---------- Avvio ----------
 const semeUrl = Number(qs.get('seme'));
 const livUrl = Math.min(2, Math.max(0, Number(qs.get('livello')) || 0));
+riservaMessaggio();
 nuovoCaso(Number.isFinite(semeUrl) && semeUrl > 0 ? semeUrl : undefined, livUrl);
 
 if (TEST) {
