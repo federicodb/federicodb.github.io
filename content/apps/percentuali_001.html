@@ -1,1159 +1,383 @@
 <!DOCTYPE html>
-<html lang="it" data-theme="dark">
+<html lang="it">
 
 <head>
-    <meta charset="UTF-8">
-    <!-- Viewport ottimizzato per evitare lo zoom automatico e gestire la safe-area degli iPhone moderni -->
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
-    <title>Percent Lab: Calcolo di percentuali</title>
-    <meta name="description"
-        content="Calcola e visualizza le percentuali su griglie e barre, esercita il calcolo mentale su sconti e ricarichi e affronta i quiz a tempo.">
-    <meta name="keywords" content="Matematica, Aritmetica, Percentuali, Calcolo Mentale, Gamification, 1 EL, MAT_K1:Insiemi numerici e calcolo letterale, MAT_A1:Calcolo negli insiemi numerici, MAT_C2:Pensiero razionale in contesti reali">
-    <meta name="allenamento" content="percentuali, calcolo-percentuali-scambiate, calcolo-ricarico-e-margine">
-    <meta name="parole" content="percentuale, calcolo-mentale">
-    <meta name="date" content="2025-12-10">
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-
-    <!-- React & Tailwind -->
-    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js?sw2" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js?sw2" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous" crossorigin></script>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-
-    <style>
-        @import url('/content/assets/fonts/inter-jetbrainsmono-bfbbbe.css');
-
-        /* --- CONFIGURAZIONE COLORI & TEMI --- */
-        :root {
-            --bg-body: #f8fafc;
-            --bg-surface: #ffffff;
-            --text-main: #0f172a;
-            --border: #e2e8f0;
-            --accent-primary: #0891b2;
-            --accent-success: #10b981;
-        }
-
-        [data-theme="dark"] {
-            --bg-body: #000000;
-            /* Nero assoluto per schermi OLED/AMOLED */
-            --bg-surface: #111827;
-            /* Gray 900 */
-            --text-main: #f8fafc;
-            --border: #1f2937;
-            --accent-primary: #06b6d4;
-            /* Cyan 500 */
-            --accent-success: #34d399;
-            /* Emerald 400 */
-        }
-
-        /* --- STRUTTURA BASE --- */
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            margin: 0;
-            padding: 0;
-            /* Altezza dinamica per mobile (gestisce la barra indirizzi a scomparsa) */
-            height: 100dvh;
-            width: 100vw;
-            overflow: hidden;
-            /* Impedisce scroll elastico del body */
-            -webkit-tap-highlight-color: transparent;
-            /* Rimuove flash blu su touch */
-        }
-
-        #root {
-            height: 100%;
-            width: 100%;
-        }
-
-        /* --- UTILITY UI --- */
-        .glass {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            border-radius: 1rem;
-        }
-
-        /* Scrollbar nascosta ma funzionale */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* --- SLIDER MAGICO --- */
-        /* Nasconde l'aspetto di default */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-            width: 100%;
-            cursor: pointer;
-            /* CRUCIALE: Impedisce allo scroll della pagina di attivarsi mentre si usa lo slider */
-            touch-action: none;
-        }
-
-        /* Thumb (il pallino) invisibile ma grande per il touch */
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 48px;
-            width: 48px;
-            /* Hit area grande (48px standard accessibilità) */
-            margin-top: -22px;
-            /* Centratura verticale rispetto alla track */
-            opacity: 0;
-        }
-
-        input[type=range]::-moz-range-thumb {
-            height: 48px;
-            width: 48px;
-            border: none;
-            opacity: 0;
-        }
-
-        /* Animazioni */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .animate-enter {
-            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes popIn {
-            0% {
-                transform: scale(0.9);
-                opacity: 0;
-            }
-
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .animate-pop {
-            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-    </style>
-
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Percent Lab: Calcolo di percentuali</title>
+  <link rel="icon" href="data:,">
+  <meta name="description"
+    content="Le percentuali su una griglia da cento e su una barra: la percentuale di un numero, sconti e aumenti con il moltiplicatore, che percentuale è una parte del tutto. Poi un allenamento a mente, senza tempo, con l'aiuto del trucco giusto.">
+  <meta name="keywords" content="Matematica, Aritmetica, Percentuali, Calcolo Mentale, Sconto, Aumento, Proporzioni, 1 EL, MAT_K1:Insiemi numerici e calcolo letterale, MAT_A1:Calcolo negli insiemi numerici, MAT_C2:Pensiero razionale in contesti reali">
+  <meta name="allenamento" content="percentuali, calcolo-percentuali-scambiate, calcolo-ricarico-e-margine">
+  <meta name="parole" content="percentuale, calcolo-mentale">
+  <meta name="date" content="2025-12-10">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    :root { --parte: var(--t1); --via: var(--t3); --piu: var(--t4); }
+    main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 14px 16px 28px; display: grid; gap: 16px; }
+    .schede { display: flex; justify-content: center; }
+    .schede .ok-segmenti button { min-height: 44px; padding: 8px 18px; font-size: 1rem; }
+    .lab { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+    .pannello { display: grid; gap: 14px; }
+    .modi { display: grid; gap: 6px; }
+    .modi button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--surface-2); color: var(--text); font: 600 1rem var(--sans); cursor: pointer; text-align: left; padding: 8px 12px; }
+    .modi button[aria-pressed="true"] { background: var(--accento); border-color: var(--accento); color: var(--on-accento); }
+    .campo { display: grid; gap: 4px; }
+    .campo > span { display: flex; justify-content: space-between; color: var(--text-2); font-weight: 600; }
+    .campo b { color: var(--text); font-variant-numeric: tabular-nums; }
+    .riga { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+    .riga button, .rapidi button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: 700 1.1rem var(--sans); cursor: pointer; }
+    .riga input[type=range] { width: 100%; accent-color: var(--accento); min-height: 36px; }
+    input.numero { width: 100%; min-height: 46px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--bg); color: var(--text); text-align: center; font: 700 1.25rem var(--sans); }
+    input.numero:focus { outline: none; border-color: var(--accento); }
+    .rapidi { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rapidi button { flex: 1; min-width: 52px; font-size: .95rem; }
+    .verso { display: flex; }
+    .verso button { flex: 1; }
+    .vista { display: grid; gap: 14px; }
+    .esito { text-align: center; }
+    .esito .grande { font: 800 clamp(2rem, 6vw, 3.2rem) var(--title); color: var(--accento); line-height: 1.1; }
+    .esito .frase { color: var(--text-2); margin-top: 4px; font-size: 1.05rem; }
+    .esito .f { font-size: 1.25rem; margin-top: 8px; overflow-x: auto; overflow-y: hidden; }
+    .figure { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
+    @media (max-width: 560px) { .figure { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+    .cento { width: 200px; height: 200px; }
+    .barra { width: 100%; height: auto; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 10px 16px; color: var(--text-2); font-size: .92rem; }
+    .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .scambio { border: 1px solid var(--border); border-radius: var(--raggio); padding: 10px 12px; background: var(--surface-2); color: var(--text-2); }
+    .trucchi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .trucco { border: 1px solid var(--border); border-left: 4px solid var(--accento); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+    .trucco b { display: block; color: var(--text); }
+    .trucco span { color: var(--text-2); font-size: .92rem; }
+    .trucco code { display: block; margin-top: 6px; font: 600 .9rem var(--sans); color: var(--text); }
+    h2 { font: 700 1.1rem var(--title); margin: 0 0 10px; }
+    a.altro { color: var(--info); }
+    /* allenamento */
+    .quiz { max-width: 620px; width: 100%; margin: 0 auto; display: grid; gap: 14px; }
+    .tacche { display: flex; gap: 6px; }
+    .tacche i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); }
+    .tacche i.fatta { background: var(--si); } .tacche i.aiutata { background: var(--info); } .tacche i.ora { background: var(--text); }
+    .domanda { font: 700 clamp(1.25rem, 3.4vw, 1.6rem) var(--sans); line-height: 1.35; text-align: center; margin: 4px 0; }
+    .risposta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .risposta input { min-height: 56px; font-size: 1.6rem; }
+    .unita { font: 700 1.2rem var(--sans); color: var(--text-2); min-width: 1.5em; }
+    .azioni { display: flex; gap: 8px; flex-wrap: wrap; }
+    .azioni .ok-btn { flex: 1; min-height: 48px; }
+    #spiega { display: grid; gap: 8px; }
+    .spiega { border: 1px solid var(--border); border-radius: var(--raggio); padding: 12px 14px; background: var(--surface-2); color: var(--text-2); line-height: 1.5; }
+    .spiega.si { border-color: color-mix(in srgb, var(--si) 60%, transparent); }
+    .spiega.no { border-color: color-mix(in srgb, var(--no) 60%, transparent); }
+    .spiega b { color: var(--text); }
+    .fine { text-align: center; display: grid; gap: 10px; }
+    .fine .grande { font: 800 2.4rem var(--title); color: var(--accento); }
+  </style>
 </head>
 
 <body>
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-left" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Percent Lab</small>
+        <h1>Le <span>percentuali</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
+    </div>
+  </header>
 
-<div id="root"></div>
+  <main>
+    <div class="schede">
+      <div class="ok-segmenti" id="schede" role="group" aria-label="Sezione">
+        <button type="button" data-scheda="lab" aria-pressed="true">1 · Laboratorio</button>
+        <button type="button" data-scheda="quiz" aria-pressed="false">2 · Allenati</button>
+      </div>
+    </div>
 
-    <script type="text/x-jsx-sorgente" id="jsx-sorgente">
-        const { useState, useEffect, useRef, useMemo } = React;
+    <div class="lab" id="lab">
+      <section class="ok-pannello pannello">
+        <div class="modi" id="modi" role="group" aria-label="Domanda">
+          <button type="button" data-modo="di" aria-pressed="true">Quanto è il p% di un numero?</button>
+          <button type="button" data-modo="sconto" aria-pressed="false">Sconto e aumento: prezzo finale</button>
+          <button type="button" data-modo="quale" aria-pressed="false">Che percentuale è una parte?</button>
+        </div>
+        <label class="campo" id="campo-base"><span><span id="et-base">Numero intero (il tutto)</span></span>
+          <input class="numero" type="text" inputmode="decimal" id="base" value="200" aria-label="Il tutto"></label>
+        <div class="rapidi" id="rapidi-base"></div>
+        <label class="campo" id="campo-parte" hidden><span>La parte</span>
+          <input class="numero" type="text" inputmode="decimal" id="parte" value="50" aria-label="La parte"></label>
+        <div class="campo" id="campo-perc"><span>Percentuale <b id="perc-val">25%</b></span>
+          <div class="riga"><button type="button" id="meno" aria-label="Percentuale meno 1">−</button>
+            <input type="range" id="perc" min="0" max="100" step="1" value="25" aria-label="Percentuale">
+            <button type="button" id="piu" aria-label="Percentuale più 1">+</button></div>
+          <div class="rapidi" id="rapidi-perc"></div>
+        </div>
+        <div class="ok-segmenti verso" id="verso" role="group" aria-label="Sconto o aumento" hidden>
+          <button type="button" data-verso="-1" aria-pressed="true">Sconto</button>
+          <button type="button" data-verso="1" aria-pressed="false">Aumento</button>
+        </div>
+      </section>
 
-        // --- COMPONENTI UI ATOMICI ---
+      <section class="ok-pannello vista">
+        <div class="esito" id="esito" aria-live="polite"></div>
+        <div class="figure">
+          <svg class="cento" id="cento" viewBox="0 0 202 202" role="img" aria-label="Griglia da cento"></svg>
+          <div><svg class="barra" id="barra" viewBox="0 0 400 90" role="img" aria-label="Barra"></svg>
+            <div class="legenda" id="legenda"></div></div>
+        </div>
+        <div class="scambio" id="scambio"></div>
+        <div>
+          <h2>Trucchi per il calcolo a mente</h2>
+          <div class="trucchi">
+            <div class="trucco"><b>10%</b><span>Si divide per 10.</span><code>10% di 450 = 45</code></div>
+            <div class="trucco"><b>1%</b><span>Si divide per 100.</span><code>1% di 300 = 3</code></div>
+            <div class="trucco"><b>50%</b><span>È la metà.</span><code>50% di 80 = 40</code></div>
+            <div class="trucco"><b>25%</b><span>La metà della metà.</span><code>25% di 80 = 20</code></div>
+            <div class="trucco"><b>5%</b><span>La metà del 10%.</span><code>10% di 80 = 8, 5% = 4</code></div>
+            <div class="trucco"><b>Si scambiano</b><span>p% di B = B% di p.</span><code>8% di 25 = 25% di 8 = 2</code></div>
+            <div class="trucco"><b>Sconto del 20%</b><span>Si paga l'80%: per 0,8.</span><code>80 − 20% = 80 · 0,8 = 64</code></div>
+          </div>
+          <p>Altri trucchi nella pagina <a class="altro" href="/calcolo-mentale.html#percentuali-scambiate">Calcolo mentale</a>, anche su <a class="altro" href="/calcolo-mentale.html#ricarico-e-margine">ricarico e margine</a>.</p>
+        </div>
+      </section>
+    </div>
 
-        const Icon = ({ path, className = "w-5 h-5" }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d={path} /></svg>
-        );
+    <section class="ok-pannello quiz" id="quiz" hidden></section>
+  </main>
 
-        const icons = {
-            chart: "M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z",
-            brain: "M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z",
-            swap: "M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4",
-            check: "M20 6L9 17l-5-5",
-            trophy: "M6 9H4.5a2.5 2.5 0 0 1 0-5H6m0 0V3h12v1m0 0h1.5a2.5 2.5 0 0 1 0 5H18m-5 6v3a2 2 0 0 1-2 2h-1m4-5h3a2 2 0 0 1 2 2v1m-5-3a6 6 0 0 0-6-6M9 20h6",
-            home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
-        };
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
+    const qs = new URLSearchParams(location.search);
+    const PROVA = qs.has('test');
+    const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    // numeri all'italiana, al più due decimali, senza zeri in coda
+    const it = (x) => { const r = Math.round(x * 100) / 100; return String(r).replace('.', ','); };
+    const leggi = (s) => { const v = parseFloat(String(s).replace(',', '.').replace(/\s/g, '')); return isFinite(v) ? v : NaN; };
 
-        const formatNum = (n) => Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',');
-
-        // --- COMPONENTE: SLIDER VISIVO ---
-        const SmartSlider = ({ value, onChange, min = 0, max = 100, step = 1 }) => {
-            // Calcolo percentuale per la larghezza della barra colorata
-            const percentage = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
-
-            return (
-                <div className="relative w-full h-12 flex items-center select-none group">
-                    {/* Track Background */}
-                    <div className="absolute w-full h-3 bg-surface-variant dark:bg-slate-700 rounded-full overflow-hidden">
-                        {/* Track Fill */}
-                        <div
-                            className="h-full bg-cyan-500 transition-all duration-75 ease-out"
-                            style={{ width: `${percentage}%` }}
-                        />
-
-                        {/* Tacche decorative */}
-                        <div className="absolute inset-0 w-full h-full flex justify-between px-1 opacity-20 pointer-events-none">
-                            {[0, 25, 50, 75, 100].map(t => (
-                                <div key={t} className="h-full w-px bg-current" style={{ left: `${t}%`, position: 'absolute' }}></div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Thumb Visivo (Fake) */}
-                    <div
-                        className="absolute h-7 w-7 bg-surface rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3)] border-2 border-cyan-500 pointer-events-none transition-all duration-75 ease-out transform group-active:scale-110"
-                        style={{ left: `calc(${percentage}% - 14px)` }}
-                    ></div>
-
-                    {/* Input Reale (Invisibile ma con Hit-Box gigante) */}
-                    <input
-                        type="range"
-                        min={min} max={max} step={step}
-                        value={value}
-                        onChange={(e) => onChange(parseFloat(e.target.value))}
-                        className="absolute inset-0 w-full h-full z-10 opacity-0 touch-none"
-                    />
-                </div>
-            );
-        };
-
-        // --- VISTA 1: ESPLORATORE ---
-        const Visualizer = ({ base, setBase, perc, setPerc, isSwapped, setIsSwapped }) => {
-            const [showTips, setShowTips] = useState(false);
-            const result = (base * perc) / 100;
-
-            // Dati per Pie Chart SVG
-            const r = 40;
-            const circ = 2 * Math.PI * r;
-            const offset = circ - (Math.min(100, perc) / 100) * circ;
-
-            return (
-                <div className="flex flex-col min-h-full gap-6 pb-20 md:pb-8">
-                    {/* CARD PRINCIPALE */}
-                    <div className="glass p-5 md:p-8 flex flex-col gap-6 relative overflow-hidden animate-enter">
-                        {/* Decorazione Sfondo */}
-                        <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-                            <Icon path={icons.chart} className="w-32 h-32" />
-                        </div>
-
-                        {/* Header con Toggle Swap */}
-                        <div className="flex justify-between items-start z-10">
-                            <div>
-                                <h2 className="text-sm font-bold uppercase tracking-wider text-outline-variant dark:text-slate-400 mb-1">Laboratorio</h2>
-                                <div className="text-3xl md:text-4xl font-black tracking-tight text-cyan-500">
-                                    {formatNum(result)}
-                                </div>
-                                <div className="text-xs md:text-sm font-medium opacity-70 mt-1">
-                                    {isSwapped
-                                        ? <span><strong className="text-on-background">{base}%</strong> di {perc}</span>
-                                        : <span><strong className="text-on-background">{perc}%</strong> di {base}</span>
-                                    }
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={() => setIsSwapped(!isSwapped)}
-                                className={`p-3 rounded-xl border transition-all active:scale-95 flex flex-col items-center gap-1
-                                    ${isSwapped ? 'bg-cyan-600 border-cyan-500 text-on-background shadow-lg shadow-cyan-500/20' : 'bg-slate-800 border-outline-variant text-outline-variant hover:text-white'}`}
-                            >
-                                <Icon path={icons.swap} className="w-5 h-5" />
-                                <span className="text-[9px] font-bold uppercase">Inverti</span>
-                            </button>
-                        </div>
-
-                        {/* Visualizzazione Grafica (Pie + Slider) */}
-                        <div className="flex flex-col gap-6 mt-2 z-10">
-                            <div className="flex items-center gap-6">
-                                {/* Torta */}
-                                <div className="relative w-20 h-20 md:w-24 md:h-24 shrink-0 transition-all">
-                                    <svg className="w-full h-full transform -rotate-90">
-                                        <circle cx="50%" cy="50%" r={r} stroke="currentColor" strokeWidth="8" fill="transparent" className="text-on-surface-variant dark:text-slate-800" />
-                                        <circle cx="50%" cy="50%" r={r} stroke="currentColor" strokeWidth="8" fill="transparent"
-                                            className="text-cyan-500 transition-all duration-300 ease-out"
-                                            strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-                                        />
-                                    </svg>
-                                    <div className="absolute inset-0 flex items-center justify-center font-mono font-bold text-xs md:text-sm opacity-50">
-                                        {perc.toFixed(0)}%
-                                    </div>
-                                </div>
-
-                                {/* Controlli Slider */}
-                                <div className="flex-1">
-                                    <div className="flex justify-between mb-2">
-                                        <label className="text-xs font-bold uppercase opacity-60">Percentuale</label>
-                                        <span className="text-xs font-mono font-bold text-cyan-400">{perc.toFixed(1)}%</span>
-                                    </div>
-                                    <SmartSlider value={perc} onChange={setPerc} step={0.5} />
-                                    <div className="flex justify-between mt-1 px-1">
-                                        <button onClick={() => setPerc(Math.max(0, perc - 1))} className="p-2 -m-2 text-outline-variant hover:text-white transition text-xl font-bold active:scale-90">-</button>
-                                        <button onClick={() => setPerc(Math.min(100, perc + 1))} className="p-2 -m-2 text-outline-variant hover:text-white transition text-xl font-bold active:scale-90">+</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Input Base */}
-                            <div className="space-y-2 pt-4 border-t border-dashed border-outline-variant">
-                                <label className="text-xs font-bold uppercase opacity-60 block">Valore Base (Totale)</label>
-                                <div className="flex gap-4 items-center">
-                                    <input
-                                        type="number"
-                                        inputMode="decimal"
-                                        value={base}
-                                        onChange={(e) => setBase(Number(e.target.value))}
-                                        className="bg-slate-900/50 border border-outline-variant rounded-lg py-2 px-4 text-xl font-bold w-full focus:outline-none focus:border-cyan-500 transition-colors"
-                                    />
-                                    <div className="flex gap-1 shrink-0">
-                                        {[100, 200, 500].map(v => (
-                                            <button key={v} onClick={() => setBase(v)} className="px-3 py-2 text-xs font-bold bg-surface-container-high rounded-md hover:bg-slate-700 transition border border-outline-variant">
-                                                {v}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* TRUCCHI SECTION */}
-                    <div className="mt-4 md:mt-6">
-                        <div
-                            onClick={() => setShowTips(!showTips)}
-                            className="flex items-center justify-between cursor-pointer group py-3 px-4 glass border-l-4 border-cyan-500/50 hover:border-cyan-500 transition-all mb-2"
-                        >
-                            <div className="flex items-center gap-3">
-                                <div className={`p-1.5 rounded-lg transition-colors ${showTips ? 'bg-cyan-500 text-white' : 'bg-slate-800 text-slate-400 group-hover:text-cyan-400'}`}>
-                                    <Icon path={icons.brain} className="w-4 h-4" />
-                                </div>
-                                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-200 transition-colors">
-                                    Trucchi per il calcolo mentale
-                                </h3>
-                            </div>
-                            <div className={`text-slate-500 transition-all duration-300 ${showTips ? 'rotate-180 text-cyan-400' : ''}`}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                            </div>
-                        </div>
-
-                        <div className={`grid grid-cols-1 md:grid-cols-3 gap-3 transition-all duration-500 ease-in-out overflow-hidden ${showTips ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                            {[
-                                { t: "10%", d: "Sposta virgola ←", f: "10% di 450 = 45", c: "border-emerald-500" },
-                                { t: "50%", d: "Dimezza il numero", f: "50% di 80 = 40", c: "border-blue-500" },
-                                { t: "25%", d: "Metà della metà", f: "Metà 40 è 20", c: "border-amber-500" },
-                                { t: "5%", d: "Metà del 10%", f: "10% è 8 → 5% è 4", c: "border-amber-500" },
-                                { t: "1%", d: "Sposta virgola ←←", f: "1% di 300 = 3", c: "border-pink-500" },
-                                { t: "Swap", d: "Inverti i numeri", f: "8% di 25 → 25% di 8", c: "border-cyan-500" }
-                            ].map((trick, i) => (
-                                <div key={i} className={`glass p-4 border-l-4 ${trick.c} bg-opacity-40 hover:bg-opacity-100 transition-all cursor-default`}>
-                                    <div className="font-bold text-xs uppercase mb-1 opacity-80">{trick.t}</div>
-                                    <div className="text-[11px] leading-tight opacity-60 mb-2">{trick.d}</div>
-                                    <div className="bg-black/20 p-1.5 rounded text-[10px] font-mono text-center opacity-90">{trick.f}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        // --- VISTA 2: QUIZ GAME ---
-        const QuizGame = ({ onBack }) => {
-            const [gameState, setGameState] = useState('playing'); // playing, feedback, end
-            const [qIndex, setQIndex] = useState(0);
-            const [score, setScore] = useState(0);
-            const [input, setInput] = useState('');
-            const [question, setQuestion] = useState(null);
-
-            const TOTAL_Q = 5;
-
-            // Generatore domande sicuro
-            const nextQuestion = () => {
-                const types = [
-                    { txt: (b, p) => `Il telefono ha ${b}mAh. È carico al ${p}%. Quanto rimane?`, calc: (b, p) => b * p / 100 },
-                    { txt: (b, p) => `Scarpe da ${b}€. Sconto del ${p}%. Quanto risparmi?`, calc: (b, p) => b * p / 100 },
-                    { txt: (b, p) => `${p}% di ${b} follower hanno messo like. Quanti like?`, calc: (b, p) => b * p / 100 },
-                    { txt: (b, p) => `Quanto fa il ${p}% di ${b}?`, calc: (b, p) => b * p / 100 } // Puro calcolo
-                ];
-
-                // Logica per numeri "belli"
-                let b = Math.floor(Math.random() * 20 + 1) * 10; // 10, 20... 200
-                let p = [10, 20, 25, 50, 5, 1][Math.floor(Math.random() * 6)];
-
-                // Ogni tanto un calcolo "invertito" facile (es. 4% di 50)
-                if (Math.random() > 0.7) {
-                    b = [25, 50][Math.floor(Math.random() * 2)];
-                    p = Math.floor(Math.random() * 10) * 2;
-                }
-
-                const t = types[Math.floor(Math.random() * types.length)];
-                setQuestion({ text: t.txt(b, p), ans: t.calc(b, p), base: b, perc: p });
-                setInput('');
-                setGameState('playing');
-            };
-
-            useEffect(() => { nextQuestion(); }, []);
-
-            const checkAnswer = (e) => {
-                e.preventDefault();
-                const userVal = parseFloat(input.replace(',', '.'));
-                if (isNaN(userVal)) return;
-
-                const isCorrect = Math.abs(userVal - question.ans) < 0.1;
-                if (isCorrect) setScore(s => s + 1);
-
-                setGameState(isCorrect ? 'correct' : 'wrong');
-
-                setTimeout(() => {
-                    if (qIndex < TOTAL_Q - 1) {
-                        setQIndex(i => i + 1);
-                        nextQuestion();
-                    } else {
-                        setGameState('end');
-                    }
-                }, 1500);
-            };
-
-            if (gameState === 'end') {
-                return (
-                    <div className="flex flex-col items-center justify-center h-full text-center animate-pop p-6">
-                        <div className="text-6xl mb-6">🏆</div>
-                        <h2 className="text-3xl font-black mb-2 text-on-background">Quiz Terminato</h2>
-                        <p className="text-outline-variant mb-8">Punteggio finale: <strong className="text-cyan-400 text-xl">{score}/{TOTAL_Q}</strong></p>
-                        <button onClick={onBack} className="w-full max-w-xs py-4 bg-cyan-600 rounded-xl font-bold text-on-background shadow-lg shadow-cyan-500/30 active:scale-95 transition">
-                            Torna alla Dashboard
-                        </button>
-                    </div>
-                );
-            }
-
-            if (!question) return null;
-
-            return (
-                <div className="flex flex-col h-full max-w-md mx-auto p-4 justify-center animate-enter">
-                    {/* Progress */}
-                    <div className="flex gap-1 mb-8">
-                        {[...Array(TOTAL_Q)].map((_, i) => (
-                            <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${i < qIndex ? 'bg-cyan-500' : i === qIndex ? 'bg-white' : 'bg-slate-700'}`}></div>
-                        ))}
-                    </div>
-
-                    <div className="glass p-8 md:p-10 text-center border-t-4 border-cyan-500 relative bg-opacity-90 backdrop-blur-md">
-                        <div className="text-xs font-bold uppercase tracking-widest text-outline-variant mb-4">Domanda {qIndex + 1}</div>
-
-                        <h3 className="text-xl md:text-2xl font-bold mb-8 leading-snug min-h-[4rem] flex items-center justify-center">
-                            {question.text}
-                        </h3>
-
-                        <form onSubmit={checkAnswer} className="relative">
-                            <input
-                                autoFocus
-                                type="number" step="0.01" inputMode="decimal"
-                                value={input}
-                                onChange={e => setInput(e.target.value)}
-                                placeholder="?"
-                                disabled={gameState !== 'playing'}
-                                className={`w-full bg-surface border-2 rounded-2xl py-4 text-center text-3xl font-bold outline-none transition-all
-                                    ${gameState === 'correct' ? 'border-emerald-500 text-emerald-500' :
-                                        gameState === 'wrong' ? 'border-red-500 text-red-500' :
-                                            'border-slate-700 focus:border-cyan-500'}`}
-                            />
-
-                            {gameState === 'playing' && input && (
-                                <button type="submit" className="absolute right-3 top-3 bottom-3 aspect-square bg-cyan-600 rounded-xl flex items-center justify-center text-on-background animate-pop">
-                                    <Icon path={icons.check} />
-                                </button>
-                            )}
-                        </form>
-
-                        <div className="h-8 mt-4 flex items-center justify-center text-sm font-bold">
-                            {gameState === 'correct' && <span className="text-emerald-400 animate-bounce">Grande! +1 Punto</span>}
-                            {gameState === 'wrong' && <span className="text-red-400">No! Era {formatNum(question.ans)}</span>}
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        // --- APP CONTAINER ---
-        const App = () => {
-            const [view, setView] = useState('lab'); // lab, quiz
-            const [base, setBase] = useState(200);
-            const [perc, setPerc] = useState(25);
-            const [isSwapped, setIsSwapped] = useState(false);
-            const [theme, setTheme] = useState('dark');
-
-            // Toggle Tema
-            useEffect(() => {
-                document.documentElement.setAttribute('data-theme', theme);
-            }, [theme]);
-
-            return (
-                <div className="flex flex-col h-full overflow-hidden bg-body transition-colors duration-300">
-                    {/* Header Mobile-Friendly */}
-                    <header className="shrink-0 h-16 px-4 flex items-center justify-between border-b border-slate-700/50 backdrop-blur-md sticky top-0 z-50 bg-body/80">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-600 flex items-center justify-center text-on-background font-black shadow-lg shadow-cyan-500/20">
-                                %
-                            </div>
-                            <h1 className="font-bold text-lg tracking-tight hidden md:block">Percent Lab</h1>
-                        </div>
-
-                        <div className="flex bg-slate-800/50 p-1 rounded-lg">
-                            <button onClick={() => setView('lab')} className={`px-4 py-1.5 rounded-md text-xs font-bold transition-all ${view === 'lab' ? 'bg-white text-on-background shadow-sm' : 'text-slate-400'}`}>Lab</button>
-                            <button onClick={() => setView('quiz')} className={`px-4 py-1.5 rounded-md text-xs font-bold transition-all ${view === 'quiz' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400'}`}>Quiz</button>
-                        </div>
-
-                        {/* Theme Toggle Removed */}
-                    </header>
-
-                    {/* Main Scrollable Area */}
-                    <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 no-scrollbar">
-                        <div className="max-w-4xl mx-auto min-h-full">
-                            {view === 'lab' ? (
-                                <Visualizer
-                                    base={base} setBase={setBase}
-                                    perc={perc} setPerc={setPerc}
-                                    isSwapped={isSwapped} setIsSwapped={setIsSwapped}
-                                />
-                            ) : (
-                                <QuizGame onBack={() => setView('lab')} />
-                            )}
-                        </div>
-                    </main>
-
-                    {/* Footer Minimal */}
-                    <footer className="text-center py-4 text-[10px] uppercase font-bold text-slate-600 shrink-0 safe-area-bottom">
-                        Open Source Education • {new Date().getFullYear()}
-                    </footer>
-                </div>
-            );
-        };
-
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
-    <script data-jsx-compilato="5851984286d9">
-// Tradotto da tools/compila_jsx.mjs dal sorgente qui sopra: non modificare, modifica il sorgente e rilancia.
-document.addEventListener('DOMContentLoaded', function () {
-function _toConsumableArray(a) { return _arrayWithoutHoles(a) || _iterableToArray(a) || _unsupportedIterableToArray(a) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
-function _arrayWithoutHoles(a) { if (Array.isArray(a)) return _arrayLikeToArray(a); }
-function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e["return"] && (a = e["return"](), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
-var _React = React,
-  useState = _React.useState,
-  useEffect = _React.useEffect,
-  useRef = _React.useRef,
-  useMemo = _React.useMemo;
-
-// --- COMPONENTI UI ATOMICI ---
-
-var Icon = function Icon(_ref) {
-  var path = _ref.path,
-    _ref$className = _ref.className,
-    className = _ref$className === void 0 ? "w-5 h-5" : _ref$className;
-  return /*#__PURE__*/React.createElement("svg", {
-    xmlns: "http://www.w3.org/2000/svg",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "2",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    className: className
-  }, /*#__PURE__*/React.createElement("path", {
-    d: path
-  }));
-};
-var icons = {
-  chart: "M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z",
-  brain: "M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z",
-  swap: "M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4",
-  check: "M20 6L9 17l-5-5",
-  trophy: "M6 9H4.5a2.5 2.5 0 0 1 0-5H6m0 0V3h12v1m0 0h1.5a2.5 2.5 0 0 1 0 5H18m-5 6v3a2 2 0 0 1-2 2h-1m4-5h3a2 2 0 0 1 2 2v1m-5-3a6 6 0 0 0-6-6M9 20h6",
-  home: "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
-};
-var formatNum = function formatNum(n) {
-  return Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',');
-};
-
-// --- COMPONENTE: SLIDER VISIVO ---
-var SmartSlider = function SmartSlider(_ref2) {
-  var value = _ref2.value,
-    _onChange = _ref2.onChange,
-    _ref2$min = _ref2.min,
-    min = _ref2$min === void 0 ? 0 : _ref2$min,
-    _ref2$max = _ref2.max,
-    max = _ref2$max === void 0 ? 100 : _ref2$max,
-    _ref2$step = _ref2.step,
-    step = _ref2$step === void 0 ? 1 : _ref2$step;
-  // Calcolo percentuale per la larghezza della barra colorata
-  var percentage = Math.min(100, Math.max(0, (value - min) / (max - min) * 100));
-  return /*#__PURE__*/React.createElement("div", {
-    className: "relative w-full h-12 flex items-center select-none group"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "absolute w-full h-3 bg-surface-variant dark:bg-slate-700 rounded-full overflow-hidden"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "h-full bg-cyan-500 transition-all duration-75 ease-out",
-    style: {
-      width: "".concat(percentage, "%")
+    // ================= laboratorio =================
+    const S = { modo: 'di', base: 200, parte: 50, p: 25, verso: -1, scheda: 'lab' };
+    function calcolo() {
+      const { base: B, p } = S;
+      if (S.modo === 'di') return { val: (B * p) / 100, tex: `\\frac{${p}}{100}\\cdot ${it(B)} = ${it((B * p) / 100)}` };
+      if (S.modo === 'sconto') {
+        const m = 1 + S.verso * p / 100, fin = B * m;
+        return { val: fin, diff: (B * p) / 100, m, tex: `${it(B)} \\cdot ${it(m).replace(',', '{,}')} = ${it(fin).replace(',', '{,}')}` };
+      }
+      const pp = B ? (S.parte / B) * 100 : NaN;
+      return { val: pp, tex: B ? `\\frac{${it(S.parte).replace(',', '{,}')}}{${it(B).replace(',', '{,}')}}\\cdot 100 = ${it(pp).replace(',', '{,}')}\\%` : '' };
     }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "absolute inset-0 w-full h-full flex justify-between px-1 opacity-20 pointer-events-none"
-  }, [0, 25, 50, 75, 100].map(function (t) {
-    return /*#__PURE__*/React.createElement("div", {
-      key: t,
-      className: "h-full w-px bg-current",
-      style: {
-        left: "".concat(t, "%"),
-        position: 'absolute'
+    function griglia(p, coloreP, coloreR) {
+      // 100 quadretti: p pieni (anche frazioni di quadretto), il resto vuoto; oltre 100 si dice a parole
+      const bordo = css('--border-forte');
+      let h = '';
+      for (let i = 0; i < 100; i++) {
+        const x = 1 + (i % 10) * 20, y = 1 + Math.floor(i / 10) * 20;
+        const pieno = Math.max(0, Math.min(1, p - i));
+        h += `<rect x="${x}" y="${y}" width="20" height="20" fill="none" stroke="${bordo}" stroke-width="1"/>`;
+        if (pieno > 0) h += `<rect x="${x + 1}" y="${y + 1}" width="${18 * pieno}" height="18" rx="2" fill="${coloreP}"/>`;
+        else if (coloreR) h += `<rect x="${x + 1}" y="${y + 1}" width="18" height="18" rx="2" fill="${coloreR}" opacity=".18"/>`;
       }
-    });
-  }))), /*#__PURE__*/React.createElement("div", {
-    className: "absolute h-7 w-7 bg-surface rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3)] border-2 border-cyan-500 pointer-events-none transition-all duration-75 ease-out transform group-active:scale-110",
-    style: {
-      left: "calc(".concat(percentage, "% - 14px)")
+      return h;
     }
-  }), /*#__PURE__*/React.createElement("input", {
-    type: "range",
-    min: min,
-    max: max,
-    step: step,
-    value: value,
-    onChange: function onChange(e) {
-      return _onChange(parseFloat(e.target.value));
-    },
-    className: "absolute inset-0 w-full h-full z-10 opacity-0 touch-none"
-  }));
-};
-
-// --- VISTA 1: ESPLORATORE ---
-var Visualizer = function Visualizer(_ref3) {
-  var base = _ref3.base,
-    setBase = _ref3.setBase,
-    perc = _ref3.perc,
-    setPerc = _ref3.setPerc,
-    isSwapped = _ref3.isSwapped,
-    setIsSwapped = _ref3.setIsSwapped;
-  var _useState = useState(false),
-    _useState2 = _slicedToArray(_useState, 2),
-    showTips = _useState2[0],
-    setShowTips = _useState2[1];
-  var result = base * perc / 100;
-
-  // Dati per Pie Chart SVG
-  var r = 40;
-  var circ = 2 * Math.PI * r;
-  var offset = circ - Math.min(100, perc) / 100 * circ;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col min-h-full gap-6 pb-20 md:pb-8"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "glass p-5 md:p-8 flex flex-col gap-6 relative overflow-hidden animate-enter"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "absolute top-0 right-0 p-4 opacity-5 pointer-events-none"
-  }, /*#__PURE__*/React.createElement(Icon, {
-    path: icons.chart,
-    className: "w-32 h-32"
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "flex justify-between items-start z-10"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
-    className: "text-sm font-bold uppercase tracking-wider text-outline-variant dark:text-slate-400 mb-1"
-  }, "Laboratorio"), /*#__PURE__*/React.createElement("div", {
-    className: "text-3xl md:text-4xl font-black tracking-tight text-cyan-500"
-  }, formatNum(result)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs md:text-sm font-medium opacity-70 mt-1"
-  }, isSwapped ? /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", {
-    className: "text-on-background"
-  }, base, "%"), " di ", perc) : /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", {
-    className: "text-on-background"
-  }, perc, "%"), " di ", base))), /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setIsSwapped(!isSwapped);
-    },
-    className: "p-3 rounded-xl border transition-all active:scale-95 flex flex-col items-center gap-1\n                                    ".concat(isSwapped ? 'bg-cyan-600 border-cyan-500 text-on-background shadow-lg shadow-cyan-500/20' : 'bg-slate-800 border-outline-variant text-outline-variant hover:text-white')
-  }, /*#__PURE__*/React.createElement(Icon, {
-    path: icons.swap,
-    className: "w-5 h-5"
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "text-[9px] font-bold uppercase"
-  }, "Inverti"))), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col gap-6 mt-2 z-10"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-6"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "relative w-20 h-20 md:w-24 md:h-24 shrink-0 transition-all"
-  }, /*#__PURE__*/React.createElement("svg", {
-    className: "w-full h-full transform -rotate-90"
-  }, /*#__PURE__*/React.createElement("circle", {
-    cx: "50%",
-    cy: "50%",
-    r: r,
-    stroke: "currentColor",
-    strokeWidth: "8",
-    fill: "transparent",
-    className: "text-on-surface-variant dark:text-slate-800"
-  }), /*#__PURE__*/React.createElement("circle", {
-    cx: "50%",
-    cy: "50%",
-    r: r,
-    stroke: "currentColor",
-    strokeWidth: "8",
-    fill: "transparent",
-    className: "text-cyan-500 transition-all duration-300 ease-out",
-    strokeDasharray: circ,
-    strokeDashoffset: offset,
-    strokeLinecap: "round"
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "absolute inset-0 flex items-center justify-center font-mono font-bold text-xs md:text-sm opacity-50"
-  }, perc.toFixed(0), "%")), /*#__PURE__*/React.createElement("div", {
-    className: "flex-1"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex justify-between mb-2"
-  }, /*#__PURE__*/React.createElement("label", {
-    className: "text-xs font-bold uppercase opacity-60"
-  }, "Percentuale"), /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-mono font-bold text-cyan-400"
-  }, perc.toFixed(1), "%")), /*#__PURE__*/React.createElement(SmartSlider, {
-    value: perc,
-    onChange: setPerc,
-    step: 0.5
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "flex justify-between mt-1 px-1"
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setPerc(Math.max(0, perc - 1));
-    },
-    className: "p-2 -m-2 text-outline-variant hover:text-white transition text-xl font-bold active:scale-90"
-  }, "-"), /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setPerc(Math.min(100, perc + 1));
-    },
-    className: "p-2 -m-2 text-outline-variant hover:text-white transition text-xl font-bold active:scale-90"
-  }, "+")))), /*#__PURE__*/React.createElement("div", {
-    className: "space-y-2 pt-4 border-t border-dashed border-outline-variant"
-  }, /*#__PURE__*/React.createElement("label", {
-    className: "text-xs font-bold uppercase opacity-60 block"
-  }, "Valore Base (Totale)"), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-4 items-center"
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    inputMode: "decimal",
-    value: base,
-    onChange: function onChange(e) {
-      return setBase(Number(e.target.value));
-    },
-    className: "bg-slate-900/50 border border-outline-variant rounded-lg py-2 px-4 text-xl font-bold w-full focus:outline-none focus:border-cyan-500 transition-colors"
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-1 shrink-0"
-  }, [100, 200, 500].map(function (v) {
-    return /*#__PURE__*/React.createElement("button", {
-      key: v,
-      onClick: function onClick() {
-        return setBase(v);
-      },
-      className: "px-3 py-2 text-xs font-bold bg-surface-container-high rounded-md hover:bg-slate-700 transition border border-outline-variant"
-    }, v);
-  })))))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-4 md:mt-6"
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: function onClick() {
-      return setShowTips(!showTips);
-    },
-    className: "flex items-center justify-between cursor-pointer group py-3 px-4 glass border-l-4 border-cyan-500/50 hover:border-cyan-500 transition-all mb-2"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-3"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "p-1.5 rounded-lg transition-colors ".concat(showTips ? 'bg-cyan-500 text-white' : 'bg-slate-800 text-slate-400 group-hover:text-cyan-400')
-  }, /*#__PURE__*/React.createElement(Icon, {
-    path: icons.brain,
-    className: "w-4 h-4"
-  })), /*#__PURE__*/React.createElement("h3", {
-    className: "text-xs font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-200 transition-colors"
-  }, "Trucchi per il calcolo mentale")), /*#__PURE__*/React.createElement("div", {
-    className: "text-slate-500 transition-all duration-300 ".concat(showTips ? 'rotate-180 text-cyan-400' : '')
-  }, /*#__PURE__*/React.createElement("svg", {
-    width: "16",
-    height: "16",
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "3",
-    strokeLinecap: "round",
-    strokeLinejoin: "round"
-  }, /*#__PURE__*/React.createElement("polyline", {
-    points: "6 9 12 15 18 9"
-  })))), /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-1 md:grid-cols-3 gap-3 transition-all duration-500 ease-in-out overflow-hidden ".concat(showTips ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0')
-  }, [{
-    t: "10%",
-    d: "Sposta virgola ←",
-    f: "10% di 450 = 45",
-    c: "border-emerald-500"
-  }, {
-    t: "50%",
-    d: "Dimezza il numero",
-    f: "50% di 80 = 40",
-    c: "border-blue-500"
-  }, {
-    t: "25%",
-    d: "Metà della metà",
-    f: "Metà 40 è 20",
-    c: "border-amber-500"
-  }, {
-    t: "5%",
-    d: "Metà del 10%",
-    f: "10% è 8 → 5% è 4",
-    c: "border-amber-500"
-  }, {
-    t: "1%",
-    d: "Sposta virgola ←←",
-    f: "1% di 300 = 3",
-    c: "border-pink-500"
-  }, {
-    t: "Swap",
-    d: "Inverti i numeri",
-    f: "8% di 25 → 25% di 8",
-    c: "border-cyan-500"
-  }].map(function (trick, i) {
-    return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "glass p-4 border-l-4 ".concat(trick.c, " bg-opacity-40 hover:bg-opacity-100 transition-all cursor-default")
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "font-bold text-xs uppercase mb-1 opacity-80"
-    }, trick.t), /*#__PURE__*/React.createElement("div", {
-      className: "text-[11px] leading-tight opacity-60 mb-2"
-    }, trick.d), /*#__PURE__*/React.createElement("div", {
-      className: "bg-black/20 p-1.5 rounded text-[10px] font-mono text-center opacity-90"
-    }, trick.f));
-  }))));
-};
-
-// --- VISTA 2: QUIZ GAME ---
-var QuizGame = function QuizGame(_ref4) {
-  var onBack = _ref4.onBack;
-  var _useState3 = useState('playing'),
-    _useState4 = _slicedToArray(_useState3, 2),
-    gameState = _useState4[0],
-    setGameState = _useState4[1]; // playing, feedback, end
-  var _useState5 = useState(0),
-    _useState6 = _slicedToArray(_useState5, 2),
-    qIndex = _useState6[0],
-    setQIndex = _useState6[1];
-  var _useState7 = useState(0),
-    _useState8 = _slicedToArray(_useState7, 2),
-    score = _useState8[0],
-    setScore = _useState8[1];
-  var _useState9 = useState(''),
-    _useState0 = _slicedToArray(_useState9, 2),
-    input = _useState0[0],
-    setInput = _useState0[1];
-  var _useState1 = useState(null),
-    _useState10 = _slicedToArray(_useState1, 2),
-    question = _useState10[0],
-    setQuestion = _useState10[1];
-  var TOTAL_Q = 5;
-
-  // Generatore domande sicuro
-  var nextQuestion = function nextQuestion() {
-    var types = [{
-      txt: function txt(b, p) {
-        return "Il telefono ha ".concat(b, "mAh. \xC8 carico al ").concat(p, "%. Quanto rimane?");
-      },
-      calc: function calc(b, p) {
-        return b * p / 100;
-      }
-    }, {
-      txt: function txt(b, p) {
-        return "Scarpe da ".concat(b, "\u20AC. Sconto del ").concat(p, "%. Quanto risparmi?");
-      },
-      calc: function calc(b, p) {
-        return b * p / 100;
-      }
-    }, {
-      txt: function txt(b, p) {
-        return "".concat(p, "% di ").concat(b, " follower hanno messo like. Quanti like?");
-      },
-      calc: function calc(b, p) {
-        return b * p / 100;
-      }
-    }, {
-      txt: function txt(b, p) {
-        return "Quanto fa il ".concat(p, "% di ").concat(b, "?");
-      },
-      calc: function calc(b, p) {
-        return b * p / 100;
-      }
-    } // Puro calcolo
-    ];
-
-    // Logica per numeri "belli"
-    var b = Math.floor(Math.random() * 20 + 1) * 10; // 10, 20... 200
-    var p = [10, 20, 25, 50, 5, 1][Math.floor(Math.random() * 6)];
-
-    // Ogni tanto un calcolo "invertito" facile (es. 4% di 50)
-    if (Math.random() > 0.7) {
-      b = [25, 50][Math.floor(Math.random() * 2)];
-      p = Math.floor(Math.random() * 10) * 2;
+    function barra(segmenti, etichette) {
+      // segmenti: [{da, a, colore, tratteggio}] in frazioni del tutto; la barra lunga 1 è il 100%
+      const x0 = 30, L = 340, testo = css('--text-2'), bordo = css('--text');
+      let h = `<defs><pattern id="righe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="none"/><line x1="0" y1="0" x2="0" y2="8" stroke="${css('--via')}" stroke-width="3"/></pattern></defs>`;
+      segmenti.forEach((s) => { h += `<rect x="${x0 + s.da * L}" y="20" width="${Math.max(0, (s.a - s.da) * L)}" height="34" fill="${s.tratteggio ? 'url(#righe)' : s.colore}" ${s.tratteggio ? '' : 'opacity=".9"'}/>`; });
+      h += `<rect x="${x0}" y="20" width="${L}" height="34" fill="none" stroke="${bordo}" stroke-width="2"/>`;
+      etichette.forEach((e) => { h += `<text x="${x0 + e.x * L}" y="${e.su ? 14 : 78}" text-anchor="${e.ancora || 'middle'}" fill="${testo}" font-size="18" font-family="var(--sans)" font-weight="700">${e.t}</text>`; });
+      return h;
     }
-    var t = types[Math.floor(Math.random() * types.length)];
-    setQuestion({
-      text: t.txt(b, p),
-      ans: t.calc(b, p),
-      base: b,
-      perc: p
-    });
-    setInput('');
-    setGameState('playing');
-  };
-  useEffect(function () {
-    nextQuestion();
-  }, []);
-  var checkAnswer = function checkAnswer(e) {
-    e.preventDefault();
-    var userVal = parseFloat(input.replace(',', '.'));
-    if (isNaN(userVal)) return;
-    var isCorrect = Math.abs(userVal - question.ans) < 0.1;
-    if (isCorrect) setScore(function (s) {
-      return s + 1;
-    });
-    setGameState(isCorrect ? 'correct' : 'wrong');
-    setTimeout(function () {
-      if (qIndex < TOTAL_Q - 1) {
-        setQIndex(function (i) {
-          return i + 1;
-        });
-        nextQuestion();
+    function disegna() {
+      const c = calcolo(), cP = css('--parte'), cV = css('--via'), cPiu = css('--piu');
+      const B = S.base, p = S.p;
+      let frase = '', grande = '', leg = '', seg = [], et = [], g = 0, scambio = '';
+      if (!(B > 0)) { $('esito').innerHTML = '<p class="frase">Scrivi un numero maggiore di zero per il tutto.</p>'; $('cento').innerHTML = ''; $('barra').innerHTML = ''; $('legenda').innerHTML = ''; $('scambio').hidden = true; return; }
+      if (S.modo === 'di') {
+        grande = it(c.val); frase = `il ${it(p)}% di ${it(B)}`;
+        g = p; seg = [{ da: 0, a: p / 100, colore: cP }];
+        et = [{ x: 0, t: '0', su: false }, { x: 1, t: it(B), su: false }, { x: p / 100, t: it(c.val), su: true }];
+        leg = `<span><i style="background:${cP}"></i>${it(p)} quadretti su 100: la parte</span>`;
+        scambio = `<b>Si possono scambiare:</b> il ${it(p)}% di ${it(B)} è uguale al ${it(B)}% di ${it(p)}, perché tutti e due valgono <span data-tex="\\frac{${it(p).replace(',', '{,}')}\\cdot ${it(B).replace(',', '{,}')}}{100}"></span>. Conviene il conto più comodo: l'8% di 25 è il 25% di 8, cioè 2.`;
+      } else if (S.modo === 'sconto') {
+        const sc = S.verso < 0;
+        grande = `${it(c.val)}`; frase = `${it(B)} ${sc ? 'meno' : 'più'} il ${it(p)}% (${sc ? '−' : '+'}${it(c.diff)})`;
+        g = sc ? 100 - p : 100;
+        if (sc) { seg = [{ da: 0, a: 1 - p / 100, colore: cP }, { da: 1 - p / 100, a: 1, tratteggio: true }]; et = [{ x: 0, t: '0' }, { x: 1 - p / 100, t: it(c.val), su: true }, { x: 1, t: it(B) }]; }
+        else { seg = [{ da: 0, a: 1 / (1 + p / 100), colore: cP }, { da: 1 / (1 + p / 100), a: 1, colore: cPiu }]; et = [{ x: 0, t: '0' }, { x: 1 / (1 + p / 100), t: it(B), su: true }, { x: 1, t: it(c.val) }]; }
+        leg = sc ? `<span><i style="background:${cP}"></i>si paga il ${it(100 - p)}%</span><span><i style="background:${cV}"></i>sconto del ${it(p)}%</span>`
+          : `<span><i style="background:${cP}"></i>il prezzo di partenza, il 100%</span><span><i style="background:${cPiu}"></i>l'aumento del ${it(p)}%</span>`;
+        scambio = `<b>Il moltiplicatore:</b> ${sc ? `con uno sconto del ${it(p)}% resta il ${it(100 - p)}%` : `con un aumento del ${it(p)}% si arriva al ${it(100 + p)}%`}, quindi si moltiplica per ${it(c.m)}. Un solo conto invece di due.`;
       } else {
-        setGameState('end');
+        const pp = c.val; grande = isFinite(pp) ? `${it(pp)}%` : '—'; frase = `${it(S.parte)} su ${it(B)}`;
+        g = pp; seg = [{ da: 0, a: Math.min(1, pp / 100), colore: cP }];
+        et = [{ x: 0, t: '0' }, { x: 1, t: it(B) }, { x: Math.min(1, pp / 100), t: it(S.parte), su: true }];
+        leg = `<span><i style="background:${cP}"></i>${it(S.parte)} è il ${it(pp)}% di ${it(B)}</span>`;
+        scambio = `<b>Una proporzione:</b> la parte sta al tutto come la percentuale sta a 100. <span data-tex="${it(S.parte).replace(',', '{,}')} : ${it(B).replace(',', '{,}')} = x : 100"></span>.${pp > 100 ? ' La parte è più grande del tutto: la percentuale supera 100.' : ''}`;
       }
-    }, 1500);
-  };
-  if (gameState === 'end') {
-    return /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-col items-center justify-center h-full text-center animate-pop p-6"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "text-6xl mb-6"
-    }, "\uD83C\uDFC6"), /*#__PURE__*/React.createElement("h2", {
-      className: "text-3xl font-black mb-2 text-on-background"
-    }, "Quiz Terminato"), /*#__PURE__*/React.createElement("p", {
-      className: "text-outline-variant mb-8"
-    }, "Punteggio finale: ", /*#__PURE__*/React.createElement("strong", {
-      className: "text-cyan-400 text-xl"
-    }, score, "/", TOTAL_Q)), /*#__PURE__*/React.createElement("button", {
-      onClick: onBack,
-      className: "w-full max-w-xs py-4 bg-cyan-600 rounded-xl font-bold text-on-background shadow-lg shadow-cyan-500/30 active:scale-95 transition"
-    }, "Torna alla Dashboard"));
-  }
-  if (!question) return null;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col h-full max-w-md mx-auto p-4 justify-center animate-enter"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-1 mb-8"
-  }, _toConsumableArray(Array(TOTAL_Q)).map(function (_, i) {
-    return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      className: "h-1 flex-1 rounded-full transition-colors ".concat(i < qIndex ? 'bg-cyan-500' : i === qIndex ? 'bg-white' : 'bg-slate-700')
-    });
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "glass p-8 md:p-10 text-center border-t-4 border-cyan-500 relative bg-opacity-90 backdrop-blur-md"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold uppercase tracking-widest text-outline-variant mb-4"
-  }, "Domanda ", qIndex + 1), /*#__PURE__*/React.createElement("h3", {
-    className: "text-xl md:text-2xl font-bold mb-8 leading-snug min-h-[4rem] flex items-center justify-center"
-  }, question.text), /*#__PURE__*/React.createElement("form", {
-    onSubmit: checkAnswer,
-    className: "relative"
-  }, /*#__PURE__*/React.createElement("input", {
-    autoFocus: true,
-    type: "number",
-    step: "0.01",
-    inputMode: "decimal",
-    value: input,
-    onChange: function onChange(e) {
-      return setInput(e.target.value);
-    },
-    placeholder: "?",
-    disabled: gameState !== 'playing',
-    className: "w-full bg-surface border-2 rounded-2xl py-4 text-center text-3xl font-bold outline-none transition-all\n                                    ".concat(gameState === 'correct' ? 'border-emerald-500 text-emerald-500' : gameState === 'wrong' ? 'border-red-500 text-red-500' : 'border-slate-700 focus:border-cyan-500')
-  }), gameState === 'playing' && input && /*#__PURE__*/React.createElement("button", {
-    type: "submit",
-    className: "absolute right-3 top-3 bottom-3 aspect-square bg-cyan-600 rounded-xl flex items-center justify-center text-on-background animate-pop"
-  }, /*#__PURE__*/React.createElement(Icon, {
-    path: icons.check
-  }))), /*#__PURE__*/React.createElement("div", {
-    className: "h-8 mt-4 flex items-center justify-center text-sm font-bold"
-  }, gameState === 'correct' && /*#__PURE__*/React.createElement("span", {
-    className: "text-emerald-400 animate-bounce"
-  }, "Grande! +1 Punto"), gameState === 'wrong' && /*#__PURE__*/React.createElement("span", {
-    className: "text-red-400"
-  }, "No! Era ", formatNum(question.ans)))));
-};
-
-// --- APP CONTAINER ---
-var App = function App() {
-  var _useState11 = useState('lab'),
-    _useState12 = _slicedToArray(_useState11, 2),
-    view = _useState12[0],
-    setView = _useState12[1]; // lab, quiz
-  var _useState13 = useState(200),
-    _useState14 = _slicedToArray(_useState13, 2),
-    base = _useState14[0],
-    setBase = _useState14[1];
-  var _useState15 = useState(25),
-    _useState16 = _slicedToArray(_useState15, 2),
-    perc = _useState16[0],
-    setPerc = _useState16[1];
-  var _useState17 = useState(false),
-    _useState18 = _slicedToArray(_useState17, 2),
-    isSwapped = _useState18[0],
-    setIsSwapped = _useState18[1];
-  var _useState19 = useState('dark'),
-    _useState20 = _slicedToArray(_useState19, 2),
-    theme = _useState20[0],
-    setTheme = _useState20[1];
-
-  // Toggle Tema
-  useEffect(function () {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-  return /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col h-full overflow-hidden bg-body transition-colors duration-300"
-  }, /*#__PURE__*/React.createElement("header", {
-    className: "shrink-0 h-16 px-4 flex items-center justify-between border-b border-slate-700/50 backdrop-blur-md sticky top-0 z-50 bg-body/80"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-3"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-600 flex items-center justify-center text-on-background font-black shadow-lg shadow-cyan-500/20"
-  }, "%"), /*#__PURE__*/React.createElement("h1", {
-    className: "font-bold text-lg tracking-tight hidden md:block"
-  }, "Percent Lab")), /*#__PURE__*/React.createElement("div", {
-    className: "flex bg-slate-800/50 p-1 rounded-lg"
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setView('lab');
-    },
-    className: "px-4 py-1.5 rounded-md text-xs font-bold transition-all ".concat(view === 'lab' ? 'bg-white text-on-background shadow-sm' : 'text-slate-400')
-  }, "Lab"), /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setView('quiz');
-    },
-    className: "px-4 py-1.5 rounded-md text-xs font-bold transition-all ".concat(view === 'quiz' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-400')
-  }, "Quiz"))), /*#__PURE__*/React.createElement("main", {
-    className: "flex-1 overflow-y-auto overflow-x-hidden p-4 no-scrollbar"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "max-w-4xl mx-auto min-h-full"
-  }, view === 'lab' ? /*#__PURE__*/React.createElement(Visualizer, {
-    base: base,
-    setBase: setBase,
-    perc: perc,
-    setPerc: setPerc,
-    isSwapped: isSwapped,
-    setIsSwapped: setIsSwapped
-  }) : /*#__PURE__*/React.createElement(QuizGame, {
-    onBack: function onBack() {
-      return setView('lab');
+      $('esito').innerHTML = `<div class="grande">${grande}</div><div class="frase">${frase}</div><div class="f"><span data-tex="${c.tex}"></span></div>`;
+      $('cento').innerHTML = griglia(Math.max(0, Math.min(100, g)), cP, S.modo === 'sconto' && S.verso < 0 ? cV : null)
+        + (g > 100 ? `<text x="101" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="${css('--text')}">oltre 100</text>` : '');
+      $('cento').setAttribute('aria-label', `Griglia da cento: ${it(Math.min(100, g))} quadretti colorati`);
+      $('barra').innerHTML = barra(seg, et);
+      $('legenda').innerHTML = leg;
+      $('scambio').hidden = false; $('scambio').innerHTML = scambio;
+      document.querySelectorAll('#lab [data-tex]').forEach((s) => OK.kt(s, s.dataset.tex));
     }
-  }))), /*#__PURE__*/React.createElement("footer", {
-    className: "text-center py-4 text-[10px] uppercase font-bold text-slate-600 shrink-0 safe-area-bottom"
-  }, "Open Source Education \u2022 ", new Date().getFullYear()));
-};
-var root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(/*#__PURE__*/React.createElement(App, null));
-});
-</script>
+    function modo(m) {
+      S.modo = m;
+      $('modi').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
+      $('campo-parte').hidden = m !== 'quale'; $('campo-perc').hidden = m === 'quale'; $('verso').hidden = m !== 'sconto';
+      $('et-base').textContent = m === 'sconto' ? 'Prezzo di partenza (€)' : 'Numero intero (il tutto)';
+      disegna();
+    }
+    function perc(v) { S.p = Math.max(0, Math.min(100, Math.round(v))); $('perc').value = S.p; $('perc-val').textContent = S.p + '%'; disegna(); }
+    $('rapidi-base').innerHTML = [40, 80, 200, 500].map((v) => `<button type="button" data-base="${v}">${v}</button>`).join('');
+    $('rapidi-perc').innerHTML = [1, 5, 10, 20, 25, 50, 75].map((v) => `<button type="button" data-perc="${v}">${v}%</button>`).join('');
+    $('rapidi-base').addEventListener('click', (e) => { const b = e.target.closest('[data-base]'); if (b) { S.base = +b.dataset.base; $('base').value = S.base; disegna(); } });
+    $('rapidi-perc').addEventListener('click', (e) => { const b = e.target.closest('[data-perc]'); if (b) perc(+b.dataset.perc); });
+    $('modi').addEventListener('click', (e) => { const b = e.target.closest('[data-modo]'); if (b) modo(b.dataset.modo); });
+    $('verso').addEventListener('click', (e) => { const b = e.target.closest('[data-verso]'); if (!b) return; S.verso = +b.dataset.verso; $('verso').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); disegna(); });
+    $('base').addEventListener('input', (e) => { S.base = leggi(e.target.value); disegna(); });
+    $('parte').addEventListener('input', (e) => { S.parte = leggi(e.target.value); disegna(); });
+    $('perc').addEventListener('input', (e) => perc(+e.target.value));
+    $('meno').addEventListener('click', () => perc(S.p - 1));
+    $('piu').addEventListener('click', () => perc(S.p + 1));
+
+    // ================= allenamento =================
+    // ogni domanda nasce da numeri scelti perché il conto si faccia a mente; risposta al più con un decimale
+    const scegli = (r, a) => a[Math.floor(r() * a.length)];
+    const TIPI = {
+      di(r) {
+        const p = scegli(r, [10, 20, 25, 50, 5, 1, 75, 30]), B = 20 * (1 + Math.floor(r() * 20));
+        const ctx = scegli(r, [
+          [`Quanto è il ${p}% di ${B}?`, ''],
+          [`In una scuola di ${B} studenti, il ${p}% viene in bici. Quanti sono?`, 'studenti'],
+          [`Di una ricarica da ${B} € hai già speso il ${p}%. Quanti euro hai speso?`, '€']]);
+        return { testo: ctx[0], unita: ctx[1], ans: (B * p) / 100, aiuto: aiutoDi(p, B), spiega: `Il ${p}% di ${B}: ${spiegaDi(p, B)}` };
+      },
+      scambio(r) {
+        const B = scegli(r, [25, 50]), p = 2 * (1 + Math.floor(r() * 23));
+        return { testo: `Quanto è il ${p}% di ${B}?`, unita: '', ans: (B * p) / 100,
+          aiuto: `Scambia i numeri: il ${p}% di ${B} è il ${B}% di ${p}.`,
+          spiega: `Si scambiano: il ${B}% di ${p} è ${B === 25 ? 'un quarto' : 'la metà'} di ${p}, cioè ${it((B * p) / 100)}.` };
+      },
+      sconto(r) {
+        const p = scegli(r, [10, 20, 25, 50]), B = 20 * (1 + Math.floor(r() * 10));
+        const ogg = scegli(r, ['Un paio di scarpe', 'Una felpa', 'Uno zaino', 'Un paio di cuffie']);
+        return { testo: `${ogg} costa ${B} €, con uno sconto del ${p}%. Quanto si paga?`, unita: '€', ans: (B * (100 - p)) / 100,
+          aiuto: `Si paga il ${100 - p}% del prezzo. Oppure: calcola lo sconto (${aiutoDi(p, B).toLowerCase()}) e toglilo.`,
+          distrattore: [(B * p) / 100, 'Questo è lo sconto: la domanda chiede quanto si paga, cioè il prezzo meno lo sconto.'],
+          spiega: `Lo sconto è il ${p}% di ${B}, cioè ${it((B * p) / 100)} €: si pagano ${B} − ${it((B * p) / 100)} = ${it((B * (100 - p)) / 100)} €. In un colpo solo: ${B} · ${it(1 - p / 100)}.` };
+      },
+      aumento(r) {
+        const p = scegli(r, [10, 20, 25, 50, 5]), B = 20 * (1 + Math.floor(r() * 10));
+        return { testo: `Un abbonamento da ${B} € aumenta del ${p}%. Quanto costa ora?`, unita: '€', ans: (B * (100 + p)) / 100,
+          aiuto: `Calcola l'aumento, il ${p}% di ${B}, e aggiungilo al prezzo.`,
+          distrattore: [(B * p) / 100, 'Questo è l\'aumento: va aggiunto al prezzo di partenza.'],
+          spiega: `L'aumento è il ${p}% di ${B}, cioè ${it((B * p) / 100)} €: ora costa ${B} + ${it((B * p) / 100)} = ${it((B * (100 + p)) / 100)} €. In un colpo solo: ${B} · ${it(1 + p / 100)}.` };
+      },
+      quale(r) {
+        const p = scegli(r, [5, 10, 20, 25, 50, 75]), B = 20 * (1 + Math.floor(r() * 10)), A = (B * p) / 100;
+        return { testo: `In una classe di ${B} verifiche, ${A} hanno preso più di 8. Che percentuale è?`, unita: '%', ans: p,
+          aiuto: `Che frazione è ${A} su ${B}? Riducila e trasformala in centesimi.`,
+          spiega: `${A} su ${B} è la frazione ${A}/${B}; ridotta e portata a 100 diventa ${p}/100, cioè il ${p}%.` };
+      }
+    };
+    function aiutoDi(p, B) {
+      return ({ 10: `Il 10% è ${B} diviso 10.`, 1: `L'1% è ${B} diviso 100.`, 50: `Il 50% è la metà di ${B}.`, 25: `Il 25% è la metà della metà di ${B}.`,
+        5: `Il 5% è la metà del 10%.`, 75: `Il 75% è tre volte il 25%.`, 20: `Il 20% è due volte il 10%.`, 30: `Il 30% è tre volte il 10%.` })[p] || '';
+    }
+    function spiegaDi(p, B) {
+      const d = (B * p) / 100;
+      return ({ 10: `${B} : 10 = ${it(d)}.`, 1: `${B} : 100 = ${it(d)}.`, 50: `metà di ${B} = ${it(d)}.`, 25: `metà di ${B} è ${B / 2}, la sua metà è ${it(d)}.`,
+        5: `il 10% è ${it(B / 10)}, la metà è ${it(d)}.`, 75: `il 25% è ${it(B / 4)}, per 3 fa ${it(d)}.`, 20: `il 10% è ${it(B / 10)}, per 2 fa ${it(d)}.`, 30: `il 10% è ${it(B / 10)}, per 3 fa ${it(d)}.` })[p];
+    }
+    const GIRO = ['di', 'scambio', 'sconto', 'di', 'quale', 'aumento', 'scambio', 'sconto'];
+    function genera(seme) {
+      const r = OK.mulberry32(seme);
+      return GIRO.map((t) => Object.assign({ tipo: t }, TIPI[t](r)));
+    }
+    const Q = { domande: [], i: 0, esiti: [], aiuto: false, risposto: false };
+    function nuovoGiro() {
+      Q.domande = genera(+qs.get('seme') || (Date.now() % 1e9)); Q.i = 0; Q.esiti = []; mostra();
+    }
+    function mostra() {
+      const q = Q.domande[Q.i]; Q.aiuto = false; Q.risposto = false;
+      const tacche = Q.domande.map((_, i) => `<i class="${i < Q.i ? (Q.esiti[i] === 'si' ? 'fatta' : 'aiutata') : i === Q.i ? 'ora' : ''}"></i>`).join('');
+      $('quiz').innerHTML = `<div class="tacche" aria-hidden="true">${tacche}</div>
+        <p class="ok-etichetta">Domanda ${Q.i + 1} di ${Q.domande.length} · a mente, senza fretta</p>
+        <p class="domanda">${q.testo}</p>
+        <form class="risposta" id="form"><input class="numero" id="ris" type="text" inputmode="decimal" autocomplete="off" aria-label="Risposta"><span class="unita">${q.unita}</span></form>
+        <div class="azioni"><button type="button" class="ok-btn" id="aiuto">Aiuto</button><button type="button" class="ok-btn ok-btn--primario" id="controlla">Controlla</button></div>
+        <div id="spiega" aria-live="polite"></div>`;
+      $('form').addEventListener('submit', (e) => { e.preventDefault(); controlla(); });
+      $('controlla').addEventListener('click', controlla);
+      $('aiuto').addEventListener('click', () => { Q.aiuto = true; $('spiega').innerHTML = `<div class="spiega"><b>Aiuto:</b> ${q.aiuto}</div>`; $('ris').focus(); });
+      if (!PROVA) $('ris').focus();
+    }
+    function controlla() {
+      const q = Q.domande[Q.i];
+      if (Q.risposto) { avanti(); return; }
+      const v = leggi($('ris').value);
+      if (isNaN(v)) { $('spiega').innerHTML = '<div class="spiega">Scrivi un numero: per i decimali va bene la virgola.</div>'; return; }
+      const giusto = Math.abs(v - q.ans) < 0.001;
+      if (giusto) {
+        Q.risposto = true; Q.esiti[Q.i] = Q.aiuto ? 'aiutata' : 'si';
+        OK.suono('si');
+        $('spiega').innerHTML = `<div class="spiega si"><b>Giusto: ${it(q.ans)}${q.unita && q.unita !== '%' ? ' ' + q.unita : q.unita}.</b> ${q.spiega}</div>`;
+        $('controlla').textContent = Q.i < Q.domande.length - 1 ? 'Avanti' : 'Fine';
+        $('ris').readOnly = true;
+      } else {
+        // nessuna penalità: si spiega e si riprova
+        OK.suono('no');
+        let pista = '';
+        if (q.ans && (Math.abs(v - q.ans * 10) < 0.001 || Math.abs(v * 10 - q.ans) < 0.001)) pista = 'Sei a un fattore 10 dal risultato: controlla quante volte hai diviso per 10.';
+        if (q.distrattore && Math.abs(v - q.distrattore[0]) < 0.001) pista = q.distrattore[1];
+        $('spiega').innerHTML = `<div class="spiega no"><b>Non ancora.</b> ${pista || 'Riprova con calma.'} ${Q.aiuto ? '' : 'Se serve, c\'è l\'aiuto.'}</div>`;
+        Q.sbagli = (Q.sbagli || 0) + 1;
+        if (Q.sbagli >= 2) { $('spiega').innerHTML += `<div class="spiega"><b>Ecco come si fa:</b> ${q.spiega}</div>`; Q.aiuto = true; }
+      }
+    }
+    function avanti() {
+      Q.sbagli = 0;
+      if (Q.i < Q.domande.length - 1) { Q.i++; mostra(); return; }
+      const da = Q.esiti.filter((e) => e === 'si').length;
+      $('quiz').innerHTML = `<div class="fine"><div class="grande">${da} su ${Q.domande.length}</div>
+        <p>risolte da solo al primo colpo o dopo un tentativo, senza aiuto. Le altre le hai capite con un aiuto: rifalle domani.</p>
+        <div class="azioni"><button type="button" class="ok-btn ok-btn--primario" id="ancora">Un altro giro</button><button type="button" class="ok-btn" id="torna">Torna al laboratorio</button></div></div>`;
+      if (da >= 6 && OK.coriandoli) OK.coriandoli();
+      $('ancora').addEventListener('click', nuovoGiro);
+      $('torna').addEventListener('click', () => scheda('lab'));
+    }
+    function scheda(s) {
+      S.scheda = s;
+      $('schede').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scheda === s)));
+      $('lab').hidden = s !== 'lab'; $('quiz').hidden = s !== 'quiz';
+      if (s === 'quiz' && !Q.domande.length) nuovoGiro();
+      if (s === 'lab') disegna();
+    }
+    $('schede').addEventListener('click', (e) => { const b = e.target.closest('[data-scheda]'); if (b) scheda(b.dataset.scheda); });
+    document.addEventListener('ok:tema', () => { if (S.scheda === 'lab') disegna(); });
+
+    if (['di', 'sconto', 'quale'].includes(qs.get('modo'))) S.modo = qs.get('modo');
+    modo(S.modo);
+    if (qs.get('scheda') === 'quiz') scheda('quiz');
+    if (PROVA) window.__percent = { S, Q, genera, TIPI, calcolo, scheda, modo, perc, avanti };
+  })();
+  </script>
 </body>
 
 </html>
