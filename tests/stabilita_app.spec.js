@@ -228,7 +228,8 @@ const APP = [
     clicDiretto: true,
   })),
   // Arcade Challenge: chiedendo tutti gli aiuti il testo scorre nel suo riquadro, risposta e tastierino restano fermi
-  ...[['MCD_mcm_1el_001', ['mcm', 'mcd', 'det', 'fac']], ['arcade_challenge_scomposizioni_parabola', ['prod', 'trin', 'para', 'fac']]]
+  ...[['MCD_mcm_1el_001', ['mcm', 'mcd', 'det', 'fac']], ['arcade_challenge_scomposizioni_parabola', ['prod', 'trin', 'para', 'fac']],
+    ['arcade_challenge_unita_di_misura', ['scala', 'lab', 'match', 'nastro', 'cantiere']]]
     .flatMap(([g, modi]) => modi.flatMap((m) => [0, 2].map((l) => ({
       nome: `Arcade, ${g}, ${m} livello ${l + 1}`,
       url: `/content/apps/${g}.html?test`,
