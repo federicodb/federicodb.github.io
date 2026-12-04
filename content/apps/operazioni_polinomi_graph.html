@@ -31,6 +31,9 @@
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
     @media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
     .colonna { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    /* sul telefono: dati, grafico, poi i passaggi (che crescono) */
+    @media (max-width: 980px) { .colonna { display: contents; } .dati { order: 1; } .grafico { order: 2; } .passi { order: 3; } }
+    #nome-r { display: inline-block; min-width: 4.6em; }
 
     .dati { display: grid; gap: 10px; }
     .campo { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; border: 1px solid var(--border-forte); border-radius: 12px; overflow: hidden; background: var(--bg); }
@@ -38,7 +41,8 @@
     .campo.p label { color: var(--info); } .campo.q label { color: var(--no); }
     .campo input { min-width: 0; min-height: 46px; border: 0; background: none; color: var(--text); padding: 0 14px; font: 600 1.1rem var(--sans); outline: none; }
     .campo:focus-within { border-color: var(--accento); }
-    .campo .vista { grid-column: 1 / -1; padding: 6px 14px 8px; border-top: 1px dashed var(--border); min-height: 2.2em; overflow-x: auto; white-space: nowrap; color: var(--text-2); }
+    /* altezza fissa: un coefficiente frazionario non allarga il campo */
+    .campo .vista { grid-column: 1 / -1; padding: 0 14px; border-top: 1px dashed var(--border); height: 3em; display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; white-space: nowrap; color: var(--text-2); }
     .campo.errato { border-color: var(--no); }
     .riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .ok-segmenti button { min-height: 44px; min-width: 48px; font-size: 1.05rem; }
@@ -143,6 +147,9 @@
     const OK = window.OK;
     const qs = new URLSearchParams(location.search);
     const PROVA = qs.has('test');
+    const MSG_ERRORE = { vuoto: 'Scrivi il polinomio.', sintassi: 'Non riesco a leggerlo: controlla parentesi e segni.', lettera: 'Usa solo la lettera x.', nonpoli: 'Non è un polinomio: niente x al denominatore o sotto radice.', grado: 'Fermati al grado 6: il grafico resta leggibile.', zero: 'Non si divide per il polinomio nullo.' };
+    // il messaggio d'errore ha sempre lo spazio del più lungo: comparendo non sposta i passaggi
+    OK.riserva($('errore'), Object.values(MSG_ERRORE).map((m) => 'P(x): ' + m));
 
     // ================= frazioni esatte =================
     const mcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
@@ -299,7 +306,7 @@
     function calcola() {
       $('errore').textContent = '';
       $('campo-p').classList.remove('errato'); $('campo-q').classList.remove('errato');
-      const MSG = { vuoto: 'Scrivi il polinomio.', sintassi: 'Non riesco a leggerlo: controlla parentesi e segni.', lettera: 'Usa solo la lettera x.', nonpoli: 'Non è un polinomio: niente x al denominatore o sotto radice.', grado: 'Fermati al grado 6: il grafico resta leggibile.', zero: 'Non si divide per il polinomio nullo.' };
+      const MSG = MSG_ERRORE;
       let P, Q;
       try { P = leggi($('p').value); } catch (e) { $('campo-p').classList.add('errato'); $('errore').textContent = 'P(x): ' + (MSG[e.message] || MSG.sintassi); return; }
       try { Q = leggi($('q').value); } catch (e) { $('campo-q').classList.add('errato'); $('errore').textContent = 'Q(x): ' + (MSG[e.message] || MSG.sintassi); return; }

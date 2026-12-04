@@ -2,7 +2,7 @@
 // Stabilità dell'impaginazione nelle app revisionate: cambiando scenario, valori, modalità o testo
 // i riquadri indicati non devono spostarsi né cambiare misura (tolleranza 1 px), su desktop e su telefono.
 // Ciò che può crescere (tavole, elenchi) sta in fondo e non compare nell'elenco dei riquadri fissi.
-// Azione: un selettore da cliccare, «range:#id=valore» per spostare un cursore, «select:#id=indice» per un menu; «a|b» esegue più azioni di fila.
+// Azione: un selettore da cliccare, «range:#id=valore» per spostare un cursore, «select:#id=indice» per un menu, «fill:#id=testo» per scrivere in un campo; «a|b» esegue più azioni di fila.
 const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
@@ -139,6 +139,13 @@ const APP = [
       '#modelli button:nth-child(2)', 'range:#sposta=100', '#modelli button:nth-child(3)', '#modelli button:nth-child(4)', '#modelli button:nth-child(5)',
       'range:#esplosione=100', '#etichette', '[data-cat="3d"]'],
   },
+  {
+    nome: 'Operazioni con i polinomi',
+    url: '/content/apps/operazioni_polinomi_graph.html?test&seme=3',
+    fissi: ['#campo-p', '#operazioni', '#casuale', '#campo-q', '#errore', '.grafico', '.strati', '#centra', '#passi > .passo:first-child h3'],
+    azioni: ['[data-op="add"]', '[data-op="sub"]', '[data-op="mul"]', '[data-op="div"]', '#casuale', '#casuale', '[data-op="mul"]', '#casuale',
+      'fill:#p=1/2x^2 + 3/4x - 5/6', 'fill:#q=x^7', 'fill:#q=2x - 1/3', '[data-op="add"]', 'fill:#p=x^3 + (', 'fill:#p=x^3 - x', '[data-strato="r"]', '[data-strato="p"]'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
@@ -163,7 +170,10 @@ const APP = [
 
 async function fai(page, azione, diretto = false) {
   for (const a of azione.split('|')) {
-    if (a.startsWith('select:')) {
+    if (a.startsWith('fill:')) {
+      const [sel, ...v] = a.slice(5).split('=');
+      await page.fill(sel, v.join('='));
+    } else if (a.startsWith('select:')) {
       const [sel, i] = a.slice(7).split('=');
       await page.$eval(sel, (e, i) => { e.selectedIndex = +i; e.dispatchEvent(new Event('change', { bubbles: true })); }, i);
     } else if (a.startsWith('range:')) {
