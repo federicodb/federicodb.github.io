@@ -2628,8 +2628,8 @@ const db = [
             "GEOMETRIA",
             "LIMITI",
             "MATEMATICA",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "P5JS",
             "PI GRECO",
             "POLIGONI"
         ],
