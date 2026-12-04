@@ -2,1029 +2,887 @@
 <html lang="it">
 
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Math Underground: Mappa per la classificazione di Funzioni</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Mappa a linee per classificare le funzioni analitiche: segui i bivi tra radici, denominatori ed esponenti per determinare tipo di funzione, dominio e proprietà. Nel Viaggio otto funzioni nuove a ogni partita.">
+  <meta name="keywords" content="Matematica, Analisi, Funzioni, Dominio, Mappa, Mat:Analisi, Mat:Modellizzazione, EU:STEM, Lab, 4 EL, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni">
+  <meta name="allenamento" content="studio-funzione, esponenziali, logaritmi">
+  <meta name="parole" content="studio-di-funzione">
+  <meta name="date" content="2025-12-06">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; }
+    .ok-testata .ok-segmenti button { min-height: 36px; padding: 6px 12px; }
+    @media (max-width: 560px) {
+      .ok-testata-in { gap: 8px; padding: 8px 10px; }
+      .ok-indietro .corto, .ok-logo small { display: none; }
+      .ok-logo h1 { font-size: 1rem; line-height: 1.05; }
+      .ok-logo h1 span { display: block; }
+      .ok-testata .ok-segmenti button { padding: 6px 9px; }
+    }
+    .pagina { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 410px); grid-template-rows: minmax(0, 1fr); }
+    @media (max-width: 900px) {
+      body { display: block; height: auto; }
+      .pagina { display: block; }
+      .mappa { height: 48dvh; min-height: 300px; }
+    }
 
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Math Underground: Mappa per la classificazione di Funzioni</title>
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
+    /* ---------- Mappa ---------- */
+    .mappa { position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px; background-color: var(--bg); }
+    .mappa.trascina { cursor: grabbing; }
+    .mappa svg { width: 100%; height: 100%; display: block; }
+    .linea { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; transition: opacity .3s, stroke-width .3s; }
+    .linea.mista { stroke-width: 3; stroke-dasharray: 6 4; }
+    html:not(.theme-light):not([data-effetti="ridotti"]) .linea { filter: drop-shadow(0 0 3px currentColor); }
+    .l-start { stroke: var(--text); color: var(--text); }
+    .l-alg { stroke: var(--t1); color: var(--t1); }
+    .l-irr { stroke: var(--t7); color: var(--t7); }
+    .l-tra { stroke: var(--t3); color: var(--t3); }
+    .l-goni { stroke: var(--t8); color: var(--t8); }
+    .l-exp { stroke: var(--t6); color: var(--t6); }
+    .l-mista { stroke: var(--t2); color: var(--t2); }
+    .in-viaggio .linea { opacity: .28; }
+    .in-viaggio .linea.fatta { opacity: 1; stroke-width: 8; }
+    .in-viaggio .linea.scelta { opacity: .75; }
+    .stazione { fill: var(--bg); stroke-width: 3; }
+    .nodo { cursor: pointer; }
+    .nodo:hover .stazione, .nodo:focus-visible .stazione { fill: var(--text); }
+    .nodo:focus { outline: none; }
+    .nodo:focus-visible .cartello, .nodo:focus-visible .pillola { stroke: var(--info); stroke-width: 3; }
+    .cartello { fill: var(--surface); stroke: var(--border-forte); stroke-width: 1; }
+    .domanda { font: italic 500 12px var(--sans); fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .pillola { fill: var(--surface); stroke-width: 2; }
+    .pillola.mista { stroke-dasharray: 4 2; }
+    .nodo:hover .pillola { fill: var(--surface-3); }
+    .etichetta { font: 700 12.5px var(--sans); letter-spacing: .05em; text-transform: uppercase; fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .capolinea.raggiunto .pillola { fill: var(--accento-soft); stroke-width: 3; }
+    .partenza circle { fill: var(--bg); stroke: var(--text); stroke-width: 4; }
+    .partenza .p1 { font: 900 15px var(--title); fill: var(--text); text-anchor: middle; }
+    .partenza .p2 { font: italic 15px Georgia, serif; fill: var(--muted); text-anchor: middle; }
+    #treno { pointer-events: none; }
+    #treno circle { fill: var(--accento); stroke: var(--bg); stroke-width: 3; }
+    #treno .anello { fill: none; stroke: var(--accento); stroke-width: 2; opacity: .5; }
+    .comandi { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .comandi .ok-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; font-weight: 700; }
 
-    <meta name="description"
-        content="Mappa a linee per classificare le funzioni analitiche: segui i bivi tra radici, denominatori ed esponenti per determinare tipo di funzione, dominio e proprietà.">
-    <meta name="keywords"
-        content="Matematica, Analisi, Funzioni, Dominio, Mappa, Mat:Analisi, Mat:Modellizzazione, EU:STEM, Lab, 4 EL">
-    <meta name="allenamento" content="studio-funzione, esponenziali, logaritmi">
-    <meta name="parole" content="studio-di-funzione">
-    <meta name="date" content="2025-12-06">
+    /* ---------- Pannello ---------- */
+    .lato { border-left: 1px solid var(--border); background: var(--bg); overflow-y: auto; padding: 14px; display: grid; gap: 12px; align-content: start; }
+    @media (max-width: 900px) { .lato { border-left: 0; border-top: 1px solid var(--border); } }
+    .lato .ok-pannello { margin: 0; }
+    .testo { color: var(--text-2); line-height: 1.55; margin: 6px 0 0; }
+    .testo b { color: var(--text); }
+    .legenda { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--text-2); }
+    .legenda li { display: flex; align-items: center; gap: 10px; }
+    .legenda i { width: 26px; height: 5px; border-radius: 3px; background: currentColor; flex: none; }
+    .legenda .tratteggio { height: 0; border-top: 3px dashed currentColor; background: none; }
+    .titolo-scheda { font-family: var(--title); font-size: 1.25rem; margin: 0; }
+    .formula { min-height: 64px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 6px 4px; }
+    .formula .katex-display { margin: 0; }
+    .tela { position: relative; height: 240px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+    .tela canvas { width: 100%; height: 100%; display: block; }
+    .dominio { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); color: var(--text-2); }
+    .param { display: grid; gap: 4px; margin-top: 12px; }
+    .param .riga { display: flex; justify-content: space-between; color: var(--text-2); font-size: .92rem; }
+    .param output { font-family: var(--title); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .param input[type=range] { width: 100%; accent-color: var(--accento); min-height: 32px; }
+    .param .ok-segmenti { display: flex; }
+    .param .ok-segmenti button { flex: 1; }
+    .dove { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    <!-- 2. FIX MOBILE -->
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js?sw2" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.0.2?sw2" integrity="sha384-kGkAqjRNVhkCHZAFOCquAF0AyllWaS2Iew5mgB0wxtPNrJlvXlMawVETclkjRilR" crossorigin="anonymous"></script>
-
-    <link
-        href="/content/assets/fonts/outfit-firacode-notoserif-cb274b.css"
-        rel="stylesheet">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js?sw2" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous"></script>
-
-    <style>
-        /* FONDO NERO PURO (AMOLED) */
-        body {
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Metro Lines - Schematic Style */
-        .metro-path {
-            fill: none;
-            stroke-width: 6;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: all 0.3s;
-            filter: url(#glow);
-        }
-
-        .metro-path:hover {
-            stroke-width: 10;
-            cursor: pointer;
-            opacity: 1 !important;
-            z-index: 10;
-        }
-
-        /* Minor Branches (Dotted) */
-        .metro-path-minor {
-            fill: none;
-            stroke-width: 3;
-            stroke-dasharray: 6, 4;
-            opacity: 0.8;
-            filter: url(#glow);
-        }
-
-        /* Nodes */
-        .station-node {
-            fill: #000000;
-            stroke-width: 3;
-            r: 7;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .station-node:hover {
-            r: 10;
-            fill: white;
-        }
-
-        /* End Node Pill */
-        .node-pill {
-            fill: #111111;
-            fill-opacity: 0.95;
-            stroke-width: 2;
-            rx: 14;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .group:hover .node-pill {
-            fill: #222222;
-            stroke-width: 3;
-            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
-        }
-
-        /* Labels */
-        .map-label {
-            font-size: 12px;
-            font-weight: 700;
-            fill: #f8fafc;
-            pointer-events: none;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            text-anchor: middle;
-            dominant-baseline: middle;
-        }
-
-        /* Questions */
-        .map-question-bg {
-            fill: #000000;
-            opacity: 0.95;
-            rx: 4;
-            stroke: #334155;
-            stroke-width: 1;
-        }
-
-        .map-question {
-            font-size: 11px;
-            font-weight: 500;
-            fill: #94a3b8;
-            text-anchor: middle;
-            font-style: italic;
-            cursor: pointer;
-            transition: fill 0.2s;
-        }
-
-        .map-question:hover {
-            fill: #fff;
-        }
-
-        /* UI Screens */
-        .screen {
-            position: absolute;
-            inset: 0;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s;
-            background: #000000;
-        }
-
-        .screen.hidden-right {
-            transform: translateX(100%);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: #111;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #333;
-            border-radius: 3px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-
-        /* Grid Background adapted for Pure Black */
-        .bg-grid-chalk {
-            background-image: linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-
-        /* Datalist Ticks Styling support */
-        input[type=range] {
-            position: relative;
-        }
-
-        input[type=range]::-webkit-slider-runnable-track {
-            cursor: pointer;
-        }
-    </style>
-
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
+    /* ---------- Viaggio ---------- */
+    .biglietto-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .biglietto-testa b { font-family: var(--title); font-size: 1.1rem; }
+    .punti { font-family: var(--title); font-weight: 700; color: var(--accento); font-variant-numeric: tabular-nums; }
+    .tappe { display: flex; gap: 4px; margin: 8px 0 4px; }
+    .tappe i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); }
+    .tappe i.fatta { background: var(--si); }
+    .tappe i.ora { background: var(--accento); }
+    .biglietto { border: 2px dashed var(--border-forte); border-radius: 14px; padding: 4px 8px; background: var(--surface-2); }
+    .biglietto .formula { min-height: 78px; }
+    .domanda-v { font-weight: 700; margin: 12px 0 8px; }
+    .risposte { display: grid; gap: 8px; }
+    .risposte .ok-btn { text-align: left; justify-content: flex-start; min-height: 48px; }
+    .risposte .ok-btn[data-esito="si"] { border-color: var(--si); background: color-mix(in srgb, var(--si) 14%, var(--surface)); opacity: 1; }
+    .risposte .ok-btn[data-esito="no"] { border-color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--surface)); opacity: 1; }
+    .esito { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); border-left: 4px solid var(--border-forte); background: var(--surface-2); color: var(--text-2); }
+    .esito.si { border-left-color: var(--si); }
+    .esito.no { border-left-color: var(--no); }
+    .esito b { color: var(--text); }
+    .avanti { margin-top: 12px; width: 100%; }
+    .fine-punti { font-family: var(--title); font-size: 2.6rem; font-weight: 800; color: var(--accento); margin: 4px 0; }
+    .fine-azioni { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .ok-finestra h2 { font-family: var(--title); margin: 0 0 6px; }
+    .chiudi { float: right; }
+  </style>
 </head>
 
-<body class="h-full w-full text-slate-100 selection:bg-cyan-500 selection:text-white overflow-hidden">
-
-    <!-- NAVIGAZIONE -->
-    <nav class="absolute top-0 left-0 w-full z-40 p-6 flex justify-between items-start pointer-events-none">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div class="pointer-events-auto">
-            <h1
-                class="text-3xl font-black tracking-tighter uppercase text-on-background drop-shadow-[0_0_15px_rgba(34,211,238,0.5)]">
-                Math<span class="text-cyan-400">Underground</span>
-            </h1>
-            <p
-                class="text-[10px] font-bold text-outline-variant uppercase tracking-[0.3em] mt-1 ml-1 border-l-2 border-outline-variant pl-2">
-                Classificazione delle funzioni</p>
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html" aria-label="Torna ai laboratori">← <span class="corto">Laboratori</span></a>
+      <div class="ok-logo"><small>Classificare le funzioni</small><h1>Math <span>Underground</span></h1></div>
+      <div class="ok-azioni">
+        <div class="ok-segmenti" role="group" aria-label="Modo">
+          <button type="button" id="tab-mappa" aria-pressed="true">Mappa</button>
+          <button type="button" id="tab-viaggio" aria-pressed="false">Viaggio</button>
         </div>
-    </nav>
-
-    <!-- SCHERMATA 1: LA MAPPA -->
-    <div id="screen-map"
-        class="screen bg-grid-chalk flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing select-none">
-
-        <svg id="main-svg" viewBox="0 0 1600 900" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
-
-            <defs>
-                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                    <feMerge>
-                        <feMergeNode in="coloredBlur" />
-                        <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                </filter>
-
-                <!-- GRADIENTI -->
-                <linearGradient id="grad-alg" gradientUnits="userSpaceOnUse" x1="300" y1="450" x2="600" y2="300">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="20%" stop-color="#3b82f6" />
-                    <stop offset="100%" stop-color="#60a5fa" />
-                </linearGradient>
-                <linearGradient id="grad-irr" gradientUnits="userSpaceOnUse" x1="450" y1="300" x2="750" y2="550">
-                    <stop offset="0%" stop-color="#60a5fa" />
-                    <stop offset="100%" stop-color="#14b8a6" />
-                </linearGradient>
-                <linearGradient id="grad-trans" gradientUnits="userSpaceOnUse" x1="300" y1="450" x2="550" y2="750">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="20%" stop-color="#ef4444" />
-                    <stop offset="100%" stop-color="#ef4444" />
-                </linearGradient>
-                <linearGradient id="grad-exp" gradientUnits="userSpaceOnUse" x1="550" y1="750" x2="750" y2="850">
-                    <stop offset="0%" stop-color="#ef4444" />
-                    <stop offset="100%" stop-color="#fb923c" />
-                </linearGradient>
-                <linearGradient id="grad-goni" gradientUnits="userSpaceOnUse" x1="550" y1="750" x2="750" y2="700">
-                    <stop offset="0%" stop-color="#ef4444" />
-                    <stop offset="100%" stop-color="#db2777" />
-                </linearGradient>
-            </defs>
-
-            <g id="viewport">
-                <!-- *** START BRANCH (BIANCO E BEN VISIBILE) *** -->
-                <path d="M 150 450 L 300 450" class="metro-path" stroke="#ffffff" stroke-width="6" stroke-opacity="1" />
-
-                <!-- RAMO ALGEBRICHE (GRADIENTE BLU) -->
-                <path d="M 300 450 L 340 450 Q 360 450 360 430 L 360 320 Q 360 300 380 300 L 450 300 L 600 300"
-                    class="metro-path" stroke="url(#grad-alg)" />
-                <path d="M 600 300 L 640 300 Q 660 300 660 280 L 660 220 Q 660 200 680 200 L 980 200" class="metro-path"
-                    stroke="#60a5fa" />
-                <path d="M 600 300 L 640 300 Q 660 300 660 320 L 660 380 Q 660 400 680 400 L 980 400" class="metro-path"
-                    stroke="#60a5fa" />
-
-                <!-- RAMO IRRAZIONALI (GRADIENTE TEAL) -->
-                <path d="M 450 300 L 480 300 Q 500 300 500 320 L 500 530 Q 500 550 520 550 L 750 550" class="metro-path"
-                    stroke="url(#grad-irr)" />
-                <path d="M 750 550 L 790 550 Q 810 550 810 530 L 810 520 Q 810 500 830 500 L 980 500" class="metro-path"
-                    stroke="#2dd4bf" />
-                <path d="M 750 550 L 790 550 Q 810 550 810 570 L 810 580 Q 810 600 830 600 L 980 600" class="metro-path"
-                    stroke="#2dd4bf" />
-
-                <!-- RAMO TRASCENDENTI (GRADIENTE ROSSO) -->
-                <path d="M 300 450 L 340 450 Q 360 450 360 470 L 360 730 Q 360 750 380 750 L 550 750" class="metro-path"
-                    stroke="url(#grad-trans)" />
-
-                <!-- GRADIENTE EXP -->
-                <path d="M 550 750 L 580 750 Q 600 750 600 770 L 600 830 Q 600 850 620 850 L 700 850" class="metro-path"
-                    stroke="url(#grad-exp)" />
-                <path d="M 700 850 L 740 850 Q 760 850 760 840 L 760 830 Q 760 820 780 820 L 980 820" class="metro-path"
-                    stroke="#fb923c" />
-                <path d="M 700 850 L 740 850 Q 760 850 760 860 L 760 870 Q 760 880 780 880 L 980 880" class="metro-path"
-                    stroke="#fb923c" />
-
-                <!-- GRADIENTE GONI -->
-                <path d="M 550 750 L 580 750 Q 600 750 600 730 L 600 720 Q 600 700 620 700 L 700 700" class="metro-path"
-                    stroke="url(#grad-goni)" />
-                <path d="M 700 700 L 740 700 Q 760 700 760 690 L 760 680 Q 760 670 780 670 L 980 670" class="metro-path"
-                    stroke="#f472b6" />
-                <path d="M 700 700 L 740 700 Q 760 700 760 710 L 760 720 Q 760 730 780 730 L 980 730" class="metro-path"
-                    stroke="#f472b6" />
-
-
-                <!-- LINEE IBRIDE -->
-                <path d="M 1100 500 L 1115 500 Q 1130 500 1130 515 L 1130 525 Q 1130 540 1145 540 L 1160 540"
-                    class="metro-path-minor" stroke="#fbbf24" />
-                <path d="M 1100 820 L 1115 820 Q 1130 820 1130 835 L 1130 835 Q 1130 850 1145 850 L 1160 850"
-                    class="metro-path-minor" stroke="#fbbf24" />
-
-
-                <!-- NODI GIUNZIONE (CON TOOLTIP) -->
-                <!-- Aggiunti eventi per Tooltip -->
-                <g onmouseenter="showTooltip(evt, 'alg_vs_tra')" onmousemove="moveTooltip(evt)"
-                    onmouseleave="hideTooltip()" onclick="showJunctionInfo('alg_vs_tra')">
-                    <circle cx="300" cy="450" class="station-node" stroke="#3b82f6" />
-                    <rect x="235" y="415" width="130" height="24" class="map-question-bg" /><text x="300" y="431"
-                        class="map-question">Solo op. elementari?</text>
-                </g>
-                <g onmouseenter="showTooltip(evt, 'rat_vs_irr')" onmousemove="moveTooltip(evt)"
-                    onmouseleave="hideTooltip()" onclick="showJunctionInfo('rat_vs_irr')">
-                    <circle cx="450" cy="300" class="station-node" stroke="#3b82f6" />
-                    <rect x="390" y="265" width="120" height="24" class="map-question-bg" /><text x="450" y="281"
-                        class="map-question" fill="#60a5fa">Sotto radice?</text>
-                </g>
-                <g onmouseenter="showTooltip(evt, 'int_vs_frac')" onmousemove="moveTooltip(evt)"
-                    onmouseleave="hideTooltip()" onclick="showJunctionInfo('int_vs_frac')">
-                    <circle cx="600" cy="300" class="station-node" stroke="#60a5fa" />
-                    <rect x="530" y="325" width="140" height="24" class="map-question-bg" /><text x="600" y="341"
-                        class="map-question" fill="#93c5fd">Al denominatore?</text>
-                </g>
-                <g onmouseenter="showTooltip(evt, 'index_root')" onmousemove="moveTooltip(evt)"
-                    onmouseleave="hideTooltip()" onclick="showJunctionInfo('index_root')">
-                    <circle cx="750" cy="550" class="station-node" stroke="#14b8a6" />
-                    <rect x="690" y="575" width="120" height="24" class="map-question-bg" /><text x="750" y="591"
-                        class="map-question" fill="#5eead4">Indice n?</text>
-                </g>
-                <g onmouseenter="showTooltip(evt, 'trans_type')" onmousemove="moveTooltip(evt)"
-                    onmouseleave="hideTooltip()" onclick="showJunctionInfo('trans_type')">
-                    <circle cx="550" cy="750" class="station-node" stroke="#ef4444" />
-                    <rect x="480" y="775" width="140" height="24" class="map-question-bg" /><text x="550" y="791"
-                        class="map-question" fill="#fca5a5">Posizione incognita?</text>
-                </g>
-
-                <!-- *** START NODE (Fisso, senza animazione scala) *** -->
-                <g onclick="showJunctionInfo('start')" class="cursor-pointer group">
-                    <circle cx="150" cy="450" r="40" fill="#000000" stroke="#fff" stroke-width="4"
-                        class="transition-colors" />
-                    <text x="150" y="442" text-anchor="middle" fill="white" font-weight="900" font-size="14"
-                        style="font-family: 'Outfit', sans-serif;">START</text>
-                    <text x="150" y="465" text-anchor="middle" fill="#94a3b8" font-size="14"
-                        style="font-family: 'Noto Serif', serif; font-style: italic;">y = f(x)</text>
-                </g>
-
-
-                <!-- CAPOLINEA -->
-                <g onclick="openDetails('poly')" class="group">
-                    <rect x="980" y="186" width="120" height="28" class="node-pill" stroke="#60a5fa" /><text x="1040"
-                        y="201" class="map-label">Intere</text>
-                    <circle cx="980" cy="200" class="station-node" stroke="#60a5fa" />
-                </g>
-                <g onclick="openDetails('frac')" class="group">
-                    <rect x="980" y="386" width="130" height="28" class="node-pill" stroke="#60a5fa" /><text x="1045"
-                        y="401" class="map-label">Frazionarie</text>
-                    <circle cx="980" cy="400" class="station-node" stroke="#60a5fa" />
-                </g>
-                <g onclick="openDetails('rootEven')" class="group">
-                    <rect x="980" y="486" width="120" height="28" class="node-pill" stroke="#2dd4bf" /><text x="1040"
-                        y="501" class="map-label">Indice Pari</text>
-                    <circle cx="980" cy="500" class="station-node" stroke="#2dd4bf" />
-                </g>
-                <g onclick="openDetails('rootOdd')" class="group">
-                    <rect x="980" y="586" width="130" height="28" class="node-pill" stroke="#2dd4bf" /><text x="1045"
-                        y="601" class="map-label">Indice Dispari</text>
-                    <circle cx="980" cy="600" class="station-node" stroke="#2dd4bf" />
-                </g>
-
-                <g onclick="openDetails('sin')" class="group">
-                    <rect x="980" y="656" width="140" height="28" class="node-pill" stroke="#f472b6" /><text x="1050"
-                        y="671" class="map-label">Goniometriche</text>
-                    <circle cx="980" cy="670" class="station-node" stroke="#f472b6" />
-                </g>
-                <g onclick="openDetails('arcsin')" class="group">
-                    <rect x="980" y="716" width="100" height="28" class="node-pill" stroke="#f472b6" /><text x="1030"
-                        y="731" class="map-label">Inverse</text>
-                    <circle cx="980" cy="730" class="station-node" stroke="#f472b6" />
-                </g>
-
-                <g onclick="openDetails('exp')" class="group">
-                    <rect x="980" y="806" width="130" height="28" class="node-pill" stroke="#fb923c" /><text x="1045"
-                        y="821" class="map-label">Esponenziali</text>
-                    <circle cx="980" cy="820" class="station-node" stroke="#fb923c" />
-                </g>
-                <g onclick="openDetails('log')" class="group">
-                    <rect x="980" y="866" width="130" height="28" class="node-pill" stroke="#fb923c" /><text x="1045"
-                        y="881" class="map-label">Logaritmiche</text>
-                    <circle cx="980" cy="880" class="station-node" stroke="#fb923c" />
-                </g>
-
-                <g onclick="openDetails('irrFrac')" class="group">
-                    <rect x="1160" y="525" width="120" height="30" rx="4" fill="#1e1b4b" stroke="#fbbf24"
-                        stroke-width="2" stroke-dasharray="4,2" /><text x="1220" y="540" class="map-label"
-                        style="fill:#fbbf24">Irraz. Fratta</text>
-                    <circle cx="1160" cy="540" class="station-node" stroke="#fbbf24" r="5" />
-                </g>
-                <g onclick="openDetails('transMixed')" class="group">
-                    <rect x="1160" y="835" width="120" height="30" rx="4" fill="#1e1b4b" stroke="#fbbf24"
-                        stroke-width="2" stroke-dasharray="4,2" /><text x="1220" y="850" class="map-label"
-                        style="fill:#fbbf24">Miste / Fratte</text>
-                    <circle cx="1160" cy="850" class="station-node" stroke="#fbbf24" r="5" />
-                </g>
-            </g>
-        </svg>
-
-        <!-- TOOLTIP FLOTTANTE -->
-        <div id="tooltip"
-            class="absolute hidden pointer-events-none z-50 bg-black/80 backdrop-blur border border-zinc-700 p-2 rounded-lg shadow-xl max-w-[200px]">
-            <p id="tooltip-text" class="text-xs text-on-background font-medium"></p>
-        </div>
-
-        <!-- LEGENDA COLLASSABILE -->
-        <div id="legend-panel" class="absolute bottom-6 left-6 transition-all duration-300 z-40 max-w-[200px]">
-            <button onclick="toggleLegend()"
-                class="bg-surface border border-zinc-700 text-outline-variant hover:text-white px-4 py-2 rounded-xl shadow-lg flex items-center justify-between w-full backdrop-blur-md">
-                <span class="text-xs font-bold uppercase tracking-widest">Legenda</span>
-                <span id="legend-arrow" class="text-xs transform transition-transform ml-2">▼</span>
-            </button>
-            <div id="legend-content"
-                class="bg-zinc-900/95 border border-zinc-700 border-t-0 p-4 rounded-b-xl shadow-xl backdrop-blur-md overflow-hidden transition-all duration-300 hidden mt-1 rounded-t-xl">
-                <div class="space-y-2 text-xs font-bold text-on-surface-variant">
-                    <div class="flex items-center"><span
-                            class="w-3 h-1 rounded-full bg-blue-500 mr-2 shadow-[0_0_5px_#3b82f6]"></span> Algebriche
-                    </div>
-                    <div class="flex items-center"><span
-                            class="w-3 h-1 rounded-full bg-teal-400 mr-2 shadow-[0_0_5px_#2dd4bf]"></span> Irrazionali
-                    </div>
-                    <div class="flex items-center"><span
-                            class="w-3 h-1 rounded-full bg-pink-500 mr-2 shadow-[0_0_5px_#f472b6]"></span> Goniometriche
-                    </div>
-                    <div class="flex items-center"><span
-                            class="w-3 h-1 rounded-full bg-orange-500 mr-2 shadow-[0_0_5px_#fb923c]"></span>
-                        Trascendenti</div>
-                    <div class="flex items-center"><span
-                            class="w-10 h-[1px] border-b-2 border-dashed border-amber-400 mr-2"></span> Miste</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- CONTROLLI ZOOM -->
-        <div class="absolute bottom-6 right-6 flex flex-col gap-2 z-40">
-            <button onclick="resetView()"
-                class="w-10 h-10 bg-zinc-800 hover:bg-zinc-700 text-on-background rounded-full shadow-lg flex items-center justify-center font-bold text-xs border border-zinc-600 transition-colors"
-                title="Adatta vista">Adatta</button>
-            <button onclick="zoomIn()"
-                class="w-10 h-10 bg-zinc-800 hover:bg-zinc-700 text-on-background rounded-full shadow-lg flex items-center justify-center font-bold text-lg border border-zinc-600 transition-colors">+</button>
-            <button onclick="zoomOut()"
-                class="w-10 h-10 bg-zinc-800 hover:bg-zinc-700 text-on-background rounded-full shadow-lg flex items-center justify-center font-bold text-lg border border-zinc-600 transition-colors">-</button>
-        </div>
-
+        <button data-ok-tema></button>
+      </div>
     </div>
+  </header>
 
-    <!-- MODALE GIUNZIONI -->
-    <div id="junction-modal"
-        class="fixed inset-0 z-50 flex items-center justify-center hidden p-4 bg-black/90 backdrop-blur-sm transition-all duration-300"
-        onclick="closeJunctionInfo()">
-        <div class="bg-surface border border-zinc-800 rounded-2xl p-8 max-w-md w-full shadow-2xl relative transform transition-all scale-95"
-            onclick="event.stopPropagation()">
-            <button onclick="closeJunctionInfo()"
-                class="absolute top-4 right-4 text-outline-variant hover:text-white">✕</button>
-            <h3 id="j-title" class="text-2xl font-black text-cyan-400 mb-2 uppercase tracking-wide"></h3>
-            <p id="j-desc" class="text-on-surface-variant text-lg mb-6"></p>
-            <div class="bg-black/50 p-4 rounded-lg border-l-4 border-cyan-500">
-                <p id="j-question" class="text-cyan-100 font-medium italic text-sm"></p>
-            </div>
-        </div>
+  <main class="pagina">
+    <section class="mappa" id="mappa" aria-label="Mappa delle funzioni">
+      <svg id="svg" viewBox="100 150 1230 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mappa a linee: dai bivi ai capolinea delle famiglie di funzioni"></svg>
+      <div class="comandi">
+        <button class="ok-btn" type="button" id="z-adatta" title="Adatta la vista">⤢</button>
+        <button class="ok-btn" type="button" id="z-piu" title="Avvicina">+</button>
+        <button class="ok-btn" type="button" id="z-meno" title="Allontana">−</button>
+      </div>
+    </section>
+
+    <aside class="lato">
+      <!-- MAPPA -->
+      <section class="ok-pannello" id="pan-intro">
+        <p class="ok-etichetta">Come si legge</p>
+        <p class="testo" style="margin-top:0">Si parte da <b>y = f(x)</b> e a ogni bivio si risponde a una domanda sulla formula. Tocca un <b>bivio</b> per la domanda, un <b>capolinea</b> per il grafico e il dominio.</p>
+        <ul class="legenda">
+          <li style="color:var(--t1)"><i></i><span>Algebriche razionali</span></li>
+          <li style="color:var(--t7)"><i></i><span>Irrazionali</span></li>
+          <li style="color:var(--t3)"><i></i><span>Trascendenti</span></li>
+          <li style="color:var(--t8)"><i></i><span>Goniometriche</span></li>
+          <li style="color:var(--t6)"><i></i><span>Esponenziali e logaritmiche</span></li>
+          <li style="color:var(--t2)"><i class="tratteggio"></i><span>Miste: due famiglie insieme</span></li>
+        </ul>
+      </section>
+
+      <section class="ok-pannello" id="pan-scheda" hidden>
+        <p class="ok-etichetta" id="sc-linea"></p>
+        <h2 class="titolo-scheda" id="sc-titolo"></h2>
+        <div class="formula" id="sc-formula"></div>
+        <div class="tela"><canvas id="sc-tela"></canvas></div>
+        <div class="dominio" id="sc-dominio"></div>
+        <div id="sc-param"></div>
+        <p class="testo" id="sc-desc"></p>
+        <div class="dove"><p class="ok-etichetta">Dove si incontra</p><p class="testo" id="sc-dove" style="margin-top:0"></p></div>
+      </section>
+
+      <!-- VIAGGIO -->
+      <section class="ok-pannello" id="pan-viaggio" hidden>
+        <div class="biglietto-testa"><b id="v-fermata"></b><span class="punti" id="v-punti"></span></div>
+        <div class="tappe" id="v-tappe"></div>
+        <div class="biglietto"><div class="formula" id="v-formula"></div></div>
+        <p class="domanda-v" id="v-domanda"></p>
+        <div class="risposte" id="v-risposte"></div>
+        <div class="esito" id="v-esito" hidden></div>
+        <div class="tela" id="v-tela-box" hidden style="margin-top:10px"><canvas id="v-tela"></canvas></div>
+        <button class="ok-btn ok-btn--primario avanti" type="button" id="v-avanti" hidden>Prossima fermata</button>
+      </section>
+      <section class="ok-pannello" id="pan-regole" hidden>
+        <p class="ok-etichetta">Il viaggio</p>
+        <p class="testo" style="margin-top:0">Otto funzioni nuove a ogni partita, una per capolinea. A ogni bivio scegli la strada, al capolinea il dominio. Un punto per ogni bivio azzeccato al primo colpo, due per il dominio: se sbagli ti spiego perché e riprovi.</p>
+      </section>
+    </aside>
+  </main>
+
+  <dialog class="ok-finestra" id="dlg-bivio">
+    <button class="ok-btn chiudi" type="button" data-chiudi>✕</button>
+    <h2 id="b-titolo"></h2>
+    <p class="testo" id="b-domanda"></p>
+    <p class="testo" id="b-spiega"></p>
+  </dialog>
+
+  <dialog class="ok-finestra" id="dlg-fine">
+    <h2>Capolinea del viaggio</h2>
+    <p class="testo">Punti di questo viaggio</p>
+    <p class="fine-punti" id="fine-punti"></p>
+    <p class="testo" id="fine-note"></p>
+    <div class="fine-azioni">
+      <button class="ok-btn ok-btn--primario" type="button" id="fine-nuovo">Nuovo viaggio</button>
+      <button class="ok-btn" type="button" id="fine-mappa">Torna alla mappa</button>
     </div>
+  </dialog>
 
-    <!-- SCHERMATA DETTAGLIO (LAYOUT MOBILE RIVISTO) -->
-    <div id="screen-detail" class="screen hidden-right bg-background flex flex-col z-50">
-        <!-- HEADER -->
-        <div
-            class="bg-surface border-b border-zinc-800 px-6 py-4 flex items-center justify-between shadow-lg z-30 shrink-0">
-            <button onclick="closeDetails()"
-                class="flex items-center text-xs font-bold text-outline-variant hover:text-white uppercase tracking-wide transition-colors group">
-                <span class="mr-2 group-hover:-translate-x-1 transition-transform">←</span> Mappa
-            </button>
-            <h2 id="detail-title"
-                class="text-lg font-bold text-on-background uppercase tracking-wider text-shadow-glow"></h2>
-        </div>
+  <script>
+  (function () {
+    'use strict';
+    const TEST = /[?&]test\b/.test(location.search);
+    const ARCHIVIO = 'orfini_underground_v1';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
 
-        <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-            <!-- CANVAS (Top su mobile, Left su desktop) -->
-            <div class="flex-1 relative bg-grid-chalk flex flex-col p-4 md:h-full h-[45%]">
-                <div
-                    class="flex-1 relative w-full h-full bg-zinc-900/50 rounded-2xl border border-zinc-800/50 shadow-inner overflow-hidden">
-                    <canvas id="detailChart"></canvas>
-                </div>
-            </div>
+    /* ================= Numeri e TeX ================= */
+    function num(v) { const r = Math.round(v * 100) / 100; return String(r).replace('.', '{,}'); }
+    function piu(c) { return c === 0 ? '' : c > 0 ? ' + ' + num(c) : ' - ' + num(-c); }
+    function lin(a) { return 'x' + piu(-a); }               // x − a
+    function coef(a) { return a === 1 ? '' : a === -1 ? '-' : num(a); }
+    function poli(cs) {                                       // coefficienti dal grado massimo
+      const n = cs.length - 1; let s = '';
+      cs.forEach((c, i) => {
+        const g = n - i; if (c === 0) return;
+        const pot = g === 0 ? '' : g === 1 ? 'x' : 'x^{' + g + '}';
+        if (!s) s = (g === 0 ? num(c) : coef(c) + pot);
+        else s += (c > 0 ? ' + ' : ' - ') + (g === 0 ? num(Math.abs(c)) : coef(Math.abs(c)) + pot);
+      });
+      return s || '0';
+    }
+    const R = '\\mathbb{R}';
 
-            <!-- CONTROLLI E FORMULA (Bottom su mobile, Right su desktop) -->
-            <div
-                class="w-full md:w-96 border-l border-zinc-800 bg-surface shadow-2xl z-20 flex flex-col md:h-full h-[55%]">
+    /* ================= Mappa: bivi, rami, capolinea ================= */
+    const NODI = {
+      start: { x: 150, y: 450 },
+      alg_vs_tra: { x: 300, y: 450, q: 'Solo operazioni algebriche?', qx: 300, qy: 418, w: 196, linea: 'l-start' },
+      rat_vs_irr: { x: 450, y: 300, q: 'La x è sotto radice?', qx: 450, qy: 270, w: 152, linea: 'l-alg' },
+      int_vs_frac: { x: 600, y: 300, q: 'x al denominatore?', qx: 585, qy: 334, w: 136, linea: 'l-alg' },
+      index_root: { x: 750, y: 550, q: 'Indice pari o dispari?', qx: 700, qy: 584, w: 160, linea: 'l-irr' },
+      trans_type: { x: 550, y: 750, q: 'Dove sta la x?', qx: 520, qy: 786, w: 120, linea: 'l-tra' },
+      goni_tipo: { x: 700, y: 700, q: 'Diretta o inversa?', qx: 682, qy: 732, w: 128, linea: 'l-goni' },
+      exp_tipo: { x: 700, y: 850, q: 'Esponente o logaritmo?', qx: 668, qy: 884, w: 150, linea: 'l-exp' },
+      poly: { x: 980, y: 200, et: 'Intere', w: 120, linea: 'l-alg' },
+      frac: { x: 980, y: 400, et: 'Fratte', w: 120, linea: 'l-alg' },
+      rootEven: { x: 980, y: 500, et: 'Indice pari', w: 130, linea: 'l-irr' },
+      rootOdd: { x: 980, y: 600, et: 'Indice dispari', w: 150, linea: 'l-irr' },
+      sin: { x: 980, y: 670, et: 'Goniometriche', w: 150, linea: 'l-goni' },
+      arcsin: { x: 980, y: 730, et: 'Inverse', w: 110, linea: 'l-goni' },
+      exp: { x: 980, y: 820, et: 'Esponenziali', w: 140, linea: 'l-exp' },
+      log: { x: 980, y: 880, et: 'Logaritmiche', w: 140, linea: 'l-exp' },
+      irrFrac: { x: 1160, y: 540, et: 'Irrazionali fratte', w: 170, linea: 'l-mista', mista: true },
+      transMixed: { x: 1160, y: 850, et: 'Miste', w: 100, linea: 'l-mista', mista: true }
+    };
+    const RAMI = {
+      avvio: { da: 'start', a: 'alg_vs_tra', l: 'l-start', d: 'M 150 450 L 300 450' },
+      alg: { da: 'alg_vs_tra', a: 'rat_vs_irr', l: 'l-alg', d: 'M 300 450 L 340 450 Q 360 450 360 430 L 360 320 Q 360 300 380 300 L 450 300' },
+      raz: { da: 'rat_vs_irr', a: 'int_vs_frac', l: 'l-alg', d: 'M 450 300 L 600 300' },
+      intera: { da: 'int_vs_frac', a: 'poly', l: 'l-alg', d: 'M 600 300 L 640 300 Q 660 300 660 280 L 660 220 Q 660 200 680 200 L 980 200' },
+      fratta: { da: 'int_vs_frac', a: 'frac', l: 'l-alg', d: 'M 600 300 L 640 300 Q 660 300 660 320 L 660 380 Q 660 400 680 400 L 980 400' },
+      irr: { da: 'rat_vs_irr', a: 'index_root', l: 'l-irr', d: 'M 450 300 L 480 300 Q 500 300 500 320 L 500 530 Q 500 550 520 550 L 750 550' },
+      pari: { da: 'index_root', a: 'rootEven', l: 'l-irr', d: 'M 750 550 L 790 550 Q 810 550 810 530 L 810 520 Q 810 500 830 500 L 980 500' },
+      dispari: { da: 'index_root', a: 'rootOdd', l: 'l-irr', d: 'M 750 550 L 790 550 Q 810 550 810 570 L 810 580 Q 810 600 830 600 L 980 600' },
+      tra: { da: 'alg_vs_tra', a: 'trans_type', l: 'l-tra', d: 'M 300 450 L 340 450 Q 360 450 360 470 L 360 730 Q 360 750 380 750 L 550 750' },
+      goni: { da: 'trans_type', a: 'goni_tipo', l: 'l-goni', d: 'M 550 750 L 580 750 Q 600 750 600 730 L 600 720 Q 600 700 620 700 L 700 700' },
+      dirette: { da: 'goni_tipo', a: 'sin', l: 'l-goni', d: 'M 700 700 L 740 700 Q 760 700 760 690 L 760 680 Q 760 670 780 670 L 980 670' },
+      inverse: { da: 'goni_tipo', a: 'arcsin', l: 'l-goni', d: 'M 700 700 L 740 700 Q 760 700 760 710 L 760 720 Q 760 730 780 730 L 980 730' },
+      espl: { da: 'trans_type', a: 'exp_tipo', l: 'l-exp', d: 'M 550 750 L 580 750 Q 600 750 600 770 L 600 830 Q 600 850 620 850 L 700 850' },
+      esp: { da: 'exp_tipo', a: 'exp', l: 'l-exp', d: 'M 700 850 L 740 850 Q 760 850 760 840 L 760 830 Q 760 820 780 820 L 980 820' },
+      logr: { da: 'exp_tipo', a: 'log', l: 'l-exp', d: 'M 700 850 L 740 850 Q 760 850 760 860 L 760 870 Q 760 880 780 880 L 980 880' },
+      mista1: { da: 'rootEven', a: 'irrFrac', l: 'l-mista', mista: true, d: 'M 1110 500 L 1115 500 Q 1130 500 1130 515 L 1130 525 Q 1130 540 1145 540 L 1160 540' },
+      mista2: { da: 'exp', a: 'transMixed', l: 'l-mista', mista: true, d: 'M 1120 820 Q 1130 820 1130 835 Q 1130 850 1145 850 L 1160 850' }
+    };
+    const BIVI = {
+      alg_vs_tra: { titolo: 'Algebrica o trascendente?', domanda: 'Nella formula compaiono solo somme, prodotti, quozienti, potenze e radici della $x$?',
+        spiega: 'Se sì la funzione è algebrica. Se compare $\\sin$, $\\cos$, $\\ln$, un arco o la $x$ all\'esponente è trascendente.',
+        rami: [['alg', 'Sì: è algebrica'], ['tra', 'No: è trascendente']] },
+      rat_vs_irr: { titolo: 'Radici o no?', domanda: 'La $x$ sta sotto una radice?',
+        spiega: 'Una radice cambia il dominio: con indice pari il radicando non può essere negativo.',
+        rami: [['irr', 'Sì: è irrazionale'], ['raz', 'No: è razionale']] },
+      int_vs_frac: { titolo: 'Denominatori', domanda: 'La $x$ compare al denominatore?',
+        spiega: 'Il denominatore non può valere zero: i valori che lo annullano escono dal dominio.',
+        rami: [['fratta', 'Sì: è fratta'], ['intera', 'No: è intera']] },
+      index_root: { titolo: 'Indice pari o dispari', domanda: 'L\'indice della radice è pari o dispari?',
+        spiega: 'Indice pari: radicando $\\geq 0$. Indice dispari: nessuna condizione sul radicando.',
+        rami: [['pari', 'Pari'], ['dispari', 'Dispari']] },
+      trans_type: { titolo: 'Dove sta la x', domanda: 'Dove si trova la $x$?',
+        spiega: 'Nell\'argomento di $\\sin$, $\\cos$, $\\tan$ (o dei loro archi) oppure all\'esponente o dentro un logaritmo.',
+        rami: [['goni', 'Dentro $\\sin$, $\\cos$, $\\tan$ o un arco'], ['espl', 'All\'esponente o in un logaritmo']] },
+      goni_tipo: { titolo: 'Diretta o inversa', domanda: 'Goniometrica diretta o inversa?',
+        spiega: 'Le dirette ricevono un angolo e danno un numero, le inverse ($\\arcsin$, $\\arccos$, $\\arctan$) il contrario.',
+        rami: [['dirette', 'Diretta: $\\sin$, $\\cos$, $\\tan$'], ['inverse', 'Inversa: $\\arcsin$, $\\arccos$, $\\arctan$']] },
+      exp_tipo: { titolo: 'Esponente o logaritmo', domanda: 'La $x$ sta all\'esponente o nell\'argomento del logaritmo?',
+        spiega: 'All\'esponente: nessuna condizione. Nel logaritmo: l\'argomento deve essere positivo.',
+        rami: [['esp', 'All\'esponente'], ['logr', 'Nel logaritmo']] }
+    };
+    const ROTTE = {
+      poly: ['avvio', 'alg', 'raz', 'intera'], frac: ['avvio', 'alg', 'raz', 'fratta'],
+      rootEven: ['avvio', 'alg', 'irr', 'pari'], rootOdd: ['avvio', 'alg', 'irr', 'dispari'],
+      sin: ['avvio', 'tra', 'goni', 'dirette'], arcsin: ['avvio', 'tra', 'goni', 'inverse'],
+      exp: ['avvio', 'tra', 'espl', 'esp'], log: ['avvio', 'tra', 'espl', 'logr']
+    };
+    // perché la strada giusta è quella giusta, bivio per bivio
+    const ALG = 'Compaiono solo operazioni algebriche (anche le radici lo sono): è <b>algebrica</b>.';
+    const PERCHE = {
+      poly: { alg_vs_tra: ALG, rat_vs_irr: 'Nessuna radice contiene la $x$: è <b>razionale</b>.', int_vs_frac: 'Nessuna $x$ al denominatore: è <b>intera</b>, un polinomio.' },
+      frac: { alg_vs_tra: ALG, rat_vs_irr: 'Nessuna radice contiene la $x$: è <b>razionale</b>.', int_vs_frac: 'La $x$ sta al denominatore: è <b>fratta</b>.' },
+      rootEven: { alg_vs_tra: ALG, rat_vs_irr: 'La $x$ sta sotto radice: è <b>irrazionale</b>, anche se c\'è un denominatore.', index_root: 'Radice quadrata: indice 2, <b>pari</b>.' },
+      rootOdd: { alg_vs_tra: ALG, rat_vs_irr: 'La $x$ sta sotto radice: è <b>irrazionale</b>, anche se c\'è un denominatore.', index_root: 'Radice cubica: indice 3, <b>dispari</b>.' },
+      sin: { alg_vs_tra: 'Compare una funzione goniometrica: è <b>trascendente</b>.', trans_type: 'La $x$ sta nell\'argomento di una goniometrica.', goni_tipo: '$\\sin$, $\\cos$, $\\tan$ sono le goniometriche <b>dirette</b>.' },
+      arcsin: { alg_vs_tra: 'Compare un arco ($\\arcsin$, $\\arccos$, $\\arctan$): è <b>trascendente</b>.', trans_type: 'La $x$ sta nell\'argomento di un arco, una goniometrica inversa.', goni_tipo: 'Gli archi sono le goniometriche <b>inverse</b>.' },
+      exp: { alg_vs_tra: 'La $x$ sta all\'esponente: è <b>trascendente</b>.', trans_type: 'La $x$ sta all\'esponente.', exp_tipo: 'La $x$ è <b>all\'esponente</b>: esponenziale.' },
+      log: { alg_vs_tra: 'Compare un logaritmo: è <b>trascendente</b>.', trans_type: 'La $x$ sta nell\'argomento di un logaritmo.', exp_tipo: 'La $x$ è <b>nel logaritmo</b>: logaritmica.' }
+    };
+    const NOMI = { poly: 'Intera', frac: 'Fratta', rootEven: 'Irrazionale, indice pari', rootOdd: 'Irrazionale, indice dispari', sin: 'Goniometrica', arcsin: 'Goniometrica inversa', exp: 'Esponenziale', log: 'Logaritmica' };
 
-                <!-- FORMULA AREA (Sticky Header del pannello controlli) -->
-                <div
-                    class="bg-zinc-950 border-b border-zinc-800 p-4 shrink-0 shadow-lg relative z-10 flex items-center justify-center min-h-[80px]">
-                    <div id="detail-formula"
-                        class="text-xl md:text-2xl font-mono text-cyan-300 font-bold break-all text-center"></div>
-                </div>
+    /* ================= Schede dei capolinea (esplorazione) ================= */
+    const SCHEDE = {
+      poly: { t: 'Funzioni intere (polinomi)', linea: 'Algebriche razionali', R: [-4, 4, -5, 5],
+        p: { a: { v: 0.5, min: -2, max: 2, step: 0.1, et: 'Coefficiente a' }, n: { v: 3, min: 1, max: 5, step: 1, et: 'Grado n' }, b: { v: 0, min: -3, max: 3, step: 0.5, et: 'Termine noto b' } },
+        tex: (p) => 'y = ' + (p.a === 0 ? num(p.b) : coef(p.a) + (p.n === 1 ? 'x' : 'x^{' + p.n + '}') + piu(p.b)),
+        f: (x, p) => p.a * Math.pow(x, p.n) + p.b, dom: () => R,
+        desc: 'Definite su tutto $\\mathbb{R}$: nessun asintoto verticale, nessun buco nel grafico. Il grado decide quante volte, al massimo, il grafico taglia l\'asse $x$.',
+        dove: 'Traiettoria di un pallone (grado 2), volume di una scatola ricavata da un foglio al variare del taglio (grado 3).' },
+      frac: { t: 'Funzioni razionali fratte', linea: 'Algebriche razionali', R: [-5, 5, -5, 5],
+        p: { x0: { v: 1, min: -3, max: 3, step: 0.5, et: 'Valore escluso x₀' } },
+        tex: (p) => 'y = \\frac{1}{' + lin(p.x0) + '}', f: (x, p) => 1 / (x - p.x0), dom: (p) => 'x \\neq ' + num(p.x0),
+        desc: 'Il dominio esclude il valore che annulla il denominatore: lì il grafico ha un asintoto verticale.',
+        dove: 'Resistenza equivalente di due resistori in parallelo, legge delle lenti sottili.' },
+      rootEven: { t: 'Irrazionali con indice pari', linea: 'Irrazionali', R: [-3, 7, -1, 4],
+        p: { x0: { v: 0, min: -2, max: 3, step: 0.5, et: 'Punto di partenza x₀' } },
+        tex: (p) => 'y = \\sqrt{' + lin(p.x0) + '}', f: (x, p) => Math.sqrt(x - p.x0), dom: (p) => 'x \\geq ' + num(p.x0),
+        desc: 'Il radicando deve essere maggiore o uguale a zero: il grafico parte da $x_0$ e prima non esiste.',
+        dove: 'Periodo del pendolo $T = 2\\pi\\sqrt{L/g}$, velocità di caduta $v = \\sqrt{2gh}$.' },
+      rootOdd: { t: 'Irrazionali con indice dispari', linea: 'Irrazionali', R: [-5, 5, -3, 3],
+        p: { k: { v: 1, min: 0.5, max: 2, step: 0.1, et: 'Coefficiente k' } },
+        tex: (p) => 'y = ' + coef(p.k) + '\\sqrt[3]{x}', f: (x, p) => p.k * Math.cbrt(x), dom: () => R,
+        desc: 'Esistono anche per $x$ negativi: la radice cubica di un numero negativo è negativa. Nell\'origine la tangente è verticale.',
+        dove: 'Lato di un cubo di volume assegnato: $\\ell = \\sqrt[3]{V}$.' },
+      sin: { t: 'Funzioni goniometriche', linea: 'Trascendenti · goniometriche', R: [-7, 7, -3.5, 3.5],
+        p: { tipo: { v: 'sin', scelte: ['sin', 'cos', 'tan'], et: 'Funzione' }, A: { v: 1, min: 0.5, max: 3, step: 0.1, et: 'Ampiezza A' },
+          w: { v: 1, min: 0.5, max: 3, step: 0.1, et: 'Pulsazione ω' }, phi: { v: 0, min: -3.1, max: 3.1, step: 0.1, et: 'Fase φ (radianti)' } },
+        tex: (p) => 'y = ' + coef(p.A) + '\\' + p.tipo + '(' + coef(p.w) + 'x' + piu(p.phi) + ')',
+        f: (x, p) => { const g = p.w * x + p.phi; return p.tipo === 'sin' ? p.A * Math.sin(g) : p.tipo === 'cos' ? p.A * Math.cos(g) : (Math.abs(Math.cos(g)) < 1e-9 ? NaN : p.A * Math.tan(g)); },
+        dom: (p) => p.tipo === 'tan' ? coef(p.w) + 'x' + piu(p.phi) + ' \\neq \\frac{\\pi}{2} + k\\pi' : R,
+        desc: 'Periodiche: il grafico si ripete ogni periodo $T = 2\\pi/\\omega$ (per la tangente $\\pi/\\omega$). Seno e coseno esistono ovunque, la tangente ha asintoti verticali.',
+        dove: 'Tensione della rete di casa, suono di un diapason, altezza di una ruota panoramica.' },
+      arcsin: { t: 'Goniometriche inverse', linea: 'Trascendenti · goniometriche', R: [-4, 4, -2, 3.6],
+        p: { tipo: { v: 'arcsin', scelte: ['arcsin', 'arccos', 'arctan'], et: 'Funzione' } },
+        tex: (p) => 'y = \\' + p.tipo + '(x)', f: (x, p) => p.tipo === 'arcsin' ? Math.asin(x) : p.tipo === 'arccos' ? Math.acos(x) : Math.atan(x),
+        dom: (p) => p.tipo === 'arctan' ? R : '-1 \\leq x \\leq 1',
+        desc: '$\\arcsin$ e $\\arccos$ accettano solo numeri tra $-1$ e $1$. $\\arctan$ accetta ogni numero: è il suo risultato a restare tra $-\\frac{\\pi}{2}$ e $\\frac{\\pi}{2}$.',
+        dove: 'Ricavare un angolo da un rapporto: l\'inclinazione di una rampa, lo sfasamento $\\varphi$ dal fattore di potenza $\\cos\\varphi$.' },
+      exp: { t: 'Funzioni esponenziali', linea: 'Trascendenti · esponenziali', R: [-3, 4, -1, 10],
+        p: { b: { v: 2, min: 0.1, max: 3, step: 0.1, et: 'Base b' } },
+        tex: (p) => 'y = ' + (p.b < 1 ? '\\left(' + num(p.b) + '\\right)' : num(p.b)) + '^{x}', f: (x, p) => Math.pow(p.b, x), dom: () => R,
+        desc: 'Per $b > 1$ cresce, per $0 < b < 1$ decresce, per $b = 1$ è costante. Il grafico passa sempre per $(0, 1)$ e sta sopra l\'asse $x$.',
+        dove: 'Scarica di un condensatore, decadimento radioattivo, interesse composto.' },
+      log: { t: 'Funzioni logaritmiche', linea: 'Trascendenti · esponenziali', R: [-2, 8, -3, 3],
+        p: { a: { v: 0, min: -2, max: 3, step: 0.5, et: 'Asintoto x = a' } },
+        tex: (p) => 'y = \\ln(' + lin(p.a) + ')', f: (x, p) => Math.log(x - p.a), dom: (p) => 'x > ' + num(p.a),
+        desc: 'L\'argomento del logaritmo deve essere positivo. Il grafico cresce sempre più lentamente e ha un asintoto verticale in $x = a$.',
+        dove: 'Decibel $L = 10\\log_{10}(I/I_0)$, pH di una soluzione.' },
+      irrFrac: { t: 'Irrazionali fratte', linea: 'Miste', R: [-5, 5, -5, 5],
+        p: { a: { v: 2, min: 0, max: 4, step: 1, et: 'Radicando x + a' }, b: { v: 1, min: -3, max: 2, step: 0.5, et: 'Polo x = b' } },
+        tex: (p) => 'y = \\frac{\\sqrt{' + lin(-p.a) + '}}{' + lin(p.b) + '}',
+        f: (x, p) => Math.sqrt(x + p.a) / (x - p.b),
+        dom: (p) => p.b < -p.a ? 'x \\geq ' + num(-p.a) : p.b === -p.a ? 'x > ' + num(-p.a) : 'x \\geq ' + num(-p.a) + ',\\ x \\neq ' + num(p.b),
+        desc: 'Le condizioni della radice ($x + a \\geq 0$) e del denominatore ($x \\neq b$) vanno messe insieme. Se il polo cade fuori dal radicando non toglie niente.',
+        dove: 'Negli esercizi sul dominio, dove le condizioni si mettono a sistema.' },
+      transMixed: { t: 'Miste: esponenziale fratta', linea: 'Miste', R: [-4, 4, -10, 10],
+        p: { k: { v: 0, min: -2, max: 2, step: 0.5, et: 'Polo x = k' } },
+        tex: (p) => 'y = \\frac{e^{x}}{' + lin(p.k) + '}', f: (x, p) => Math.exp(x) / (x - p.k), dom: (p) => 'x \\neq ' + num(p.k),
+        desc: 'L\'esponenziale esiste ovunque: il dominio lo decide solo il denominatore. In $x = k$ c\'è un asintoto verticale.',
+        dove: 'Negli esercizi sul dominio, dove le condizioni si mettono a sistema.' }
+    };
 
-                <!-- SCROLLABLE CONTROLS -->
-                <div class="flex-1 overflow-y-auto p-6 space-y-8">
-                    <div>
-                        <h4
-                            class="text-[10px] font-bold text-outline-variant uppercase tracking-widest mb-3 flex items-center">
-                            <span class="w-1 h-3 bg-cyan-500 mr-2 rounded-full"></span> Analisi
-                        </h4>
-                        <p id="detail-desc" class="text-sm text-on-surface-variant leading-relaxed font-light mb-4"></p>
-                        <div class="bg-background p-3 rounded-lg border border-zinc-800">
-                            <h4 class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest mb-1">Esempio
-                                Reale</h4>
-                            <p id="detail-app" class="text-xs text-outline-variant font-mono"></p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h4
-                            class="text-[10px] font-bold text-outline-variant uppercase tracking-widest mb-4 flex items-center">
-                            <span class="w-1 h-3 bg-fuchsia-500 mr-2 rounded-full"></span> Parametri
-                        </h4>
-                        <div id="detail-controls" class="space-y-6 pb-8"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        Chart.defaults.color = '#64748b';
-        Chart.defaults.borderColor = '#1e293b';
-        Chart.defaults.font.family = "'Fira Code', monospace";
-
-        function getChartOptions(ranges) {
-            const r = ranges || { minX: -5, maxX: 5, minY: -5, maxY: 5 };
-            return {
-                responsive: true, maintainAspectRatio: false, animation: false,
-                interaction: { mode: 'index', intersect: false },
-                scales: {
-                    x: { type: 'linear', min: r.minX, max: r.maxX, grid: { color: (ctx) => ctx.tick.value === 0 ? '#475569' : '#1e293b', lineWidth: (ctx) => ctx.tick.value === 0 ? 2 : 1 }, ticks: { color: '#94a3b8', font: { size: 10 } }, border: { display: false } },
-                    y: { type: 'linear', min: r.minY, max: r.maxY, display: true, grid: { color: (ctx) => ctx.tick.value === 0 ? '#475569' : '#1e293b', lineWidth: (ctx) => ctx.tick.value === 0 ? 2 : 1 }, ticks: { color: '#94a3b8', font: { size: 10 } }, border: { display: false } }
-                },
-                plugins: { legend: { display: false } }
-            };
+    /* ================= Generatori del Viaggio ================= */
+    function genera(r) {
+      const I = (a, b) => a + Math.floor(r() * (b - a + 1));
+      const NZ = (a, b) => { let v; do v = I(a, b); while (v === 0); return v; };
+      const S = (arr) => arr[Math.floor(r() * arr.length)];
+      return {
+        poly() {
+          const v = I(0, 2);
+          if (v === 0) { const a = S([1, -1, 2, -2, 3]), b = I(-6, 6), c = I(-9, 9);
+            return { tex: poli([a, b, c]), expr: `${a}*x^2+(${b})*x+(${c})`, f: (x) => a * x * x + b * x + c }; }
+          if (v === 1) { const p = NZ(-5, 5); let q; do q = NZ(-5, 5); while (q === p);
+            return { tex: '(' + lin(p) + ')(' + lin(q) + ')', expr: `(x-(${p}))*(x-(${q}))`, f: (x) => (x - p) * (x - q) }; }
+          const a = S([1, -1, 2]), b = NZ(-6, 6);
+          return { tex: poli([a, 0, b, 0]), expr: `${a}*x^3+(${b})*x`, f: (x) => a * x ** 3 + b * x };
+        },
+        poly_dom: () => ({ tex: R, dentro: () => true, falsi: ['x \\neq 0', 'x \\geq 0'], motivo: 'Un polinomio si calcola per ogni numero reale: nessuna condizione.' }),
+        frac() {
+          const v = I(0, 2);
+          if (v === 0) { const b = NZ(-6, 6); let a; do a = I(-6, 6); while (-a === b);
+            return { tex: '\\frac{' + lin(-a) + '}{' + lin(b) + '}', expr: `(x+(${a}))/(x-(${b}))`, f: (x) => (x + a) / (x - b),
+              dom: { tex: 'x \\neq ' + b, dentro: (x) => x !== b, falsi: ['x \\neq ' + (-a), R], motivo: `Il denominatore non può valere zero: $${lin(b)} \\neq 0$, cioè $x \\neq ${b}$. Il numeratore può annullarsi.` } }; }
+          if (v === 1) { const p = I(2, 6), k = NZ(-5, 5);
+            return { tex: '\\frac{' + k + '}{x^{2} - ' + p * p + '}', expr: `(${k})/(x^2-${p * p})`, f: (x) => k / (x * x - p * p),
+              dom: { tex: 'x \\neq \\pm ' + p, dentro: (x) => Math.abs(x) !== p, falsi: ['x \\neq ' + p, 'x \\neq ' + p * p], motivo: `$x^{2} - ${p * p} = 0$ per $x = ${p}$ e per $x = -${p}$: due valori esclusi.` } }; }
+          let r1, r2; do { r1 = NZ(-5, 5); r2 = NZ(-5, 5); } while (r1 === r2 || r1 + r2 === 0);
+          const [m, M] = r1 < r2 ? [r1, r2] : [r2, r1], k = NZ(-4, 4), s = r1 + r2, pr = r1 * r2;
+          const dt = (a, b) => 'x \\neq ' + a + ',\\ x \\neq ' + b;
+          return { tex: '\\frac{' + k + '}{' + poli([1, -s, pr]) + '}', expr: `(${k})/(x^2-(${s})*x+(${pr}))`, f: (x) => k / (x * x - s * x + pr),
+            dom: { tex: dt(m, M), dentro: (x) => x !== m && x !== M, falsi: [dt(-M, -m), R], motivo: `Il denominatore si annulla per $x = ${m}$ e $x = ${M}$: somma $${s}$, prodotto $${pr}$.` } };
+        },
+        rootEven() {
+          const v = I(0, 3);
+          if (v === 0) { const a = I(-6, 6);
+            return { tex: '\\sqrt{' + lin(a) + '}', expr: `sqrt(x-(${a}))`, f: (x) => Math.sqrt(x - a),
+              dom: { tex: 'x \\geq ' + a, dentro: (x) => x >= a, falsi: ['x > ' + a, 'x \\leq ' + a], motivo: `Indice pari: il radicando deve essere $\\geq 0$. $${lin(a)} \\geq 0$ dà $x \\geq ${a}$: anche $x = ${a}$ va bene.` } }; }
+          if (v === 1) { const a = I(-6, 6);
+            return { tex: '\\sqrt{' + (a === 0 ? '-x' : a + ' - x') + '}', expr: `sqrt((${a})-x)`, f: (x) => Math.sqrt(a - x),
+              dom: { tex: 'x \\leq ' + a, dentro: (x) => x <= a, falsi: ['x \\geq ' + a, 'x < ' + a], motivo: `Radicando $\\geq 0$: $${a === 0 ? '-x' : a + ' - x'} \\geq 0$ dà $x \\leq ${a}$. Attenzione al verso quando la $x$ ha il segno meno.` } }; }
+          if (v === 2) { const a = I(-6, 6);
+            return { tex: '\\frac{1}{\\sqrt{' + lin(a) + '}}', expr: `1/sqrt(x-(${a}))`, f: (x) => 1 / Math.sqrt(x - a),
+              dom: { tex: 'x > ' + a, dentro: (x) => x > a, falsi: ['x \\geq ' + a, 'x \\neq ' + a], motivo: `Radicando $\\geq 0$ e denominatore $\\neq 0$: insieme danno $${lin(a)} > 0$, cioè $x > ${a}$.` } }; }
+          const p = I(1, 6);
+          return { tex: '\\sqrt{x^{2} - ' + p * p + '}', expr: `sqrt(x^2-${p * p})`, f: (x) => Math.sqrt(x * x - p * p),
+            dom: { tex: 'x \\leq -' + p + ' \\;\\vee\\; x \\geq ' + p, dentro: (x) => Math.abs(x) >= p, falsi: ['-' + p + ' \\leq x \\leq ' + p, 'x \\geq ' + p],
+              motivo: `$x^{2} - ${p * p} \\geq 0$ vale fuori dalle radici $\\pm ${p}$: la parabola $x^{2} - ${p * p}$ è positiva ai lati.` } };
+        },
+        rootOdd() {
+          const v = I(0, 3), a = NZ(-8, 8);
+          if (v === 2) { const p = I(1, 6);
+            return { tex: '\\sqrt[3]{x^{2} - ' + p * p + '}', expr: `cbrt(x^2-${p * p})`, f: (x) => Math.cbrt(x * x - p * p),
+              dom: { tex: R, dentro: () => true, falsi: ['x \\leq -' + p + ' \\;\\vee\\; x \\geq ' + p, '-' + p + ' \\leq x \\leq ' + p],
+                motivo: `Indice dispari: anche quando $x^{2} - ${p * p}$ è negativo la radice cubica esiste. Il vincolo $x^{2} - ${p * p} \\geq 0$ vale solo per gli indici pari.` } }; }
+          if (v === 3) { const k = S([2, 3, -1, -2]);
+            return { tex: (k === -1 ? '-' : k) + '\\sqrt[3]{' + lin(a) + '}', expr: `${k}*cbrt(x-(${a}))`, f: (x) => k * Math.cbrt(x - a),
+              dom: { tex: R, dentro: () => true, falsi: ['x \\geq ' + a, 'x \\neq ' + a], motivo: 'Indice dispari: la radice esiste per ogni radicando, il coefficiente davanti non cambia nulla.' } }; }
+          if (v === 0) return { tex: '\\sqrt[3]{' + lin(a) + '}', expr: `cbrt(x-(${a}))`, f: (x) => Math.cbrt(x - a),
+            dom: { tex: R, dentro: () => true, falsi: ['x \\geq ' + a, 'x > ' + a], motivo: 'Indice dispari: la radice esiste per ogni radicando, anche negativo.' } };
+          return { tex: '\\frac{1}{\\sqrt[3]{' + lin(a) + '}}', expr: `1/cbrt(x-(${a}))`, f: (x) => 1 / Math.cbrt(x - a),
+            dom: { tex: 'x \\neq ' + a, dentro: (x) => x !== a, falsi: ['x > ' + a, R], motivo: `La radice cubica esiste sempre, ma sta al denominatore e non può valere zero: $x \\neq ${a}$.` } };
+        },
+        sin() {
+          const v = I(0, 2);
+          const fuori = 'x \\neq k\\pi';
+          if (v === 0) { const A = NZ(-3, 3), b = I(1, 4);
+            return { tex: coef(A) + '\\sin(' + coef(b) + 'x)', expr: `${A}*sin(${b}*x)`, f: (x) => A * Math.sin(b * x),
+              dom: { tex: R, dentro: () => true, falsi: ['-1 \\leq x \\leq 1', fuori], motivo: 'Il seno si calcola per ogni angolo. È il risultato, non la $x$, a stare tra $-1$ e $1$ (moltiplicato per l\'ampiezza).' } }; }
+          if (v === 1) { const A = NZ(-3, 3), c = NZ(-4, 4);
+            return { tex: coef(A) + '\\cos(' + lin(c) + ')', expr: `${A}*cos(x-(${c}))`, f: (x) => A * Math.cos(x - c),
+              dom: { tex: R, dentro: () => true, falsi: ['-1 \\leq x \\leq 1', fuori], motivo: 'Il coseno si calcola per ogni angolo: nessuna condizione.' } }; }
+          const b = I(1, 4), A = S([1, 2, 3, -1, -2]);
+          const den = b === 1 ? '' : b, per = b === 1 ? '\\frac{\\pi}{2} + k\\pi' : '\\frac{\\pi}{' + 2 * b + '} + k\\frac{\\pi}{' + b + '}';
+          return { tex: coef(A) + '\\tan(' + coef(b) + 'x)', expr: `${A}*tan(${b}*x)`, f: (x) => Math.abs(Math.cos(b * x)) < 1e-12 ? NaN : A * Math.tan(b * x),
+            dom: { tex: 'x \\neq ' + per, dentro: (x) => Math.abs(Math.cos(b * x)) > 1e-9, falsi: [b === 1 ? fuori : 'x \\neq k\\frac{\\pi}{' + b + '}', R],
+              motivo: `$\\tan(${den}x) = \\frac{\\sin(${den}x)}{\\cos(${den}x)}$: serve $\\cos(${den}x) \\neq 0$, cioè $${den}x \\neq \\frac{\\pi}{2} + k\\pi$.` } };
+        },
+        arcsin() {
+          const v = I(0, 4);
+          if (v === 3) { const a = I(2, 6);
+            return { tex: '\\arccos\\left(\\frac{x}{' + a + '}\\right)', expr: `acos(x/${a})`, f: (x) => Math.acos(x / a),
+              dom: { tex: '-' + a + ' \\leq x \\leq ' + a, dentro: (x) => Math.abs(x) <= a, falsi: ['-1 \\leq x \\leq 1', '0 \\leq x \\leq \\pi'],
+                motivo: `L'argomento dell'arcocoseno sta tra $-1$ e $1$: $-${a} \\leq x \\leq ${a}$. È il risultato a stare tra $0$ e $\\pi$.` } }; }
+          if (v === 4) { const c = NZ(-4, 4), k = S([1, 2, -1]);
+            return { tex: coef(k) + '\\arcsin(' + lin(c) + ')', expr: `${k}*asin(x-(${c}))`, f: (x) => k * Math.asin(x - c),
+              dom: { tex: (c - 1) + ' \\leq x \\leq ' + (c + 1), dentro: (x) => Math.abs(x - c) <= 1, falsi: ['-1 \\leq x \\leq 1', R],
+                motivo: `L'argomento dell'arcoseno sta tra $-1$ e $1$: $-1 \\leq ${lin(c)} \\leq 1$, aggiungo $${c}$ ai tre membri.` } }; }
+          if (v === 0) { const a = I(2, 6);
+            return { tex: '\\arcsin\\left(\\frac{x}{' + a + '}\\right)', expr: `asin(x/${a})`, f: (x) => Math.asin(x / a),
+              dom: { tex: '-' + a + ' \\leq x \\leq ' + a, dentro: (x) => Math.abs(x) <= a, falsi: ['-1 \\leq x \\leq 1', R], motivo: `L'argomento dell'arcoseno sta tra $-1$ e $1$: $-1 \\leq \\frac{x}{${a}} \\leq 1$, cioè $-${a} \\leq x \\leq ${a}$.` } }; }
+          if (v === 1) { const c = NZ(-4, 4);
+            return { tex: '\\arccos(' + lin(c) + ')', expr: `acos(x-(${c}))`, f: (x) => Math.acos(x - c),
+              dom: { tex: (c - 1) + ' \\leq x \\leq ' + (c + 1), dentro: (x) => Math.abs(x - c) <= 1, falsi: ['-1 \\leq x \\leq 1', (-c - 1) + ' \\leq x \\leq ' + (-c + 1)],
+                motivo: `L'argomento dell'arcocoseno sta tra $-1$ e $1$: $-1 \\leq ${lin(c)} \\leq 1$, aggiungo $${c}$ ai tre membri.` } }; }
+          const A = S([1, 2, -1]), c = I(-4, 4);
+          return { tex: coef(A) + '\\arctan(' + lin(c) + ')', expr: `${A}*atan(x-(${c}))`, f: (x) => A * Math.atan(x - c),
+            dom: { tex: R, dentro: () => true, falsi: ['-1 \\leq x \\leq 1', '-\\frac{\\pi}{2} < x < \\frac{\\pi}{2}'],
+              motivo: 'L\'arcotangente accetta ogni numero reale. È il suo risultato a stare tra $-\\frac{\\pi}{2}$ e $\\frac{\\pi}{2}$: quello è l\'insieme immagine, non il dominio.' } };
+        },
+        exp() {
+          const v = I(0, 2);
+          const libero = { tex: R, dentro: () => true, falsi: ['x > 0', 'x \\geq 0'], motivo: 'Una potenza con base positiva si calcola per ogni esponente reale: nessuna condizione.' };
+          if (v === 0) { const b = S([2, 3, 5, 10]), inv = r() < 0.4, k = S([1, 1, 2, 3, -1]);
+            return { tex: (k === 1 ? '' : k === -1 ? '-' : k + ' \\cdot ') + (inv ? '\\left(\\frac{1}{' + b + '}\\right)^{x}' : b + '^{x}'), expr: inv ? `${k}*(1/${b})^x` : `${k}*${b}^x`, f: (x) => k * Math.pow(inv ? 1 / b : b, x), dom: libero }; }
+          if (v === 1) { const k = S([1, 2, 3, -1]), c = NZ(-4, 4);
+            return { tex: coef(k) + 'e^{' + lin(c) + '}', expr: `${k}*exp(x-(${c}))`, f: (x) => k * Math.exp(x - c), dom: libero }; }
+          const c = NZ(-5, 5);
+          return { tex: 'e^{\\frac{1}{' + lin(c) + '}}', expr: `exp(1/(x-(${c})))`, f: (x) => Math.exp(1 / (x - c)),
+            dom: { tex: 'x \\neq ' + c, dentro: (x) => x !== c, falsi: [R, 'x > ' + c], motivo: `L'esponenziale non pone condizioni, ma l'esponente $\\frac{1}{${lin(c)}}$ sì: il suo denominatore non può valere zero, $x \\neq ${c}$.` } };
+        },
+        log() {
+          const v = I(0, 3);
+          if (v === 0) { const a = I(-6, 6), base = S(['e', 2, 10]);
+            const L = base === 'e' ? '\\ln' : '\\log_{' + base + '}';
+            return { tex: L + '(' + lin(a) + ')', expr: base === 'e' ? `log(x-(${a}))` : `log(x-(${a}))/log(${base})`, f: (x) => Math.log(x - a) / (base === 'e' ? 1 : Math.log(base)),
+              dom: { tex: 'x > ' + a, dentro: (x) => x > a, falsi: ['x \\geq ' + a, 'x \\neq ' + a], motivo: `L'argomento del logaritmo deve essere positivo, non solo diverso da zero: $${lin(a)} > 0$.` } }; }
+          if (v === 1) { const a = I(-6, 6);
+            const arg = a === 0 ? '-x' : a + ' - x';
+            return { tex: '\\ln(' + arg + ')', expr: `log((${a})-x)`, f: (x) => Math.log(a - x),
+              dom: { tex: 'x < ' + a, dentro: (x) => x < a, falsi: ['x > ' + a, 'x \\leq ' + a], motivo: `Argomento positivo: $${arg} > 0$ dà $x < ${a}$.` } }; }
+          if (v === 2) { const p = I(1, 6);
+            return { tex: '\\ln(x^{2} - ' + p * p + ')', expr: `log(x^2-${p * p})`, f: (x) => Math.log(x * x - p * p),
+              dom: { tex: 'x < -' + p + ' \\;\\vee\\; x > ' + p, dentro: (x) => Math.abs(x) > p, falsi: ['-' + p + ' < x < ' + p, 'x > ' + p], motivo: `$x^{2} - ${p * p} > 0$ fuori dalle radici $\\pm ${p}$, estremi esclusi.` } }; }
+          const c = I(1, 9);
+          return { tex: '\\ln(x^{2} + ' + c + ')', expr: `log(x^2+${c})`, f: (x) => Math.log(x * x + c),
+            dom: { tex: R, dentro: () => true, falsi: ['x > 0', 'x \\neq 0'], motivo: `$x^{2} + ${c}$ è sempre positivo (almeno $${c}$): nessuna condizione.` } };
         }
+      };
+    }
+    const FAMIGLIE = Object.keys(ROTTE);
 
-        const junctionData = {
-            'alg_vs_tra': { title: "Divisione Fondamentale", desc: "Separiamo operazioni aritmetiche da quelle trascendenti.", question: "Operazioni solo +, -, *, /, potenze?" },
-            'rat_vs_irr': { title: "Radici o no?", desc: "Le radici cambiano il dominio drasticamente.", question: "C'è una radice sull'incognita?" },
-            'int_vs_frac': { title: "Denominatori", desc: "Il denominatore introduce rischi di divisione per zero.", question: "C'è la x al denominatore?" },
-            'index_root': { title: "Indice Pari/Dispari", desc: "Pari = vincolo di segno. Dispari = libertà.", question: "L'indice n è pari o dispari?" },
-            'trans_type': { title: "Tipo Trascendente", desc: "Incognita all'esponente o nell'argomento?", question: "Dove si trova la x?" },
-            'start': { title: "Start", desc: "Il punto di partenza.", question: "Pronti?" }
-        };
+    // forma canonica con nerdamer: due funzioni uguali (anche scritte in modo diverso) hanno la stessa
+    function canonica(expr) {
+      try { return window.nerdamer(expr).expand().toString(); } catch (e) { return expr.replace(/\s+/g, ''); }
+    }
+    function equivalenti(a, b) {
+      try { return window.nerdamer('(' + a + ')-(' + b + ')').expand().toString() === '0'; } catch (e) { return canonica(a) === canonica(b); }
+    }
+    function mescola(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-        const detailData = {
-            'poly': {
-                t: 'Intere (Polinomi)', l: 'y = {{a}}x^{{n}} - {{b}}',
-                color: '#60a5fa', // Blue
-                desc: 'Funzioni definite su tutto R. Non hanno asintoti verticali.', app: 'Traiettorie, curve di domanda/offerta.',
-                ranges: { minX: -4, maxX: 4, minY: -5, maxY: 5 },
-                p: { a: { val: 0.5, min: -2, max: 2, step: 0.1, label: 'Ampiezza' }, n: { val: 3, min: 1, max: 5, step: 1, label: 'Grado' }, b: { val: 0, min: -3, max: 3, step: 0.5, label: 'Traslazione' } },
-                calc: (x, p) => p.a * Math.pow(x, p.n) - p.b
-            },
-            'frac': {
-                t: 'Razionali Fratte', l: 'y = \\frac{1}{x - {{x0}}}',
-                color: '#60a5fa', // Blue
-                desc: 'Il dominio esclude il valore che annulla il denominatore (Asintoto Verticale).', app: 'Resistenze in parallelo, ottica.',
-                ranges: { minX: -5, maxX: 5, minY: -5, maxY: 5 },
-                p: { x0: { val: 1, min: -2, max: 2, step: 0.5, label: 'Asintoto' } },
-                calc: (x, p) => Math.abs(x - p.x0) < 0.05 ? null : 1 / (x - p.x0)
-            },
-            'rootEven': {
-                t: 'Irrazionali Pari', l: 'y = \\sqrt{x - {{x0}}}',
-                color: '#2dd4bf', // Teal
-                desc: 'Il radicando deve essere maggiore o uguale a zero.', app: 'Velocità di fuga, pendolo.',
-                ranges: { minX: -2, maxX: 6, minY: -1, maxY: 4 },
-                p: { x0: { val: 0, min: -2, max: 3, step: 0.5, label: 'Origine' } },
-                calc: (x, p) => x < p.x0 ? null : Math.sqrt(x - p.x0)
-            },
-            'rootOdd': {
-                t: 'Irrazionali Dispari', l: 'y = \\sqrt[3]{x}',
-                color: '#2dd4bf', // Teal
-                desc: 'Esistono anche per valori negativi di x. Hanno un flesso verticale nell\'origine.', app: 'Relazioni volumetriche.',
-                ranges: { minX: -5, maxX: 5, minY: -3, maxY: 3 },
-                p: { k: { val: 1, min: 0.5, max: 2, step: 0.1, label: 'Scala' } },
-                calc: (x, p) => (x >= 0 ? Math.pow(x, 1 / 3) : -Math.pow(-x, 1 / 3)) * p.k
-            },
-            'sin': {
-                t: 'Goniometriche',
-                l: 'y = {{A}} \\{{type}}({{w}}x + {{phi}})',
-                color: '#f472b6', // Pink
-                desc: 'Funzioni periodiche fondamentali. La Tan ha asintoti. A = Ampiezza, w = Pulsazione, Phi = Fase.',
-                app: 'Corrente alternata (AC), segnali radio, analisi di Fourier.',
-                ranges: { minX: -7, maxX: 7, minY: -3, maxY: 3 },
-                p: {
-                    type: { val: 'sin', type: 'select', options: ['sin', 'cos', 'tan'], label: 'Funzione' },
-                    A: { val: 1, min: 0.1, max: 3, step: 0.1, label: 'Ampiezza (A)' },
-                    w: { val: 1, min: 0.5, max: 3, step: 0.1, label: 'Pulsazione (w)' },
-                    phi: { val: 0, min: -3.14, max: 3.14, step: 0.1, label: 'Fase (phi)' }
-                },
-                calc: (x, p) => {
-                    let arg = p.w * x + p.phi;
-                    if (p.type === 'sin') return p.A * Math.sin(arg);
-                    if (p.type === 'cos') return p.A * Math.cos(arg);
-                    if (p.type === 'tan') {
-                        let y = p.A * Math.tan(arg);
-                        if (Math.abs(Math.cos(arg)) < 0.05 || Math.abs(y) > 10) return null;
-                        return y;
-                    }
-                }
-            },
-
-            'exp': {
-                t: 'Esponenziali', l: 'y = {{b}}^x',
-                color: '#fb923c', // Orange
-                desc: 'Osserva: per 0 < b < 1 decresce (batteri muoiono). Per b > 1 cresce (batteri si moltiplicano). A b=1 è piatta.',
-                app: 'Carica/scarica RC, crescita batterica, decadimento radioattivo.',
-                ranges: { minX: -3, maxX: 4, minY: -1, maxY: 10 },
-                p: {
-                    b: {
-                        val: 2, min: 0.1, max: 3, step: 0.1, label: 'Base (b)',
-                        marks: [1]
-                    }
-                },
-                calc: (x, p) => Math.pow(p.b, x)
-            },
-
-            'log': {
-                t: 'Logaritmiche', l: 'y = \\ln(x)',
-                color: '#fb923c', // Orange
-                desc: 'Crescita molto lenta. Esistono solo per x > 0.', app: 'Guadagno amplificatori (dB), entropia.',
-                ranges: { minX: -1, maxX: 8, minY: -3, maxY: 3 },
-                p: {}, calc: (x, p) => x <= 0 ? null : Math.log(x)
-            },
-            'arcsin': {
-                t: 'Funzioni Inverse', l: 'y = \\{{type}}(x)',
-                color: '#f472b6', // Pink
-                desc: 'Arcsin/Arccos limitate [-1,1]. Arctan definita su R (fase).',
-                app: 'Fattore di potenza (cos fi), Diagrammi di Bode (fase).',
-                ranges: { minX: -4, maxX: 4, minY: -4, maxY: 4 },
-                p: {
-                    type: { val: 'arcsin', type: 'select', options: ['arcsin', 'arccos', 'arctan'], label: 'Funzione' }
-                },
-                calc: (x, p) => {
-                    if (p.type === 'arcsin') return Math.abs(x) > 1 ? null : Math.asin(x);
-                    if (p.type === 'arccos') return Math.abs(x) > 1 ? null : Math.acos(x);
-                    if (p.type === 'arctan') return Math.atan(x);
-                }
-            },
-            'irrFrac': {
-                t: 'Irrazionale Fratta', l: 'y = \\frac{\\sqrt{x+{{a}}}}{x-{{b}}}',
-                color: '#fbbf24', // Amber/Hybrid
-                desc: 'Unisce i problemi delle radici (x >= -a) e delle frazioni (x != b).', app: 'Fluidodinamica complessa.',
-                ranges: { minX: -5, maxX: 5, minY: -5, maxY: 5 },
-                p: { a: { val: 2, min: 0, max: 4, step: 1, label: 'Radice' }, b: { val: 1, min: -2, max: 2, step: 0.5, label: 'Polo' } },
-                calc: (x, p) => { if (x + p.a < 0) return null; if (Math.abs(x - p.b) < 0.05) return null; return Math.sqrt(x + p.a) / (x - p.b); }
-            },
-            'transMixed': {
-                t: 'Trascendente Mista', l: 'y = \\frac{e^x}{x - {{k}}}',
-                color: '#fbbf24', // Amber/Hybrid
-                desc: 'Scontro tra un esponenziale e un asintoto.', app: 'Circuiti RLC, smorzamento critico.',
-                ranges: { minX: -4, maxX: 4, minY: -10, maxY: 10 },
-                p: { k: { val: 0, min: -2, max: 2, step: 0.5, label: 'Asintoto' } },
-                calc: (x, p) => Math.abs(x - p.k) < 0.05 ? null : Math.exp(x) / (x - p.k)
-            }
-        };
-
-        let currentChart = null;
-
-        function showJunctionInfo(id) {
-            const d = junctionData[id]; if (!d) return;
-            document.getElementById('j-title').innerText = d.title;
-            document.getElementById('j-desc').innerText = d.desc;
-            document.getElementById('j-question').innerText = d.question;
-            const m = document.getElementById('junction-modal'); m.classList.remove('hidden');
-            setTimeout(() => m.querySelector('div').classList.remove('scale-95'), 10);
+    /** Le otto funzioni di un viaggio: una per capolinea, mai uguali tra loro né a quelle in `evita`. */
+    function viaggio(seme, evita) {
+      const r = OK.mulberry32(seme), G = genera(r), out = [];
+      evita = evita || [];
+      for (const fam of mescola(FAMIGLIE, r)) {
+        for (let t = 0; t < 80; t++) {
+          const g = G[fam](); g.dom = g.dom || G.poly_dom();
+          const can = canonica(g.expr);
+          if (evita.includes(can) || out.some((o) => o.can === can || equivalenti(o.expr, g.expr))) continue;
+          const ops = mescola([g.dom.tex].concat(g.dom.falsi), r);
+          out.push(Object.assign(g, { fam, can, opzioni: ops, giusta: ops.indexOf(g.dom.tex) }));
+          break;
         }
-        function closeJunctionInfo() {
-            const m = document.getElementById('junction-modal'); m.querySelector('div').classList.add('scale-95');
-            setTimeout(() => m.classList.add('hidden'), 200);
+      }
+      return out;
+    }
+
+    /* ================= Disegno della mappa ================= */
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = $('svg');
+    function el(tag, at, padre) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (padre || svg).appendChild(e); return e; }
+    const strati = { linee: el('g', {}), nodi: el('g', {}) };
+    for (const id in RAMI) { const ra = RAMI[id]; ra.el = el('path', { d: ra.d, class: 'linea ' + ra.l + (ra.mista ? ' mista' : ''), 'data-ramo': id }, strati.linee); }
+    (function partenza() {
+      const g = el('g', { class: 'nodo partenza', tabindex: 0, role: 'button', 'aria-label': 'Partenza: y = f(x)', 'data-nodo': 'start' }, strati.nodi);
+      el('circle', { cx: 150, cy: 450, r: 40 }, g);
+      el('text', { x: 150, y: 444, class: 'p1' }, g).textContent = 'START';
+      el('text', { x: 150, y: 466, class: 'p2' }, g).textContent = 'y = f(x)';
+    })();
+    for (const id in NODI) {
+      const n = NODI[id]; if (id === 'start') continue;
+      const colore = 'var(--' + { 'l-start': 'text', 'l-alg': 't1', 'l-irr': 't7', 'l-tra': 't3', 'l-goni': 't8', 'l-exp': 't6', 'l-mista': 't2' }[n.linea] + ')';
+      if (n.q) {
+        const g = el('g', { class: 'nodo bivio', tabindex: 0, role: 'button', 'aria-label': 'Bivio: ' + n.q, 'data-nodo': id }, strati.nodi);
+        el('rect', { x: n.qx - n.w / 2, y: n.qy - 12, width: n.w, height: 24, rx: 5, class: 'cartello' }, g);
+        el('text', { x: n.qx, y: n.qy + 1, class: 'domanda' }, g).textContent = n.q;
+        el('circle', { cx: n.x, cy: n.y, r: 8, class: 'stazione', stroke: colore }, g);
+      } else {
+        const g = el('g', { class: 'nodo capolinea', tabindex: 0, role: 'button', 'aria-label': 'Capolinea: ' + n.et, 'data-nodo': id }, strati.nodi);
+        el('rect', { x: n.x, y: n.y - 15, width: n.w, height: 30, rx: 15, class: 'pillola' + (n.mista ? ' mista' : ''), stroke: colore }, g);
+        el('text', { x: n.x + n.w / 2, y: n.y + 1, class: 'etichetta' }, g).textContent = n.et;
+        el('circle', { cx: n.x, cy: n.y, r: n.mista ? 6 : 8, class: 'stazione', stroke: colore }, g);
+      }
+    }
+    const treno = el('g', { id: 'treno', visibility: 'hidden' });
+    el('circle', { r: 17, class: 'anello' }, treno); el('circle', { r: 10 }, treno);
+
+    /* ================= Vista: spostare e avvicinare ================= */
+    const BASE = { x: 100, y: 150, w: 1230, h: 760 };
+    let vb = Object.assign({}, BASE);
+    const mappa = $('mappa');
+    function applicaVista() { svg.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].map((v) => v.toFixed(1)).join(' ')); }
+    function scala() { const r = svg.getBoundingClientRect(); return Math.max(vb.w / r.width, vb.h / r.height); }
+    function zoom(f, cx, cy) {
+      const nw = Math.min(Math.max(vb.w * f, 240), BASE.w * 1.6);
+      const k = nw / vb.w; cx = cx == null ? vb.x + vb.w / 2 : cx; cy = cy == null ? vb.y + vb.h / 2 : cy;
+      vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w: nw, h: vb.h * k }; applicaVista();
+    }
+    function adattaVista() { vb = Object.assign({}, BASE); applicaVista(); }
+    $('z-piu').onclick = () => zoom(1 / 1.25); $('z-meno').onclick = () => zoom(1.25); $('z-adatta').onclick = () => { segui = false; adattaVista(); };
+    let presa = null, trascinato = false;
+    mappa.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.comandi')) return;
+      presa = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, s: scala(), id: e.pointerId }; trascinato = false;
+    });
+    mappa.addEventListener('pointermove', (e) => {
+      if (!presa) return;
+      const dx = e.clientX - presa.x, dy = e.clientY - presa.y;
+      if (!trascinato && Math.hypot(dx, dy) < 6) return;
+      if (!trascinato) { trascinato = true; mappa.classList.add('trascina'); try { mappa.setPointerCapture(presa.id); } catch (er) { /* niente */ } }
+      vb.x = presa.vx - dx * presa.s; vb.y = presa.vy - dy * presa.s; applicaVista();
+    });
+    const lascia = () => { presa = null; mappa.classList.remove('trascina'); setTimeout(() => { trascinato = false; }, 0); };
+    mappa.addEventListener('pointerup', lascia); mappa.addEventListener('pointercancel', lascia);
+    mappa.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect(), s = scala();
+      const cx = vb.x + (e.clientX - r.left - (r.width - vb.w / s) / 2) * s, cy = vb.y + (e.clientY - r.top - (r.height - vb.h / s) / 2) * s;
+      zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, cx, cy);
+    }, { passive: false });
+
+    /* ================= Grafici su tela ================= */
+    function colore(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+    function passoTacche(span) { return span <= 8 ? 1 : span <= 16 ? 2 : span <= 40 ? 5 : 10; }
+    function grafico(cv, f, Rg, col, dentro) {
+      const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const [x0, x1, y0, y1] = Rg, X = (x) => (x - x0) / (x1 - x0) * W, Y = (y) => H - (y - y0) / (y1 - y0) * H;
+      const bordo = colore('--border'), forte = colore('--border-forte'), muto = colore('--muted');
+      g.lineWidth = 1; g.strokeStyle = bordo; g.font = '11px ' + colore('--sans'); g.fillStyle = muto;
+      const sx = passoTacche(x1 - x0), sy = passoTacche(y1 - y0);
+      for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); }
+      for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); }
+      const ay = Math.min(Math.max(Y(0), 0), H), ax = Math.min(Math.max(X(0), 0), W);
+      g.strokeStyle = forte; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(0, ay); g.lineTo(W, ay); g.moveTo(ax, 0); g.lineTo(ax, H); g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'top';
+      for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) if (x !== 0) g.fillText(String(x).replace('-', '−'), X(x), Math.min(ay + 3, H - 14));
+      g.textAlign = 'right'; g.textBaseline = 'middle';
+      for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) if (y !== 0) g.fillText(String(y).replace('-', '−'), Math.max(ax - 4, 24), Y(y));
+      if (dentro) {   // dominio sull'asse x
+        g.strokeStyle = colore('--si'); g.lineWidth = 6; g.globalAlpha = 0.55; g.lineCap = 'butt';
+        let aperto = false; g.beginPath();
+        for (let px = 0; px <= W; px++) {
+          const x = x0 + px / W * (x1 - x0), ok = dentro(x);
+          if (ok && !aperto) { g.moveTo(px, ay); aperto = true; } else if (ok) g.lineTo(px, ay); else aperto = false;
         }
+        g.stroke(); g.globalAlpha = 1;
+      }
+      g.strokeStyle = col; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.beginPath(); let prec = null;
+      const passi = Math.max(400, W * 2);
+      for (let i = 0; i <= passi; i++) {
+        const x = x0 + i / passi * (x1 - x0), y = f(x);
+        if (!Number.isFinite(y) || Math.abs(Y(y)) > H * 20) { prec = null; continue; }
+        const py = Y(y), px = X(x);
+        if (prec !== null && Math.abs(py - prec) > H * 1.2) prec = null;   // salto: asintoto verticale
+        if (prec === null) g.moveTo(px, py); else g.lineTo(px, py);
+        prec = py;
+      }
+      g.stroke();
+    }
+    function finestraAuto(f) {
+      const ys = [];
+      for (let i = 0; i <= 400; i++) { const y = f(-8 + i * 0.04); if (Number.isFinite(y)) ys.push(y); }
+      if (!ys.length) return [-8, 8, -5, 5];
+      ys.sort((a, b) => a - b);
+      let lo = ys[Math.floor(ys.length * 0.08)], hi = ys[Math.floor(ys.length * 0.92)];
+      lo = Math.max(Math.min(lo, 0) - 1, -12); hi = Math.min(Math.max(hi, 0) + 1, 12);
+      if (hi - lo < 4) { const c = (hi + lo) / 2; lo = c - 2; hi = c + 2; }
+      return [-8, 8, Math.floor(lo), Math.ceil(hi)];
+    }
+    const COLORE_LINEA = { poly: '--t1', frac: '--t1', rootEven: '--t7', rootOdd: '--t7', sin: '--t8', arcsin: '--t8', exp: '--t6', log: '--t6', irrFrac: '--t2', transMixed: '--t2' };
 
-        function openDetails(key) {
-            const d = detailData[key]; if (!d) return;
-            document.getElementById('screen-detail').classList.remove('hidden-right');
-            document.getElementById('detail-title').innerText = d.t;
-            renderDetail(d);
+    /* ================= Esplorazione: scheda di un capolinea ================= */
+    let schedaAperta = null;
+    function apriScheda(id) {
+      const d = SCHEDE[id]; if (!d) return;
+      schedaAperta = id;
+      const p = {}; for (const k in d.p) p[k] = d.p[k].v;
+      $('pan-scheda').hidden = false;
+      $('sc-linea').textContent = d.linea; $('sc-titolo').textContent = d.t;
+      OK.conFormule($('sc-desc'), d.desc); OK.conFormule($('sc-dove'), d.dove);
+      const box = $('sc-param'); box.innerHTML = '';
+      const aggiorna = () => {
+        OK.kt($('sc-formula'), d.tex(p), true);
+        OK.conFormule($('sc-dominio'), 'Dominio: $' + d.dom(p) + '$');
+        grafico($('sc-tela'), (x) => d.f(x, p), d.R, colore(COLORE_LINEA[id]));
+        OK.adatta($('sc-formula').firstElementChild || $('sc-formula'), 26, 8);
+      };
+      for (const k in d.p) {
+        const q = d.p[k], w = document.createElement('div'); w.className = 'param';
+        if (q.scelte) {
+          w.innerHTML = '<div class="riga"><span>' + q.et + '</span></div><div class="ok-segmenti" role="group"></div>';
+          const seg = w.querySelector('.ok-segmenti');
+          q.scelte.forEach((s) => {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.setAttribute('aria-pressed', String(s === p[k]));
+            b.onclick = () => { p[k] = s; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); aggiorna(); };
+            seg.appendChild(b);
+          });
+        } else {
+          const idr = 'r-' + k;
+          w.innerHTML = '<div class="riga"><label for="' + idr + '">' + q.et + '</label><output></output></div><input type="range" id="' + idr + '">';
+          const r = w.querySelector('input'), o = w.querySelector('output');
+          Object.assign(r, { min: q.min, max: q.max, step: q.step, value: q.v });
+          const scrivi = () => { o.textContent = String(p[k]).replace('.', ',').replace('-', '−'); };
+          r.oninput = () => { p[k] = Number(r.value); scrivi(); aggiorna(); };
+          scrivi();
         }
-        function closeDetails() { document.getElementById('screen-detail').classList.add('hidden-right'); }
+        box.appendChild(w);
+      }
+      aggiorna();
+      document.querySelectorAll('.capolinea').forEach((c) => c.classList.toggle('raggiunto', c.dataset.nodo === id));
+      if (matchMedia('(max-width: 900px)').matches && !TEST) $('pan-scheda').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function apriBivio(id) {
+      const b = BIVI[id];
+      if (id === 'start') {
+        $('b-titolo').textContent = 'Partenza';
+        OK.conFormule($('b-domanda'), 'Hai una funzione $y = f(x)$. Guarda la formula, non il grafico: a ogni bivio la mappa ti fa una domanda su come è scritta.');
+        $('b-spiega').textContent = '';
+      } else {
+        $('b-titolo').textContent = b.titolo;
+        OK.conFormule($('b-domanda'), '<b>' + b.domanda + '</b>');
+        OK.conFormule($('b-spiega'), b.spiega);
+      }
+      $('dlg-bivio').showModal();
+    }
+    $('dlg-bivio').querySelector('[data-chiudi]').onclick = () => $('dlg-bivio').close();
+    svg.addEventListener('click', (e) => {
+      if (trascinato || modo !== 'mappa') return;
+      const n = e.target.closest('.nodo'); if (!n) return;
+      const id = n.dataset.nodo;
+      if (SCHEDE[id]) apriScheda(id); else apriBivio(id);
+    });
+    svg.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.nodo')) { e.preventDefault(); e.target.closest('.nodo').dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    });
 
-        function renderDetail(funcData) {
-            const pVals = {}; Object.keys(funcData.p).forEach(k => pVals[k] = funcData.p[k].val);
-            updateMath(funcData.l, pVals);
-            document.getElementById('detail-desc').innerText = funcData.desc;
-            document.getElementById('detail-app').innerText = funcData.app;
+    /* ================= Viaggio ================= */
+    let modo = 'mappa', segui = false;
+    const parametri = new URLSearchParams(location.search);
+    const semeFisso = parametri.has('seme') ? Number(parametri.get('seme')) || 1 : null;
+    let partite = 0;
+    const S = { funzioni: [], i: 0, nodo: 'start', fase: 'bivio', punti: 0, primo: true, fatti: [], seme: 0, anim: false };
 
-            const ctrls = document.getElementById('detail-controls'); ctrls.innerHTML = '';
+    const punti = (n) => n + (n === 1 ? ' punto' : ' punti');
+    function archivio() { try { return JSON.parse(OK.leggi(ARCHIVIO) || '{}') || {}; } catch (e) { return {}; } }
+    function nuovoViaggio() {
+      const a = archivio();
+      S.seme = semeFisso != null ? semeFisso + partite : (crypto.getRandomValues(new Uint32Array(1))[0] || 7);
+      partite++;
+      S.funzioni = viaggio(S.seme, semeFisso != null ? [] : (a.ultime || []));
+      S.i = 0; S.punti = 0;
+      if (semeFisso == null) { a.ultime = S.funzioni.map((f) => f.can).concat(a.ultime || []).slice(0, 24); OK.scrivi(ARCHIVIO, JSON.stringify(a)); }
+      $('v-tappe').innerHTML = S.funzioni.map(() => '<i></i>').join('');
+      document.querySelectorAll('.capolinea').forEach((c) => c.classList.remove('raggiunto'));
+      fermata();
+    }
+    function fermata() {
+      const F = S.funzioni[S.i];
+      S.nodo = 'start'; S.fase = 'bivio'; S.fatti = [];
+      document.querySelectorAll('.linea').forEach((l) => l.classList.remove('fatta', 'scelta'));
+      $('v-fermata').textContent = 'Fermata ' + (S.i + 1) + ' di ' + S.funzioni.length;
+      $('v-punti').textContent = punti(S.punti);
+      [...$('v-tappe').children].forEach((t, k) => { t.className = k < S.i ? 'fatta' : k === S.i ? 'ora' : ''; });
+      OK.kt($('v-formula'), 'y = ' + F.tex, true);
+      OK.adatta($('v-formula').firstElementChild || $('v-formula'), 30, 8);
+      $('v-esito').hidden = true; $('v-avanti').hidden = true; $('v-tela-box').hidden = true;
+      $('v-domanda').textContent = ''; $('v-risposte').innerHTML = '';
+      posaTreno(NODI.start.x, NODI.start.y); treno.setAttribute('visibility', 'visible');
+      percorri('avvio', () => bivio());
+    }
+    function bivio() {
+      const b = BIVI[S.nodo]; S.primo = true;
+      OK.conFormule($('v-domanda'), b.domanda);
+      const box = $('v-risposte'); box.innerHTML = '';
+      b.rami.forEach(([ramo, testo]) => {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ok-btn'; bt.dataset.ramo = ramo;
+        OK.conFormule(bt, testo);
+        bt.onclick = () => scegli(ramo, bt);
+        box.appendChild(bt);
+      });
+    }
+    function scegli(ramo, bt) {
+      if (S.anim || S.fase !== 'bivio') return;
+      const F = S.funzioni[S.i], giusto = ROTTE[F.fam].includes(ramo);
+      const motivo = PERCHE[F.fam][S.nodo];
+      const es = $('v-esito'); es.hidden = false;
+      if (!giusto) {
+        S.primo = false; bt.dataset.esito = 'no'; bt.disabled = true;
+        es.className = 'esito no'; OK.conFormule(es, '<b>Non da qui.</b> ' + motivo);
+        RAMI[ramo].el.classList.add('scelta'); setTimeout(() => RAMI[ramo].el.classList.remove('scelta'), 900);
+        OK.suono('no');
+        return;
+      }
+      if (S.primo) S.punti += 1;
+      bt.dataset.esito = 'si';
+      $('v-risposte').querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      es.className = 'esito si'; OK.conFormule(es, motivo);
+      $('v-punti').textContent = punti(S.punti);
+      OK.suono('si');
+      percorri(ramo, () => {
+        if (BIVI[S.nodo]) { $('v-esito').hidden = true; bivio(); } else capolinea();
+      });
+    }
+    function capolinea() {
+      const F = S.funzioni[S.i];
+      S.fase = 'dominio'; S.primo = true;
+      document.querySelector('.capolinea[data-nodo="' + F.fam + '"]').classList.add('raggiunto');
+      $('v-esito').hidden = false; $('v-esito').className = 'esito si';
+      OK.conFormule($('v-esito'), 'Capolinea <b>' + NOMI[F.fam] + '</b>. Ultima domanda: qual è il dominio?');
+      OK.conFormule($('v-domanda'), 'Dominio di $y = ' + F.tex + '$');
+      const box = $('v-risposte'); box.innerHTML = '';
+      F.opzioni.forEach((t, k) => {
+        const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ok-btn'; bt.dataset.k = k;
+        OK.kt(bt, t, false); bt.onclick = () => dominio(k, bt); box.appendChild(bt);
+      });
+    }
+    function dominio(k, bt) {
+      if (S.fase !== 'dominio') return;
+      const F = S.funzioni[S.i], es = $('v-esito');
+      S.fase = 'fatto';
+      $('v-risposte').querySelectorAll('button').forEach((x) => { x.disabled = true; if (Number(x.dataset.k) === F.giusta) x.dataset.esito = 'si'; });
+      if (k === F.giusta) { S.punti += 2; es.className = 'esito si'; OK.conFormule(es, '<b>Giusto.</b> ' + F.dom.motivo); OK.suono('si'); }
+      else { bt.dataset.esito = 'no'; es.className = 'esito no'; OK.conFormule(es, '<b>Il dominio è $' + F.dom.tex + '$.</b> ' + F.dom.motivo); OK.suono('no'); }
+      $('v-punti').textContent = punti(S.punti);
+      $('v-tela-box').hidden = false;
+      grafico($('v-tela'), F.f, finestraAuto(F.f), colore(COLORE_LINEA[F.fam]), F.dom.dentro);
+      $('v-avanti').hidden = false;
+      $('v-avanti').textContent = S.i + 1 < S.funzioni.length ? 'Prossima fermata' : 'Fine del viaggio';
+      if (!TEST) $('v-avanti').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    $('v-avanti').onclick = () => {
+      if (S.i + 1 < S.funzioni.length) { S.i++; fermata(); return; }
+      [...$('v-tappe').children].forEach((t) => { t.className = 'fatta'; });
+      const max = S.funzioni.length * 5, a = archivio(), record = Math.max(a.record || 0, S.punti);
+      if (semeFisso == null) { a.record = record; OK.scrivi(ARCHIVIO, JSON.stringify(a)); }
+      $('fine-punti').textContent = S.punti + ' / ' + max;
+      $('fine-note').textContent = S.punti === max ? 'Tutti i bivi e tutti i domini al primo colpo.' : 'Il tuo miglior viaggio: ' + record + ' punti. Il prossimo avrà funzioni nuove.';
+      if (S.punti >= max * 0.8) OK.coriandoli();
+      OK.suono('vittoria');
+      $('dlg-fine').showModal();
+    };
+    $('fine-nuovo').onclick = () => { $('dlg-fine').close(); nuovoViaggio(); };
+    $('fine-mappa').onclick = () => { $('dlg-fine').close(); impostaModo('mappa'); };
 
-            Object.keys(funcData.p).forEach(k => {
-                const param = funcData.p[k];
-                const div = document.createElement('div');
-                div.className = "bg-surface p-4 rounded-xl border border-zinc-800";
+    function posaTreno(x, y) { treno.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); if (segui) centra(x, y); }
+    function centra(x, y) { vb.x = x - vb.w / 2; vb.y = y - vb.h / 2; applicaVista(); }
+    function percorri(ramo, poi) {
+      const p = RAMI[ramo].el, L = p.getTotalLength();
+      const dur = TEST || OK.effettiRidotti() ? 0 : Math.min(1100, 260 + L * 1.4);
+      S.anim = true;
+      const fine = () => { const q = p.getPointAtLength(L); posaTreno(q.x, q.y); p.classList.add('fatta'); S.nodo = RAMI[ramo].a; S.anim = false; poi(); };
+      if (!dur) { fine(); return; }
+      const t0 = performance.now();
+      (function passo(t) {
+        const u = Math.min(1, (t - t0) / dur), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        const q = p.getPointAtLength(L * e); posaTreno(q.x, q.y);
+        if (u < 1) requestAnimationFrame(passo); else fine();
+      })(t0);
+    }
 
-                const header = document.createElement('div');
-                header.className = "flex justify-between text-[10px] font-bold mb-3 uppercase text-outline-variant";
+    function impostaModo(m) {
+      modo = m;
+      $('tab-mappa').setAttribute('aria-pressed', String(m === 'mappa'));
+      $('tab-viaggio').setAttribute('aria-pressed', String(m === 'viaggio'));
+      mappa.classList.toggle('in-viaggio', m === 'viaggio');
+      $('pan-intro').hidden = m !== 'mappa'; $('pan-scheda').hidden = m !== 'mappa' || !schedaAperta;
+      $('pan-viaggio').hidden = m !== 'viaggio'; $('pan-regole').hidden = m !== 'viaggio';
+      document.querySelectorAll('.capolinea').forEach((c) => c.classList.remove('raggiunto'));
+      if (m === 'viaggio') {
+        const r = svg.getBoundingClientRect();
+        segui = r.width < 700;
+        if (segui) { vb.w = 560; vb.h = 560 * r.height / Math.max(1, r.width); } else adattaVista();
+        nuovoViaggio();
+      } else {
+        segui = false; treno.setAttribute('visibility', 'hidden');
+        document.querySelectorAll('.linea').forEach((l) => l.classList.remove('fatta', 'scelta'));
+        adattaVista();
+        if (schedaAperta) apriScheda(schedaAperta);
+      }
+    }
+    $('tab-mappa').onclick = () => { if (modo !== 'mappa') impostaModo('mappa'); };
+    $('tab-viaggio').onclick = () => { if (modo !== 'viaggio') impostaModo('viaggio'); };
 
-                if (param.type === 'select') {
-                    header.innerHTML = `<span>${param.label}</span>`;
-                    div.appendChild(header);
+    function ridisegna() {
+      if (modo === 'mappa' && schedaAperta) apriScheda(schedaAperta);
+      if (modo === 'viaggio' && S.fase === 'fatto') { const F = S.funzioni[S.i]; grafico($('v-tela'), F.f, finestraAuto(F.f), colore(COLORE_LINEA[F.fam]), F.dom.dentro); }
+    }
+    document.addEventListener('ok:tema', ridisegna);
+    let tRes = 0; window.addEventListener('resize', () => { clearTimeout(tRes); tRes = setTimeout(ridisegna, 150); });
 
-                    const btnGroup = document.createElement('div');
-                    btnGroup.className = "flex bg-zinc-800 rounded-lg p-1 gap-1";
-
-                    param.options.forEach(opt => {
-                        const btn = document.createElement('button');
-                        btn.className = `flex-1 py-1 px-2 rounded text-[10px] font-bold uppercase transition-colors ${param.val === opt ? 'bg-cyan-500 text-on-background shadow-lg' : 'text-slate-400 hover:text-slate-200'}`;
-                        btn.innerText = opt;
-                        btn.onclick = () => {
-                            param.val = opt;
-                            pVals[k] = opt;
-                            Array.from(btnGroup.children).forEach(c => c.className = "flex-1 py-1 px-2 rounded text-[10px] font-bold uppercase transition-colors text-outline-variant hover:text-slate-200");
-                            btn.className = "flex-1 py-1 px-2 rounded text-[10px] font-bold uppercase transition-colors bg-cyan-500 text-on-background shadow-lg";
-                            updateMath(funcData.l, pVals);
-                            draw(funcData);
-                        };
-                        btnGroup.appendChild(btn);
-                    });
-                    div.appendChild(btnGroup);
-                } else {
-                    header.innerHTML = `<span>${param.label}</span><span id="val-${k}" class="text-cyan-400 font-mono bg-cyan-950/30 px-2 rounded">${param.val.toFixed(1)}</span>`;
-                    div.appendChild(header);
-
-                    const s = document.createElement('input');
-                    s.type = 'range'; s.min = param.min; s.max = param.max; s.step = param.step; s.value = param.val;
-                    s.className = "accent-cyan-500 w-full h-1 bg-zinc-700 rounded-lg appearance-none cursor-pointer";
-
-                    if (param.marks) {
-                        const listId = `list-${k}`;
-                        s.setAttribute('list', listId);
-                        const dl = document.createElement('datalist');
-                        dl.id = listId;
-                        param.marks.forEach(m => {
-                            const opt = document.createElement('option');
-                            opt.value = m;
-                            dl.appendChild(opt);
-                        });
-                        div.appendChild(dl);
-                    }
-
-                    s.oninput = (e) => {
-                        param.val = parseFloat(e.target.value);
-                        document.getElementById(`val-${k}`).innerText = param.val.toFixed(1);
-                        pVals[k] = param.val;
-                        updateMath(funcData.l, pVals);
-                        draw(funcData);
-                    };
-                    div.appendChild(s);
-                }
-
-                ctrls.appendChild(div);
-            });
-
-            const ctx = document.getElementById('detailChart').getContext('2d');
-            if (currentChart) currentChart.destroy();
-
-            // Use dynamic color from data object or default
-            const lineColor = funcData.color || '#22d3ee';
-
-            currentChart = new Chart(ctx, {
-                type: 'line',
-                data: { datasets: [{ borderColor: lineColor, borderWidth: 3, pointRadius: 0, tension: 0.4, data: [] }] },
-                options: getChartOptions(funcData.ranges)
-            });
-            draw(funcData);
-        }
-
-        function draw(funcData) {
-            const pts = [];
-            const r = funcData.ranges || { minX: -5, maxX: 5 };
-            const step = (r.maxX - r.minX) / 400;
-            const simpleP = {}; Object.keys(funcData.p).forEach(k => simpleP[k] = funcData.p[k].val);
-
-            let prevY = null;
-            for (let x = r.minX; x <= r.maxX; x += step) {
-                const y = funcData.calc(x, simpleP);
-                if (prevY !== null && y !== null && Math.abs(y - prevY) > 5) pts.push({ x: x, y: null });
-                if (y === null || Math.abs(y) > (r.maxY || 10) * 1.5) pts.push({ x: x, y: null });
-                else pts.push({ x: x, y: y });
-                prevY = y;
-            }
-            currentChart.data.datasets[0].data = pts;
-            currentChart.update();
-        }
-
-        function updateMath(latex, params) {
-            let s = latex;
-            Object.keys(params).forEach(k => {
-                let v = params[k];
-                if (typeof v === 'number') { if (v < 0) v = `(${v})`; }
-                s = s.replace(new RegExp(`{{${k}}}`, 'g'), v);
-            });
-            s = s.replace(/ 1 \\/g, ' \\').replace(/ 1 x/g, ' x');
-            const el = document.getElementById('detail-formula');
-            el.innerHTML = `$$ ${s} $$`;
-            if (window.MathJax) MathJax.typesetPromise([el]);
-        }
-
-        // --- PAN & ZOOM LOGIC ---
-        const svgElement = document.getElementById('main-svg');
-        const viewportGroup = document.getElementById('viewport');
-        const mapScreen = document.getElementById('screen-map');
-
-        let transformState = {
-            scale: 1,
-            panning: false,
-            pointX: 0,
-            pointY: 0,
-            startX: 0,
-            startY: 0
-        };
-
-        function updateTransform() {
-            if (!viewportGroup) return;
-            viewportGroup.style.transform = `translate(${transformState.pointX}px, ${transformState.pointY}px) scale(${transformState.scale})`;
-            viewportGroup.style.transformOrigin = '0 0';
-        }
-
-        function zoomIn() {
-            transformState.scale = Math.min(transformState.scale * 1.2, 5);
-            updateTransform();
-        }
-
-        function zoomOut() {
-            transformState.scale = Math.max(transformState.scale / 1.2, 0.5);
-            updateTransform();
-        }
-
-        function resetView() {
-            if (!mapScreen) return;
-            const containerRect = mapScreen.getBoundingClientRect();
-            // Original viewBox is 1600x900
-            const scaleX = containerRect.width / 1600;
-            const scaleY = containerRect.height / 900;
-            let scale = Math.min(scaleX, scaleY) * 0.95; // 95% fit
-            scale = Math.max(scale, 0.5); // Min scale cap
-
-            transformState.scale = scale;
-
-            // Center
-            transformState.pointX = (containerRect.width - (1600 * scale)) / 2;
-            transformState.pointY = (containerRect.height - (900 * scale)) / 2;
-
-            updateTransform();
-        }
-
-        // Toggle Legend
-        let legendOpen = false;
-        function toggleLegend() {
-            const content = document.getElementById('legend-content');
-            const arrow = document.getElementById('legend-arrow');
-            const panel = document.getElementById('legend-panel');
-
-            legendOpen = !legendOpen;
-
-            if (legendOpen) {
-                content.classList.remove('hidden');
-                // Allow height text to render then calc
-                content.style.maxHeight = content.scrollHeight + "px";
-                arrow.style.transform = 'rotate(180deg)';
-                panel.querySelector('button').classList.add('rounded-b-none');
-            } else {
-                content.classList.add('hidden');
-                arrow.style.transform = 'rotate(0deg)';
-                panel.querySelector('button').classList.remove('rounded-b-none');
-            }
-        }
-
-        // Event Listeners
-        if (mapScreen) {
-            mapScreen.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const xs = (e.clientX - mapScreen.getBoundingClientRect().left - transformState.pointX) / transformState.scale;
-                const ys = (e.clientY - mapScreen.getBoundingClientRect().top - transformState.pointY) / transformState.scale;
-                const delta = -Math.sign(e.deltaY);
-
-                const prevScale = transformState.scale;
-                transformState.scale = Math.min(Math.max(transformState.scale + delta * 0.1, 0.5), 5);
-
-                // Adjust point to keep zoom centered on mouse
-                transformState.pointX -= xs * (transformState.scale - prevScale);
-                transformState.pointY -= ys * (transformState.scale - prevScale);
-
-                updateTransform();
-            }, { passive: false });
-
-            mapScreen.addEventListener('pointerdown', (e) => {
-                transformState.panning = true;
-                transformState.startX = e.clientX - transformState.pointX;
-                transformState.startY = e.clientY - transformState.pointY;
-                mapScreen.style.cursor = 'grabbing';
-            });
-
-            mapScreen.addEventListener('pointermove', (e) => {
-                if (!transformState.panning) return;
-                e.preventDefault();
-                transformState.pointX = e.clientX - transformState.startX;
-                transformState.pointY = e.clientY - transformState.startY;
-                updateTransform();
-            });
-
-            mapScreen.addEventListener('pointerup', () => {
-                transformState.panning = false;
-                mapScreen.style.cursor = 'grab';
-            });
-
-            mapScreen.addEventListener('pointerleave', () => {
-                transformState.panning = false;
-                mapScreen.style.cursor = 'grab';
-            });
-        }
-
-        // Initializer
-        window.addEventListener('resize', resetView);
-        setTimeout(resetView, 100);
-
-        // --- TOOLTIP LOGIC ---
-        function showTooltip(evt, id) {
-            const d = junctionData[id];
-            if (!d) return;
-            const t = document.getElementById('tooltip');
-            document.getElementById('tooltip-text').innerHTML = `<span class="text-cyan-400 block mb-1">${d.title}</span>${d.desc}`;
-            t.classList.remove('hidden');
-            moveTooltip(evt);
-        }
-
-        function moveTooltip(evt) {
-            const t = document.getElementById('tooltip');
-            if (t.classList.contains('hidden')) return;
-            // Position near mouse, but keep within viewport
-            let left = evt.clientX + 15;
-            let top = evt.clientY + 15;
-
-            // Boundary checks (simple)
-            if (left + 200 > window.innerWidth) left = evt.clientX - 215;
-            if (top + 100 > window.innerHeight) top = evt.clientY - 110;
-
-            t.style.left = left + 'px';
-            t.style.top = top + 'px';
-        }
-
-        function hideTooltip() {
-            document.getElementById('tooltip').classList.add('hidden');
-        }
-    </script>
+    if (parametri.get('modo') === 'viaggio') impostaModo('viaggio');
+    if (TEST) window.__underground = { S, viaggio, canonica, equivalenti, FAMIGLIE, ROTTE, BIVI, RAMI, SCHEDE, scegli: (ramo) => scegli(ramo, document.querySelector('#v-risposte [data-ramo="' + ramo + '"]')), dominio: (k) => dominio(k, document.querySelector('#v-risposte [data-k="' + k + '"]')), impostaModo, apriScheda };
+  })();
+  </script>
 </body>
 
 </html>
