@@ -1,520 +1,279 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Simulazione CA: Fasori & Onde</title>
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-
-    <meta name="description" content="Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche.">
-    <meta name="keywords" content="Elettrotecnica, Fisica, Corrente Alternata, Fasori, Onde, Mat:Analisi, Mat:Modellizzazione, Ind:Strumentazione, Lab, 4 EL, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni, MAT_C2:Pensiero razionale in contesti reali">
-    <meta name="allenamento" content="goniometria, trigonometria">
-    <meta name="parole" content="funzione-goniometrica, modelli">
-    <meta name="date" content="2025-12-08">
-
-    <!-- 2. FIX MOBILE -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <!-- CDN per Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <!-- CDN per p5.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js?sw2" integrity="sha384-o1n0vYpy22vpq+Ajm4kEg2VP5vPyIsWGxNNV7mL0g5kFuIrhfs2BzcvNwuH670so" crossorigin="anonymous"></script>
-    
-    <!-- KaTeX -->
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script src="/content/assets/vendor/katex/katex.min.js"></script>
-    <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
-    <script>
-        // le etichette con $…$ (ampiezza, pulsazione, sfasamento) vanno disegnate: auto-render non riconosce $ da solo
-        document.addEventListener('DOMContentLoaded', () => renderMathInElement(document.body, {
-            delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
-            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
-            throwOnError: false,
-        }));
-    </script>
-
-    <style>
-        /* 3. CSS FULLSCREEN ROBUSTO */
-        html, body { margin: 0; padding: 0; }
-
-        /* Contenitore scrollabile interno */
-        #app-scroller {
-            height: 100%; width: 100%;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-bottom: 80px;
-        }
-
-        :root {
-            --color-bg: var(--md-sys-color-background);
-            --color-surface: var(--md-sys-color-surface);
-            --color-text-primary: var(--md-sys-color-on-background);
-            --color-text-secondary: var(--md-sys-color-on-surface-variant);
-            --color-axes: var(--md-sys-color-outline);
-            --color-border: var(--md-sys-color-outline-variant);
-            
-            /* Palette Elettrotecnica */
-            --color-sine: #d946ef;     /* Fucsia (Tensione V) */
-            --color-cosine: #8b5cf6;   /* Viola (Corrente I) */
-            --color-projection: #f472b6; 
-            --color-radius: #facc15;   
-            --color-glow: #fde047;     
-            
-            --color-switch-bg: var(--md-sys-color-surface-container-high);
-            --color-active-btn: var(--md-sys-color-primary);
-            --color-inactive-btn: var(--md-sys-color-surface-container);
-        }
-
-        .bg-surface { background-color: var(--color-surface); }
-        .text-secondary { color: var(--color-text-secondary); }
-        .border-custom { border-color: var(--color-border); }
-        
-        canvas { display: block; width: 100% !important; height: auto !important; border-radius: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid var(--color-border); }
-        
-        .bulb-base { fill: var(--color-axes); }
-        .bulb-filament { fill: var(--color-glow); transition: opacity 0.05s; }
-        
-        /* Slider Custom */
-        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 0.5rem; background: var(--color-switch-bg); border-radius: 0.25rem; cursor: pointer; }
-        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; background: var(--color-sine); border-radius: 50%; border: 3px solid var(--color-surface); margin-top: -8px; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
-        input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: transparent; }
-
-        /* Grid Layout */
-        .grid-layout { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-        @media (min-width: 1024px) { 
-            .grid-layout { 
-                grid-template-columns: 1fr 1fr; 
-                grid-template-areas: 
-                    "viz viz" 
-                    "controls info"; 
-            }
-            #viz-area { grid-area: viz; }
-            #controls-area { grid-area: controls; }
-            #info-area { grid-area: info; }
-        }
-
-        .unit-btn { background-color: var(--color-inactive-btn); transition: all 0.2s; font-size: 0.8rem; }
-        .unit-btn.active { background-color: var(--color-active-btn); color: white; font-weight: bold; }
-    </style>
-    <link href="/content/assets/fonts/inter-4891cb.css" rel="stylesheet">
-
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Simulazione CA: Fasori & Onde</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.">
+  <meta name="keywords" content="Elettrotecnica, Fisica, Corrente Alternata, Fasori, Onde, Mat:Analisi, Mat:Modellizzazione, Ind:Strumentazione, Lab, 4 EL, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni, MAT_C2:Pensiero razionale in contesti reali">
+  <meta name="allenamento" content="goniometria, trigonometria">
+  <meta name="parole" content="funzione-goniometrica, modelli">
+  <meta name="date" content="2025-12-08">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .pagina { max-width: 1400px; margin: 0 auto; padding: 14px 16px 32px; display: grid; gap: 14px; }
+    .scena { padding: 10px; }
+    .scena canvas { display: block; width: 100%; border-radius: 10px; touch-action: pan-y; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--text-2); margin: 8px 4px 0; }
+    .legenda i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+    .sotto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .sotto { grid-template-columns: minmax(0, 1fr); } }
+    .cursore { margin-bottom: 14px; }
+    .cursore .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .cursore label { font-weight: 600; }
+    .cursore output { font-family: var(--title); font-variant-numeric: tabular-nums; color: var(--accento); }
+    .cursore input[type="range"] { width: 100%; accent-color: var(--accento); min-height: 32px; }
+    .cursore .estremi { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+    .azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+    .formule { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 16px; }
+    .formule div { white-space: nowrap; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+    .formule #f-v, .formule #f-i { grid-column: 1 / -1; }
+    .potenza { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .potenza svg { width: 64px; height: 76px; overflow: visible; }
+    .potenza .valore { font-family: var(--title); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .potenza .valore.neg { color: var(--no); }
+    .potenza p { margin: 2px 0 0; color: var(--text-2); font-size: .9rem; }
+    .potenza [data-tex] { white-space: nowrap; display: inline-block; }
+    .nota { color: var(--text-2); font-size: .92rem; line-height: 1.5; margin: 12px 0 0; }
+  </style>
 </head>
-<body class="text-on-background">
 
-    <!-- Wrapper Scrollabile -->
-    <div id="app-scroller">
-        <div class="w-full max-w-7xl mx-auto p-4 md:p-6 pb-20">
-            
-            <header class="flex justify-between items-center mb-6 border-b border-gray-800 pb-4">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div>
-                    <h1 class="text-xl md:text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-400">
-                        Simulazione CA
-                    </h1>
-                    <p class="text-xs md:text-sm text-gray-500">Fasori & Onde</p>
-                </div>
-                
-            </header>
-
-            <main class="grid-layout">
-                
-                <!-- VISUALIZZAZIONE -->
-                <div id="viz-area" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-surface p-4 rounded-xl shadow-2xl border border-gray-800">
-                    <div class="flex flex-col">
-                        <h3 class="text-xs font-bold text-gray-500 uppercase mb-2 text-center">Diagramma Fasoriale</h3>
-                        <div id="circle-container" class="w-full aspect-square relative"></div>
-                    </div>
-                    <div class="flex flex-col">
-                        <h3 class="text-xs font-bold text-gray-500 uppercase mb-2 text-center">Oscilloscopio (v, i)</h3>
-                        <div id="graph-container" class="w-full aspect-square md:aspect-auto md:h-full relative"></div>
-                    </div>
-                </div>
-
-                <!-- CONTROLLI -->
-                <div id="controls-area" class="bg-surface p-5 rounded-xl shadow-2xl border border-gray-800 space-y-6">
-                    <h2 class="text-lg font-bold border-b border-gray-700 pb-2 text-cyan-400">Parametri Generatore</h2>
-                    
-                    <!-- Slider Ampiezza -->
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <label class="text-xs font-bold text-gray-400 uppercase">Ampiezza ($V_m$)</label>
-                            <span class="text-xs font-mono text-fuchsia-400" id="val-amp">311.1 V</span>
-                        </div>
-                        <input type="range" id="amplitude-slider" min="100" max="400" value="311.1" step="0.1">
-                    </div>
-
-                    <!-- Slider Pulsazione -->
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <label class="text-xs font-bold text-gray-400 uppercase">Pulsazione ($\omega$)</label>
-                            <span class="text-xs font-mono text-fuchsia-400" id="val-omega">100 rad/s</span>
-                        </div>
-                        <input type="range" id="omega-slider" min="50" max="628" value="100" step="1">
-                        <div class="text-[10px] text-gray-600 text-right mt-1">f ≈ 50 Hz</div>
-                    </div>
-
-                    <!-- Slider Fase -->
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <label class="text-xs font-bold text-gray-400 uppercase">Sfasamento ($\phi$)</label>
-                            <span class="text-xs font-mono text-sky-400" id="val-phi">0 rad</span>
-                        </div>
-                        <input type="range" id="phase-slider" min="-1.57" max="1.57" value="0" step="0.01">
-                        <div class="flex justify-between text-[10px] text-gray-600 mt-1">
-                            <span>Capacitivo (-90°)</span>
-                            <span>Induttivo (+90°)</span>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2 pt-2">
-                        <button id="play-pause-btn" class="flex-1 bg-gray-700 hover:bg-gray-600 text-on-background font-bold py-3 rounded-lg transition flex items-center justify-center gap-2">
-                            <span>⏯</span> Start/Stop
-                        </button>
-                        <button id="reset-btn" class="px-4 bg-gray-800 hover:bg-gray-700 text-gray-400 rounded-lg border border-gray-700">
-                            ↺
-                        </button>
-                    </div>
-                </div>
-
-                <!-- INFO & DIDATTICA -->
-                <div id="info-area" class="bg-surface p-5 rounded-xl shadow-2xl border border-gray-800 flex flex-col gap-6">
-                    
-                    <!-- Formule -->
-                    <div>
-                        <h2 class="text-lg font-bold border-b border-gray-700 pb-2 text-cyan-400 mb-3">Analisi Analitica</h2>
-                        <div class="space-y-3 text-sm bg-black/40 p-3 rounded-lg border border-gray-800 font-mono text-gray-300">
-                            <div id="voltage-formula"></div>
-                            <div id="rms-formula"></div>
-                            <div id="freq-formula"></div>
-                        </div>
-                    </div>
-
-                    <!-- Lampadina -->
-                    <div class="flex items-center gap-4 bg-black/40 p-3 rounded-lg border border-gray-800">
-                        <div class="relative w-16 h-16 flex-shrink-0">
-                            <svg id="bulb-svg" viewBox="0 0 100 120" class="w-full h-full overflow-visible">
-                                <defs>
-                                    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
-                                        <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
-                                        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                                    </filter>
-                                </defs>
-                                <path d="M30,80 Q20,50 50,50 Q80,50 70,80" fill="none" stroke="#555" stroke-width="2"/>
-                                <circle cx="50" cy="50" r="30" fill="rgba(255,255,255,0.1)" stroke="#555"/>
-                                <path id="filament" d="M40,50 Q50,20 60,50" fill="none" stroke="var(--color-glow)" stroke-width="3" style="filter:url(#glow); opacity:0.2;"/>
-                                <rect x="35" y="80" width="30" height="20" fill="#444" rx="2"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-xs font-bold text-gray-400 uppercase">Potenza Istantanea</h4>
-                            <div id="power-info" class="text-xl font-mono text-yellow-400 font-bold">0 W</div>
-                            <p class="text-[10px] text-gray-500 italic">P = v(t) · i(t)</p>
-                        </div>
-                    </div>
-
-                    <!-- Legenda -->
-                    <div class="text-xs text-gray-400 leading-relaxed">
-                        <strong style="color:var(--color-sine)">● Tensione (v):</strong> La forza che spinge gli elettroni.<br>
-                        <strong style="color:var(--color-cosine)">● Corrente (i):</strong> Il flusso di elettroni (sfasato di $\phi$).
-                    </div>
-                </div>
-
-            </main>
-        </div>
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo"><small>Corrente alternata</small><h1>Fasori &amp; <span>onde</span></h1></div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
     </div>
+  </header>
 
-    <script>
-        // CONFIGURAZIONE
-        let Vm = 311.1, Im = 10, omega = 100, phi = 0;
-        let time = 0, isAnimating = true;
-        const SPEED_FACTOR = 0.0003; // Rallentato per didattica
-        
-        // ELEMENTI DOM
-        const els = {
-            ampSlider: document.getElementById('amplitude-slider'),
-            omegaSlider: document.getElementById('omega-slider'),
-            phiSlider: document.getElementById('phase-slider'),
-            valAmp: document.getElementById('val-amp'),
-            valOmega: document.getElementById('val-omega'),
-            valPhi: document.getElementById('val-phi'),
-            btnPlay: document.getElementById('play-pause-btn'),
-            filament: document.getElementById('filament'),
-            powerInfo: document.getElementById('power-info')
-        };
+  <main class="pagina">
+    <section class="ok-pannello scena" aria-label="Diagramma dei fasori e oscilloscopio">
+      <canvas id="tela" role="img" aria-label="A sinistra i fasori di tensione e corrente che ruotano; a destra le due sinusoidi che disegnano"></canvas>
+      <div class="legenda" id="legenda"></div>
+    </section>
 
-        // FUNZIONI FISICA
-        const getV = () => Vm * Math.sin(omega * time);
-        const getI = () => Im * Math.sin(omega * time - phi);
+    <div class="sotto">
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Generatore e carico</p>
+        <div class="cursore">
+          <div class="riga"><label for="vm">Ampiezza della tensione <span data-tex="V_m"></span></label><output id="o-vm"></output></div>
+          <input type="range" id="vm" min="100" max="400" step="0.1" value="311.1">
+          <div class="estremi"><span>100 V</span><span>400 V</span></div>
+        </div>
+        <div class="cursore">
+          <div class="riga"><label for="im">Ampiezza della corrente <span data-tex="I_m"></span></label><output id="o-im"></output></div>
+          <input type="range" id="im" min="1" max="20" step="0.5" value="10">
+          <div class="estremi"><span>1 A</span><span>20 A</span></div>
+        </div>
+        <div class="cursore">
+          <div class="riga"><label for="om">Pulsazione <span data-tex="\omega"></span></label><output id="o-om"></output></div>
+          <input type="range" id="om" min="50" max="628" step="1" value="314">
+          <div class="estremi"><span>50 rad/s</span><span id="o-f">f = 50,0 Hz</span><span>628 rad/s</span></div>
+        </div>
+        <div class="cursore">
+          <div class="riga"><label for="fi">Sfasamento <span data-tex="\varphi"></span></label><output id="o-fi"></output></div>
+          <input type="range" id="fi" min="-90" max="90" step="1" value="0">
+          <div class="estremi"><span>−90°: capacitivo</span><span>0°: resistivo</span><span>induttivo: +90°</span></div>
+        </div>
+        <div class="azioni">
+          <button type="button" class="ok-btn ok-btn--primario" id="gioca" aria-pressed="true">Pausa</button>
+          <button type="button" class="ok-btn" id="passo">Avanti di un passo</button>
+          <button type="button" class="ok-btn" id="rete">Rete di casa: 230 V, 50 Hz</button>
+          <button type="button" class="ok-btn" id="reset">Ricomincia</button>
+        </div>
+        <p class="nota">Il moto è rallentato 50 volte: a 50 Hz il fasore fa un giro al secondo invece di cinquanta.</p>
+      </section>
 
-        // P5.JS SKETCHES
-        const sketchCircle = (p) => {
-            p.setup = () => {
-                const c = document.getElementById('circle-container');
-                p.createCanvas(c.offsetWidth, c.offsetHeight).parent(c);
-            };
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Formule con i valori di adesso</p>
+        <div class="formule">
+          <div id="f-v"></div>
+          <div id="f-i"></div>
+          <div id="f-veff"></div>
+          <div id="f-ieff"></div>
+          <div id="f-f"></div>
+          <div id="f-t"></div>
+          <div id="f-p"></div>
+          <div id="f-cos"></div>
+        </div>
+        <div class="potenza">
+          <svg viewBox="0 0 100 120" aria-hidden="true">
+            <circle cx="50" cy="50" r="30" fill="color-mix(in srgb, var(--text) 6%, transparent)" stroke="var(--border-forte)" stroke-width="2" />
+            <circle id="alone" cx="50" cy="50" r="30" fill="var(--t2)" opacity="0" />
+            <path d="M40,58 Q50,24 60,58" fill="none" stroke="var(--t2)" stroke-width="3" id="filamento" opacity=".3" />
+            <rect x="35" y="80" width="30" height="20" rx="3" fill="var(--surface-3)" stroke="var(--border-forte)" />
+          </svg>
+          <div>
+            <span class="ok-etichetta">Potenza istantanea</span> <span data-tex="p(t) = v(t)\cdot i(t)"></span>
+            <div class="valore" id="p-ist">0 W</div>
+            <p id="p-testo"></p>
+          </div>
+        </div>
+        <p class="nota" id="nota-fi"></p>
+      </section>
+    </div>
+  </main>
 
-            p.draw = () => {
-                if(!isAnimating && p.frameCount > 1) return; // Ottimizzazione: stop render se pausa
-                
-                p.background(23, 23, 23); // bg-surface
-                p.translate(p.width/2, p.height/2);
-                const r = p.min(p.width, p.height) * 0.35;
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const OK = window.OK;
+    const PROVA = new URLSearchParams(location.search).has('test');
+    const LENTO = 1 / 50;               // tempo simulato per secondo reale
+    const VMAX = 400, IMAX = 20;        // fondo scala dei due assi verticali
+    const DEF = { Vm: 311.1, Im: 10, om: 314, fi: 0 };
+    const S = Object.assign({ t: 0, va: !PROVA }, DEF);
+    const num = (x, d) => x.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const nt = (x, d) => num(x, d).replace(',', '{,}').replace(/\./g, '\\,');   // per KaTeX: virgola decimale senza spazio
 
-                // Assi
-                p.stroke(60); p.strokeWeight(1);
-                p.line(-r*1.2, 0, r*1.2, 0); p.line(0, -r*1.2, 0, r*1.2);
-                p.noFill(); p.stroke(80); p.ellipse(0, 0, r*2);
+    // ================= fisica =================
+    // v(t) = Vm sin(ωt), i(t) = Im sin(ωt − φ): φ > 0 corrente in ritardo (carico induttivo)
+    const rad = () => (S.fi * Math.PI) / 180;
+    const v = (t) => S.Vm * Math.sin(S.om * t);
+    const i = (t) => S.Im * Math.sin(S.om * t - rad());
+    const periodo = () => (2 * Math.PI) / S.om;
+    const potenzaMedia = () => (S.Vm / Math.SQRT2) * (S.Im / Math.SQRT2) * Math.cos(rad());
 
-                // Fasore Tensione (V)
-                const angV = (omega * time) % (2*Math.PI);
-                const vx = r * Math.cos(angV);
-                const vy = -r * Math.sin(angV); // Y invertita in canvas
+    // ================= disegno =================
+    const tela = $('tela'), g = tela.getContext('2d');
+    let C = {}, L = {};
+    function colori() {
+      const cs = getComputedStyle(document.documentElement);
+      const c = (n) => cs.getPropertyValue(n).trim();
+      C = { v: c('--t3'), i: c('--t1'), arco: c('--accento'), asse: c('--border-forte'), griglia: c('--border'), testo: c('--muted'), fondo: c('--surface') };
+      $('legenda').innerHTML = `<span><i style="background:${C.v}"></i>tensione v (scala ${VMAX} V)</span><span><i style="background:${C.i}"></i>corrente i (scala ${IMAX} A)</span><span><i style="background:${C.arco}"></i>sfasamento φ</span>`;
+    }
+    function misura() {
+      const w = tela.clientWidth, h = Math.round(w < 640 ? w * 0.5 : Math.min(w * 0.42, 460));
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      tela.style.height = h + 'px'; tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const lato = Math.min(h, w * (w < 640 ? 0.46 : 0.4));
+      // fasori a sinistra, oscilloscopio a destra: stessa scala verticale, così le proiezioni sono orizzontali
+      L = { w, h, cx: lato / 2, cy: (h - 14) / 2, R: lato / 2 - 12, x0: lato + 6, x1: w - 8 };
+    }
+    const yV = (val) => L.cy - (val / VMAX) * L.R;
+    const yI = (val) => L.cy - (val / IMAX) * L.R;
+    const xTau = (tau) => L.x0 + (tau / (2 * periodo())) * (L.x1 - L.x0);   // due periodi sullo schermo
+    function freccia(x, y, col) {
+      const a = Math.atan2(y - L.cy, x - L.cx), n = Math.hypot(x - L.cx, y - L.cy);
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(L.cx, L.cy); g.lineTo(x, y); g.stroke();
+      if (n > 12) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - 11 * Math.cos(a - 0.4), y - 11 * Math.sin(a - 0.4)); g.lineTo(x - 11 * Math.cos(a + 0.4), y - 11 * Math.sin(a + 0.4)); g.closePath(); g.fill(); }
+    }
+    function punti() {
+      const aV = S.om * S.t, aI = aV - rad(), rV = (S.Vm / VMAX) * L.R, rI = (S.Im / IMAX) * L.R;
+      return { aV, aI, vx: L.cx + rV * Math.cos(aV), vy: L.cy - rV * Math.sin(aV), ix: L.cx + rI * Math.cos(aI), iy: L.cy - rI * Math.sin(aI) };
+    }
+    function disegna() {
+      const { w, h, cx, cy, R, x0, x1 } = L;
+      g.clearRect(0, 0, w, h);
+      g.lineWidth = 1; g.strokeStyle = C.griglia;
+      // griglia comune
+      [-1, -0.5, 0.5, 1].forEach((k) => { g.beginPath(); g.moveTo(x0, cy - k * R); g.lineTo(x1, cy - k * R); g.stroke(); });
+      for (let k = 1; k <= 4; k++) { const x = x0 + (k / 4) * (x1 - x0); g.beginPath(); g.moveTo(x, cy - R); g.lineTo(x, cy + R); g.stroke(); }
+      g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
+      g.strokeStyle = C.asse;
+      g.beginPath(); g.moveTo(cx - R - 6, cy); g.lineTo(x1, cy); g.moveTo(cx, cy - R - 6); g.lineTo(cx, cy + R + 6); g.moveTo(x0, cy - R - 6); g.lineTo(x0, cy + R + 6); g.stroke();
+      g.fillStyle = C.testo; g.font = '12px system-ui, sans-serif';
+      g.textAlign = 'left'; g.fillText('adesso', x0 + 4, h - 3);
+      g.textAlign = 'right'; g.fillText('due periodi fa', x1, h - 3);
+      // sinusoidi: a distanza τ da «adesso» c'è il valore di τ secondi fa
+      const T2 = 2 * periodo(), N = 240;
+      [[v, yV, C.v], [i, yI, C.i]].forEach(([f, y, col]) => {
+        g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath();
+        for (let k = 0; k <= N; k++) { const tau = (k / N) * T2, X = xTau(tau), Y = y(f(S.t - tau)); k ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+        g.stroke();
+      });
+      const P = punti();
+      // proiezioni: dalla punta del fasore all'inizio dell'onda
+      g.setLineDash([4, 4]); g.lineWidth = 1.2;
+      g.strokeStyle = C.v; g.beginPath(); g.moveTo(P.vx, P.vy); g.lineTo(x0, P.vy); g.stroke();
+      g.strokeStyle = C.i; g.beginPath(); g.moveTo(P.ix, P.iy); g.lineTo(x0, P.iy); g.stroke();
+      g.setLineDash([]);
+      // arco dello sfasamento, da i a v (verso positivo se la corrente è in ritardo)
+      if (Math.abs(S.fi) >= 1) {
+        g.strokeStyle = C.arco; g.lineWidth = 2; g.beginPath();
+        g.arc(cx, cy, R * 0.28, -P.aV, -P.aI, S.fi < 0); g.stroke();
+        const am = (P.aV + P.aI) / 2; g.fillStyle = C.arco; g.font = 'italic 15px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('φ', cx + R * 0.4 * Math.cos(am), cy - R * 0.4 * Math.sin(am)); g.textBaseline = 'alphabetic';
+      }
+      freccia(P.vx, P.vy, C.v); freccia(P.ix, P.iy, C.i);
+      [[x0, P.vy, C.v], [x0, P.iy, C.i]].forEach(([X, Y, col]) => { g.fillStyle = col; g.beginPath(); g.arc(X, Y, 4.5, 0, 2 * Math.PI); g.fill(); });
+    }
 
-                p.stroke(217, 70, 239); // Fucsia
-                p.strokeWeight(3);
-                p.line(0, 0, vx, vy);
-                p.fill(217, 70, 239); p.circle(vx, vy, 6);
+    // ================= pannelli =================
+    function formule() {
+      const fi = S.fi, f = S.om / (2 * Math.PI), segno = fi > 0 ? ' - ' : ' + ', fr = Math.abs(rad());
+      OK.kt($('f-v'), `v(t) = ${nt(S.Vm, 1)}\\,\\sin(${S.om}\\,t)\\ \\text{V}`);
+      OK.kt($('f-i'), `i(t) = ${nt(S.Im, 1)}\\,\\sin(${S.om}\\,t${fi === 0 ? '' : segno + nt(fr, 2)})\\ \\text{A}`);
+      OK.kt($('f-veff'), `V_{\\text{eff}} = \\dfrac{V_m}{\\sqrt 2} = ${nt(S.Vm / Math.SQRT2, 1)}\\ \\text{V}`);
+      OK.kt($('f-ieff'), `I_{\\text{eff}} = \\dfrac{I_m}{\\sqrt 2} = ${nt(S.Im / Math.SQRT2, 2)}\\ \\text{A}`);
+      OK.kt($('f-f'), `f = \\dfrac{\\omega}{2\\pi} = ${nt(f, 1)}\\ \\text{Hz}`);
+      OK.kt($('f-t'), `T = \\dfrac{1}{f} = ${nt(1000 / f, 1)}\\ \\text{ms}`);
+      OK.kt($('f-p'), `P = V_{\\text{eff}}\\, I_{\\text{eff}} \\cos\\varphi = ${nt(potenzaMedia(), 0)}\\ \\text{W}`);
+      OK.kt($('f-cos'), `\\cos\\varphi = \\cos(${fi}^\\circ) = ${nt(Math.cos(rad()), 2)}`);
+      $('o-vm').textContent = num(S.Vm, 1) + ' V';
+      $('o-im').textContent = num(S.Im, 1) + ' A';
+      $('o-om').textContent = S.om + ' rad/s';
+      $('o-f').textContent = `f = ${num(f, 1)} Hz`;
+      $('o-fi').textContent = `${fi > 0 ? '+' : fi < 0 ? '−' : ''}${Math.abs(fi)}° = ${fi < 0 ? '−' : ''}${num(fr, 2)} rad`;
+      $('nota-fi').textContent = fi === 0
+        ? 'Carico resistivo: tensione e corrente salgono e scendono insieme, la potenza istantanea non è mai negativa.'
+        : fi > 0
+          ? `Carico induttivo: la corrente arriva al massimo ${num(fi / 360 * 1000 / f, 1)} ms dopo la tensione (in ritardo di ${fi}°). Per una parte del periodo la potenza è negativa: il carico restituisce energia al generatore.`
+          : `Carico capacitivo: la corrente arriva al massimo ${num(-fi / 360 * 1000 / f, 1)} ms prima della tensione (in anticipo di ${-fi}°). Per una parte del periodo la potenza è negativa: il carico restituisce energia al generatore.`;
+    }
+    let ultimaP = -1;
+    function potenza() {
+      const p = v(S.t) * i(S.t), pmax = S.Vm * S.Im;
+      const ora = performance.now();
+      if (ora - ultimaP > 90 || !S.va) {
+        ultimaP = ora;
+        $('p-ist').textContent = `${p < -0.5 ? '−' : ''}${num(Math.abs(Math.round(p)), 0)} W`;
+        $('p-ist').classList.toggle('neg', p < -0.5);
+        $('p-testo').textContent = p < -0.5 ? 'negativa: il carico restituisce energia' : 'il carico assorbe energia';
+      }
+      const lum = Math.max(0, p) / pmax;
+      $('filamento').setAttribute('opacity', (0.3 + 0.7 * lum).toFixed(2));
+      $('alone').setAttribute('opacity', (0.45 * lum).toFixed(2));
+    }
+    function aggiorna() { formule(); disegna(); potenza(); }
 
-                // Proiezione V (Seno)
-                p.stroke(217, 70, 239, 100); p.strokeWeight(1); p.drawingContext.setLineDash([4, 4]);
-                p.line(vx, vy, vx, 0); p.line(vx, vy, 0, vy);
-                p.drawingContext.setLineDash([]);
+    // ================= comandi =================
+    const cursori = { vm: 'Vm', im: 'Im', om: 'om', fi: 'fi' };
+    Object.entries(cursori).forEach(([id, k]) => $(id).addEventListener('input', (e) => { S[k] = +e.target.value; aggiorna(); }));
+    function metti(o) { Object.assign(S, o); $('vm').value = S.Vm; $('im').value = S.Im; $('om').value = S.om; $('fi').value = S.fi; aggiorna(); }
+    function suonaPausa() { $('gioca').textContent = S.va ? 'Pausa' : 'Riprendi'; $('gioca').setAttribute('aria-pressed', String(S.va)); }
+    $('gioca').addEventListener('click', () => { S.va = !S.va; suonaPausa(); });
+    $('passo').addEventListener('click', () => { S.va = false; suonaPausa(); S.t += periodo() / 24; aggiorna(); });
+    $('rete').addEventListener('click', () => metti({ Vm: 325.3, om: 314 }));
+    $('reset').addEventListener('click', () => { S.t = 0; metti(DEF); });
 
-                // Fasore Corrente (I) - Scalato graficamente
-                const angI = (omega * time - phi) % (2*Math.PI);
-                const rI = r * 0.7; // Corrente più corta per distinguere
-                const ix = rI * Math.cos(angI);
-                const iy = -rI * Math.sin(angI);
-
-                p.stroke(139, 92, 246); // Viola
-                p.strokeWeight(3);
-                p.line(0, 0, ix, iy);
-                p.fill(139, 92, 246); p.circle(ix, iy, 6);
-
-                // Arco Sfasamento
-                if(Math.abs(phi) > 0.05) {
-                    p.noFill(); p.stroke(250, 204, 21); p.strokeWeight(2);
-                    p.arc(0, 0, r*0.4, r*0.4, -angV, -angI);
-                }
-            };
-            
-            p.windowResized = () => {
-                const c = document.getElementById('circle-container');
-                p.resizeCanvas(c.offsetWidth, c.offsetHeight);
-            }
-        };
-
-        const sketchGraph = (p) => {
-            p.setup = () => {
-                const c = document.getElementById('graph-container');
-                p.createCanvas(c.offsetWidth, c.offsetHeight).parent(c);
-            };
-
-            p.draw = () => {
-                if(!isAnimating && p.frameCount > 1) return;
-
-                p.background(23, 23, 23);
-                
-                const w = p.width; const h = p.height;
-                const cy = h/2;
-                
-                // Assi
-                p.stroke(60); p.strokeWeight(1);
-                p.line(0, cy, w, cy); p.line(30, 0, 30, h);
-
-                // Disegna Onde
-                const scaleY = h * 0.4 / 400; // Scala verticale fissa su max Vm
-                const points = 200;
-                
-                // Onda V
-                p.noFill(); p.stroke(217, 70, 239); p.strokeWeight(2);
-                p.beginShape();
-                for(let i=0; i<points; i++) {
-                    const x = 30 + (i/points) * (w-30);
-                    // Mappiamo x nel tempo relativo all'istante attuale per scorrimento
-                    // Oppure fisso: t_plot = i
-                    // Facciamo scorrere l'onda verso sinistra: (time + offset)
-                    const t_rel = time + (i/points) * (2*Math.PI/omega) * 2; // Mostra 2 periodi
-                    const y = cy - (Vm * Math.sin(omega * t_rel)) * scaleY; // y invertita
-                    // Nota: Per effetto scorrimento corretto, usiamo una finestra temporale fissa che si sposta
-                    // O meglio: disegnamo f(t) statica e spostiamo la fase?
-                    // Approccio semplice: Oscilloscopio triggerato (onda ferma che pulsa) o scorrimento?
-                    // Scorrimento:
-                    const phaseX = (i/points) * 4 * Math.PI; // 2 periodi
-                    const valV = Vm * Math.sin(phaseX - omega*time); // Scorrimento
-                    p.vertex(x, cy - valV * scaleY);
-                }
-                p.endShape();
-
-                // Onda I (Scalata per visibilità)
-                p.stroke(139, 92, 246);
-                p.beginShape();
-                for(let i=0; i<points; i++) {
-                    const x = 30 + (i/points) * (w-30);
-                    const phaseX = (i/points) * 4 * Math.PI;
-                    const valI = (Im * 20) * Math.sin(phaseX - omega*time - phi); // Im scalata x20 visiva
-                    p.vertex(x, cy - valI * scaleY);
-                }
-                p.endShape();
-                
-                // Label
-                p.noStroke(); p.fill(100); p.textSize(10);
-                p.text("t", w-10, cy+15);
-            };
-             p.windowResized = () => {
-                const c = document.getElementById('graph-container');
-                p.resizeCanvas(c.offsetWidth, c.offsetHeight);
-            }
-        };
-
-        // INIT P5
-        new p5(sketchCircle);
-        new p5(sketchGraph);
-
-        // ANIMATION LOOP
-        function loop() {
-            if(isAnimating) {
-                time += SPEED_FACTOR * (omega/100); // Velocità prop alla frequenza
-                updateUI();
-            }
-            requestAnimationFrame(loop);
-        }
-        
-        function updateUI() {
-            // Power Calculation
-            const v = getV();
-            const i = getI();
-            const p = v * i; // Potenza istantanea
-            
-            // Bulb Effect
-            const brightness = Math.abs(p) / (400 * 10); // Norm approx
-            els.filament.style.opacity = 0.2 + (brightness * 0.8);
-            els.powerInfo.innerText = Math.round(Math.abs(p)) + " W";
-            els.powerInfo.style.color = p > 0 ? '#facc15' : '#ef4444'; // Giallo se assorbe, Rosso se rigenera (reattiva)
-
-            // KaTeX Updates (Solo se cambiano i parametri, debounce o check diff sarebbe meglio, ma ok per ora)
-             if (window.katex) {
-                katex.render(`v(t) = ${Vm.toFixed(0)} \\sin(${omega} t) \\, \\text{V}`, document.getElementById('voltage-formula'));
-                katex.render(`V_{eff} = ${(Vm/Math.sqrt(2)).toFixed(1)} \\, \\text{V}`, document.getElementById('rms-formula'));
-                katex.render(`f = ${(omega/(2*Math.PI)).toFixed(1)} \\, \\text{Hz}`, document.getElementById('freq-formula'));
-            }
-        }
-
-        // EVENT LISTENERS
-        els.ampSlider.addEventListener('input', (e) => { Vm = parseFloat(e.target.value); els.valAmp.innerText = Vm.toFixed(1) + ' V'; });
-        els.omegaSlider.addEventListener('input', (e) => { omega = parseInt(e.target.value); els.valOmega.innerText = omega + ' rad/s'; });
-        els.phiSlider.addEventListener('input', (e) => { phi = parseFloat(e.target.value); els.valPhi.innerText = phi.toFixed(2) + ' rad'; });
-        
-        els.btnPlay.addEventListener('click', () => {
-            isAnimating = !isAnimating;
-            els.btnPlay.innerHTML = isAnimating ? '<span>⏸</span> Pausa' : '<span>▶</span> Riprendi';
-            els.btnPlay.classList.toggle('bg-red-600', isAnimating);
-            els.btnPlay.classList.toggle('bg-green-600', !isAnimating);
-        });
-
-        document.getElementById('reset-btn').addEventListener('click', () => {
-            Vm = 311.1; omega = 100; phi = 0;
-            els.ampSlider.value = Vm; els.omegaSlider.value = omega; els.phiSlider.value = phi;
-            els.valAmp.innerText = "311.1 V"; els.valOmega.innerText = "100 rad/s"; els.valPhi.innerText = "0 rad";
-            updateUI();
-        });
-
-        // Start
-        loop();
-        // Trigger iniziale latex
-        updateUI();
-
-    </script>
+    let prima = 0;
+    function ciclo(ora) {
+      const dt = prima ? Math.min(0.05, (ora - prima) / 1000) : 0; prima = ora;
+      if (S.va) { S.t += dt * LENTO; disegna(); potenza(); }
+      requestAnimationFrame(ciclo);
+    }
+    document.querySelectorAll('[data-tex]').forEach((s) => OK.kt(s, s.dataset.tex));
+    addEventListener('ok:tema', () => { colori(); disegna(); });
+    let attesa; addEventListener('resize', () => { clearTimeout(attesa); attesa = setTimeout(() => { misura(); disegna(); }, 100); });
+    colori(); misura(); suonaPausa(); aggiorna(); requestAnimationFrame(ciclo);
+    if (PROVA) window.__ca = { S, v, i, periodo, potenzaMedia, punti, yV, yI, xTau, metti, L: () => L };
+  })();
+  </script>
 </body>
+
 </html>
