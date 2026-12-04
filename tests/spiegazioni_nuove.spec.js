@@ -21,8 +21,30 @@ test.beforeEach(async ({ page }) => {
 const SCENE = {
   tavola_pitagorica_3d: ['intro', 'altezza', 'simmetria', 'diagonale', 'stampa', 'end'],
   sistemi_lineari_interattivi: ['intro', 'grafico', 'casi', 'sostituzione', 'confronto', 'riduzione', 'cramer', 'end'],
-  proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end']
+  proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end'],
+  polinomio_ignoto: ['intro', 'domande', 'dimezza', 'confessione', 'tessere', 'duello', 'end']
 };
+
+test('Polinomio Ignoto: Spiegami in testata e nel banco delle tessere, Esc chiude', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/content/apps/polinomio_ignoto.html?test&seme=4242&livello=1');
+  await page.waitForFunction(() => window.__ignoto && window.katex);
+  await page.getByRole('button', { name: '▶ Spiegami', exact: true }).click();
+  await expect(page.locator('#explain')).toBeVisible();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'polinomio_ignoto_spiegazione.html?embed=1');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#explain')).toBeHidden();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'about:blank');
+  // dal banco delle tessere: la finestra si apre sopra il banco, sulla scena delle tessere
+  const id = await page.evaluate(() => window.__ignoto.S.T.carte.find((c) => c.tipo === 'sp' && !c.comune).id);
+  await page.click('#tessere');
+  await page.click(`.carta[data-id="${id}"]`);
+  await page.getByRole('button', { name: '▶ Spiegami le tessere' }).click();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'polinomio_ignoto_spiegazione.html?embed=1#tessere');
+  await page.click('#explainClose');
+  await expect(page.locator('#explain')).toBeHidden();
+  await expect(page.locator('#dlg-tessere')).toBeVisible();
+});
 
 for (const [app, scene] of Object.entries(SCENE)) {
   test(`${app}: ogni scena si apre dal suo indirizzo`, async ({ page }) => {

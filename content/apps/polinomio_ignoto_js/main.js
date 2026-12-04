@@ -591,6 +591,21 @@ $('#album-chiudi').addEventListener('click', () => $('#dlg-album').close());
 $('#riv-nuovo').addEventListener('click', () => { $('#dlg-confessione').close(); nuovoCaso(); });
 $('#dlg-confessione').addEventListener('cancel', (e) => { if (S.fase === 'confessione') e.preventDefault(); });
 
+// ---------- Spiegami: spiegazione animata; scena '' = tutta, oppure l'id di una scena ----------
+let apertoDa = null;
+function apriSpiegazione(scena, da) {
+  apertoDa = da || null;
+  $('#explainFrame').src = 'polinomio_ignoto_spiegazione.html?embed=1' + (scena ? '#' + scena : '');
+  $('#explain').showModal();
+  $('#explainClose').focus();
+}
+$('#explain').addEventListener('close', () => { $('#explainFrame').src = 'about:blank'; if (apertoDa) apertoDa.focus(); });
+$('#explainClose').addEventListener('click', () => $('#explain').close());
+window.addEventListener('message', (e) => {
+  if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === $('#explainFrame').contentWindow) $('#explain').close();
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-explain]'); if (b) apriSpiegazione(b.dataset.explain, b); });
+
 // ---------- Avvio ----------
 const semeUrl = Number(qs.get('seme'));
 const livUrl = Math.min(2, Math.max(0, Number(qs.get('livello')) || 0));
