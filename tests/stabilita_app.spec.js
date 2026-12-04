@@ -2,7 +2,7 @@
 // Stabilità dell'impaginazione nelle app revisionate: cambiando scenario, valori, modalità o testo
 // i riquadri indicati non devono spostarsi né cambiare misura (tolleranza 1 px), su desktop e su telefono.
 // Ciò che può crescere (tavole, elenchi) sta in fondo e non compare nell'elenco dei riquadri fissi.
-// Azione: un selettore da cliccare, oppure «range:#id=valore» per spostare un cursore; «a|b» esegue più azioni di fila.
+// Azione: un selettore da cliccare, «range:#id=valore» per spostare un cursore, «select:#id=indice» per un menu; «a|b» esegue più azioni di fila.
 const { test, expect } = require('@playwright/test');
 
 const VISTE = [[1280, 860], [390, 844]];
@@ -98,6 +98,22 @@ const APP = [
       '[data-op="pow"]', 'range:#esp-in=-3', '#casuale', 'range:#esp-in=0', '[data-op="sum"]', '[data-k="Ad"][data-d="1"]', '[data-k="Bd"][data-d="-1"]',
       '[data-k="Bd"][data-d="-1"]', '[data-k="An"][data-d="-1"]', '[data-k="An"][data-d="-1"]', '[data-op="mul"]', '[data-op="div"]'],
   },
+  {
+    nome: 'Scale logaritmiche',
+    url: '/content/apps/scale_logaritmiche.html?test',
+    fissi: ['.schede', '#pannello-assi', '#r2-commento', '#modello', '#modello-testo', '.grafico'],
+    azioni: ['[data-asse="y"][data-scala="logarithmic"]', '[data-asse="x"][data-scala="logarithmic"]', '[data-asse="y"][data-scala="linear"]',
+      'select:#scenario=1', '[data-asse="y"][data-scala="logarithmic"]', 'select:#scenario=2', '[data-asse="x"][data-scala="linear"]', 'select:#scenario=3',
+      'select:#scenario=4', '[data-asse="y"][data-scala="linear"]', '#tab-sfida', '#tab-esplora'],
+  },
+  {
+    nome: 'Scale logaritmiche, sfida',
+    url: '/content/apps/scale_logaritmiche.html?test&seme=5',
+    prima: ['#tab-sfida'],
+    fissi: ['.schede', '#pannello-assi', '.grafico', '#nuovo', '#aiuto-assi', '#risposte'],
+    azioni: ['[data-asse="y"][data-scala="logarithmic"]', '[data-asse="x"][data-scala="logarithmic"]', '[data-asse="y"][data-scala="linear"]', '#indizio-btn',
+      '[data-risposta="potenza"]', '#nuovo', '[data-risposta="lineare"]', '#nuovo', '#indizio-btn', '[data-asse="x"][data-scala="linear"]', '#nuovo'],
+  },
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
@@ -122,7 +138,10 @@ const APP = [
 
 async function fai(page, azione, diretto = false) {
   for (const a of azione.split('|')) {
-    if (a.startsWith('range:')) {
+    if (a.startsWith('select:')) {
+      const [sel, i] = a.slice(7).split('=');
+      await page.$eval(sel, (e, i) => { e.selectedIndex = +i; e.dispatchEvent(new Event('change', { bubbles: true })); }, i);
+    } else if (a.startsWith('range:')) {
       const [sel, v] = a.slice(6).split('=');
       await page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
     } else if (diretto) await page.$eval(a, (e) => e.click());
@@ -131,6 +150,8 @@ async function fai(page, azione, diretto = false) {
 }
 
 async function misura(page, fissi) {
+  // a pagina in cima: un riquadro «sticky» si sposta scorrendo, non è un salto
+  await page.evaluate(() => window.scrollTo(0, 0));
   return page.evaluate((sel) => sel.map((s) => {
     const e = document.querySelector(s);
     if (!e) return null;

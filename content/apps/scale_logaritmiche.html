@@ -31,6 +31,7 @@
     .testo { color: var(--text-2); line-height: 1.55; margin: 8px 0 0; }
     .testo b { color: var(--text); }
     .formula { overflow-x: auto; overflow-y: hidden; margin-top: 8px; }
+    #modello { min-height: 3em; display: flex; align-items: center; }
     .assi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .assi .ok-segmenti { display: flex; }
     .assi .ok-segmenti button { flex: 1; }
@@ -86,6 +87,19 @@
         <button type="button" id="tab-sfida" aria-pressed="false">Sfida</button>
       </div>
 
+      <section class="ok-pannello" id="pannello-assi">
+        <div class="assi">
+          <div><p class="ok-etichetta">Asse x</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse x"><button type="button" data-asse="x" data-scala="linear">Lin</button><button type="button" data-asse="x" data-scala="logarithmic">Log</button></div></div>
+          <div><p class="ok-etichetta">Asse y</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse y"><button type="button" data-asse="y" data-scala="linear">Lin</button><button type="button" data-asse="y" data-scala="logarithmic">Log</button></div></div>
+        </div>
+        <div class="r2" id="r2" style="margin-top:12px">
+          <div class="riga"><span class="ok-etichetta">Quanto è dritta: R²</span><output id="r2-valore"></output></div>
+          <div class="barra"><i id="r2-barra"></i></div>
+          <p class="testo" id="r2-commento" style="margin:0"></p>
+          <div class="modello"><span class="ok-etichetta">Retta dei minimi quadrati in questa scala</span><div class="formula" id="modello"></div><p id="modello-testo"></p></div>
+        </div>
+      </section>
+
       <section class="ok-pannello" id="esplora">
         <label class="ok-etichetta" for="scenario">Scenario</label>
         <select id="scenario"></select>
@@ -102,28 +116,16 @@
           <button type="button" class="ok-btn" id="indizio-btn">Un indizio</button>
         </div>
         <p class="aiuto-assi" id="aiuto-assi"></p>
-        <p class="indizio" id="indizio" hidden></p>
         <p class="ok-etichetta" style="margin-top:12px">Che legge è?</p>
         <div class="risposte" id="risposte">
           <button type="button" class="ok-btn" data-risposta="lineare">Lineare: retta in Lin-Lin</button>
           <button type="button" class="ok-btn" data-risposta="esponenziale">Esponenziale: retta in Lin-Log</button>
           <button type="button" class="ok-btn" data-risposta="potenza">Potenza: retta in Log-Log</button>
         </div>
+        <p class="indizio" id="indizio" hidden></p>
         <div class="esito" id="esito" hidden aria-live="polite"></div>
       </section>
 
-      <section class="ok-pannello" id="pannello-assi">
-        <div class="assi">
-          <div><p class="ok-etichetta">Asse x</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse x"><button type="button" data-asse="x" data-scala="linear">Lin</button><button type="button" data-asse="x" data-scala="logarithmic">Log</button></div></div>
-          <div><p class="ok-etichetta">Asse y</p><div class="ok-segmenti" role="group" aria-label="Scala dell'asse y"><button type="button" data-asse="y" data-scala="linear">Lin</button><button type="button" data-asse="y" data-scala="logarithmic">Log</button></div></div>
-        </div>
-        <div class="r2" id="r2" style="margin-top:12px">
-          <div class="riga"><span class="ok-etichetta">Quanto è dritta: R²</span><output id="r2-valore"></output></div>
-          <div class="barra"><i id="r2-barra"></i></div>
-          <p class="testo" id="r2-commento" style="margin:0"></p>
-          <div class="modello"><span class="ok-etichetta">Retta dei minimi quadrati in questa scala</span><div class="formula" id="modello"></div><p id="modello-testo"></p></div>
-        </div>
-      </section>
     </div>
 
     <section class="ok-pannello grafico" aria-label="Grafico dei dati">
@@ -348,14 +350,15 @@
         $('contesto').innerHTML = D.contesto; $('osservazione').innerHTML = D.info[chiave];
         OK.kt($('legge'), D.legge, true);
       } else {
-        $('aiuto-assi').innerHTML = {
-          'linear-linear': '<b>Lin-Lin</b>: i dati come sono. Se qui sono in retta, la legge è lineare.',
-          'linear-logarithmic': '<b>Lin-Log</b>: asse y logaritmico. Se ora sono in retta, la crescita è esponenziale.',
-          'logarithmic-logarithmic': '<b>Log-Log</b>: entrambi gli assi logaritmici. Se ora sono in retta, è una legge di potenza.',
-          'logarithmic-linear': '<b>Log-Lin</b>: solo l\'asse x logaritmico. In questa sfida non raddrizza nessuna delle tre leggi.'
-        }[chiave];
+        $('aiuto-assi').innerHTML = AIUTO_ASSI[chiave];
       }
     }
+    const AIUTO_ASSI = {
+      'linear-linear': '<b>Lin-Lin</b>: i dati come sono. Se qui sono in retta, la legge è lineare.',
+      'linear-logarithmic': '<b>Lin-Log</b>: asse y logaritmico. Se ora sono in retta, la crescita è esponenziale.',
+      'logarithmic-logarithmic': '<b>Log-Log</b>: entrambi gli assi logaritmici. Se ora sono in retta, è una legge di potenza.',
+      'logarithmic-linear': '<b>Log-Lin</b>: solo l\'asse x logaritmico. In questa sfida non raddrizza nessuna delle tre leggi.'
+    };
     // la retta trovata riscritta come legge
     function modello(R) {
       const unita = S.modo === 'esplora' ? DATI[S.scenario].unita : 'unità di x';
@@ -417,6 +420,19 @@
     });
     $('risposte').addEventListener('click', (e) => { const b = e.target.closest('[data-risposta]'); if (b) rispondi(b.dataset.risposta); });
     addEventListener('ok:tema', () => { colori(); if (grafico) { Chart.defaults.color = C.testo; aggiorna(); } });
+
+    // spazio riservato ai testi che cambiano sopra altri comandi: il pannello degli assi (sopra il grafico sul telefono)
+    // e il suggerimento sugli assi della sfida (sopra le risposte)
+    const COMMENTI_R2 = ['<b>Punti in retta.</b> Questa scala raddrizza i dati: la legge è quella della scala.',
+      '<b>Quasi in retta.</b> C\'è una buona tendenza lineare, ma guarda se i punti si piegano agli estremi.',
+      '<b>Poco dritti.</b> La retta descrive i dati solo in parte.', '<b>Non in retta.</b> I punti formano una curva: prova un\'altra scala.'];
+    const LEVA = ' <b>Attenzione:</b> un solo punto, molto lontano dagli altri, decide quasi da solo la retta; gli altri sono schiacciati. Qui R² alto non basta: guarda il grafico.';
+    OK.riserva($('r2-commento'), COMMENTI_R2.flatMap((c) => [c, c + LEVA]));
+    const unita = [...Object.values(DATI).map((d) => d.unita), 'unità di x'];
+    OK.riserva($('modello-testo'), [...unita.flatMap((u) => [`Ogni unità di x, y si moltiplica per 0,999: raddoppia ogni 1234,5 ${u}.`, `Ogni unità di x, y si moltiplica per 0,999: si dimezza ogni 1234,5 ${u}.`]),
+      'La pendenza in Log-Log è l\'esponente: -12,34. Se x raddoppia, y si moltiplica per 0,0001.',
+      'Legge logaritmica: y cresce di una quantità fissa ogni volta che x si moltiplica per lo stesso numero.', 'Con R² così basso questa legge descrive male i dati.']);
+    OK.riserva($('aiuto-assi'), Object.values(AIUTO_ASSI));
 
     colori(); crea(); aggiorna();
     if (PROVA) window.__scale = { S, DATI, retta, campione, aggiorna, modo, rispondi, nuovaSfida, grafico: () => grafico };
