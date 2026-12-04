@@ -1,1219 +1,533 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>φ è irrazionale: il rapporto aureo</title>
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-
-    <meta name="description" content="Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8) o aureo ($\phi$) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con $\phi$ non si chiude mai.">
-    <meta name="keywords" content="matematica, $\phi$, geometria, WebGL, 3d, spirale, rapporto aureo, sezione aurea, incommensurabilità, fillotassi">
-    <meta name="allenamento" content="rapporto-aureo, fibonacci">
-    <meta name="parole" content="numeri-irrazionali, fibonacci">
-    <meta name="date" content="2026-10-30">
-
-    <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
-    <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
-    <script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], throwOnError: false});"></script>
-    <style>
-        :root {
-            --bg-color: #000000;
-            --panel-bg: rgba(10, 10, 12, 0.85);
-            --text-main: #e0e0e0;
-            --accent: #00ffff;
-            --border-radius: 8px;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Courier New', Courier, monospace;
-            overflow: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
-
-        .home-button { display: none !important; } /* Gestito da orfini-shared.js */
-
-        #canvas-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 1;
-        }
-
-        #ui-layer {
-            position: absolute;
-            top: 20px;
-            right: 20px; /* Pannello a destra per massimizzare usabilità */
-            width: 340px;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            pointer-events: none;
-        }
-
-        .panel {
-            background: var(--panel-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--border-radius);
-            padding: 20px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            pointer-events: auto;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-            max-height: 85vh;
-            overflow-y: auto;
-            position: relative;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        #ui-layer {
-            pointer-events: auto;
-        }
-
-        .toggle-ui {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--accent);
-            z-index: 30;
-            pointer-events: auto;
-        }
-
-        .toggle-ui:hover {
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 10px var(--accent);
-        }
-
-        .toggle-ui svg {
-            transition: transform 0.4s;
-        }
-
-        .toggle-ui.collapsed svg {
-            transform: rotate(-180deg);
-        }
-
-        .panel {
-            margin-top: 12px;
-        }
-
-        .panel.collapsed {
-            max-height: 0;
-            overflow: hidden;
-            padding-bottom: 0;
-            padding-top: 0;
-            border: none;
-            box-shadow: none;
-        }
-        
-        .panel::-webkit-scrollbar {
-            width: 6px;
-        }
-        .panel::-webkit-scrollbar-thumb {
-            background: rgba(255,255,255,0.2);
-            border-radius: 3px;
-        }
-
-        h1 {
-            margin: 0 0 5px 0;
-            font-size: 1.1rem;
-            color: #fff;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        p.subtitle {
-            margin: 0 0 20px 0;
-            font-size: 0.75rem;
-            color: #888;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-        
-        .control-group:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .control-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-        }
-
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-        }
-
-        input[type=range]:focus {
-            outline: none;
-        }
-
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 2px;
-        }
-
-        input[type=range]::-webkit-slider-thumb {
-            height: 16px;
-            width: 8px;
-            border-radius: 4px;
-            background: var(--accent);
-            cursor: pointer;
-            -webkit-appearance: none;
-            margin-top: -6px;
-            box-shadow: 0 0 8px var(--accent);
-        }
-
-        .color-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
-            margin-bottom: 4px;
-        }
-
-        input[type="color"] {
-            -webkit-appearance: none;
-            border: none;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            cursor: pointer;
-            background: none;
-        }
-
-        input[type="color"]::-webkit-color-swatch-wrapper {
-            padding: 0;
-        }
-
-        input[type="color"]::-webkit-color-swatch {
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-        }
-
-        .button-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        button {
-            flex: 1;
-            background: transparent;
-            color: var(--text-main);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            transition: all 0.2s ease;
-        }
-
-        button:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent);
-            color: #fff;
-        }
-
-        button.active {
-            background: var(--accent);
-            color: #000;
-            border-color: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
-        }
-
-        #info-overlay {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            text-align: right;
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.55);
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        /* Il pannello collapsed viene nascosto completamente per mostrare solo il pulsante toggle */
-        #settings-panel.collapsed {
-            max-height: 0 !important;
-            transform: none;
-            opacity: 1;
-            pointer-events: auto;
-            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            padding: 0 !important;
-            border: none !important;
-            box-shadow: none !important;
-        }
-
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at 50% 50%, #0b1020 0%, #05070d 45%, #000 80%);
-        }
-
-        .panel-head { cursor: pointer; padding-right: 44px; }
-        .panel-head h1 { text-transform: none; letter-spacing: -0.01em; }
-        .toggle-ui { width: 40px; height: 40px; top: 12px; right: 12px; }
-
-        .rapporti { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-
-        .rapporti button {
-            flex: none;
-            padding: 8px 0;
-            min-height: 40px;
-            text-transform: none;
-            font-family: 'Space Mono', ui-monospace, monospace;
-            font-size: 0.9rem;
-        }
-
-        .info-rapporto {
-            margin: 4px 0 0;
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            font-size: 0.82rem;
-            line-height: 1.45;
-            color: #cfd6df;
-        }
-
-        .info-rapporto b { color: #fff; }
-        .info-rapporto .chiuso { color: #3ddc84; font-weight: 600; }
-        .giri { font-family: 'Space Mono', ui-monospace, monospace; font-size: 0.8rem; color: #9aa4b1; }
-
-        .azioni-panel { display: flex; gap: 8px; margin-bottom: 18px; }
-
-        .azioni-panel a, .azioni-panel button {
-            flex: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 40px;
-            padding: 8px 10px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            font: 600 0.8rem 'Inter', system-ui, sans-serif;
-            text-transform: none;
-            text-decoration: none;
-            background: transparent;
-        }
-
-        .azioni-panel .spiega { border-color: var(--accent); color: var(--accent); }
-        .azioni-panel a:hover, .azioni-panel button:hover { background: rgba(255, 255, 255, 0.1); }
-
-        .explain {
-            position: fixed;
-            inset: 0;
-            z-index: 10001;
-            display: grid;
-            place-items: center;
-            padding: 12px;
-            background: rgba(0, 0, 0, .8);
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-        }
-
-        .explain[hidden] { display: none; }
-
-        .explain-box {
-            position: relative;
-            width: min(1000px, 100%);
-            height: min(88dvh, 820px);
-            border-radius: 18px;
-            overflow: hidden;
-            background: #000;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .explain-box iframe { width: 100%; height: 100%; border: 0; display: block; }
-
-        .explain .explain-close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 2;
-            flex: none;
-            width: 44px;
-            height: 44px;
-            padding: 0;
-            border-radius: 999px;
-            background: #111;
-            color: #fff;
-            font-size: 1.2rem;
-        }
-
-        @media (max-width: 600px) {
-            #ui-layer { left: 12px; right: 12px; width: auto; top: 64px; }
-            #settings-panel { max-height: calc(100dvh - 84px); }
-            #info-overlay { left: 12px; right: 12px; text-align: center; }
-        }
-    </style>
-    <link rel="stylesheet" href="/content/assets/fonts/inter-spacemono-3858cd.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>φ è irrazionale: il rapporto aureo</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.">
+  <meta name="keywords" content="matematica, φ, geometria, WebGL, 3d, spirale, rapporto aureo, sezione aurea, incommensurabilità, fillotassi, MAT_K1:Insiemi numerici e calcolo letterale, MAT_C2:Pensiero razionale in contesti reali">
+  <meta name="allenamento" content="rapporto-aureo, fibonacci">
+  <meta name="parole" content="numeri-irrazionali, fibonacci">
+  <meta name="date" content="2026-10-30">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?sw2" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js?sw2" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 370px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    }
+    .comandi { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .scena { position: relative; padding: 0; overflow: hidden; min-height: 0; }
+    #tela { position: absolute; inset: 0; touch-action: none; }
+    #tela canvas { display: block; width: 100%; height: 100%; }
+    .aiuto { position: absolute; right: 12px; bottom: 10px; left: 12px; text-align: right; color: var(--muted); font-size: .8rem; pointer-events: none; }
+    h2 { font-size: 1.08rem; margin: 0 0 6px; }
+    .rapporti { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .rapporti .ok-btn { padding: 8px 0; min-height: 42px; font-variant-numeric: tabular-nums; }
+    .rapporti .ok-btn[aria-pressed="true"] { background: var(--accento); color: var(--on-accento); border-color: var(--accento); }
+    .info { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--raggio-s); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: .94rem; line-height: 1.5; }
+    .info b { color: var(--text); }
+    .chiuso { color: var(--si); font-weight: 700; }
+    .giri { float: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .86rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; font-size: .92rem; }
+    th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    td:first-child, th:first-child { text-align: left; }
+    tr.scelto td { color: var(--accento); font-weight: 700; }
+    .sopra { color: var(--no); } .sotto { color: var(--info); }
+    .cursore { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; margin-top: 10px; }
+    .cursore label { font-weight: 700; }
+    .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
+    .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 30px; }
+    .riga { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .riga .ok-btn, .riga a.ok-btn { flex: 1 1 auto; text-decoration: none; justify-content: center; }
+    .riga a.ok-btn { color: var(--text); }
+    .colore { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--text-2); }
+    .colore input { width: 40px; height: 30px; border: 1px solid var(--border); border-radius: 8px; background: none; padding: 2px; }
+    .nota { color: var(--text-2); font-size: .94rem; margin: 10px 0 0; line-height: 1.5; }
+    details summary { cursor: pointer; font-weight: 700; }
+    .explain { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, .8); }
+    .explain[hidden] { display: none; }
+    .explain-box { position: relative; width: min(1000px, 100%); height: min(88dvh, 820px); border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--border-forte); }
+    .explain-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .explain-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 999px; background: #111; color: #fff; border: 1px solid #444; font-size: 1.2rem; cursor: pointer; }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .scena { order: -1; height: 58dvh; flex: none; }
+      .comandi { overflow: visible; }
+      .aiuto { text-align: center; }
+    }
+    @media (max-width: 520px) { .ok-logo small { display: none; } }
+  </style>
 </head>
+
 <body>
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-fixed-left" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div id="canvas-container"></div>
-
-    <div id="ui-layer">
-        <div class="toggle-ui" id="btn-toggle-ui" role="button" tabindex="0" aria-expanded="false" aria-controls="settings-panel" title="Apri o chiudi i controlli">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-        </div>
-        <div class="panel collapsed" id="settings-panel">
-            <div class="panel-head" id="panel-head">
-                <h1 style="font-size: 1.6rem; margin-bottom: 5px;">$\phi$ è irrazionale</h1>
-                <p class="subtitle">Due punti girano con velocità in rapporto $\phi$: il disegno non si chiude mai</p>
-            </div>
-
-            <div class="azioni-panel">
-                <button type="button" class="spiega" data-explain="">▶ Spiegami</button>
-                <a href="fibonacci_anim.html">Successione di Fibonacci →</a>
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Rapporto tra le velocità</span>
-                    <span class="giri" id="val-giri">giri: 0</span>
-                </div>
-                <div class="rapporti" role="radiogroup" aria-label="Rapporto tra le velocità dei due punti">
-                    <button type="button" role="radio" data-p="3" data-q="2" aria-checked="false">3/2</button>
-                    <button type="button" role="radio" data-p="5" data-q="3" aria-checked="false">5/3</button>
-                    <button type="button" role="radio" data-p="8" data-q="5" aria-checked="false">8/5</button>
-                    <button type="button" role="radio" data-p="13" data-q="8" aria-checked="false">13/8</button>
-                    <button type="button" role="radio" data-p="phi" aria-checked="true" class="active">φ</button>
-                </div>
-                <p class="info-rapporto" id="info-rapporto" aria-live="polite"></p>
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Dal piano alla sfera</span>
-                    <span id="val-sphere">0%</span>
-                </div>
-                <input type="range" id="slider-sphere" min="0" max="1" step="0.01" value="0">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span style="color: var(--accent);">Oscillazione sulla sfera</span>
-                    <span id="val-meridian" style="color: var(--accent);">0.0</span>
-                </div>
-                <input type="range" id="slider-meridian" min="0" max="2" step="0.01" value="0">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Tempo</span>
-                    <span id="val-time">0.0</span>
-                </div>
-                <input type="range" id="slider-time" min="0" max="1000" step="0.1" value="0">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Velocità</span>
-                    <span id="val-speed">1.0x</span>
-                </div>
-                <input type="range" id="slider-speed" min="0.1" max="4" step="0.1" value="1.0">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Linee per unità di tempo</span>
-                    <span id="val-density">30</span>
-                </div>
-                <input type="range" id="slider-density" min="5" max="80" step="1" value="30">
-            </div>
-
-            <div class="button-row">
-                <button id="btn-play" class="active">Pausa</button>
-                <button id="btn-reset">Reset</button>
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Dissolvenza delle linee</span>
-                    <span id="val-fade">Off</span>
-                </div>
-                <input type="range" id="slider-fade" min="0" max="1" step="0.01" value="0">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Scia luminosa</span>
-                    <span id="val-scia">100%</span>
-                </div>
-                <input type="range" id="slider-scia" min="0" max="1" step="0.01" value="1">
-            </div>
-
-            <div class="control-group">
-                <div class="control-header">
-                    <span>Colori che cambiano nel tempo</span>
-                    <span id="val-hue">Off</span>
-                </div>
-                <input type="range" id="slider-hue" min="0" max="3" step="0.05" value="0">
-            </div>
-
-            <div class="control-group">
-                <div class="color-row">
-                    <span>Punto interno (raggio 1)</span>
-                    <input type="color" id="col-inner" value="#00ffff">
-                </div>
-                <div class="color-row">
-                    <span>Punto esterno (raggio &phi;)</span>
-                    <input type="color" id="col-outer" value="#ff00ff">
-                </div>
-                <div class="color-row">
-                    <span>Linee</span>
-                    <input type="color" id="col-trace" value="#ffffff">
-                </div>
-            </div>
-        </div>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Due punti che girano</small>
+        <h1><span data-tex="\varphi"></span> è <span>irrazionale</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
     </div>
+  </header>
 
-    <div class="explain" id="explain" hidden role="dialog" aria-modal="true" aria-label="Spiegazione animata">
-        <div class="explain-box">
-            <button type="button" class="explain-close" id="explainClose" aria-label="Chiudi la spiegazione">✕</button>
-            <iframe id="explainFrame" title="Spiegazione animata: perché φ è irrazionale" allow="fullscreen"></iframe>
+  <main>
+    <aside class="comandi">
+      <section class="ok-pannello">
+        <h2>Rapporto fra le velocità <span class="giri" id="val-giri">giri: 0</span></h2>
+        <p class="nota" style="margin-top:0">Il punto interno gira su un cerchio di raggio 1, quello esterno su un cerchio di raggio <span data-tex="\varphi"></span>; a ogni istante una linea li unisce. Se le velocità stanno come due numeri interi, prima o poi il disegno si chiude.</p>
+        <div class="rapporti" id="rapporti" role="group" aria-label="Rapporto tra le velocità dei due punti">
+          <button type="button" class="ok-btn" data-p="3" data-q="2" aria-pressed="false">3/2</button>
+          <button type="button" class="ok-btn" data-p="5" data-q="3" aria-pressed="false">5/3</button>
+          <button type="button" class="ok-btn" data-p="8" data-q="5" aria-pressed="false">8/5</button>
+          <button type="button" class="ok-btn" data-p="13" data-q="8" aria-pressed="false">13/8</button>
+          <button type="button" class="ok-btn" data-p="21" data-q="13" aria-pressed="false">21/13</button>
+          <button type="button" class="ok-btn" data-p="phi" aria-pressed="true">φ</button>
         </div>
+        <p class="info" id="info-rapporto" aria-live="polite"></p>
+        <p class="info" id="quasi" aria-live="polite"></p>
+        <div class="riga">
+          <button type="button" class="ok-btn ok-btn--primario" data-explain="">▶ Spiegami</button>
+          <a class="ok-btn" href="fibonacci_anim.html">Successione di Fibonacci →</a>
+        </div>
+      </section>
+
+      <section class="ok-pannello">
+        <h2>Le frazioni di Fibonacci</h2>
+        <p class="nota" style="margin-top:0">Ognuna sta un po' sopra o un po' sotto <span data-tex="\varphi = \tfrac{1+\sqrt5}{2}"></span>, sempre più vicino, ma nessuna è uguale.</p>
+        <table>
+          <thead><tr><th>Frazione</th><th>Valore</th><th>Scarto da φ</th></tr></thead>
+          <tbody id="frazioni"></tbody>
+        </table>
+      </section>
+
+      <section class="ok-pannello">
+        <h2>Movimento</h2>
+        <div class="cursore"><label for="slider-time">Tempo</label><output id="val-time">0,0</output><input type="range" id="slider-time" min="0" max="1000" step="0.1" value="0"></div>
+        <div class="cursore"><label for="slider-speed">Velocità</label><output id="val-speed">1,0×</output><input type="range" id="slider-speed" min="0.1" max="4" step="0.1" value="1.0"></div>
+        <div class="riga">
+          <button class="ok-btn ok-btn--primario" id="btn-play">Pausa</button>
+          <button class="ok-btn" id="btn-reset">Da capo</button>
+        </div>
+        <div class="cursore"><label for="slider-sphere">Dal piano alla sfera</label><output id="val-sphere">0%</output><input type="range" id="slider-sphere" min="0" max="1" step="0.01" value="0"></div>
+        <div class="cursore"><label for="slider-meridian">Oscillazione sulla sfera</label><output id="val-meridian">0,00</output><input type="range" id="slider-meridian" min="0" max="2" step="0.01" value="0"></div>
+        <p class="nota" id="nota-sfera" hidden>L'oscillazione si vede sulla sfera: porta il cursore «Dal piano alla sfera» verso destra.</p>
+      </section>
+
+      <section class="ok-pannello">
+        <details>
+          <summary>Aspetto delle linee</summary>
+          <div class="cursore"><label for="slider-density">Linee per unità di tempo</label><output id="val-density">30</output><input type="range" id="slider-density" min="5" max="80" step="1" value="30"></div>
+          <div class="cursore"><label for="slider-fade">Dissolvenza delle linee</label><output id="val-fade">no</output><input type="range" id="slider-fade" min="0" max="1" step="0.01" value="0"></div>
+          <div class="cursore"><label for="slider-scia">Scia luminosa</label><output id="val-scia">100%</output><input type="range" id="slider-scia" min="0" max="1" step="0.01" value="1"></div>
+          <div class="cursore"><label for="slider-hue">Colori che cambiano nel tempo</label><output id="val-hue">no</output><input type="range" id="slider-hue" min="0" max="3" step="0.05" value="0"></div>
+          <label class="colore">Punto interno (raggio 1)<input type="color" id="col-inner"></label>
+          <label class="colore">Punto esterno (raggio φ)<input type="color" id="col-outer"></label>
+          <label class="colore">Linee<input type="color" id="col-trace"></label>
+        </details>
+      </section>
+    </aside>
+
+    <section class="ok-pannello scena" aria-label="Disegno dei due punti">
+      <div id="tela"></div>
+      <p class="aiuto">Trascina per ruotare · tasto destro per spostare · rotella o due dita per lo zoom</p>
+    </section>
+  </main>
+
+  <div class="explain" id="explain" hidden role="dialog" aria-modal="true" aria-label="Spiegazione animata">
+    <div class="explain-box">
+      <button type="button" class="explain-close" id="explainClose" aria-label="Chiudi la spiegazione">✕</button>
+      <iframe id="explainFrame" title="Spiegazione animata: perché φ è irrazionale" allow="fullscreen"></iframe>
     </div>
+  </div>
 
-    <div id="info-overlay">
-        Trascina per ruotare · tasto destro per spostare · rotella o due dita per lo zoom
-    </div>
+  <script>
+    (function () {
+      'use strict';
+      const OK = window.OK;
+      const $ = (id) => document.getElementById(id);
+      const dec = (x, c) => x.toFixed(c).replace('.', ',');
+      const test = /[?&]test\b/.test(location.search);
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js?sw2" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js?sw2" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+      // --- COSTANTI MATEMATICHE ---
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const R_INNER = 2.0;
+      const R_OUTER = R_INNER * PHI;
+      const R_S = 3.0;                 // raggio della sfera
+      const MAX_TRACES = 80000;
+      const CURVE_SEGMENTS = 16;
+      const SEG_N = 24;
 
-    <script>
-        // --- COSTANTI MATEMATICHE ---
-        const PHI = (1 + Math.sqrt(5)) / 2;
-        const R_INNER = 2.0; 
-        const R_OUTER = R_INNER * PHI;
-        const R_S = 3.0; // Raggio unificato della sfera 3D
-        const MAX_TRACES = 80000; 
-        const CURVE_SEGMENTS = 16; // Aumentato per curvature geodetiche fluide
-        
-        // --- STATO DELL'APP ---
-        let timeStep = 1.0 / 30.0; 
-        let scene, camera, renderer, controls;
-        let isPlaying = true;
-        let globalTime = 0;
-        let speedMultiplier = 1.0;
-        let fadeRate = 0.0;
-        let hueSpeed = 0.0;
-        let sphereMorph = 0.0; 
-        let latFreq = 0.0; 
-        // Rapporto tra le velocità dei due punti: φ oppure una frazione di Fibonacci p/q
-        let ratio = PHI;
-        let ratioFrac = null; // { p, q } quando il rapporto è una frazione
-        let lastComputedTime = 0;
-        
-        // Elementi Geometrici
-        let innerCircle, outerCircle;
-        let pointB, pointP;
-        let traceGeometry, traceMaterial, traceMesh;
-        let matCircleInner, matCircleOuter;
-        let aloneB, aloneP, segmento, segPos;
-        const SEG_N = 24;
-        
-        // Buffer Dati 
-        let tracePositions2D, tracePositions3D; 
-        let traceTimes, traceTypes;
-        let currentTraceCount = 0;
+      /* quando il punto interno ha fatto k giri, quello esterno ne ha fatti k·r:
+         lo scarto è quanto manca (in gradi) perché torni al punto di partenza */
+      function scarto(k, r) { const f = (k * r) % 1, d = Math.min(f, 1 - f); return d < 1e-9 ? 0 : d * 360; }
+      // i giri in cui il disegno va più vicino a chiudersi di quanto abbia mai fatto prima
+      function record(r, K) { const out = []; let best = Infinity; for (let k = 1; k <= K; k++) { const s = scarto(k, r); if (s < best - 1e-9) { best = s; out.push([k, s]); if (s === 0) break; } } return out; }
 
-        // Palette
-        let cInner = new THREE.Color('#00ffff');
-        let cOuter = new THREE.Color('#ff00ff');
-        let cTrace = new THREE.Color('#ffffff');
+      // --- STATO ---
+      let timeStep = 1.0 / 30.0;
+      let scene, camera, renderer, controls;
+      let isPlaying = !test && !OK.effettiRidotti();   // con «riduci effetti» parte fermo
+      let globalTime = 0, speedMultiplier = 1.0, sphereMorph = 0.0, latFreq = 0.0;
+      let ratio = PHI, ratioFrac = null, lastComputedTime = 0;
+      let innerCircle, outerCircle, pointB, pointP, traceGeometry, traceMaterial, traceMesh, matCircleInner, matCircleOuter;
+      let aloneB, aloneP, segmento, segPos;
+      let tracePositions2D, tracePositions3D, traceTimes, traceTypes, currentTraceCount = 0;
 
-        // Uniformi
-        const transformUniforms = {
-            uMorph: { value: 0.0 }
-        };
+      const COLORI = { scuro: ['#00ffff', '#ff00ff', '#ffffff'], chiaro: ['#0369a1', '#be185d', '#12131a'] };
+      let personalizzati = false;
+      const chiaro = () => document.documentElement.getAttribute('data-theme') === 'light';
+      const cInner = new THREE.Color(), cOuter = new THREE.Color(), cTrace = new THREE.Color();
+      const transformUniforms = { uMorph: { value: 0.0 } };
+      const traceUniforms = {
+        uTime: { value: 0.0 }, uFadeRate: { value: 0.0 }, uBaseOpacity: { value: 0.15 }, uHueSpeed: { value: 0.0 },
+        uColorInner: { value: new THREE.Color() }, uColorOuter: { value: new THREE.Color() }, uColorTrace: { value: new THREE.Color() },
+        uScia: { value: 1.0 }, uLuce: { value: new THREE.Color(1, 1, 1) }, uMorph: transformUniforms.uMorph,
+      };
 
-        const traceUniforms = {
-            uTime: { value: 0.0 },
-            uFadeRate: { value: 0.0 },
-            uBaseOpacity: { value: 0.15 },
-            uHueSpeed: { value: 0.0 },
-            uColorInner: { value: new THREE.Color('#00ffff') },
-            uColorOuter: { value: new THREE.Color('#ff00ff') },
-            uColorTrace: { value: new THREE.Color('#ffffff') },
-            uScia: { value: 1.0 },
-            uMorph: transformUniforms.uMorph
-        };
+      const sliderTime = $('slider-time');
+      const contenitore = $('tela');
+      const distanza = () => (contenitore.clientWidth < 600 ? 22 : 15);
 
-        // --- ELEMENTI UI ---
-        const sliderTime = document.getElementById('slider-time');
-        const sliderSpeed = document.getElementById('slider-speed');
-        const sliderDensity = document.getElementById('slider-density');
-        const sliderFade = document.getElementById('slider-fade');
-        const sliderHue = document.getElementById('slider-hue');
-        const sliderSphere = document.getElementById('slider-sphere');
-        const sliderMeridian = document.getElementById('slider-meridian');
-        
-        const valTime = document.getElementById('val-time');
-        const valSpeed = document.getElementById('val-speed');
-        const valDensity = document.getElementById('val-density');
-        const valFade = document.getElementById('val-fade');
-        const valHue = document.getElementById('val-hue');
-        const valSphere = document.getElementById('val-sphere');
-        const valMeridian = document.getElementById('val-meridian');
-        
-        const btnPlay = document.getElementById('btn-play');
-        const btnReset = document.getElementById('btn-reset');
-        
-        window.onload = function() {
-            initThree();
-            initUI();
-            animate();
-        };
+      function initThree() {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+        camera.position.set(0, 0, distanza());
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: test });
+        renderer.setClearColor(0x000000, 0);   // trasparente: sotto c'è il colore del pannello
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        contenitore.appendChild(renderer.domElement);
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        createGeometry();
+        new ResizeObserver(dimensioni).observe(contenitore);
+        dimensioni();
+      }
+      function dimensioni() {
+        const w = Math.max(1, contenitore.clientWidth), h = Math.max(1, contenitore.clientHeight);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
 
-        function initThree() {
-            const container = document.getElementById('canvas-container');
-            const isMobile = window.innerWidth < 768;
-
-            scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x000000, 0.02);
-
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 0, isMobile ? 22 : 15);
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setClearColor(0x000000, 0); // trasparente: si vede lo sfondo sfumato della pagina
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            container.appendChild(renderer.domElement);
-
-            controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
-            controls.autoRotate = false;
-
-            createGeometry();
-
-            window.addEventListener('resize', onWindowResize, false);
+      function createGeometry() {
+        const createCircleMaterial = (colorUniform) => new THREE.ShaderMaterial({
+          uniforms: { uMorph: transformUniforms.uMorph, uColor: { value: colorUniform } },
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            attribute vec3 aPos3D;
+            uniform float uMorph;
+            void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(position, aPos3D, uMorph), 1.0); }`,
+          fragmentShader: `
+            uniform vec3 uColor;
+            uniform float uMorph;
+            void main() { float a = 0.25 * (1.0 - uMorph * 0.5); if (a <= 0.01) discard; gl_FragColor = vec4(uColor, a); }`,
+        });
+        matCircleInner = createCircleMaterial(cInner);
+        matCircleOuter = createCircleMaterial(cOuter);
+        const pi2 = [], pi3 = [], po2 = [], po3 = [];
+        for (let i = 0; i <= 128; i++) {
+          const a = (i / 128) * Math.PI * 2;
+          pi2.push(R_INNER * Math.cos(a), R_INNER * Math.sin(a), 0); pi3.push(R_S * Math.cos(a), R_S * Math.sin(a), 0);
+          po2.push(R_OUTER * Math.cos(a), R_OUTER * Math.sin(a), 0); po3.push(R_S * Math.cos(a), 0, R_S * Math.sin(a));
         }
+        const geo = (a2, a3) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a2, 3)); g.setAttribute('aPos3D', new THREE.Float32BufferAttribute(a3, 3)); return g; };
+        innerCircle = new THREE.LineLoop(geo(pi2, pi3), matCircleInner);
+        outerCircle = new THREE.LineLoop(geo(po2, po3), matCircleOuter);
+        scene.add(innerCircle, outerCircle);
+        const geoPoint = new THREE.SphereGeometry(0.1, 16, 16);
+        pointB = new THREE.Mesh(geoPoint, new THREE.MeshBasicMaterial({ color: cInner }));
+        pointP = new THREE.Mesh(geoPoint, new THREE.MeshBasicMaterial({ color: cOuter }));
+        scene.add(pointB, pointP);
+        // aloni morbidi attorno ai punti, disegnati al volo
+        const t = document.createElement('canvas'); t.width = t.height = 64;
+        const g = t.getContext('2d'), s = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        s.addColorStop(0, 'rgba(255,255,255,1)'); s.addColorStop(0.25, 'rgba(255,255,255,0.5)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = s; g.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(t);
+        const alone = (col) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); sp.scale.set(0.9, 0.9, 1); return sp; };
+        aloneB = alone(cInner); pointB.add(aloneB);
+        aloneP = alone(cOuter); pointP.add(aloneP);
+        // il segmento che unisce i due punti in questo istante
+        const segGeo = new THREE.BufferGeometry();
+        segPos = new Float32Array((SEG_N + 1) * 3);
+        segGeo.setAttribute('position', new THREE.BufferAttribute(segPos, 3));
+        segmento = new THREE.Line(segGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+        scene.add(segmento);
+        // le linee tracciate
+        traceGeometry = new THREE.BufferGeometry();
+        tracePositions2D = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 6);
+        tracePositions3D = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 6);
+        traceTimes = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 2);
+        traceTypes = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 2);
+        traceGeometry.setAttribute('position', new THREE.BufferAttribute(tracePositions2D, 3));
+        traceGeometry.setAttribute('aPos3D', new THREE.BufferAttribute(tracePositions3D, 3));
+        traceGeometry.setAttribute('aTime', new THREE.BufferAttribute(traceTimes, 1));
+        traceGeometry.setAttribute('aType', new THREE.BufferAttribute(traceTypes, 1));
+        traceMaterial = new THREE.ShaderMaterial({
+          uniforms: traceUniforms, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+          vertexShader: `
+            attribute vec3 aPos3D; attribute float aTime; attribute float aType;
+            varying vec3 vColor; varying float vAlpha;
+            uniform float uTime, uFadeRate, uBaseOpacity, uHueSpeed, uMorph, uScia;
+            uniform vec3 uColorInner, uColorOuter, uColorTrace, uLuce;
+            vec3 hsl2rgb(vec3 c) { vec3 rgb = clamp(abs(mod(c.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); return c.z + c.y * (rgb - 0.5) * (1.0 - abs(2.0 * c.z - 1.0)); }
+            void main() {
+              float age = max(0.0, uTime - aTime);
+              float fade = uFadeRate > 0.0 ? max(0.0, 1.0 - age * uFadeRate) : 1.0;
+              vAlpha = uBaseOpacity * fade;
+              vec3 base = mix(uColorInner, uColorOuter, aType);
+              vec3 linea = uColorTrace;
+              if (uHueSpeed > 0.0) linea = hsl2rgb(vec3(fract(aTime * uHueSpeed * 0.01), 0.8, 0.5));
+              vColor = mix(base, linea, 0.7);
+              float recente = uScia * exp(-age * 0.9);   // le linee appena tracciate si spengono piano
+              vAlpha += 0.55 * recente;
+              vColor = mix(vColor, uLuce, 0.35 * recente);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(mix(position, aPos3D, uMorph), 1.0);
+            }`,
+          fragmentShader: `
+            varying vec3 vColor; varying float vAlpha;
+            void main() { if (vAlpha <= 0.01) discard; gl_FragColor = vec4(vColor, vAlpha); }`,
+        });
+        traceMesh = new THREE.LineSegments(traceGeometry, traceMaterial);
+        scene.add(traceMesh);
+        traceGeometry.setDrawRange(0, 0);
+      }
 
-        function createGeometry() {
-            // Materiale guide orbite
-            const createCircleMaterial = (colorUniform) => new THREE.ShaderMaterial({
-                uniforms: { uMorph: transformUniforms.uMorph, uColor: { value: colorUniform } },
-                transparent: true,
-                opacity: 0.2,
-                blending: THREE.AdditiveBlending,
-                vertexShader: `
-                    attribute vec3 aPos3D;
-                    uniform float uMorph;
-                    void main() {
-                        vec3 finalPos = mix(position, aPos3D, uMorph);
-                        gl_Position = projectionMatrix * modelViewMatrix * vec4(finalPos, 1.0);
-                    }
-                `,
-                fragmentShader: `
-                    uniform vec3 uColor;
-                    uniform float uMorph;
-                    void main() { 
-                        float alpha = 0.2 * (1.0 - uMorph * 0.5); // Sfumano leggermente nel 3D, ma restano visibili
-                        if(alpha <= 0.01) discard;
-                        gl_FragColor = vec4(uColor, alpha); 
-                    }
-                `
-            });
+      /* tema: sul nero le linee si sommano (luce), sul chiaro si sovrappongono come inchiostro */
+      function applicaColori(a, b, c) {
+        cInner.set(a); cOuter.set(b); cTrace.set(c);
+        traceUniforms.uColorInner.value.copy(cInner); traceUniforms.uColorOuter.value.copy(cOuter); traceUniforms.uColorTrace.value.copy(cTrace);
+        pointB.material.color.copy(cInner); pointP.material.color.copy(cOuter);
+        aloneB.material.color.copy(cInner); aloneP.material.color.copy(cOuter);
+        $('col-inner').value = a; $('col-outer').value = b; $('col-trace').value = c;
+      }
+      function applicaTema() {
+        const ch = chiaro(), modo = ch ? THREE.NormalBlending : THREE.AdditiveBlending;
+        [traceMaterial, matCircleInner, matCircleOuter, segmento.material, aloneB.material, aloneP.material].forEach((m) => { m.blending = modo; m.needsUpdate = true; });
+        traceUniforms.uLuce.value.set(ch ? 0x000000 : 0xffffff);
+        traceUniforms.uBaseOpacity.value = ch ? 0.22 : 0.15;
+        segmento.material.color.set(ch ? 0x12131a : 0xffffff);
+        aloneB.visible = aloneP.visible = !ch;
+        if (!personalizzati) applicaColori(...COLORI[ch ? 'chiaro' : 'scuro']);
+      }
 
-            matCircleInner = createCircleMaterial(cInner);
-            matCircleOuter = createCircleMaterial(cOuter);
+      function initUI() {
+        $('col-inner').addEventListener('input', () => { personalizzati = true; applicaColori($('col-inner').value, $('col-outer').value, $('col-trace').value); });
+        $('col-outer').addEventListener('input', () => { personalizzati = true; applicaColori($('col-inner').value, $('col-outer').value, $('col-trace').value); });
+        $('col-trace').addEventListener('input', () => { personalizzati = true; applicaColori($('col-inner').value, $('col-outer').value, $('col-trace').value); });
+        $('slider-sphere').addEventListener('input', (e) => {
+          sphereMorph = parseFloat(e.target.value);
+          transformUniforms.uMorph.value = sphereMorph;
+          $('val-sphere').textContent = Math.round(sphereMorph * 100) + '%';
+          $('nota-sfera').hidden = !(latFreq > 0 && sphereMorph < 0.05);
+          updatePositions(globalTime);
+        });
+        $('slider-meridian').addEventListener('input', (e) => {
+          latFreq = parseFloat(e.target.value);
+          $('val-meridian').textContent = dec(latFreq, 2);
+          $('nota-sfera').hidden = !(latFreq > 0 && sphereMorph < 0.05);
+          rebuildTraceBuffer(0, globalTime);
+        });
+        $('slider-fade').addEventListener('input', (e) => { traceUniforms.uFadeRate.value = +e.target.value; $('val-fade').textContent = +e.target.value === 0 ? 'no' : dec(+e.target.value, 2); });
+        $('slider-density').addEventListener('input', (e) => { timeStep = 1 / +e.target.value; $('val-density').textContent = e.target.value; rebuildTraceBuffer(0, globalTime); });
+        $('slider-scia').addEventListener('input', (e) => { traceUniforms.uScia.value = +e.target.value; $('val-scia').textContent = Math.round(e.target.value * 100) + '%'; });
+        $('slider-hue').addEventListener('input', (e) => { traceUniforms.uHueSpeed.value = +e.target.value; $('val-hue').textContent = +e.target.value === 0 ? 'no' : dec(+e.target.value, 2); });
+        $('slider-speed').addEventListener('input', (e) => { speedMultiplier = +e.target.value; $('val-speed').textContent = dec(speedMultiplier, 1) + '×'; });
+        $('btn-play').addEventListener('click', () => { isPlaying = !isPlaying; $('btn-play').textContent = isPlaying ? 'Pausa' : 'Avvia'; });
+        $('btn-reset').addEventListener('click', resetSystem);
+        sliderTime.addEventListener('input', (e) => { if (isPlaying) $('btn-play').click(); updateSystemToTime(+e.target.value); });
+        document.querySelectorAll('#rapporti button').forEach((b) => b.addEventListener('click', () => scegliRapporto(b)));
+        document.addEventListener('ok:tema', applicaTema);
 
-            // Generazione guide 2D e 3D integrate per permettere al Vertex Shader di fare il morph
-            const ptsInner2D = [], ptsInner3D = [];
-            const ptsOuter2D = [], ptsOuter3D = [];
-            
-            for(let i=0; i<=128; i++) {
-                const a = (i/128) * Math.PI * 2;
-                // Sistema Interno: sul piano equatoriale
-                ptsInner2D.push(R_INNER * Math.cos(a), R_INNER * Math.sin(a), 0);
-                ptsInner3D.push(R_S * Math.cos(a), R_S * Math.sin(a), 0);
-                
-                // Sistema Esterno: ruotato come meridiano nel 3D
-                ptsOuter2D.push(R_OUTER * Math.cos(a), R_OUTER * Math.sin(a), 0);
-                ptsOuter3D.push(R_S * Math.cos(a), 0, R_S * Math.sin(a)); // Rotazione a 90° su X
-            }
+        // --- spiegazione animata: la pagina sotto resta inerte finché è aperta, il focus torna al pulsante ---
+        const box = $('explain');
+        let opener = null; const prev = new Map();
+        const apri = (scena, b) => { opener = b; $('explainFrame').src = 'phi_is_irrational_01_spiegazione.html?embed=1' + (scena ? '#' + scena : ''); box.hidden = false; $('explainClose').focus(); };
+        const chiudi = () => { box.hidden = true; $('explainFrame').src = 'about:blank'; };
+        new MutationObserver(() => {
+          if (!box.hidden) {
+            for (const s of document.body.children) if (s !== box && s.tagName !== 'SCRIPT' && !prev.has(s)) { prev.set(s, s.inert); s.inert = true; }
+          } else {
+            prev.forEach((v, s) => { s.inert = v; }); prev.clear();
+            if (opener && document.contains(opener)) opener.focus();
+          }
+        }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
+        $('explainClose').addEventListener('click', chiudi);
+        box.addEventListener('click', (e) => { if (e.target === box) chiudi(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) chiudi(); });
+        window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === $('explainFrame').contentWindow) chiudi(); });
+        document.addEventListener('click', (e) => { const b = e.target.closest('[data-explain]'); if (b) apri(b.dataset.explain, b); });
+      }
 
-            const geoInner = new THREE.BufferGeometry();
-            geoInner.setAttribute('position', new THREE.Float32BufferAttribute(ptsInner2D, 3));
-            geoInner.setAttribute('aPos3D', new THREE.Float32BufferAttribute(ptsInner3D, 3));
-
-            const geoOuter = new THREE.BufferGeometry();
-            geoOuter.setAttribute('position', new THREE.Float32BufferAttribute(ptsOuter2D, 3));
-            geoOuter.setAttribute('aPos3D', new THREE.Float32BufferAttribute(ptsOuter3D, 3));
-
-            innerCircle = new THREE.LineLoop(geoInner, matCircleInner);
-            outerCircle = new THREE.LineLoop(geoOuter, matCircleOuter);
-            scene.add(innerCircle);
-            scene.add(outerCircle);
-
-            const matPointInner = new THREE.MeshBasicMaterial({ color: cInner });
-            const matPointOuter = new THREE.MeshBasicMaterial({ color: cOuter });
-            const geoPoint = new THREE.SphereGeometry(0.1, 16, 16);
-            pointB = new THREE.Mesh(geoPoint, matPointInner);
-            pointP = new THREE.Mesh(geoPoint, matPointOuter);
-            scene.add(pointB);
-            scene.add(pointP);
-
-            // Aloni morbidi attorno ai punti: una texture sfumata disegnata al volo, niente immagini da scaricare
-            const tela = document.createElement('canvas');
-            tela.width = tela.height = 64;
-            const g = tela.getContext('2d');
-            const sfum = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-            sfum.addColorStop(0, 'rgba(255,255,255,1)');
-            sfum.addColorStop(0.25, 'rgba(255,255,255,0.5)');
-            sfum.addColorStop(1, 'rgba(255,255,255,0)');
-            g.fillStyle = sfum;
-            g.fillRect(0, 0, 64, 64);
-            const texAlone = new THREE.CanvasTexture(tela);
-            const alone = (col) => {
-                const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texAlone, color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
-                sp.scale.set(0.9, 0.9, 1);
-                return sp;
-            };
-            aloneB = alone(cInner); pointB.add(aloneB);
-            aloneP = alone(cOuter); pointP.add(aloneP);
-
-            // Il segmento che unisce i due punti in questo istante, sempre acceso
-            const segGeo = new THREE.BufferGeometry();
-            segPos = new Float32Array((SEG_N + 1) * 3);
-            segGeo.setAttribute('position', new THREE.BufferAttribute(segPos, 3));
-            segmento = new THREE.Line(segGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
-            scene.add(segmento);
-
-            // Buffer Tracce Generatrici
-            traceGeometry = new THREE.BufferGeometry();
-            tracePositions2D = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 6); 
-            tracePositions3D = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 6); 
-            traceTimes = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 2); 
-            traceTypes = new Float32Array(MAX_TRACES * CURVE_SEGMENTS * 2); 
-            
-            traceGeometry.setAttribute('position', new THREE.BufferAttribute(tracePositions2D, 3)); 
-            traceGeometry.setAttribute('aPos3D', new THREE.BufferAttribute(tracePositions3D, 3));
-            traceGeometry.setAttribute('aTime', new THREE.BufferAttribute(traceTimes, 1));
-            traceGeometry.setAttribute('aType', new THREE.BufferAttribute(traceTypes, 1));
-            
-            traceMaterial = new THREE.ShaderMaterial({
-                uniforms: traceUniforms,
-                transparent: true,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                vertexShader: `
-                    attribute vec3 aPos3D;
-                    attribute float aTime;
-                    attribute float aType;
-                    varying vec3 vColor;
-                    varying float vAlpha;
-                    
-                    uniform float uTime;
-                    uniform float uFadeRate;
-                    uniform float uBaseOpacity;
-                    uniform float uHueSpeed;
-                    uniform float uMorph;
-                    uniform float uScia;
-                    
-                    uniform vec3 uColorInner;
-                    uniform vec3 uColorOuter;
-                    uniform vec3 uColorTrace;
-
-                    vec3 hsl2rgb(vec3 c) {
-                        vec3 rgb = clamp(abs(mod(c.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-                        return c.z + c.y * (rgb - 0.5) * (1.0 - abs(2.0 * c.z - 1.0));
-                    }
-
-                    void main() {
-                        float age = max(0.0, uTime - aTime);
-                        float fadeFactor = uFadeRate > 0.0 ? max(0.0, 1.0 - (age * uFadeRate)) : 1.0;
-                        vAlpha = uBaseOpacity * fadeFactor;
-                        
-                        vec3 baseNodeColor = mix(uColorInner, uColorOuter, aType);
-                        
-                        vec3 activeTraceColor = uColorTrace;
-                        if (uHueSpeed > 0.0) {
-                            float h = fract(aTime * uHueSpeed * 0.01);
-                            activeTraceColor = hsl2rgb(vec3(h, 0.8, 0.6));
-                        }
-                        
-                        vColor = mix(baseNodeColor, activeTraceColor, 0.7);
-
-                        // Scia: le linee appena tracciate brillano e si spengono piano
-                        float recente = uScia * exp(-age * 0.9);
-                        vAlpha += 0.55 * recente;
-                        vColor = mix(vColor, vec3(1.0), 0.35 * recente);
-                        
-                        // Morphing lineare tra le rette del piano 2D e le geodetiche della sfera 3D
-                        vec3 finalPos = mix(position, aPos3D, uMorph);
-                        
-                        gl_Position = projectionMatrix * modelViewMatrix * vec4(finalPos, 1.0);
-                    }
-                `,
-                fragmentShader: `
-                    varying vec3 vColor;
-                    varying float vAlpha;
-                    
-                    void main() {
-                        if (vAlpha <= 0.01) discard; 
-                        gl_FragColor = vec4(vColor, vAlpha);
-                    }
-                `
-            });
-
-            traceMesh = new THREE.LineSegments(traceGeometry, traceMaterial);
-            scene.add(traceMesh);
-            traceGeometry.setDrawRange(0, 0);
+      // testo che spiega il rapporto scelto e dice se il disegno si è già chiuso
+      let ultimoInfo = '';
+      function aggiornaInfoRapporto() {
+        const giri = globalTime / (2 * Math.PI), n = Math.floor(giri);
+        $('val-giri').textContent = 'giri: ' + n;
+        let html;
+        if (ratioFrac) {
+          const { p, q } = ratioFrac;
+          html = `Il punto esterno fa <b>${p} giri</b> mentre quello interno ne fa <b>${q}</b>: ` +
+            (giri >= q ? '<span class="chiuso">il disegno si è chiuso</span> e ora ripassa sulle stesse linee.' : `dopo ${q} giri il disegno si chiuderà.`);
+        } else html = `φ ≈ 1,618 non è una frazione: dopo <b>${n} ${n === 1 ? 'giro' : 'giri'}</b> il disegno <b>non si è ancora chiuso</b>, e non si chiuderà mai.`;
+        const rec = record(ratio, Math.max(1, n));
+        const ultimo = n >= 1 ? rec[rec.length - 1] : null;
+        let q = 'Ogni volta che il punto interno torna al via si guarda quanto manca al punto esterno per tornare anche lui al via.';
+        if (ultimo) {
+          q += ultimo[1] === 0 ? ` Dopo <b>${ultimo[0]} giri</b> non manca niente: il disegno si chiude.`
+            : ` Finora è andato più vicino dopo <b>${rec.map((r) => r[0]).join(', ')}</b> giri; dopo ${ultimo[0]} giri mancavano <b>${dec(ultimo[1], 2)}°</b>.` +
+              (ratioFrac ? '' : ' I giri migliori sono numeri di Fibonacci, e lo scarto si riduce ogni volta di circa φ volte, senza mai arrivare a zero.');
         }
+        const tutto = html + '|' + q;
+        if (tutto !== ultimoInfo) { ultimoInfo = tutto; $('info-rapporto').innerHTML = html; $('quasi').innerHTML = q; }
+      }
 
-        function initUI() {
-            document.getElementById('col-inner').addEventListener('input', (e) => {
-                cInner.set(e.target.value);
-                matCircleInner.uniforms.uColor.value.copy(cInner);
-                pointB.material.color.copy(cInner);
-                aloneB.material.color.copy(cInner);
-                traceUniforms.uColorInner.value.copy(cInner);
-                document.documentElement.style.setProperty('--accent', e.target.value);
-            });
-            document.getElementById('col-outer').addEventListener('input', (e) => {
-                cOuter.set(e.target.value);
-                matCircleOuter.uniforms.uColor.value.copy(cOuter);
-                pointP.material.color.copy(cOuter);
-                aloneP.material.color.copy(cOuter);
-                traceUniforms.uColorOuter.value.copy(cOuter);
-            });
-            document.getElementById('col-trace').addEventListener('input', (e) => {
-                cTrace.set(e.target.value);
-                traceUniforms.uColorTrace.value.copy(cTrace);
-            });
+      function tabellaFrazioni() {
+        const righe = [[3, 2], [5, 3], [8, 5], [13, 8], [21, 13], [34, 21], [55, 34]].map(([p, q]) => {
+          const s = p / q - PHI, scelto = ratioFrac && ratioFrac.p === p;
+          return `<tr class="${scelto ? 'scelto' : ''}"><td>${p}/${q}</td><td>${dec(p / q, 6)}</td><td class="${s > 0 ? 'sopra' : 'sotto'}">${s > 0 ? '+' : '−'}${dec(Math.abs(s), 6)}</td></tr>`;
+        });
+        righe.push(`<tr class="${ratioFrac ? '' : 'scelto'}"><td>φ</td><td>${dec(PHI, 6)}…</td><td>0</td></tr>`);
+        $('frazioni').innerHTML = righe.join('');
+      }
 
-            sliderSphere.addEventListener('input', (e) => {
-                sphereMorph = parseFloat(e.target.value);
-                transformUniforms.uMorph.value = sphereMorph;
-                valSphere.textContent = Math.round(sphereMorph * 100) + "%";
-                updatePositions(globalTime);
-            });
+      function scegliRapporto(btn) {
+        document.querySelectorAll('#rapporti button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        if (btn.dataset.p === 'phi') { ratio = PHI; ratioFrac = null; } else { ratioFrac = { p: +btn.dataset.p, q: +btn.dataset.q }; ratio = ratioFrac.p / ratioFrac.q; }
+        tabellaFrazioni();
+        resetSystem();   // si riparte da zero, così si vede se e quando il disegno si chiude
+        if (!isPlaying && !test) $('btn-play').click();
+      }
 
-            sliderMeridian.addEventListener('input', (e) => {
-                latFreq = parseFloat(e.target.value);
-                valMeridian.textContent = latFreq.toFixed(2);
-                rebuildTraceBuffer(0, globalTime); 
-            });
+      function resetSystem() {
+        globalTime = 0; lastComputedTime = 0; currentTraceCount = 0;
+        traceGeometry.setDrawRange(0, 0);
+        traceUniforms.uTime.value = 0;
+        updatePositions(0);
+        updateUIState();
+        controls.reset();
+        camera.position.set(0, 0, distanza());
+      }
 
-            sliderFade.addEventListener('input', (e) => {
-                fadeRate = parseFloat(e.target.value);
-                traceUniforms.uFadeRate.value = fadeRate;
-                valFade.textContent = fadeRate === 0 ? "Off" : fadeRate.toFixed(2);
-            });
+      function getPositionsAtTime(t) {
+        const lonB = t, lonP = t * ratio;
+        const B2D = new THREE.Vector3(R_INNER * Math.cos(lonB), R_INNER * Math.sin(lonB), 0);
+        const P2D = new THREE.Vector3(R_OUTER * Math.cos(lonP), R_OUTER * Math.sin(lonP), 0);
+        // sulla sfera: il punto interno sull'equatore, quello esterno su un meridiano (con oscillazione facoltativa)
+        const latB = latFreq === 0 ? 0 : Math.sin(t * latFreq) * (Math.PI / 2);
+        const latP = latFreq === 0 ? 0 : Math.sin(t * ratio * latFreq) * (Math.PI / 2);
+        const B3D = new THREE.Vector3(R_S * Math.cos(latB) * Math.cos(lonB), R_S * Math.cos(latB) * Math.sin(lonB), R_S * Math.sin(latB));
+        const Pb = new THREE.Vector3(R_S * Math.cos(latP) * Math.cos(lonP), R_S * Math.cos(latP) * Math.sin(lonP), R_S * Math.sin(latP));
+        const P3D = new THREE.Vector3(Pb.x, -Pb.z, Pb.y);
+        return { B2D, P2D, B3D, P3D };
+      }
 
-            sliderDensity.addEventListener('input', (e) => {
-                const density = parseInt(e.target.value);
-                timeStep = 1.0 / density;
-                valDensity.textContent = density;
-                rebuildTraceBuffer(0, globalTime); 
-            });
-
-            document.getElementById('slider-scia').addEventListener('input', (e) => {
-                traceUniforms.uScia.value = parseFloat(e.target.value);
-                document.getElementById('val-scia').textContent = Math.round(e.target.value * 100) + '%';
-            });
-
-            sliderHue.addEventListener('input', (e) => {
-                hueSpeed = parseFloat(e.target.value);
-                traceUniforms.uHueSpeed.value = hueSpeed;
-                valHue.textContent = hueSpeed === 0 ? "Off" : hueSpeed.toFixed(2);
-            });
-
-            btnPlay.addEventListener('click', () => {
-                isPlaying = !isPlaying;
-                btnPlay.textContent = isPlaying ? "Pausa" : "Play";
-                btnPlay.classList.toggle('active', isPlaying);
-            });
-
-            btnReset.addEventListener('click', resetSystem);
-
-            document.querySelectorAll('.rapporti button').forEach(b => b.addEventListener('click', () => scegliRapporto(b)));
-            document.getElementById('panel-head').addEventListener('click', toggleUI);
-            const tg = document.getElementById('btn-toggle-ui');
-            tg.addEventListener('click', toggleUI);
-            tg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleUI(); } });
-            aggiornaInfoRapporto();
-
-            // --- SPIEGAZIONE ANIMATA ---
-            const box = document.getElementById('explain');
-            const apri = (scena) => {
-                document.getElementById('explainFrame').src = 'phi_is_irrational_01_spiegazione.html?embed=1' + (scena ? '#' + scena : '');
-                box.hidden = false;
-                document.getElementById('explainClose').focus();
-            };
-            const chiudi = () => { box.hidden = true; document.getElementById('explainFrame').src = 'about:blank'; };
-            document.getElementById('explainClose').addEventListener('click', chiudi);
-            box.addEventListener('click', (e) => { if (e.target === box) chiudi(); });
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) chiudi(); });
-            window.addEventListener('message', (e) => {
-                /* Finestra della spiegazione: chiusa solo da chi guarda (✕, Esc, clic fuori, Esc dentro l'animazione);
-                   mentre è aperta il resto della pagina è inerte, alla chiusura il focus torna al pulsante che l'ha aperta */
-                (() => {
-                  const box = document.getElementById('explain'); if (!box) return;
-                  let opener = null; const prev = new Map();
-                  document.addEventListener('focusin', e => { if (box.hidden && !box.contains(e.target)) opener = e.target; });
-                  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-explain]'); if (b) opener = b; }, true);
-                  new MutationObserver(() => {
-                    if (!box.hidden) {
-                      for (let n = box; n && n !== document.body; n = n.parentElement)
-                        for (const s of n.parentElement ? n.parentElement.children : []) if (s !== n && !prev.has(s) && s.tagName !== 'SCRIPT') { prev.set(s, s.inert); s.inert = true; }
-                    } else {
-                      prev.forEach((v, s) => { s.inert = v; }); prev.clear();
-                      if (opener && document.contains(opener) && opener.focus) opener.focus();
-                    }
-                  }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
-                })();
-                if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === document.getElementById('explainFrame').contentWindow) chiudi();
-            });
-            document.addEventListener('click', (e) => {
-                const b = e.target.closest('[data-explain]');
-                if (b) apri(b.dataset.explain);
-            });
-
-            sliderSpeed.addEventListener('input', (e) => {
-                speedMultiplier = parseFloat(e.target.value);
-                valSpeed.textContent = speedMultiplier.toFixed(1) + "x";
-            });
-
-            sliderTime.addEventListener('input', (e) => {
-                const targetTime = parseFloat(e.target.value);
-                if(isPlaying) {
-                    isPlaying = false;
-                    btnPlay.textContent = "Play";
-                    btnPlay.classList.remove('active');
-                }
-                updateSystemToTime(targetTime);
-            });
+      function updatePositions(t) {
+        const pos = getPositionsAtTime(t);
+        pointB.position.lerpVectors(pos.B2D, pos.B3D, sphereMorph);
+        pointP.position.lerpVectors(pos.P2D, pos.P3D, sphereMorph);
+        const p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
+        for (let i = 0; i <= SEG_N; i++) {
+          const f = i / SEG_N;
+          p2.lerpVectors(pos.B2D, pos.P2D, f);
+          p3.lerpVectors(pos.B3D, pos.P3D, f);
+          if (p3.lengthSq() < 0.001) p3.copy(pos.B3D);
+          p3.normalize().multiplyScalar(R_S);
+          p2.lerp(p3, sphereMorph);
+          segPos[i * 3] = p2.x; segPos[i * 3 + 1] = p2.y; segPos[i * 3 + 2] = p2.z;
         }
+        segmento.geometry.attributes.position.needsUpdate = true;
+      }
 
-        function toggleUI() {
-            const panel = document.getElementById('settings-panel');
-            const toggleBtn = document.getElementById('btn-toggle-ui');
-            const chiuso = panel.classList.toggle('collapsed');
-            toggleBtn.classList.toggle('collapsed');
-            toggleBtn.setAttribute('aria-expanded', String(!chiuso));
+      function addTraceSegment(t) {
+        if (currentTraceCount >= MAX_TRACES) return;
+        const { B2D, P2D, B3D, P3D } = getPositionsAtTime(t);
+        let o = currentTraceCount * CURVE_SEGMENTS * 6, ot = currentTraceCount * CURVE_SEGMENTS * 2;
+        const a2 = new THREE.Vector3(), b2 = new THREE.Vector3(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3();
+        for (let i = 0; i < CURVE_SEGMENTS; i++) {
+          const f1 = i / CURVE_SEGMENTS, f2 = (i + 1) / CURVE_SEGMENTS;
+          a2.lerpVectors(B2D, P2D, f1); b2.lerpVectors(B2D, P2D, f2);
+          // sulla sfera il tratto è un arco: la corda riportata sul guscio di raggio R_S
+          a3.lerpVectors(B3D, P3D, f1); if (a3.lengthSq() < 0.001) a3.copy(B3D); a3.normalize().multiplyScalar(R_S);
+          b3.lerpVectors(B3D, P3D, f2); if (b3.lengthSq() < 0.001) b3.copy(B3D); b3.normalize().multiplyScalar(R_S);
+          tracePositions2D.set([a2.x, a2.y, a2.z, b2.x, b2.y, b2.z], o);
+          tracePositions3D.set([a3.x, a3.y, a3.z, b3.x, b3.y, b3.z], o);
+          traceTimes[ot] = traceTimes[ot + 1] = t;
+          traceTypes[ot] = f1; traceTypes[ot + 1] = f2;
+          o += 6; ot += 2;
         }
+        currentTraceCount++;
+      }
 
-        // Testo che spiega il rapporto scelto e dice se il disegno si è già chiuso
-        function aggiornaInfoRapporto() {
-            const giri = globalTime / (2 * Math.PI);
-            document.getElementById('val-giri').textContent = 'giri: ' + Math.floor(giri);
-            const info = document.getElementById('info-rapporto');
-            if (ratioFrac) {
-                const { p, q } = ratioFrac;
-                const chiuso = giri >= q;
-                info.innerHTML = `Il punto esterno fa <b>${p} giri</b> mentre quello interno ne fa <b>${q}</b>: ` +
-                    (chiuso ? `<span class="chiuso">il disegno si è chiuso</span> e ora ripassa sulle stesse linee.`
-                            : `dopo ${q} giri il disegno si chiuderà.`);
-            } else {
-                const n = Math.floor(giri);
-                info.innerHTML = `φ ≈ 1,618 non è una frazione: dopo <b>${n} ${n === 1 ? 'giro' : 'giri'}</b> il disegno <b>non si è ancora chiuso</b>, e non si chiuderà mai.`;
-            }
+      function rebuildTraceBuffer(fromTime, toTime) {
+        if (fromTime === 0) currentTraceCount = 0;
+        const start = Math.floor(fromTime / timeStep) * timeStep;
+        for (let t = start; t <= toTime; t += timeStep) addTraceSegment(t);
+        traceGeometry.setDrawRange(0, currentTraceCount * CURVE_SEGMENTS * 2);
+        ['position', 'aPos3D', 'aTime', 'aType'].forEach((k) => { traceGeometry.attributes[k].needsUpdate = true; });
+        lastComputedTime = toTime;
+      }
+
+      function updateSystemToTime(targetTime) {
+        if (targetTime < lastComputedTime) rebuildTraceBuffer(0, targetTime);
+        else if (targetTime > lastComputedTime) rebuildTraceBuffer(lastComputedTime, targetTime);
+        globalTime = targetTime;
+        traceUniforms.uTime.value = globalTime;
+        updatePositions(globalTime);
+        updateUIState();
+      }
+
+      function updateUIState() {
+        sliderTime.value = globalTime;
+        $('val-time').textContent = dec(globalTime, 1);
+        aggiornaInfoRapporto();
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        if (isPlaying) {
+          const maxT = parseFloat(sliderTime.max);
+          if (globalTime < maxT) updateSystemToTime(Math.min(maxT, globalTime + 0.16 * speedMultiplier));
+          else { isPlaying = false; $('btn-play').textContent = 'Avvia'; }
         }
+        renderer.render(scene, camera);
+      }
 
-        function scegliRapporto(btn) {
-            document.querySelectorAll('.rapporti button').forEach(b => {
-                const on = b === btn;
-                b.classList.toggle('active', on);
-                b.setAttribute('aria-checked', String(on));
-            });
-            if (btn.dataset.p === 'phi') { ratio = PHI; ratioFrac = null; }
-            else { ratioFrac = { p: +btn.dataset.p, q: +btn.dataset.q }; ratio = ratioFrac.p / ratioFrac.q; }
-            // si riparte da zero, così si vede se e quando il disegno si chiude
-            resetSystem();
-            if (!isPlaying) btnPlay.click();
-        }
+      document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
+      initThree();
+      initUI();
+      applicaTema();
+      tabellaFrazioni();
+      updatePositions(0);
+      updateUIState();
+      if (!isPlaying) $('btn-play').textContent = 'Avvia';
+      animate();
 
-        function resetSystem() {
-            globalTime = 0;
-            lastComputedTime = 0;
-            currentTraceCount = 0;
-            traceGeometry.setDrawRange(0, 0);
-            traceUniforms.uTime.value = 0;
-            updatePositions(0);
-            updateUIState();
-            
-            // Camera Reset Smartphone Proof
-            controls.reset();
-            const isMobile = window.innerWidth < 768;
-            camera.position.set(0, 0, isMobile ? 22 : 15);
-        }
-
-        function getPositionsAtTime(t) {
-            const lonB2D = t;
-            const lonP2D = t * ratio; 
-            
-            // 1. Coordinate nel Piano 2D Originale
-            const B2D = new THREE.Vector3(R_INNER * Math.cos(lonB2D), R_INNER * Math.sin(lonB2D), 0);
-            const P2D = new THREE.Vector3(R_OUTER * Math.cos(lonP2D), R_OUTER * Math.sin(lonP2D), 0);
-
-            // 2. Coordinate sulla Sfera 3D Pura
-            const latB = latFreq === 0 ? 0 : Math.sin(t * latFreq) * (Math.PI / 2);
-            const latP = latFreq === 0 ? 0 : Math.sin(t * ratio * latFreq) * (Math.PI / 2);
-
-            // Particella Base: Orbita equatoriale + deviazione latitudine
-            const B3D = new THREE.Vector3(
-                R_S * Math.cos(latB) * Math.cos(lonB2D),
-                R_S * Math.cos(latB) * Math.sin(lonB2D),
-                R_S * Math.sin(latB)
-            );
-
-            // Particella Esterna: Orbita di base calcolata...
-            const P_base = new THREE.Vector3(
-                R_S * Math.cos(latP) * Math.cos(lonP2D),
-                R_S * Math.cos(latP) * Math.sin(lonP2D),
-                R_S * Math.sin(latP)
-            );
-            // ...poi ruotata di 90° attorno all'asse X per divenire un meridiano (o un pattern sferico completo)
-            const P3D = new THREE.Vector3(P_base.x, -P_base.z, P_base.y);
-
-            return { B2D, P2D, B3D, P3D };
-        }
-
-        function updatePositions(t) {
-            const pos = getPositionsAtTime(t);
-            pointB.position.lerpVectors(pos.B2D, pos.B3D, sphereMorph);
-            pointP.position.lerpVectors(pos.P2D, pos.P3D, sphereMorph);
-            if (!segmento) return;
-            // stesso percorso delle linee della traccia: retta nel piano, arco sulla sfera
-            const p2 = new THREE.Vector3(), p3 = new THREE.Vector3();
-            for (let i = 0; i <= SEG_N; i++) {
-                const f = i / SEG_N;
-                p2.lerpVectors(pos.B2D, pos.P2D, f);
-                p3.lerpVectors(pos.B3D, pos.P3D, f);
-                if (p3.lengthSq() < 0.001) p3.copy(pos.B3D);
-                p3.normalize().multiplyScalar(R_S);
-                p2.lerp(p3, sphereMorph);
-                segPos[i * 3] = p2.x; segPos[i * 3 + 1] = p2.y; segPos[i * 3 + 2] = p2.z;
-            }
-            segmento.geometry.attributes.position.needsUpdate = true;
-        }
-
-        function addTraceSegment(t) {
-            if (currentTraceCount >= MAX_TRACES) return;
-
-            const { B2D, P2D, B3D, P3D } = getPositionsAtTime(t);
-
-            let offsetPos = currentTraceCount * CURVE_SEGMENTS * 6;
-            let offsetTime = currentTraceCount * CURVE_SEGMENTS * 2;
-
-            for (let i = 0; i < CURVE_SEGMENTS; i++) {
-                const f1 = i / CURVE_SEGMENTS;
-                const f2 = (i + 1) / CURVE_SEGMENTS;
-
-                // Calcolo Rette (2D)
-                const pt2D_1 = new THREE.Vector3().lerpVectors(B2D, P2D, f1);
-                const pt2D_2 = new THREE.Vector3().lerpVectors(B2D, P2D, f2);
-
-                // Calcolo Geodetiche (3D): Forzando l'interpolazione a riposare sempre sul guscio sferico di raggio R_S
-                const chord1 = new THREE.Vector3().lerpVectors(B3D, P3D, f1);
-                if (chord1.lengthSq() < 0.001) chord1.copy(B3D);
-                const pt3D_1 = chord1.normalize().multiplyScalar(R_S);
-
-                const chord2 = new THREE.Vector3().lerpVectors(B3D, P3D, f2);
-                if (chord2.lengthSq() < 0.001) chord2.copy(B3D);
-                const pt3D_2 = chord2.normalize().multiplyScalar(R_S);
-
-                // Scrittura nel Buffer 2D
-                tracePositions2D[offsetPos]   = pt2D_1.x;
-                tracePositions2D[offsetPos+1] = pt2D_1.y;
-                tracePositions2D[offsetPos+2] = pt2D_1.z;
-
-                tracePositions2D[offsetPos+3] = pt2D_2.x;
-                tracePositions2D[offsetPos+4] = pt2D_2.y;
-                tracePositions2D[offsetPos+5] = pt2D_2.z;
-
-                // Scrittura nel Buffer 3D
-                tracePositions3D[offsetPos]   = pt3D_1.x;
-                tracePositions3D[offsetPos+1] = pt3D_1.y;
-                tracePositions3D[offsetPos+2] = pt3D_1.z;
-
-                tracePositions3D[offsetPos+3] = pt3D_2.x;
-                tracePositions3D[offsetPos+4] = pt3D_2.y;
-                tracePositions3D[offsetPos+5] = pt3D_2.z;
-
-                traceTimes[offsetTime] = t;
-                traceTimes[offsetTime+1] = t;
-
-                traceTypes[offsetTime] = f1; 
-                traceTypes[offsetTime+1] = f2; 
-
-                offsetPos += 6;
-                offsetTime += 2;
-            }
-
-            currentTraceCount++;
-        }
-
-        function rebuildTraceBuffer(fromTime, toTime) {
-            if (fromTime === 0) currentTraceCount = 0;
-            
-            const start = Math.floor(fromTime / timeStep) * timeStep;
-            for (let t = start; t <= toTime; t += timeStep) {
-                addTraceSegment(t);
-            }
-            
-            traceGeometry.setDrawRange(0, currentTraceCount * CURVE_SEGMENTS * 2);
-            traceGeometry.attributes.position.needsUpdate = true;
-            traceGeometry.attributes.aPos3D.needsUpdate = true;
-            traceGeometry.attributes.aTime.needsUpdate = true;
-            traceGeometry.attributes.aType.needsUpdate = true;
-            lastComputedTime = toTime;
-        }
-
-        function updateSystemToTime(targetTime) {
-            if (targetTime < lastComputedTime) {
-                rebuildTraceBuffer(0, targetTime);
-            } else if (targetTime > lastComputedTime) {
-                rebuildTraceBuffer(lastComputedTime, targetTime);
-            }
-            
-            globalTime = targetTime;
-            traceUniforms.uTime.value = globalTime;
-            updatePositions(globalTime);
-            updateUIState();
-        }
-
-        function updateUIState() {
-            sliderTime.value = globalTime;
-            valTime.textContent = globalTime.toFixed(1);
-            aggiornaInfoRapporto();
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            controls.update();
-
-            if (isPlaying) {
-                const maxT = parseFloat(sliderTime.max);
-                const dt = (0.016 * speedMultiplier) * 10; 
-                
-                if (globalTime < maxT) {
-                    updateSystemToTime(globalTime + dt);
-                } else {
-                    isPlaying = false;
-                    btnPlay.textContent = "Play";
-                    btnPlay.classList.remove('active');
-                }
-            }
-
-            renderer.render(scene, camera);
-        }
-    </script>
-<script src="../assets/js/orfini-shared.js"></script>
+      if (test) window.__phi = {
+        PHI, scarto, record, getPositionsAtTime, updateSystemToTime,
+        stato: () => ({ ratio, ratioFrac, globalTime, tracce: currentTraceCount, chiaro: chiaro(), blending: traceMaterial.blending }),
+      };
+    })();
+  </script>
 </body>
+
 </html>
