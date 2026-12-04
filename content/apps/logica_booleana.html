@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Logic Lab: Proposizioni &amp; Tavole di Verità</title>
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
+    <script src="../assets/kit/app-kit.js"></script>
+    <link rel="stylesheet" href="../assets/kit/app-kit.css">
 
     <meta name="description" content="Costruisci proposizioni con ¬, ∧, ∨, ⇒ e ⇔, cambia i valori di verità in tempo reale, esplora la tavola di verità completa, il flusso del segnale e i casi reali per ogni indirizzo: macchine, impianti, moda, grafica, odontotecnica, servizi sociali.">
     <meta name="keywords" content="Matematica, Logica, Proposizioni, Tavole di verità, Boole, DigComp, Cittadinanza, Comprensione del testo, Mat:Logica, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 3 EL, 4 EL, 5 EL, 1 GP, 2 GP">
@@ -13,20 +13,18 @@
     <meta name="date" content="2026-12-02">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark light">
     <link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
     <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
     <script defer src="/content/assets/vendor/katex/katex.min.js"></script>
 
     <style>
+        /* sfondi, testi e bordi vengono dal kit (tema scuro e chiaro); qui solo i colori propri */
         :root {
-            --bg: #000000;
-            --surface: #0b0b0e;
-            --surface-2: #131318;
-            --surface-3: #1d1d24;
-            --border: rgba(255, 255, 255, 0.12);
-            --border-strong: rgba(255, 255, 255, 0.22);
-            --text: #eef1f6;
-            --muted: #9aa3b2;
+            --border-strong: var(--border-forte);
+            --campo: #08090d;
+            --azzurro: #7dd3fc;
             --accent: #38bdf8;
             --accent-dim: rgba(56, 189, 248, 0.16);
             --true-col: #22c55e;
@@ -37,7 +35,17 @@
             --radius: 16px;
             --radius-sm: 10px;
             --mono: 'JetBrains Mono', ui-monospace, monospace;
-            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        :root[data-theme="light"] {
+            --campo: #f8f9fb;
+            --azzurro: #0369a1;
+            --accent: #0369a1;
+            --accent-dim: rgba(3, 105, 161, 0.10);
+            --true-col: #047857;
+            --true-bg: rgba(4, 120, 87, 0.10);
+            --false-col: #be123c;
+            --false-bg: rgba(190, 18, 60, 0.08);
+            --warn: #b45309;
         }
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
@@ -48,22 +56,8 @@
             -webkit-font-smoothing: antialiased;
         }
         .app-shell { max-width: 1260px; margin: 0 auto; padding: 16px 16px 48px; }
-        .app-header {
-            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-            gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
-        }
-        .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .title-block h1 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.65rem); font-weight: 800; letter-spacing: -0.02em; }
-        .title-block h1 span { color: var(--accent); }
-        .title-block p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
-        .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-        .orfini-back-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(15, 23, 42, 0.85); color: #e2e8f0 !important;
-            border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 9999px;
-            padding: 6px 14px; font-size: 12px; font-weight: 600; text-decoration: none !important;
-        }
+        .ok-azioni { flex-wrap: wrap; justify-content: flex-end; }
+        .intro-lab { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
         .segmented {
             display: inline-flex; background: var(--surface); border: 1px solid var(--border);
             border-radius: 999px; padding: 3px; gap: 2px;
@@ -73,14 +67,14 @@
             font-family: var(--sans); font-size: 0.8rem; font-weight: 600;
             padding: 7px 13px; border-radius: 999px; cursor: pointer; min-height: 36px;
         }
-        .segmented button[aria-pressed="true"] { background: var(--accent); color: #050507; }
+        .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
         .btn-explain {
             appearance: none; border: 1px solid rgba(56, 189, 248, 0.45);
-            background: var(--accent-dim); color: #7dd3fc;
+            background: var(--accent-dim); color: var(--azzurro);
             font-family: var(--sans); font-size: 0.82rem; font-weight: 700;
             padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 38px;
         }
-        .btn-explain:hover { background: var(--accent); color: #050507; }
+        .btn-explain:hover { background: var(--accent); color: var(--bg); }
 
         .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
         @media (max-width: 960px) {
@@ -93,6 +87,7 @@
             border-radius: var(--radius); padding: 14px 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
+        :root[data-theme="light"] .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
         .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
         .card-title { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 
@@ -107,7 +102,7 @@
         .prop-list { display: flex; flex-direction: column; gap: 9px; }
         .prop-row {
             display: grid; grid-template-columns: 30px minmax(0, 1fr) 74px; gap: 8px; align-items: center;
-            background: #08090d; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px;
+            background: var(--campo); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px;
         }
         .prop-name { font-family: var(--mono); font-weight: 800; font-size: 0.95rem; text-align: center; color: var(--accent); }
         .prop-input {
@@ -124,7 +119,7 @@
         .val-toggle[data-val="false"] { background: var(--false-bg); color: var(--false-col); border-color: rgba(251, 113, 133, 0.45); }
 
         .expr-box {
-            background: #08090d; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: var(--campo); border: 1px solid var(--border); border-radius: var(--radius-sm);
             padding: 10px 12px; min-height: 52px; display: flex; align-items: center; justify-content: center;
             overflow-x: auto; margin-bottom: 10px;
         }
@@ -137,7 +132,7 @@
             display: inline-flex; align-items: center; justify-content: center;
         }
         .key-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
-        .key-btn.op { background: var(--accent-dim); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+        .key-btn.op { background: var(--accent-dim); color: var(--azzurro); border-color: var(--accent); }
         .key-btn.danger { background: var(--false-bg); color: var(--false-col); border-color: rgba(251, 113, 133, 0.35); font-family: var(--sans); font-size: 0.8rem; }
         .key-btn.span-2 { grid-column: span 2; }
         .op-legend { margin-top: 8px; font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; }
@@ -154,7 +149,7 @@
         .result-pill.is-false { background: var(--false-bg); color: var(--false-col); border: 1px solid rgba(251, 113, 133, 0.45); }
 
         .canvas-wrap {
-            width: 100%; height: 220px; background: radial-gradient(circle at 50% 45%, #0e131d 0%, #06070a 100%);
+            width: 100%; height: 220px; background: var(--campo);
             border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden;
         }
         #circuit-canvas { display: block; width: 100%; height: 100%; }
@@ -163,9 +158,9 @@
         .truth-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.88rem; text-align: center; }
         .truth-table th, .truth-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
         .truth-table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; background: var(--surface-2); }
-        .truth-table tr.active-row { background: rgba(56, 189, 248, 0.14); outline: 1px solid rgba(56, 189, 248, 0.45); }
+        .truth-table tr.active-row { background: var(--accent-dim); outline: 1px solid var(--accent); }
         .truth-table tr { cursor: pointer; }
-        .truth-table tr:hover { background: rgba(255, 255, 255, 0.04); }
+        .truth-table tr:hover { background: var(--surface-2); }
         .cell-t { color: var(--true-col); font-weight: 800; }
         .cell-f { color: var(--false-col); font-weight: 800; }
 
@@ -174,12 +169,15 @@
         .explain-box iframe { width: 100%; height: 100%; border: 0; }
         .explain-close {
             position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
-            border: 1px solid var(--border-strong); background: rgba(15, 17, 23, 0.9); color: var(--text);
+            border: 1px solid var(--border-strong); background: rgba(15, 17, 23, 0.9); color: #fff;
             font-size: 1rem; font-weight: 700; cursor: pointer;
         }
         @media (max-width: 640px) {
             .app-shell { padding: 12px 12px 40px; }
-            .orfini-back-btn .orfini-back-text { display: none; }
+            .ok-logo small { display: none; }
+            .ok-testata-in { flex-wrap: wrap; }
+            .ok-azioni { order: 3; width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: nowrap; }
+            .segmented button { padding: 7px 10px; }
         }
 
         /* Schede: Laboratorio · I connettivi · Nel lavoro (come Proporzionalità) */
@@ -194,7 +192,7 @@
             background: var(--surface-3); color: var(--text); font-size: 0.78rem;
         }
         .tab-btn[aria-selected="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
-        .tab-btn[aria-selected="true"] .n { background: var(--accent); color: #000; }
+        .tab-btn[aria-selected="true"] .n { background: var(--accent); color: var(--bg); }
         [role="tabpanel"][hidden] { display: none; }
 
         .conn-intro { max-width: 860px; color: var(--muted); line-height: 1.55; margin: 0 0 14px; }
@@ -230,9 +228,9 @@
         .case-detail h2 { margin: 0; font-size: 1.35rem; }
         .case-detail p { margin: 0; line-height: 1.5; }
         .case-vars { display: flex; flex-direction: column; gap: 8px; }
-        .case-var { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: #050507; }
+        .case-var { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--campo); }
         .case-var .nm { font-family: var(--mono); font-weight: 800; color: var(--accent); }
-        .case-formula { font-size: 1.25rem; padding: 10px 12px; border-radius: 12px; background: #050507; border: 1px solid var(--border); text-align: center; }
+        .case-formula { font-size: 1.25rem; padding: 10px 12px; border-radius: 12px; background: var(--campo); border: 1px solid var(--border); text-align: center; }
         .case-out { padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 1.1rem; }
         .case-out.is-true { background: var(--true-bg); color: var(--true-col); border: 1px solid rgba(34, 197, 94, 0.45); }
         .case-out.is-false { background: var(--false-bg); color: var(--false-col); border: 1px solid rgba(251, 113, 133, 0.45); }
@@ -242,28 +240,25 @@
     </style>
 </head>
 <body>
-<main class="app-shell">
-    <header class="app-header">
-        <div class="header-left">
-            <!-- ORFINI-BACK START -->
-            <a href="../../index.html" class="orfini-back-btn" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-                <span aria-hidden="true">←</span>
-                <span class="orfini-back-text">Orfini Math Lab</span>
-            </a>
-            <!-- ORFINI-BACK END -->
-            <div class="title-block">
-                <h1>Logic Lab: <span>Proposizioni &amp; Tavole</span></h1>
-                <p>Dai significati delle frasi ai connettivi booleani, al flusso di segnale e alle tavole di verità.</p>
-            </div>
+<header class="ok-testata">
+    <div class="ok-testata-in">
+        <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+        <div class="ok-logo">
+            <small>Proposizioni e tavole di verità</small>
+            <h1>Logic <span>Lab</span></h1>
         </div>
-        <div class="header-controls">
+        <div class="ok-azioni">
             <div class="segmented" role="group" aria-label="Numero di proposizioni">
-                <button type="button" id="vars-2" aria-pressed="true">2 Proposizioni</button>
-                <button type="button" id="vars-3" aria-pressed="false">3 Proposizioni</button>
+                <button type="button" id="vars-2" aria-pressed="true">2 proposizioni</button>
+                <button type="button" id="vars-3" aria-pressed="false">3 proposizioni</button>
             </div>
             <button type="button" id="open-explain" class="btn-explain" data-explain>▶ Spiegami</button>
+            <button data-ok-tema></button>
         </div>
-    </header>
+    </div>
+</header>
+<main class="app-shell">
+    <p class="intro-lab">Dai significati delle frasi ai connettivi booleani, al flusso di segnale e alle tavole di verità.</p>
 
     <nav class="tabs" role="tablist" aria-label="Sezioni">
         <button type="button" class="tab-btn" role="tab" id="tab-lab" aria-selected="true" aria-controls="panel-lab" data-tab="lab"><span class="n">1</span>Laboratorio</button>
@@ -591,6 +586,9 @@
     }
 
     function drawCircuit(outVal) {
+        const cs = getComputedStyle(document.documentElement), cv = (k) => cs.getPropertyValue(k).trim();
+        const VERO = cv('--true-col'), FALSO = cv('--false-col'), TESTO = cv('--text'), BLOCCO = cv('--surface-3'), SPENTO = cv('--muted');
+        const chiaro = document.documentElement.getAttribute('data-theme') === 'light';
         const rect = dom.canvas.parentElement.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(280, Math.round(rect.width));
@@ -609,23 +607,23 @@
             const y = Math.round(boxY + ((idx + 1) / (vars.length + 1)) * boxH);
             const on = state.vals[v];
             ctx.save();
-            ctx.strokeStyle = on ? '#22c55e' : '#fb7185';
+            ctx.strokeStyle = on ? VERO : FALSO;
             ctx.lineWidth = on ? 3.5 : 2;
-            if (on) { ctx.shadowColor = 'rgba(34,197,94,0.65)'; ctx.shadowBlur = 10; }
+            if (on && !chiaro) { ctx.shadowColor = VERO; ctx.shadowBlur = 10; }
             ctx.beginPath();
             ctx.moveTo(64, y);
             ctx.lineTo(boxX, y);
             ctx.stroke();
 
             ctx.shadowBlur = 0;
-            ctx.fillStyle = on ? 'rgba(34,197,94,0.18)' : 'rgba(251,113,133,0.16)';
-            ctx.strokeStyle = on ? '#22c55e' : '#fb7185';
+            ctx.fillStyle = cv(on ? '--true-bg' : '--false-bg');
+            ctx.strokeStyle = on ? VERO : FALSO;
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.roundRect(14, y - 15, 50, 30, 999);
             ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = '#eef1f6';
+            ctx.fillStyle = TESTO;
             ctx.font = '800 13px "JetBrains Mono", monospace';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(`${v}:${on ? 'V' : 'F'}`, 39, y + 0.5);
@@ -634,13 +632,13 @@
 
         // Blocco formula
         ctx.save();
-        ctx.fillStyle = '#171a23';
-        ctx.strokeStyle = outVal === null ? 'rgba(255,255,255,0.2)' : (outVal ? '#22c55e' : '#fb7185');
+        ctx.fillStyle = BLOCCO;
+        ctx.strokeStyle = outVal === null ? SPENTO : (outVal ? VERO : FALSO);
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(boxX, boxY, boxW, boxH, 14);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#eef1f6';
+        ctx.fillStyle = TESTO;
         ctx.font = '700 14px "JetBrains Mono", monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         const exprTxt = state.tokens.join(' ').slice(0, 18) || '…';
@@ -651,9 +649,9 @@
         const outY = boxY + boxH / 2;
         const lampX = Math.min(w - 46, boxX + boxW + 64);
         ctx.save();
-        ctx.strokeStyle = outVal === null ? '#64748b' : (outVal ? '#22c55e' : '#fb7185');
+        ctx.strokeStyle = outVal === null ? SPENTO : (outVal ? VERO : FALSO);
         ctx.lineWidth = outVal ? 4 : 2;
-        if (outVal) { ctx.shadowColor = 'rgba(34,197,94,0.75)'; ctx.shadowBlur = 14; }
+        if (outVal && !chiaro) { ctx.shadowColor = VERO; ctx.shadowBlur = 14; }
         ctx.beginPath();
         ctx.moveTo(boxX + boxW, outY);
         ctx.lineTo(lampX - 24, outY);
@@ -661,11 +659,11 @@
 
         ctx.beginPath();
         ctx.arc(lampX, outY, 24, 0, Math.PI * 2);
-        ctx.fillStyle = outVal === null ? '#171a23' : (outVal ? 'rgba(34,197,94,0.28)' : 'rgba(251,113,133,0.20)');
+        ctx.fillStyle = outVal === null ? BLOCCO : cv(outVal ? '--true-bg' : '--false-bg');
         ctx.fill();
         ctx.stroke();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#eef1f6';
+        ctx.fillStyle = TESTO;
         ctx.font = '800 14px "JetBrains Mono", monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(outVal === null ? '?' : (outVal ? 'V' : 'F'), lampX, outY + 0.5);
@@ -994,6 +992,8 @@
     });
 
     window.addEventListener('resize', () => renderAll());
+    document.addEventListener('ok:tema', () => renderAll());
+    if (/[?&]test\b/.test(location.search)) window.__logica = { evalTokens, state, renderAll };
     window.addEventListener('load', () => renderAll());
     renderAll();
 })();
