@@ -11,9 +11,9 @@ verifiche: 1EL___verifica_15_maggio_2026, 1EL___verifica_6_mar_2026_filaA
 
 Un laboratorio per vedere che cosa *fanno* le operazioni alle frazioni. Si sceglie la frazione A e la frazione B con i pulsanti $+$ e $-$ su numeratore e denominatore, si sceglie l'operazione ($+$, $-$, $\times$, $\div$ oppure la potenza $x^n$) e l'app mostra tre cose insieme:
 
-- il **modello visivo**: A, B e il risultato come torte, con il valore in percentuale;
-- la **retta numerica**, da $-1$ a $2$, con i tre punti A, B e risultato;
-- il **procedimento**, passo per passo, con il concetto chiave dell'operazione.
+- il **modello visivo**: A, B e il risultato come torte; nella somma le torte sono già tagliate nelle fette comuni, nel prodotto c'è il rettangolo delle aree;
+- la **retta numerica**, che si allarga fino a contenere i tre punti A, B e risultato;
+- il **procedimento**, passo per passo (con la semplificazione in croce prima di moltiplicare), e sotto il risultato anche come numero misto e come decimale, con il periodo segnato.
 
 Con la potenza un cursore porta l'esponente da $-3$ a $3$, zero compreso.
 
@@ -27,7 +27,7 @@ Moltiplicare invece è "prendere una parte di": $\frac23 \cdot \frac34$ sono i d
 
 $$\left(\frac12\right)^{2} = \frac14 \qquad \left(\frac12\right)^{-2} = 2^2 = 4 \qquad \left(\frac12\right)^{0} = 1$$
 
-L'esponente negativo inverte la frazione, "come una retromarcia", dice l'app.
+L'esponente negativo inverte la frazione. E $0^0$ l'app non lo calcola: non ha significato.
 
 ![La potenza in Fractions Lab: l'esponente si sceglie con il cursore, a destra il procedimento](media/fractions-lab-potenza.png)
 
@@ -65,7 +65,7 @@ $\text{mcm}(4, 6) = 12$: $\frac{9}{12} - \frac{2}{12} = \frac{7}{12}$, poco più
 
 ## Come usarla in classe
 
-Alla LIM si fissa A e si cambia solo B, un passo alla volta, chiedendo alla classe di prevedere dove finirà il punto arancio del risultato sulla retta: è il modo più rapido per accorgersi che $\frac12 \cdot \frac12$ è *più piccolo* di $\frac12$. Con la potenza si trascina il cursore da $3$ a $-3$ e si guarda la torta riempirsi e poi "uscire" dall'intero quando l'esponente diventa negativo.
+Alla LIM si fissa A e si cambia solo B, un passo alla volta, chiedendo alla classe di prevedere dove finirà il punto R del risultato sulla retta: è il modo più rapido per accorgersi che $\frac12 \cdot \frac12$ è *più piccolo* di $\frac12$. Con la potenza si trascina il cursore da $3$ a $-3$ e si guarda la torta riempirsi e poi "uscire" dall'intero quando l'esponente diventa negativo.
 
 Il procedimento a destra si può copiare sul quaderno così com'è: è lo stesso che si scrive in verifica. Per allenarsi: **Frazioni** e **Proprietà delle potenze**; la scheda da stampare riassume regole ed esercizi.
 
@@ -75,4 +75,4 @@ Il passo dopo è **Il filo di Dedalo**. Fractions Lab fa *vedere* le operazioni;
 
 - **Somma dei denominatori**: è l'errore più tenace, e la torta lo smonta meglio di ogni regola.
 - **Denominatore zero**: l'app lo segnala come divisione per zero; vale la pena chiedere perché.
-- **Percentuale e frazione**: la torta mostra anche il valore in percentuale, un ponte naturale verso il Percent Lab.
+- **Decimale finito o periodico**: sotto il risultato l'app scrive il decimale con il periodo. Chiedi di prevederlo dal denominatore ridotto: solo fattori 2 e 5, decimale finito; altrimenti periodico. È il ponte verso il Percent Lab.
