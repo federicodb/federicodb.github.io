@@ -1,434 +1,269 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
-    <meta charset="UTF-8">
-    
-    <!-- 1. META DATI PER CATALOGAZIONE -->
-    <title>Mappe & Distorsioni: Mercatore</title>
-    <!-- Shared Orfini Design System -->
-    <link rel="stylesheet" href="../assets/style/orfini-shared.css">
-    <script src="../assets/js/orfini-shared.js"></script>
-
-    <meta name="description" content="Trascina una nazione dall'equatore ai poli sulla mappa di Mercatore per misurare la distorsione di scala e confrontare la superficie apparente con quella reale.">
-    <meta name="keywords" content="Matematica, Geografia, Proiezioni, Mercatore, Coordinate, Scala, Mat:Geometria, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP">
-    <meta name="allenamento" content="proporzioni, trigonometria">
-    <meta name="parole" content="modelli, proporzione, geometria">
-    <meta name="date" content="2025-12-08">
-
-    <!-- 2. FIX MOBILE -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    
-    <!-- Fonts -->
-    <link href="/content/assets/fonts/inter-jetbrainsmono-e08111.css" rel="stylesheet">
-
-    <style>
-        /* 3. CSS FULLSCREEN ROBUSTO */
-        html, body {
-            font-family: 'Inter', sans-serif;
-            /* Slate 950 */
-            color: #f8fafc;
-            width: 100vw; height: 100dvh; /* Altezza dinamica */
-            margin: 0; padding: 0;
-            overflow: hidden; /* Blocca scroll pagina */
-            position: fixed;
-            display: flex; flex-direction: column;
-        }
-
-        /* Header e Controlli */
-        header {
-            padding: 1rem;
-            background-color: #1e293b; /* Slate 800 */
-            border-bottom: 1px solid #334155;
-            z-index: 10;
-            flex-shrink: 0;
-        }
-
-        /* Area Mappa */
-        #map-container {
-            flex-grow: 1;
-            position: relative;
-            background-color: #cbd5e1; /* Oceano Grigio/Azzurro spento */
-            overflow: hidden;
-            display: flex; justify-content: center; align-items: center;
-        }
-
-        svg {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-            /* Bordo mappa rimosso per look "infinito" o gestito dal container */
-        }
-
-        /* Stili Mappa */
-        .graticule {
-            fill: none;
-            stroke: #64748b; /* Slate 500 */
-            stroke-width: 0.5px;
-            stroke-opacity: 0.5;
-        }
-        
-        .country {
-            fill: #f8fafc; /* Slate 50 */
-            stroke: #475569; /* Slate 600 */
-            stroke-width: 0.5px;
-            cursor: grab;
-            transition: fill 0.2s;
-        }
-        .country:hover { fill: #e2e8f0; }
-        .country:active { cursor: grabbing; }
-
-        .selected-country {
-            fill: #f43f5e; /* Rose 500 */
-            fill-opacity: 0.8;
-            stroke: #881337; /* Rose 900 */
-            stroke-width: 1.5px;
-            filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.6));
-        }
-
-        /* Pannello Info Flottante */
-        #info-panel {
-            position: absolute;
-            bottom: 1rem; left: 1rem; right: 1rem;
-            background-color: rgba(15, 23, 42, 0.9); /* Slate 950 glass */
-            backdrop-filter: blur(8px);
-            border: 1px solid #334155;
-            padding: 1rem;
-            border-radius: 1rem;
-            pointer-events: none; /* Lascia cliccare attraverso se non c'è interazione */
-            transition: all 0.3s;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        /* Rendiamo i pulsanti cliccabili */
-        #info-panel button, #info-panel a { pointer-events: auto; }
-
-        /* Data Display */
-        .data-value { font-family: 'JetBrains Mono', monospace; color: #facc15; font-weight: bold; }
-
-    </style>
-
-    <!-- Configurazione Tailwind con Colori Semantici -->
-    <script>
-        tailwind.config = {
-            darkMode: ["class", '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        background: 'var(--md-sys-color-background)',
-                        'on-background': 'var(--md-sys-color-on-background)',
-                        surface: 'var(--md-sys-color-surface)',
-                        'surface-container': 'var(--md-sys-color-surface-container)',
-                        'on-surface-variant': 'var(--md-sys-color-on-surface-variant)',
-                        'outline-variant': 'var(--md-sys-color-outline-variant)',
-                        primary: 'var(--md-sys-color-primary)',
-                        'on-primary': 'var(--md-sys-color-on-primary)',
-                    }
-                }
-            }
-        }
-    </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mappe & Distorsioni: Mercatore</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Trascina una nazione dall'equatore ai poli sulla mappa di Mercatore per misurare la distorsione di scala e confrontare la superficie apparente con quella reale.">
+  <meta name="keywords" content="Matematica, Geografia, Proiezioni, Mercatore, Coordinate, Scala, Mat:Geometria, Mat:Modellizzazione, EU:STEM, Lab, 1 EL, 2 EL, 2 GP">
+  <meta name="allenamento" content="proporzioni, trigonometria">
+  <meta name="parole" content="modelli, proporzione, geometria">
+  <meta name="date" content="2025-12-08">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js?sw2" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js?sw2" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr);
+    }
+    .mappa { position: relative; padding: 0; overflow: hidden; min-height: 0; }
+    #carta { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+    #carta .mare { fill: var(--surface); }
+    #carta .reticolo { fill: none; stroke: var(--border); stroke-width: .6; }
+    #carta .equatore { fill: none; stroke: var(--border-forte); stroke-width: 1; stroke-dasharray: 4 4; }
+    #carta .paese { fill: var(--surface-3); stroke: var(--bg); stroke-width: .5; cursor: pointer; }
+    #carta .paese:hover { fill: color-mix(in srgb, var(--surface-3) 70%, var(--t1)); }
+    #carta .paese.partenza { fill: none; stroke: var(--t1); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    #carta .copia { fill: color-mix(in srgb, var(--t2) 55%, transparent); stroke: var(--t2); stroke-width: 1.5; cursor: grab; }
+    #carta .copia:active { cursor: grabbing; }
+    #carta text { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
+    .aiuto { position: absolute; left: 12px; bottom: 12px; right: 12px; pointer-events: none; display: flex; }
+    .aiuto span { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: var(--text-2); }
+    .lato { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .paese-nome { font-family: var(--title); font-size: 1.35rem; margin: 0 0 4px; }
+    .dati { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-variant-numeric: tabular-nums; margin: 10px 0 0; }
+    .dati dt { color: var(--muted); }
+    .dati dd { margin: 0; text-align: right; font-weight: 700; }
+    .dati dd.forte { color: var(--accento); font-size: 1.15rem; }
+    .barra { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .barra i { display: block; height: 100%; background: var(--t2); width: 0; transition: width .1s; }
+    .nota { color: var(--text-2); font-size: .93rem; margin: 10px 0 0; }
+    .riga { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .riga .ok-btn { flex: 1 1 auto; }
+    #formula { overflow-x: auto; padding: 4px 0; }
+    @media (max-width: 900px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .mappa { height: 58dvh; flex: none; }
+      .lato { overflow: visible; }
+      .ok-logo small { display: none; }
+    }
+  </style>
 </head>
+
 <body>
-
-    <header class="flex justify-between items-center shadow-lg">
-<!-- ORFINI-BACK START -->
-<style>
-.orfini-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(15, 23, 42, 0.8);
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 9999px;
-  padding: 6px 14px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  pointer-events: auto;
-  line-height: 1.2;
-}
-.orfini-back-btn:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.orfini-back-btn-fixed-left {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-fixed-right {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-}
-.orfini-back-btn-header {
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-.orfini-back-arrow {
-  font-size: 14px;
-  line-height: 1;
-}
-/* Regole separate: un selettore non riconosciuto invaliderebbe l'intera lista */
-:fullscreen .orfini-back-btn { display: none !important; }
-:-webkit-full-screen .orfini-back-btn { display: none !important; }
-@media (display-mode: fullscreen) { .orfini-back-btn { display: none !important; } }
-@media (max-width: 640px) {
-  .orfini-back-btn .orfini-back-text {
-    display: none;
-  }
-  .orfini-back-btn {
-    padding: 6px 10px;
-  }
-}
-</style>
-<a href="../../index.html" class="orfini-back-btn orfini-back-btn-header" title="Torna a Orfini Math Lab" aria-label="Torna a Orfini Math Lab">
-  <span class="orfini-back-arrow">←</span>
-  <span class="orfini-back-text">Orfini Math Lab</span>
-</a>
-<!-- ORFINI-BACK END -->
-
-<div>
-            <h1 class="text-lg md:text-xl font-bold text-on-background flex items-center gap-2">
-                <span>🌍</span> Proiezione di Mercatore
-            </h1>
-            <p class="text-xs text-outline-variant hidden sm:block">Laboratorio di Distorsione Cartografica</p>
-        </div>
-        
-    </header>
-
-    <div id="map-container">
-        <svg id="world-map"></svg>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Mappe e distorsioni</small>
+        <h1>Proiezione di <span>Mercatore</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
     </div>
+  </header>
 
-    <!-- Pannello Informativo Sovrapposto -->
-    <div id="info-panel">
-        <div id="tutorial-text">
-            <h2 class="text-sm font-bold text-on-background mb-1 uppercase tracking-wider text-center sm:text-left">Istruzioni</h2>
-            <p class="text-xs text-on-surface-variant leading-relaxed text-center sm:text-left">
-                Tocca una nazione e <strong>trascinala</strong> verso i poli o l'equatore.
-                Osserva come la sua area cambia per mantenere la scala locale corretta della proiezione.
-                <br><span class="text-outline-variant italic">(La Groenlandia sembra enorme al Polo, ma è piccola all'Equatore!)</span>
-            </p>
+  <main>
+    <section class="ok-pannello mappa">
+      <svg id="carta" role="img" aria-label="Planisfero di Mercatore"></svg>
+      <div class="aiuto"><span id="aiuto">Tocca un paese, poi trascina la sua copia verso l’equatore o verso un polo.</span></div>
+    </section>
+
+    <aside class="lato">
+      <section class="ok-pannello" aria-live="polite">
+        <p class="ok-etichetta">Paese scelto</p>
+        <p class="paese-nome" id="nome">—</p>
+        <dl class="dati">
+          <dt>Latitudine di partenza</dt><dd id="lat0">—</dd>
+          <dt>Latitudine della copia</dt><dd id="lat1">—</dd>
+          <dt>Scala lineare <span data-tex="\tfrac{\cos\varphi_0}{\cos\varphi}"></span></dt><dd id="k">—</dd>
+          <dt>Area sulla mappa</dt><dd id="area-mappa" class="forte">—</dd>
+          <dt>Area vera</dt><dd id="area-vera">—</dd>
+        </dl>
+        <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+        <p class="nota" id="spiega"></p>
+        <div class="riga"><button class="ok-btn" id="ripristina">Riporta al suo posto</button></div>
+      </section>
+
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Prova</p>
+        <div class="riga" style="margin-top:0">
+          <button class="ok-btn" data-prova="304" data-lat="0">Groenlandia all’equatore</button>
+          <button class="ok-btn" data-prova="180" data-lat="70">Congo al Polo Nord</button>
+          <button class="ok-btn" data-prova="380" data-lat="0">Italia all’equatore</button>
         </div>
+      </section>
 
-        <div id="stats-display" class="hidden mt-3 pt-3 border-t border-outline-variant">
-            <div class="grid grid-cols-2 gap-4 text-xs">
-                <div>
-                    <span class="block text-outline-variant uppercase text-[10px]">Latitudine Orig.</span>
-                    <span id="lat-orig" class="data-value">0°</span>
-                </div>
-                <div>
-                    <span class="block text-outline-variant uppercase text-[10px]">Latitudine Attuale</span>
-                    <span id="lat-curr" class="data-value">0°</span>
-                </div>
-                <div class="col-span-2">
-                    <span class="block text-outline-variant uppercase text-[10px]">Distorsione Area (Scala Apparente)</span>
-                    <div class="w-full bg-slate-700 h-2 rounded-full mt-1 overflow-hidden">
-                        <div id="dist-bar" class="bg-rose-500 h-full transition-all duration-100" style="width: 0%"></div>
-                    </div>
-                    <div class="flex justify-between mt-1">
-                        <span class="text-[10px] text-outline-variant">Reale (100%)</span>
-                        <span id="dist-val" class="data-value text-rose-400">100%</span>
-                    </div>
-                </div>
-            </div>
-            <div class="mt-3 text-center">
-                <button id="reset-button" class="bg-slate-700 hover:bg-slate-600 text-on-background text-xs font-bold py-2 px-6 rounded-full transition shadow-lg border border-slate-600">
-                    ↺ Ripristina Posizione
-                </button>
-            </div>
-        </div>
-    </div>
+      <section class="ok-pannello">
+        <p class="ok-etichetta">La regola</p>
+        <p class="nota" id="regola" style="margin-top:0"></p>
+        <div id="formula"></div>
+      </section>
+    </aside>
+  </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js?sw2" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js?sw2" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
-    <script>
-        window.onload = function() {
-            const container = document.getElementById('map-container');
-            const infoPanel = document.getElementById('info-panel');
-            const statsDisplay = document.getElementById('stats-display');
-            const tutorialText = document.getElementById('tutorial-text');
-            
-            // Elementi Dati
-            const elLatOrig = document.getElementById('lat-orig');
-            const elLatCurr = document.getElementById('lat-curr');
-            const elDistVal = document.getElementById('dist-val');
-            const elDistBar = document.getElementById('dist-bar');
+  <script>
+    (function () {
+      'use strict';
+      const OK = window.OK;
+      const $ = (id) => document.getElementById(id);
+      const num = (x, c = 0) => x.toLocaleString('it-IT', { minimumFractionDigits: c, maximumFractionDigits: c });
+      const gradi = (φ) => `${num(Math.abs(φ), 1)}° ${φ >= 0 ? 'N' : 'S'}`;
+      const R_TERRA = 6371;   // km
+      const LAT_MAX = 82;     // oltre, Mercatore va all'infinito
 
-            let width, height, scale;
-            let svg, projection, path, graticule;
-            let selectedCountry = null;
-            let originalCentroid = null;
-            let originalLatRad = 0;
+      const NOMI = {
+        304: 'Groenlandia', 76: 'Brasile', 643: 'Russia', 124: 'Canada', 840: 'Stati Uniti', 156: 'Cina', 36: 'Australia', 356: 'India',
+        380: 'Italia', 250: 'Francia', 724: 'Spagna', 276: 'Germania', 826: 'Regno Unito', 32: 'Argentina', 710: 'Sudafrica', 818: 'Egitto',
+        180: 'Repubblica Democratica del Congo', 12: 'Algeria', 434: 'Libia', 566: 'Nigeria', 404: 'Kenya', 231: 'Etiopia', 450: 'Madagascar',
+        392: 'Giappone', 360: 'Indonesia', 484: 'Messico', 152: 'Cile', 604: 'Perù', 170: 'Colombia', 578: 'Norvegia', 752: 'Svezia',
+        246: 'Finlandia', 352: 'Islanda', 10: 'Antartide', 682: 'Arabia Saudita', 364: 'Iran', 398: 'Kazakistan', 496: 'Mongolia',
+        792: 'Turchia', 586: 'Pakistan', 4: 'Afghanistan', 862: 'Venezuela', 68: 'Bolivia', 24: 'Angola', 508: 'Mozambico', 834: 'Tanzania',
+        729: 'Sudan', 148: 'Ciad', 562: 'Niger', 466: 'Mali', 478: 'Mauritania', 504: 'Marocco', 788: 'Tunisia', 620: 'Portogallo',
+        300: 'Grecia', 616: 'Polonia', 804: 'Ucraina', 642: 'Romania', 554: 'Nuova Zelanda', 598: 'Papua Nuova Guinea', 608: 'Filippine',
+        704: 'Vietnam', 764: 'Thailandia', 104: 'Myanmar', 50: 'Bangladesh', 524: 'Nepal', 368: 'Iraq', 760: 'Siria', 887: 'Yemen',
+        512: 'Oman', 784: 'Emirati Arabi Uniti', 410: 'Corea del Sud', 408: 'Corea del Nord', 158: 'Taiwan', 191: 'Croazia', 756: 'Svizzera', 40: 'Austria',
+      };
+      const nome = (f) => NOMI[+f.id] || f.properties.name;
 
-            function initMap() {
-                // Calcola dimensioni basate sul container flessibile
-                width = container.clientWidth;
-                height = container.clientHeight;
-                
-                // Scala Mercatore standard: width / 2PI, ma adattiamola per riempire
-                // Limitiamo l'altezza visibile per evitare poli infiniti di Mercatore
-                const mapHeight = Math.min(height, width * 0.8); 
-                scale = width / (2 * Math.PI); // Scala base per larghezza mondo = width
-                
-                // Centratura verticale sicura
-                const translateY = height / 2;
+      /* ---------- carta ---------- */
+      const svg = d3.select('#carta');
+      let proiezione, percorso, paesi = [], W = 0, H = 0;
+      const S = { paese: null, dove: null, vicino: null };   // paese scelto, centro della copia [λ, φ]
 
-                d3.select("#world-map").selectAll("*").remove(); // Pulisci
-                
-                svg = d3.select("#world-map")
-                    .attr("width", width)
-                    .attr("height", height)
-                    .attr("viewBox", `0 0 ${width} ${height}`);
+      /* spostare un paese sulla sfera: rotazione che porta il suo centro A in B passando per (0°, 0°);
+         il nord in A resta il nord in B, la forma e l'area vere non cambiano */
+      function sposta(feature, da, a) {
+        const r1 = d3.geoRotation([-da[0], -da[1]]), r2 = d3.geoRotation([-a[0], -a[1]]);
+        const p = (c) => r2.invert(r1(c));
+        const geo = feature.geometry, mappa = (anelli) => anelli.map((anello) => anello.map(p));
+        const g = geo.type === 'Polygon' ? { type: 'Polygon', coordinates: mappa(geo.coordinates) }
+          : { type: 'MultiPolygon', coordinates: geo.coordinates.map(mappa) };
+        return { type: 'Feature', id: feature.id, properties: feature.properties, geometry: g };
+      }
 
-                projection = d3.geoMercator()
-                    .scale(scale)
-                    .translate([width / 2, translateY])
-                    .center([0, 0]);
+      function disegna() {
+        const box = $('carta').getBoundingClientRect();
+        W = box.width; H = box.height;
+        if (!W || !H) return;
+        // inquadratura: tutte le longitudini e le latitudini da 58° S a 80° N (y di Mercatore = ln tan(π/4 + φ/2))
+        const yM = (φ) => Math.log(Math.tan(Math.PI / 4 + φ * Math.PI / 360)), su = yM(80), giu = yM(-58);
+        const sc = Math.min(W / (2 * Math.PI), H / (su - giu));
+        proiezione = d3.geoMercator().scale(sc).center([0, 0]).translate([W / 2, H / 2 + sc * (su + giu) / 2]);
+        percorso = d3.geoPath(proiezione);
+        svg.attr('viewBox', `0 0 ${W} ${H}`).selectAll('*').remove();
+        svg.append('rect').attr('class', 'mare').attr('width', W).attr('height', H);
+        svg.append('path').datum(d3.geoGraticule().step([30, 15])()).attr('class', 'reticolo').attr('d', percorso);
+        svg.append('path').datum({ type: 'LineString', coordinates: [[-180, 0], [-90, 0], [0, 0], [90, 0], [180, 0]] }).attr('class', 'equatore').attr('d', percorso);
+        for (const φ of [-60, -30, 0, 30, 60]) {
+          const y = proiezione([0, φ])[1];
+          if (y > 8 && y < H - 4) svg.append('text').attr('x', 4).attr('y', y - 3).text(φ ? `${Math.abs(φ)}° ${φ > 0 ? 'N' : 'S'}` : 'equatore');
+        }
+        svg.append('g').attr('id', 'paesi').selectAll('path').data(paesi).join('path')
+          .attr('class', 'paese').attr('d', percorso)
+          .on('click', (e, f) => scegli(f));
+        svg.append('path').attr('id', 'partenza').attr('class', 'paese partenza').style('pointer-events', 'none');
+        svg.append('path').attr('id', 'copia').attr('class', 'copia');
+        svg.call(trascina);
+        aggiorna();
+      }
 
-                path = d3.geoPath().projection(projection);
+      // si afferra la copia ovunque nel suo riquadro (più 20 px): anche i paesi fatti di isole si prendono al primo colpo
+      const trascina = d3.drag()
+        .filter((e) => {
+          if (!S.paese || e.button) return false;
+          const b = document.getElementById('copia').getBBox(), [x, y] = d3.pointer(e, svg.node());
+          return x > b.x - 20 && x < b.x + b.width + 20 && y > b.y - 20 && y < b.y + b.height + 20;
+        })
+        .on('start', function (e) { if (!S.paese) return; const c = proiezione(S.dove); this.__scarto = [e.x - c[0], e.y - c[1]]; })
+        .on('drag', function (e) {
+          if (!S.paese) return;
+          const s = this.__scarto || [0, 0], ll = proiezione.invert([e.x - s[0], e.y - s[1]]);
+          if (!ll) return;
+          S.dove = [ll[0], Math.max(-LAT_MAX, Math.min(LAT_MAX, ll[1]))];
+          aggiorna();
+        });
 
-                graticule = d3.geoGraticule();
+      function scegli(f) {
+        S.paese = f;
+        S.centro = d3.geoCentroid(f);
+        S.dove = S.centro.slice();
+        S.areaPartenza = percorso.area(f);
+        $('aiuto').textContent = 'Trascina la copia colorata: il contorno tratteggiato resta dove sta il paese.';
+        aggiorna();
+      }
 
-                // Griglia
-                svg.append("path")
-                    .datum(graticule)
-                    .attr("class", "graticule")
-                    .attr("d", path);
-
-                // Carica Dati
-                d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json").then(data => {
-                    const countries = topojson.feature(data, data.objects.countries).features;
-
-                    svg.selectAll(".country")
-                        .data(countries)
-                        .enter().append("path")
-                        .attr("class", "country")
-                        .attr("d", path)
-                        .on("click", handleCountryClick)
-                        .on("touchstart", handleCountryClick); // Supporto touch esplicito
-                });
-            }
-
-            function getCentroid(d) {
-                return path.centroid(d);
-            }
-
-            // DRAG BEHAVIOR
-            const drag = d3.drag()
-                .on("start", function(event, d) {
-                    d3.select(this).raise().attr("class", "country selected-country");
-                    // Mostra pannello statistiche
-                    statsDisplay.classList.remove('hidden');
-                    tutorialText.classList.add('hidden'); // Nascondi tutorial per spazio
-                })
-                .on("drag", function(event, d) {
-                    if (selectedCountry && selectedCountry.id === d.id) {
-                        // Limiti canvas
-                        const x = Math.max(0, Math.min(width, event.x));
-                        const y = Math.max(0, Math.min(height, event.y));
-
-                        const newCoords = projection.invert([x, y]);
-                        if (!newCoords) return;
-
-                        // Clamp Latitudine per evitare infinito Mercatore (>85°)
-                        const latDeg = Math.max(-85, Math.min(85, newCoords[1]));
-                        const newLatRad = latDeg * (Math.PI / 180);
-
-                        // Fattore Scala Mercatore: k = 1 / cos(lat)
-                        // Scala Relativa = k_nuovo / k_originale = cos(lat_orig) / cos(lat_nuova)
-                        const relativeScale = Math.cos(originalLatRad) / Math.cos(newLatRad);
-
-                        // Traslazione per centrare
-                        const translateX = x - originalCentroid[0] * relativeScale;
-                        const translateY = y - originalCentroid[1] * relativeScale;
-
-                        d3.select(this)
-                            .attr("transform", `translate(${translateX}, ${translateY}) scale(${relativeScale})`);
-
-                        updateStats(relativeScale, latDeg);
-                    }
-                });
-
-            function handleCountryClick(event, d) {
-                // Reset precedente
-                if (selectedCountry) {
-                    svg.selectAll(".country")
-                       .attr("class", "country")
-                       .attr("transform", "");
-                }
-
-                selectedCountry = d;
-                const el = d3.select(this);
-                
-                originalCentroid = getCentroid(d);
-                const coords = projection.invert(originalCentroid);
-                originalLatRad = coords[1] * (Math.PI / 180);
-
-                el.call(drag);
-                
-                // Init Stats
-                const latDeg = coords[1];
-                elLatOrig.innerText = latDeg.toFixed(1) + "°";
-                updateStats(1, latDeg);
-                
-                statsDisplay.classList.remove('hidden');
-                tutorialText.classList.add('hidden');
-            }
-
-            function updateStats(scale, lat) {
-                const percent = (scale * 100);
-                
-                elLatCurr.innerText = lat.toFixed(1) + "°";
-                elDistVal.innerText = percent.toFixed(0) + "%";
-                
-                // Visual bar (clamped visualmente)
-                const barW = Math.min(100, (scale / 5) * 100); // 500% = full bar
-                elDistBar.style.width = barW + "%";
-                
-                // Colore barra in base alla distorsione
-                if(scale > 1.5) elDistBar.className = "h-full transition-all duration-75 bg-rose-500";
-                else if(scale < 0.8) elDistBar.className = "h-full transition-all duration-75 bg-blue-500";
-                else elDistBar.className = "h-full transition-all duration-75 bg-green-500";
-            }
-
-            document.getElementById('reset-button').addEventListener('click', () => {
-                if (selectedCountry) {
-                    svg.selectAll(".country")
-                       .filter(d => d.id === selectedCountry.id)
-                       .attr("class", "country")
-                       .attr("transform", "");
-                    selectedCountry = null;
-                }
-                statsDisplay.classList.add('hidden');
-                tutorialText.classList.remove('hidden');
-            });
-
-            // Avvio
-            initMap();
-            
-            // Resize fluido
-            let resizeTimer;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(initMap, 200);
-            });
+      function misure() {
+        if (!S.paese) return null;
+        const copia = sposta(S.paese, S.centro, S.dove);
+        const k = Math.cos(S.centro[1] * Math.PI / 180) / Math.cos(S.dove[1] * Math.PI / 180);
+        return {
+          copia, k,
+          rapportoMappa: percorso.area(copia) / percorso.area(S.paese),
+          areaVera: d3.geoArea(S.paese) * R_TERRA ** 2,
+          areaVeraCopia: d3.geoArea(copia) * R_TERRA ** 2,
         };
-    </script>
+      }
+
+      function aggiorna() {
+        const M = misure();
+        svg.select('#partenza').attr('d', S.paese ? percorso(S.paese) : null);
+        svg.select('#copia').attr('d', M ? percorso(M.copia) : null);
+        if (!M) return;
+        $('nome').textContent = nome(S.paese);
+        $('lat0').textContent = gradi(S.centro[1]);
+        $('lat1').textContent = gradi(S.dove[1]);
+        $('k').textContent = '× ' + num(M.k, 2);
+        $('area-mappa').textContent = '× ' + num(M.rapportoMappa, 2);
+        $('area-vera').textContent = num(Math.round(M.areaVera / 1000) * 1000) + ' km²';
+        $('barra').style.width = Math.min(100, M.rapportoMappa / 6 * 100) + '%';
+        const piu = M.rapportoMappa > 1.05, meno = M.rapportoMappa < 0.95;
+        OK.conFormule($('spiega'), (piu ? `Sulla mappa la copia è <strong>${num(M.rapportoMappa, 1)} volte</strong> più grande del paese al suo posto, ma la superficie vera è la stessa.`
+          : meno ? `Sulla mappa la copia è <strong>${num(1 / M.rapportoMappa, 1)} volte</strong> più piccola: il paese è disegnato più grande di quanto sia, perché sta più lontano dall’equatore.`
+            : 'Alla stessa latitudine la mappa non cambia la misura.') +
+          ` Ogni lunghezza cambia di circa $k = ${num(M.k, 2).replace(',', '{,}')}$, quindi l’area di circa $k^2 = ${num(M.k ** 2, 2).replace(',', '{,}')}$.`);
+      }
+
+      function prova(id, lat) {
+        const f = paesi.find((p) => +p.id === id);
+        if (!f) return;
+        scegli(f);
+        S.dove = [S.centro[0], lat];
+        aggiorna();
+        // sul telefono i pulsanti stanno sotto la carta: la si riporta in vista
+        const r = $('carta').getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) $('carta').scrollIntoView({ block: 'start', behavior: OK.effettiRidotti() ? 'auto' : 'smooth' });
+      }
+
+      $('ripristina').addEventListener('click', () => { if (!S.paese) return; S.dove = S.centro.slice(); aggiorna(); });
+      document.querySelectorAll('[data-prova]').forEach((b) => b.addEventListener('click', () => prova(+b.dataset.prova, +b.dataset.lat)));
+      document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
+      OK.conFormule($('regola'), 'Mercatore stende la sfera su un cilindro e allarga ogni parallelo fino alla lunghezza dell’equatore: alla latitudine $\\varphi$ le lunghezze est-ovest crescono di $\\frac{1}{\\cos\\varphi}$. Per non deformare gli angoli (le rotte della bussola diventano rette) allunga anche in verticale dello stesso fattore: l’area cresce di $\\frac{1}{\\cos^2\\varphi}$.');
+      OK.kt($('formula'), 'x = R\\,\\lambda \\qquad y = R\\,\\ln\\tan\\!\\left(\\frac{\\pi}{4} + \\frac{\\varphi}{2}\\right)', true);
+
+      fetch('/content/assets/vendor/world-atlas/countries-110m.json')
+        .then((r) => r.json())
+        .then((dati) => {
+          paesi = topojson.feature(dati, dati.objects.countries).features;
+          disegna();
+          new ResizeObserver(() => disegna()).observe($('carta'));
+          if (/[?&]test\b/.test(location.search)) window.__mercatore = { S, sposta, misure, prova, scegli, get paesi() { return paesi; }, get proiezione() { return proiezione; } };
+        })
+        .catch(() => OK.avviso('Non riesco a leggere i confini dei paesi: ricarica la pagina.', 'no', 8000));
+      document.addEventListener('ok:tema', () => aggiorna());
+    })();
+  </script>
 </body>
+
 </html>
