@@ -183,6 +183,16 @@ const APP = [
     fissi: ['.scena', '#gioca', '#passo', '#rete', '#reset', '.formule', '.potenza'],
     azioni: ['#gioca', '#gioca', '#gioca', 'range:#fi=-90', 'range:#fi=37', 'range:#fi=90', '#passo', '#rete', '#reset', '#gioca', 'range:#fi=-12'],
   },
+  // giochi a carte: girando le carte il commento cambia, il tavolo no
+  ...['gioco_sin_cos_01', 'card_frazioni_algebriche_005', 'cards_polinomi_memory004'].map((g) => ({
+    nome: `Carte, ${g}`,
+    url: `/content/apps/${g}.html?test&seme=9`,
+    prima: ['#gioca'],
+    fissi: ['#tavolo', '#tavolo .carta:first-child'],   // il commento nel Memory entra con una breve animazione: conta che il tavolo resti fermo
+    // coppie di carte a distanza 2 (giuste o sbagliate secondo il mazzo), dentro il mazzo più piccolo del primo livello
+    azioni: [...Array(g === 'cards_polinomi_memory004' ? 4 : 10).keys()].flatMap((i) => [`#tavolo .carta:nth-child(${i + 1})`, `#tavolo .carta:nth-child(${i + 3})`]),
+    clicDiretto: true,
+  })),
   ...['spirale', 'conigli', 'tartaglia', 'sezione', 'girasole'].map((m) => ({
     nome: `Laboratorio Aureo, ${m}`,
     url: '/content/apps/fibonacci_anim.html?test',
