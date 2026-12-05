@@ -4,7 +4,6 @@ data: 2026-12-05
 descrizione: Il triangolo di Tartaglia diventa un plastico di colonne alte quanto i numeri: una regola sola e dentro le strade, le potenze di 2, il binomio, le monete, la mazza da hockey, Fibonacci e il triangolo di Sierpiński.
 attivita: tartaglia_3d, tavola_pitagorica_3d, fibonacci_anim
 copertina: media/tartaglia-3d-hockey.png
-stato: bozza
 ---
 
 ## Cosa è

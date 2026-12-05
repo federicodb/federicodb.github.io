@@ -3218,6 +3218,61 @@ const db = [
         "scheda": "schede/scomp_3d_grafica_002.html"
     },
     {
+        "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",
+        "excerpt": "Le tessere algebriche in 2D e 3D: un trinomio diventa un rettangolo di quadrati, rettangoli e unità, un polinomio di terzo grado un parallelepipedo di blocchi. I lati sono i fattori, il numero dei pezzi sono i coefficienti. Vista esplosa ed esportazione STL per stampare il kit.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "ALGEBRA",
+            "ALGEBRA TILES",
+            "AREE",
+            "EU:STEM",
+            "GEOMETRIA",
+            "IND:STRUMENTAZIONE",
+            "LAB",
+            "MAT:GEOMETRIA",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "POLINOMI",
+            "SCOMPOSIZIONE",
+            "STAMPA 3D",
+            "STL",
+            "TESSERE ALGEBRICHE",
+            "TRINOMIO",
+            "VOLUMI"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/visualizzatore polinomi 2d 3d 001.html",
+        "type": "app",
+        "icon": "🧱",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/visualizzatore polinomi 2d 3d 001.webp",
+        "allenamento": [
+            {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A3"
+                ]
+            },
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/visualizzatore_polinomi_2d_3d_001.html"
+    },
+    {
         "title": "Logic Lab: Insiemi & Venn",
         "excerpt": "Trascina insiemi ed elementi sul diagramma di Venn, componi espressioni con unione, intersezione, differenza, differenza simmetrica e complemento, verifica i risultati in tempo reale e classifica emoji per macrotema: facce, gesti, animali, trasporti, bandiere.",
         "tags": [
@@ -3287,61 +3342,6 @@ const db = [
                 "data": "2026-12-02"
             }
         ]
-    },
-    {
-        "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",
-        "excerpt": "Le tessere algebriche in 2D e 3D: un trinomio diventa un rettangolo di quadrati, rettangoli e unità, un polinomio di terzo grado un parallelepipedo di blocchi. I lati sono i fattori, il numero dei pezzi sono i coefficienti. Vista esplosa ed esportazione STL per stampare il kit.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "ALGEBRA",
-            "ALGEBRA TILES",
-            "AREE",
-            "EU:STEM",
-            "GEOMETRIA",
-            "IND:STRUMENTAZIONE",
-            "LAB",
-            "MAT:GEOMETRIA",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "POLINOMI",
-            "SCOMPOSIZIONE",
-            "STAMPA 3D",
-            "STL",
-            "TESSERE ALGEBRICHE",
-            "TRINOMIO",
-            "VOLUMI"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/visualizzatore polinomi 2d 3d 001.html",
-        "type": "app",
-        "icon": "🧱",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/visualizzatore polinomi 2d 3d 001.webp",
-        "allenamento": [
-            {
-                "id": "scomposizioni",
-                "titolo": "Scomposizioni",
-                "url": "allenamento/#/lezione/scomposizioni/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A3"
-                ]
-            },
-            {
-                "id": "prodotti-notevoli",
-                "titolo": "Prodotti notevoli",
-                "url": "allenamento/#/lezione/prodotti-notevoli/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
-            }
-        ],
-        "scheda": "schede/visualizzatore_polinomi_2d_3d_001.html"
     },
     {
         "title": "Esploratore Numerico: Pitagora & Tartaglia",

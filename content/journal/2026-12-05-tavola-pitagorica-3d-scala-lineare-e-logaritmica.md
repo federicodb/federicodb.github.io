@@ -4,7 +4,6 @@ data: 2026-12-05
 descrizione: La tavola pitagorica in 3D ora si può alzare in due modi: in scala lineare l'altezza conta le differenze, in scala logaritmica conta i rapporti e ogni colonna diventa la somma delle due colonne di bordo, come in un regolo.
 attivita: tavola_pitagorica_3d, scale_logaritmiche
 copertina: media/tavola-log-regolo.png
-stato: bozza
 ---
 
 ## Cosa è cambiato
