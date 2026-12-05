@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="it" data-tipo="laboratorio">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Triangolo di Tartaglia 3D</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Il triangolo di Tartaglia in 3D: ogni colonna è alta quanto il suo coefficiente, in scala lineare o logaritmica. Tocca una colonna e scopri la regola della somma, le righe che sommano a 2ⁿ e i coefficienti di (a + b)ⁿ, la mazza da hockey, Fibonacci sulle diagonali e il triangolo di Sierpiński dei numeri dispari; poi esporta il modello in 3MF o STL per la stampa 3D.">
+  <meta name="keywords" content="Triangolo di Tartaglia, Triangolo di Pascal, Coefficienti binomiali, Binomio di Newton, Calcolo combinatorio, Fibonacci, Sierpiński, Scala logaritmica, Stampa 3D, 3MF, STL, MAT_K1:Insiemi numerici e calcolo letterale, MAT_C3:Dati e strumenti statistici, IND_C3:Fabbricazione Digitale 3D">
+  <meta name="allenamento" content="calcolo-triangolo-dei-coefficienti, prodotti-notevoli, combinatoria, fibonacci, potenze">
+  <meta name="parole" content="prodotti-notevoli, probabilita, fibonacci, frattali, potenze, stampa-3d">
+  <meta name="date" content="2026-12-05">
+  <!-- miniatura catturata a mano (scena in uso) nei due temi: tools/miniature_fisse.cjs -->
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js": "sha384-GY5FqjttLCFRt/McQbyaVdCk2O1IQtOeX8Py6NfD89BIAsIyJFRl4UgSXrk2vXAk",
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js": "sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"
+    }
+  }
+  </script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    }
+    .comandi { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .scena { position: relative; padding: 0; overflow: hidden; min-height: 0; }
+    #tela { position: absolute; inset: 0; }
+    #tela canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .didascalia {
+      position: absolute; left: 12px; top: 12px; z-index: 2; max-width: calc(100% - 24px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border);
+      border-radius: var(--raggio-s); padding: 6px 12px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
+    }
+    .comandi-scena { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 8px; }
+    .aiuto-scena { position: absolute; left: 12px; bottom: 12px; z-index: 2; margin: 0; color: var(--muted); font-size: .84rem; pointer-events: none; }
+    .ok-segmenti { display: flex; width: 100%; flex-wrap: wrap; }
+    .ok-segmenti button { flex: 1 1 auto; padding: 8px 6px; }
+    /* cinque percorsi su due righe regolari (3 + 2), uguali a ogni larghezza */
+    #moduli { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #moduli button { grid-column: span 2; }
+    #moduli button:nth-child(n+4) { grid-column: span 3; }
+    h2 { font-size: 1.08rem; margin: 0 0 6px; }
+    .cursore { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; margin-top: 12px; }
+    .cursore label { font-weight: 700; }
+    .cursore output { font-variant-numeric: tabular-nums; color: var(--accento); font-weight: 700; }
+    .cursore input { grid-column: 1 / -1; width: 100%; accent-color: var(--accento); min-height: 30px; }
+    .riga { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    .riga .ok-btn { flex: 1 1 auto; }
+    .spunta { display: flex; gap: 10px; align-items: center; margin-top: 12px; min-height: 32px; cursor: pointer; }
+    .spunta input { width: 20px; height: 20px; accent-color: var(--accento); }
+    .nota { color: var(--text-2); font-size: .94rem; margin: 10px 0 0; line-height: 1.5; }
+    .nota strong { color: var(--text); }
+    .piccolo { color: var(--muted); font-size: .84rem; margin: 8px 0 0; line-height: 1.45; }
+    .nota a, .piccolo a { color: var(--accento); }
+    .formula {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 10px 12px; margin-top: 10px;
+      overflow-x: auto; text-align: center; min-height: 92px; display: grid; align-content: center; gap: 4px;
+    }
+    .formula .katex-display { margin: 0; }
+    /* testi che cambiano con la colonna scelta: altezza riservata, così i riquadri sotto non saltano */
+    .nota.varia { min-height: calc(3 * 1.5em); }
+    .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .9rem; color: var(--text-2); min-height: 1.6em; }
+    .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+    .legenda i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--border-forte); }
+    .storia { border-left: 3px solid var(--accento); padding-left: 10px; }
+    .legame { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border-forte); border-radius: var(--raggio-s); color: var(--text); text-decoration: none; font-weight: 600; }
+    .legame:hover { background: var(--surface-2); }
+    .campi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .campi label { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; color: var(--muted); }
+    .campi select { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 6px 8px; min-height: 40px; color: var(--text); }
+    .misure { font-variant-numeric: tabular-nums; margin: 10px 0 0; }
+    .misure .avviso, .misure.avviso { color: var(--no); }
+    #stampa-consiglio { min-height: calc(2 * 1.45em); }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) {
+      main { display: flex; flex-direction: column; padding: 10px; }
+      .scena { order: -1; height: 58dvh; flex: none; }
+      .comandi { overflow: visible; }
+    }
+    @media (max-width: 520px) { .ok-logo small { display: none; } .aiuto-scena { display: none; } }
+    /* telefono: il triangolo resta fermo sotto la testata mentre si scelgono percorso e colonna */
+    @media (max-width: 699px) {
+      html, body { height: auto; }
+      main { flex: none; }
+      .scena.ok-scena { position: sticky; height: clamp(260px, 42svh, 400px); }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Triangolo di Tartaglia</small>
+        <h1>Tartaglia <span>3D</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="comandi">
+      <section class="ok-pannello">
+        <div class="ok-segmenti" id="moduli" role="group" aria-label="Che cosa esplorare">
+          <button type="button" data-modulo="regola" aria-pressed="true">La regola</button>
+          <button type="button" data-modulo="righe" aria-pressed="false">Righe</button>
+          <button type="button" data-modulo="hockey" aria-pressed="false">Hockey</button>
+          <button type="button" data-modulo="fibonacci" aria-pressed="false">Fibonacci</button>
+          <button type="button" data-modulo="multipli" aria-pressed="false">Pari e dispari</button>
+        </div>
+      </section>
+
+      <!-- LA REGOLA -->
+      <section class="ok-pannello" data-pannello="regola">
+        <h2>Ogni numero è la somma dei due sopra</h2>
+        <p class="nota" style="margin-top:0">Le righe si contano da $0$, e così i posti dentro la riga. Ai lati c'è sempre $1$; dentro, ogni colonna è alta quanto i due numeri che ha sopra, sommati. Il numero della riga $n$ al posto $k$ si scrive $\binom{n}{k}$.</p>
+        <div class="formula" id="f-regola"></div>
+        <p class="nota varia" id="n-regola"></p>
+        <div class="riga"><button type="button" class="ok-btn" id="costruisci">Costruisci riga per riga</button></div>
+        <details class="ok-piega" open>
+          <summary>Un triangolo con molti nomi</summary>
+          <p class="nota storia">In India Halayudha (X secolo), commentando Pingala, lo chiamava <em>Meru Prastara</em>, la scala del monte Meru. In Cina Yang Hui lo pubblicò nel 1261. In Italia porta il nome di Niccolò Tartaglia, che lo usò nel <em>General trattato</em> (1556); in Francia e nei paesi di lingua inglese quello di Blaise Pascal, che ne studiò le proprietà nel <em>Traité du triangle arithmétique</em> (1654).</p>
+        </details>
+      </section>
+
+      <!-- RIGHE E BINOMIO -->
+      <section class="ok-pannello" data-pannello="righe" hidden>
+        <h2>Una riga intera: somma e binomio</h2>
+        <p class="nota" style="margin-top:0">Tocca una colonna: si accende tutta la sua riga. I numeri della riga $n$ sono i coefficienti di $(a+b)^n$, e la loro somma è $2^n$.</p>
+        <div class="formula" id="f-righe"></div>
+        <p class="nota varia" id="n-righe"></p>
+        <details class="ok-piega" open>
+          <summary>Perché la somma raddoppia?</summary>
+          <p class="nota">Ogni numero di una riga viene usato due volte per costruire la riga sotto: una volta a sinistra e una a destra. Per questo la somma raddoppia a ogni riga: $1, 2, 4, 8, 16, \dots$ Oppure: nel binomio metti $a = b = 1$, e $(1+1)^n = 2^n$.</p>
+          <p class="nota">Il numero $\binom{n}{k}$ conta anche le scelte: in quanti modi prendi $k$ cose fra $n$. Fra $4$ gusti di gelato ne scegli $2$ in $\binom{4}{2} = 6$ modi.</p>
+        </details>
+      </section>
+
+      <!-- MAZZA DA HOCKEY -->
+      <section class="ok-pannello" data-pannello="hockey" hidden>
+        <h2>La mazza da hockey</h2>
+        <p class="nota" style="margin-top:0">Parti dal lato del triangolo e scendi lungo una diagonale: la somma dei numeri che incontri è il numero appena sotto, spostato di un posto. Il disegno ha la forma di una mazza da hockey. Tocca una colonna che non stia sul lato sinistro.</p>
+        <div class="formula" id="f-hockey"></div>
+        <p class="nota varia" id="n-hockey"></p>
+        <details class="ok-piega" open>
+          <summary>Perché funziona?</summary>
+          <p class="nota">Scrivi la colonna scelta come somma dei due numeri sopra. Quello di destra, a sua volta, è la somma dei due sopra di lui; continua sempre a destra finché arrivi al lato, dove c'è $1$. Quelli che restano sono proprio i numeri della diagonale.</p>
+        </details>
+      </section>
+
+      <!-- FIBONACCI -->
+      <section class="ok-pannello" data-pannello="fibonacci" hidden>
+        <h2>Fibonacci sulle diagonali</h2>
+        <p class="nota" style="margin-top:0">Somma i numeri lungo una diagonale poco inclinata: un passo in su e un posto più in là. Escono, uno dopo l'altro, i numeri di Fibonacci $1, 1, 2, 3, 5, 8, 13, \dots$</p>
+        <div class="cursore">
+          <label for="sel-d">Diagonale</label><output id="o-d"></output>
+          <input type="range" id="sel-d" min="0" max="7" value="5" step="1">
+        </div>
+        <div class="formula" id="f-fibonacci"></div>
+        <p class="nota varia" id="n-fibonacci"></p>
+        <a class="legame" href="fibonacci_anim.html">La spirale, i conigli e il girasole <span aria-hidden="true">→</span></a>
+      </section>
+
+      <!-- PARI E DISPARI -->
+      <section class="ok-pannello" data-pannello="multipli" hidden>
+        <h2>Pari e dispari: il triangolo di Sierpiński</h2>
+        <p class="nota" style="margin-top:0">Restano piene solo le colonne che <strong>non</strong> sono multiple del numero scelto; le altre diventano sagome. Con $2$ si vedono i dispari: triangoli dentro triangoli, che si ripetono ogni $2, 4, 8, 16$ righe.</p>
+        <div class="riga">
+          <span class="piccolo" style="margin:0">Multipli di</span>
+          <div class="ok-segmenti" id="moduli-m" role="group" aria-label="Multipli di" style="width:auto;flex:1">
+            <button type="button" data-m="2" aria-pressed="true">2</button>
+            <button type="button" data-m="3" aria-pressed="false">3</button>
+            <button type="button" data-m="5" aria-pressed="false">5</button>
+          </div>
+        </div>
+        <div class="legenda" id="legenda-m"></div>
+        <p class="nota varia" id="n-multipli"></p>
+        <div class="riga">
+          <button type="button" class="ok-btn" data-righe="16">16 righe</button>
+          <button type="button" class="ok-btn" data-righe="32">32 righe</button>
+        </div>
+        <details class="ok-piega" open>
+          <summary>Perché si ripete?</summary>
+          <p class="nota">Per sapere se un numero è pari non serve conoscerlo: basta sapere se lo sono i due sopra (dispari + dispari = pari, pari + dispari = dispari). Così la regola costruisce lo stesso disegno a ogni scala. Nel pannello Stampa 3D, in questo percorso, le colonne multiple restano al livello della base: si stampa il triangolo di Sierpiński.</p>
+        </details>
+      </section>
+
+      <!-- IL TRIANGOLO: righe, scala, colonna scelta -->
+      <section class="ok-pannello">
+        <h2>Il triangolo</h2>
+        <div class="cursore">
+          <label for="righe">Righe</label><output id="o-righe"></output>
+          <input type="range" id="righe" min="4" max="32" value="8" step="1">
+        </div>
+        <p class="ok-etichetta" style="margin-top:12px" id="scala-label">Scala delle altezze</p>
+        <div class="ok-segmenti" role="group" aria-labelledby="scala-label">
+          <button type="button" data-scala="lineare" aria-pressed="true">Lineare</button>
+          <button type="button" data-scala="log" aria-pressed="false">Logaritmica</button>
+        </div>
+        <p class="nota" id="nota-scala"></p>
+        <label class="spunta"><input type="checkbox" id="sagome"> <span id="sagome-label">Confronta con la scala logaritmica</span></label>
+        <label class="spunta"><input type="checkbox" id="numeri" checked> Numeri sulle colonne</label>
+        <div class="cursore" id="cur-n">
+          <label for="sel-n">Riga $n$</label><output id="o-n"></output>
+          <input type="range" id="sel-n" min="0" max="7" value="4" step="1">
+        </div>
+        <div class="cursore" id="cur-k">
+          <label for="sel-k">Posto $k$</label><output id="o-k"></output>
+          <input type="range" id="sel-k" min="0" max="4" value="2" step="1">
+        </div>
+      </section>
+
+      <!-- STAMPA 3D -->
+      <section class="ok-pannello">
+        <details class="ok-piega" open>
+          <summary>Stampa 3D</summary>
+          <p class="piccolo" style="margin-top:0">Un solo solido chiuso: base a gradini da $2\text{ mm}$ e colonne unite, separate in cima da un solco di $1\text{ mm}$. Le altezze seguono la scala scelta; $1$ unità è alta $10\text{ mm}$ a scala $1\times$.</p>
+          <div class="campi">
+            <label>Stampante
+              <select id="stampante">
+                <option value="mini">A1 mini</option>
+                <option value="a1" selected>A1</option>
+                <option value="p2s">P2S</option>
+              </select>
+            </label>
+            <label>Passo cella
+              <select id="passo">
+                <option value="12">12 mm</option>
+                <option value="10" selected>10 mm</option>
+                <option value="8">8 mm</option>
+                <option value="6">6 mm</option>
+              </select>
+            </label>
+            <label>Altezza
+              <select id="scala-z">
+                <option value="1.5">1,5×</option>
+                <option value="1" selected>1×</option>
+                <option value="0.5">0,5×</option>
+                <option value="0.25">0,25×</option>
+              </select>
+            </label>
+          </div>
+          <p class="misure" id="stampa-misure"></p>
+          <p class="piccolo" id="stampa-consiglio"></p>
+          <div class="riga">
+            <button type="button" class="ok-btn" id="adatta" hidden>Adatta al piatto</button>
+            <button type="button" class="ok-btn ok-btn--primario" id="esporta-3mf">Scarica 3MF</button>
+            <button type="button" class="ok-btn" id="esporta-stl">Scarica STL</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="ok-pannello">
+        <h2>Vedi anche</h2>
+        <a class="legame" href="tavola_pitagorica_3d.html">Tavola pitagorica 3D, lineare o logaritmica <span aria-hidden="true">→</span></a>
+        <a class="legame" href="tavola_tart_canva0003.html">Esploratore numerico: Pitagora e Tartaglia <span aria-hidden="true">→</span></a>
+        <a class="legame" href="dimostrazione_geometrica_prodotti_notevoli.html">I prodotti notevoli disegnati <span aria-hidden="true">→</span></a>
+      </section>
+    </aside>
+
+    <section class="ok-pannello scena ok-scena" aria-label="Triangolo di Tartaglia in tre dimensioni">
+      <div id="tela" role="img" aria-label="Triangolo di Tartaglia: colonne alte quanto i coefficienti"></div>
+      <p class="didascalia" id="didascalia" aria-live="polite"></p>
+      <p class="aiuto-scena">Trascina per ruotare, rotella o due dita per avvicinare, tocca una colonna per sceglierla.</p>
+      <div class="comandi-scena"><button type="button" class="ok-btn" id="inquadra">Inquadra</button></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const OK = window.OK;
+    const TEST = /[?&]test\b/.test(location.search);
+    const parametri = new URLSearchParams(location.search);
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v) => v.toLocaleString('it-IT', { maximumFractionDigits: 2 });
+    const effettiRidotti = () => TEST || OK.effettiRidotti();
+
+    /* ================= NUMERI ================= */
+    // tabella dei coefficienti fino alla riga 31 (il più grande, 300 540 195, sta comodo nei numeri interi esatti)
+    const MAX_RIGHE = 32;
+    const TAB = [];
+    for (let n = 0; n < MAX_RIGHE; n++) {
+      TAB.push([]);
+      for (let k = 0; k <= n; k++) TAB[n].push(k === 0 || k === n ? 1 : TAB[n - 1][k - 1] + TAB[n - 1][k]);
+    }
+    const C = (n, k) => (n >= 0 && k >= 0 && k <= n && n < MAX_RIGHE ? TAB[n][k] : 0);
+    const cMax = (R) => C(R - 1, Math.floor((R - 1) / 2));
+
+    /* Altezze in unità (1 u = 10 mm a scala 1× nella stampa).
+       Lineare: proporzionale al numero, con la colonna più alta di 6 unità.
+       Logaritmica: come nella Tavola pitagorica 3D, h = 0,2 + 2·log₁₀(numero): ogni ×10 sale di 2 unità. */
+    const ALTEZZA_LIN = 6, LOG_GRADINO = 0.2, LOG_PASSO = 2;
+    const altezzaU = (n, k, scala = stato.scala, R = stato.R) => {
+      const c = C(n, k);
+      return scala === 'log' ? LOG_GRADINO + LOG_PASSO * Math.log10(c) : (ALTEZZA_LIN * c) / cMax(R);
+    };
+    const altezzaMax = (scala = stato.scala, R = stato.R) => altezzaU(R - 1, Math.floor((R - 1) / 2), scala, R);
+    const altra = (s = stato.scala) => (s === 'log' ? 'lineare' : 'log');
+
+    const stato = {
+      R: 8, scala: 'lineare', modulo: 'regola', n: 4, k: 2, d: 5, m: 2, numeri: true, sagome: false,
+    };
+    // indirizzo: ?righe=16&scala=log&percorso=multipli (per preparare la LIM)
+    const MODULI = ['regola', 'righe', 'hockey', 'fibonacci', 'multipli'];
+    if (+parametri.get('righe') >= 4 && +parametri.get('righe') <= MAX_RIGHE) stato.R = Math.round(+parametri.get('righe'));
+    if (parametri.get('scala') === 'log') stato.scala = 'log';
+    if (MODULI.includes(parametri.get('percorso'))) stato.modulo = parametri.get('percorso');
+    if ([2, 3, 5].includes(+parametri.get('m'))) stato.m = +parametri.get('m');
+    stato.n = Math.min(stato.n, stato.R - 1); stato.k = Math.min(stato.k, stato.n); stato.d = Math.min(stato.d, stato.R - 1);
+
+    /* ================= COLORI DAL TEMA ================= */
+    let pal = {};
+    function leggiPalette() {
+      const s = getComputedStyle(document.documentElement);
+      const v = (nome) => s.getPropertyValue(nome).trim();
+      const chiaro = document.documentElement.classList.contains('theme-light');
+      pal = {
+        chiaro,
+        fondo: new THREE.Color(v('--surface') || (chiaro ? '#ffffff' : '#0b0b0e')),
+        base: new THREE.Color(v('--surface-3') || '#1d1d24'),
+        griglia: new THREE.Color(chiaro ? '#e4e7ec' : '#17171d'),
+        // rampa delle colonne: dal basso all'alto, nella famiglia del ciano dei laboratori
+        rampa: chiaro ? ['#d3eced', '#55aeb2', '#0b5c60'].map((c) => new THREE.Color(c)) : ['#103e46', '#2c9ea3', '#b9f1ec'].map((c) => new THREE.Color(c)),
+        somma: new THREE.Color(v('--t2')),
+        addendo: new THREE.Color(v('--t1')),
+        tinte: ['--t1', '--t2', '--t3', '--t4'].map((t) => new THREE.Color(v(t))),
+        filo: new THREE.Color(chiaro ? '#334155' : '#e2e8f0'),
+      };
+    }
+    const rampa = (t) => {
+      const [a, b, c] = pal.rampa;
+      t = Math.max(0, Math.min(1, t));
+      return t < 0.5 ? a.clone().lerp(b, t * 2) : b.clone().lerp(c, (t - 0.5) * 2);
+    };
+    const luminanza = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+
+    /* ================= SCENA ================= */
+    const tela = $('tela');
+    let renderer, scena3d, camera, controls, gruppo, gruppoSagome, griglia, raycaster;
+    let celle = [];            // mesh delle colonne, con userData { n, k, c, h }
+    const mappa = new Map();   // "n,k" → mesh
+    let serveDisegno = true;
+    let crescita = null;       // { t0, da: Map } passaggio animato tra due insiemi di altezze
+    let costruzione = null;    // { t0, passo } righe che salgono una dopo l'altra
+    let sopra = null;          // colonna sotto il puntatore
+    const PASSO = 1, LATO = 0.9;
+
+    const posX = (n, k) => (k - n / 2) * PASSO;
+    const posZ = (n) => (n - (stato.R - 1) / 2) * PASSO;
+
+    function initScena() {
+      leggiPalette();
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: TEST });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      tela.appendChild(renderer.domElement);
+
+      scena3d = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = !effettiRidotti();
+      controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI / 2 - 0.03;
+      controls.minDistance = 4;
+      controls.addEventListener('change', () => { serveDisegno = true; });
+
+      scena3d.add(new THREE.AmbientLight(0xffffff, 0.62));
+      const luce = new THREE.DirectionalLight(0xffffff, 0.9);
+      luce.position.set(14, 30, 22);
+      luce.castShadow = true;
+      luce.shadow.mapSize.set(2048, 2048);
+      Object.assign(luce.shadow.camera, { near: 0.5, far: 160, left: -30, right: 30, top: 30, bottom: -30 });
+      scena3d.add(luce);
+      const riempi = new THREE.DirectionalLight(0x58e6ea, 0.22);
+      riempi.position.set(-16, 10, -14);
+      scena3d.add(riempi);
+
+      gruppo = new THREE.Group();
+      gruppoSagome = new THREE.Group();
+      scena3d.add(gruppo, gruppoSagome);
+      raycaster = new THREE.Raycaster();
+
+      new ResizeObserver(misura).observe(tela);
+      misura();
+    }
+
+    function misura() {
+      const w = tela.clientWidth || 1, h = tela.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      serveDisegno = true;
+    }
+
+    function coloraFondo() {
+      scena3d.background = pal.fondo.clone();
+      if (griglia) { scena3d.remove(griglia); griglia.geometry.dispose(); griglia.material.dispose(); }
+      griglia = new THREE.GridHelper(80, 80, pal.griglia, pal.griglia);
+      griglia.position.y = -0.11;
+      scena3d.add(griglia);
+    }
+
+    function inquadra() {
+      const R = stato.R, hMax = Math.min(altezzaMax(), R * 0.9);
+      const d = Math.max(5.5, R * 0.95, hMax * 1.1);
+      // dal davanti e dall'alto: la riga 0 (la punta) in fondo, le righe lunghe vicine
+      camera.position.set(0, d * 1.3 + hMax * 0.5, d * 0.78);
+      controls.target.set(0, hMax * 0.22, 0);
+      controls.maxDistance = Math.max(60, d * 3);
+      controls.update();
+      serveDisegno = true;
+    }
+
+    function svuota(g) {
+      while (g.children.length) {
+        const o = g.children[0];
+        o.traverse((x) => {
+          if (x.geometry && !x.geometry.userData.condivisa) x.geometry.dispose();
+          if (x.material) (Array.isArray(x.material) ? x.material : [x.material]).forEach((m) => m.dispose());
+        });
+        g.remove(o);
+      }
+    }
+
+    // numeri sulla cima delle colonne: testo su fondo trasparente, colore scelto per il contrasto
+    const cacheTesti = new Map();
+    function texNumero(testo) {
+      if (cacheTesti.has(testo)) return cacheTesti.get(testo);
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 256;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      let px = 150;
+      g.font = `700 ${px}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+      const w = g.measureText(testo).width;
+      if (w > 224) { px = Math.floor(px * 224 / w); g.font = `700 ${px}px "Atkinson Hyperlegible", system-ui, sans-serif`; }
+      g.fillText(testo, 128, 136);
+      const t = new THREE.CanvasTexture(cv);
+      t.anisotropy = 4;
+      t.colorSpace = THREE.SRGBColorSpace;
+      cacheTesti.set(testo, t);
+      return t;
+    }
+
+    const geoColonna = new THREE.BoxGeometry(LATO, 1, LATO); geoColonna.translate(0, 0.5, 0); geoColonna.userData.condivisa = true;
+    const geoContorno = new THREE.EdgesGeometry(new THREE.BoxGeometry(LATO * 1.06, 1, LATO * 1.06)); geoContorno.translate(0, 0.5, 0); geoContorno.userData.condivisa = true;
+    const geoEtichetta = new THREE.PlaneGeometry(LATO * 0.94, LATO * 0.94); geoEtichetta.rotateX(-Math.PI / 2); geoEtichetta.userData.condivisa = true;
+
+    function costruisciTriangolo() {
+      const prima = new Map(celle.map((m) => [`${m.userData.n},${m.userData.k}`, m.scale.y]));
+      svuota(gruppo);
+      celle = []; mappa.clear(); sopra = null;
+      const R = stato.R;
+
+      // base a gradini: una lastra per riga, come quella stampata
+      const matBase = new THREE.MeshStandardMaterial({ color: pal.base, roughness: 0.85 });
+      for (let n = 0; n < R; n++) {
+        const lastra = new THREE.Mesh(new THREE.BoxGeometry((n + 1) * PASSO + 0.3, 0.1, PASSO + (n === 0 || n === R - 1 ? 0.15 : 0)), matBase);
+        lastra.position.set(0, -0.05, posZ(n) + (n === 0 ? -0.075 : n === R - 1 ? 0.075 : 0));
+        lastra.receiveShadow = true;
+        gruppo.add(lastra);
+      }
+
+      const animare = !effettiRidotti() && prima.size > 0;
+      for (let n = 0; n < R; n++) {
+        for (let k = 0; k <= n; k++) {
+          const h = altezzaU(n, k);
+          const mat = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.08 });
+          const mesh = new THREE.Mesh(geoColonna, mat);
+          mesh.position.set(posX(n, k), 0, posZ(n));
+          mesh.castShadow = true; mesh.receiveShadow = true;
+          mesh.userData = { n, k, c: C(n, k), h };
+          const da = prima.get(`${n},${k}`);
+          mesh.scale.y = animare ? (da ?? 0.001) : Math.max(h, 0.03);
+          const et = new THREE.Mesh(geoEtichetta, new THREE.MeshBasicMaterial({ map: texNumero(String(C(n, k))), transparent: true, depthWrite: false }));
+          et.position.set(posX(n, k), mesh.scale.y + 0.006, posZ(n));
+          et.renderOrder = 1;
+          mesh.userData.etichetta = et;
+          gruppo.add(mesh, et);
+          celle.push(mesh);
+          mappa.set(`${n},${k}`, mesh);
+        }
+      }
+      crescita = animare ? { t0: performance.now() } : null;
+      disegnaSagome();
+      aggiornaRuoli();
+      aggiornaStampa();
+      serveDisegno = true;
+    }
+
+    // sagome in filo di ferro con le altezze dell'altra scala
+    function disegnaSagome() {
+      svuota(gruppoSagome);
+      if (!stato.sagome) { serveDisegno = true; return; }
+      const r = LATO / 2, pos = [];
+      for (const m of celle) {
+        const { n, k } = m.userData;
+        const h = Math.max(altezzaU(n, k, altra()), 0.03), x = posX(n, k), z = posZ(n);
+        const P = [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+        for (let i = 0; i < 4; i++) {
+          const [ax, az] = P[i], [bx, bz] = P[(i + 1) % 4];
+          pos.push(ax, h, az, bx, h, bz, ax, 0, az, ax, h, az);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      gruppoSagome.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: pal.filo, transparent: true, opacity: pal.chiaro ? 0.55 : 0.4 })));
+      serveDisegno = true;
+    }
+
+    /* ================= PERCORSI: quali colonne si accendono ================= */
+    // ruolo di ogni colonna nel percorso: 'somma' (risultato), 'addendo', 'spenta', 'sagoma', 'resto1…4' o normale
+    function ruoli() {
+      const r = new Map();
+      const { n, k, d, m } = stato;
+      const tutte = (ruolo) => celle.forEach((c) => r.set(`${c.userData.n},${c.userData.k}`, ruolo));
+      if (stato.modulo === 'regola') {
+        if (n >= 1 && k >= 1 && k <= n - 1) {
+          tutte('spenta');
+          r.set(`${n},${k}`, 'somma'); r.set(`${n - 1},${k - 1}`, 'addendo'); r.set(`${n - 1},${k}`, 'addendo');
+        } else { tutte('spenta'); r.set(`${n},${k}`, 'somma'); }
+      } else if (stato.modulo === 'righe') {
+        tutte('spenta');
+        for (let j = 0; j <= n; j++) r.set(`${n},${j}`, 'addendo');
+      } else if (stato.modulo === 'hockey') {
+        tutte('spenta');
+        r.set(`${n},${k}`, 'somma');
+        if (k >= 1) for (let j = k - 1; j <= n - 1; j++) r.set(`${j},${k - 1}`, 'addendo');
+      } else if (stato.modulo === 'fibonacci') {
+        tutte('spenta');
+        for (let j = 0; 2 * j <= d; j++) r.set(`${d - j},${j}`, 'addendo');
+      } else if (stato.modulo === 'multipli') {
+        celle.forEach((c) => {
+          const resto = c.userData.c % m;
+          r.set(`${c.userData.n},${c.userData.k}`, resto === 0 ? 'sagoma' : 'resto' + resto);
+        });
+      }
+      return r;
+    }
+
+    function aggiornaRuoli() {
+      const R = ruoli();
+      const hMax = altezzaMax();
+      for (const mesh of celle) {
+        const { n, k, h } = mesh.userData;
+        const ruolo = R.get(`${n},${k}`) || '';
+        const t = stato.scala === 'log' ? (h - LOG_GRADINO) / Math.max(0.001, hMax - LOG_GRADINO) : h / hMax;
+        let col = rampa(0.12 + 0.88 * t), opac = 1;
+        if (ruolo === 'somma') col = pal.somma.clone();
+        else if (ruolo === 'addendo') col = pal.addendo.clone();
+        else if (ruolo === 'spenta') col = col.lerp(pal.fondo, 0.62);
+        else if (ruolo === 'sagoma') { col = col.lerp(pal.fondo, 0.4); opac = 0.13; }
+        else if (ruolo.startsWith('resto')) col = pal.tinte[(+ruolo.slice(5) - 1) % 4].clone();
+        mesh.userData.ruolo = ruolo;
+        // colonne del percorso: contorno sempre visibile, anche dietro le colonne più alte
+        if (mesh.userData.contorno) { mesh.remove(mesh.userData.contorno); mesh.userData.contorno.material.dispose(); mesh.userData.contorno = null; }
+        if (ruolo === 'somma' || ruolo === 'addendo') {
+          const linee = new THREE.LineSegments(geoContorno, new THREE.LineBasicMaterial({ color: col, depthTest: false, transparent: true }));
+          linee.renderOrder = 3;
+          mesh.add(linee);
+          mesh.userData.contorno = linee;
+        }
+        mesh.userData.colore = col.clone();
+        const mat = mesh.material;
+        mat.color.copy(col);
+        mat.transparent = opac < 1; mat.opacity = opac; mat.depthWrite = opac === 1;
+        mesh.castShadow = opac === 1;
+        mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0;
+        mat.needsUpdate = true;
+        const et = mesh.userData.etichetta;
+        const cifre = String(mesh.userData.c).length;
+        et.visible = stato.numeri && opac === 1 && cifre <= (stato.R <= 16 ? 6 : 4);
+        et.material.color.set(luminanza(col) > 0.42 ? '#0b0b0e' : '#ffffff');
+        et.material.opacity = ruolo === 'spenta' ? 0.55 : 1;
+      }
+      if (sopra) evidenzia(sopra, true);
+      serveDisegno = true;
+    }
+
+    function evidenzia(mesh, si) {
+      if (!mesh) return;
+      mesh.material.emissive.copy(si ? pal.addendo : new THREE.Color(0));
+      mesh.material.emissiveIntensity = si ? 0.35 : 0;
+      serveDisegno = true;
+    }
+
+    /* ================= TESTI DEI PERCORSI ================= */
+    const kt = (el, tex) => OK.kt(el, tex, true);
+    const somma = (arr, max = 9) => (arr.length <= max ? arr.join(' + ') : `${arr.slice(0, 4).join(' + ')} + \\dots + ${arr.slice(-2).join(' + ')}`);
+    const mono = (coef, pa, pb) => {
+      const a = pa === 0 ? '' : pa === 1 ? 'a' : `a^{${pa}}`;
+      const b = pb === 0 ? '' : pb === 1 ? 'b' : `b^{${pb}}`;
+      return (coef === 1 && (a || b) ? '' : String(coef)) + a + b;
+    };
+
+    function aggiornaTesti() {
+      const { n, k, d, m, R } = stato;
+      const c = C(n, k);
+      let didascalia = `Riga ${n}, posto ${k}: ${fmt(c)}`;
+
+      // la regola
+      if (n >= 1 && k >= 1 && k <= n - 1) {
+        kt($('f-regola'), `\\binom{${n}}{${k}} = \\binom{${n - 1}}{${k - 1}} + \\binom{${n - 1}}{${k}} \\;\\Rightarrow\\; ${C(n, k)} = ${C(n - 1, k - 1)} + ${C(n - 1, k)}`);
+        OK.conFormule($('n-regola'), `La colonna di $${fmt(c)}$ (in oro) è alta quanto le due colonne azzurre che ha sopra, messe una sopra l'altra: $${C(n - 1, k - 1)}$ e $${C(n - 1, k)}$.`);
+      } else {
+        kt($('f-regola'), `\\binom{${n}}{${k}} = 1`);
+        OK.conFormule($('n-regola'), n === 0
+          ? 'La riga $0$ ha un solo numero, $1$: è la punta del triangolo.'
+          : 'Sul lato del triangolo sopra c\'è un solo numero, e vale $1$: per questo i lati sono tutti $1$. Scegli una colonna interna.');
+      }
+
+      // righe e binomio
+      const riga = TAB[n].slice(0, n + 1);
+      const binomio = n <= 6
+        ? `(a+b)^{${n}} = ${riga.map((cf, j) => mono(cf, n - j, j)).join(' + ')}`
+        : `(a+b)^{${n}} = a^{${n}} + ${n}a^{${n - 1}}b + ${C(n, 2)}a^{${n - 2}}b^2 + \\dots + b^{${n}}`;
+      kt($('f-righe'), `\\begin{gathered}${binomio} \\\\[4pt] ${somma(riga)} = 2^{${n}} = ${2 ** n}\\end{gathered}`);
+      OK.conFormule($('n-righe'), n === 0
+        ? 'La riga $0$ è solo $1$: $(a+b)^0 = 1$ e $2^0 = 1$.'
+        : `I numeri azzurri sono la riga ${n}. ${n === 2 ? 'È il quadrato del binomio: $(a+b)^2 = a^2 + 2ab + b^2$.' : n === 3 ? 'È il cubo del binomio: $1, 3, 3, 1$.' : `La somma raddoppia a ogni riga: la riga ${n - 1} somma a $${2 ** (n - 1)}$.`}`);
+
+      // mazza da hockey
+      if (k >= 1) {
+        const manico = [];
+        for (let j = k - 1; j <= n - 1; j++) manico.push(C(j, k - 1));
+        kt($('f-hockey'), `${somma(manico)} = ${C(n, k)}`);
+        OK.conFormule($('n-hockey'), `Il manico (azzurro) scende lungo la diagonale del posto $${k - 1}$, dalla riga $${k - 1}$ alla riga $${n - 1}$; la lama (in oro) è $\\binom{${n}}{${k}} = ${fmt(c)}$.`);
+      } else {
+        kt($('f-hockey'), `\\binom{${n}}{0} = 1`);
+        OK.conFormule($('n-hockey'), 'Sul lato sinistro non c\'è nessuna diagonale da sommare: scegli una colonna più a destra (posto $k$ almeno $1$).');
+      }
+
+      // Fibonacci
+      const diag = [];
+      for (let j = 0; 2 * j <= d; j++) diag.push(C(d - j, j));
+      const F = diag.reduce((s, v) => s + v, 0);
+      kt($('f-fibonacci'), `${somma(diag)} = ${F}`);
+      const fib = [1, 1]; while (fib.length < d + 2) fib.push(fib.at(-1) + fib.at(-2));
+      OK.conFormule($('n-fibonacci'), `Diagonale ${d}: parte dalla riga $${d}$ e sale. ${d >= 2 ? `Le due diagonali prima davano $${fib[d - 2]}$ e $${fib[d - 1]}$, e infatti $${fib[d - 2]} + ${fib[d - 1]} = ${F}$.` : 'Le prime due diagonali hanno un solo numero, $1$.'}`);
+      $('o-d').textContent = d;
+
+      // pari e dispari
+      let pieni = 0, tot = 0;
+      for (let r = 0; r < R; r++) for (let j = 0; j <= r; j++) { tot++; if (C(r, j) % m) pieni++; }
+      let nellaRiga = 0; for (let j = 0; j <= n; j++) if (C(n, j) % m) nellaRiga++;
+      OK.conFormule($('n-multipli'), `Nelle prime ${R} righe, $${pieni}$ colonne su $${tot}$ non sono multiple di $${m}$. Nella riga $${n}$ sono $${nellaRiga}$ su $${n + 1}$.${m === 2 && ((n + 1) & n) === 0 ? ` La riga ${n} ha tutti numeri dispari: $${n} + 1$ è una potenza di $2$.` : ''}`);
+      const nomi = m === 2 ? ['dispari'] : Array.from({ length: m - 1 }, (_, i) => `resto ${i + 1}`);
+      $('legenda-m').innerHTML = nomi.map((t, i) => `<span><i style="background:#${pal.tinte[i % 4].getHexString()}"></i>${t}</span>`).join('')
+        + `<span><i style="background:transparent"></i>multipli di ${m}</span>`;
+
+      if (stato.modulo === 'righe') didascalia = `Riga ${n}: la somma è ${fmt(2 ** n)} = 2^${n}`.replace(/\^(\d+)/, (_, e) => [...e].map((x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''));
+      if (stato.modulo === 'fibonacci') didascalia = `Diagonale ${d}: ${somma(diag, 6).replace(/\\dots/g, '…')} = ${F}`;
+      if (stato.modulo === 'multipli') didascalia = `Multipli di ${m}: ${pieni} colonne piene su ${tot}`;
+      $('didascalia').textContent = didascalia;
+    }
+
+    const TESTI_SCALA = {
+      lineare: 'Scala lineare: l\'altezza è proporzionale al numero e la colonna più alta misura 6 unità. Con molte righe i lati, che valgono 1, quasi spariscono.',
+      log: 'Scala logaritmica, come nella <a href="tavola_pitagorica_3d.html?scala=log">Tavola pitagorica 3D</a>: h = 0,2 + 2 · log₁₀(numero). 1 → 0,2; 10 → 2,2; 100 → 4,2 unità. Ogni ×10 sale di 2.',
+    };
+
+    /* ================= COMANDI ================= */
+    function aggiornaComandi() {
+      document.querySelectorAll('[data-modulo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modulo === stato.modulo)));
+      document.querySelectorAll('[data-pannello]').forEach((p) => { p.hidden = p.dataset.pannello !== stato.modulo; });
+      document.querySelectorAll('[data-scala]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scala === stato.scala)));
+      document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.m === stato.m)));
+      $('nota-scala').innerHTML = TESTI_SCALA[stato.scala];
+      $('sagome-label').textContent = `Confronta con la scala ${stato.scala === 'log' ? 'lineare' : 'logaritmica'}`;
+      $('righe').value = stato.R; $('o-righe').textContent = stato.R;
+      $('sel-n').max = stato.R - 1; $('sel-n').value = stato.n; $('o-n').textContent = stato.n;
+      $('sel-k').max = stato.n; $('sel-k').value = stato.k; $('o-k').textContent = stato.k;
+      $('sel-d').max = stato.R - 1; $('sel-d').value = stato.d;
+      // ogni cursore visibile cambia qualcosa: il posto k non serve a righe, Fibonacci e multipli; la riga non serve a Fibonacci
+      $('cur-k').hidden = ['righe', 'fibonacci', 'multipli'].includes(stato.modulo);
+      $('cur-n').hidden = stato.modulo === 'fibonacci';
+      const u = new URL(location.href);
+      u.searchParams.set('percorso', stato.modulo);
+      u.searchParams.set('righe', stato.R);
+      if (stato.scala === 'log') u.searchParams.set('scala', 'log'); else u.searchParams.delete('scala');
+      if (stato.modulo === 'multipli' && stato.m !== 2) u.searchParams.set('m', stato.m); else u.searchParams.delete('m');
+      history.replaceState(null, '', u);
+    }
+
+    function aggiorna({ ricostruisci = false } = {}) {
+      stato.n = Math.max(0, Math.min(stato.n, stato.R - 1));
+      stato.k = Math.max(0, Math.min(stato.k, stato.n));
+      stato.d = Math.max(0, Math.min(stato.d, stato.R - 1));
+      aggiornaComandi();
+      if (ricostruisci) costruisciTriangolo(); else { aggiornaRuoli(); aggiornaStampa(); }
+      aggiornaTesti();
+    }
+
+    function seleziona(n, k) {
+      stato.n = n; stato.k = k;
+      if (stato.modulo === 'fibonacci') stato.d = Math.min(stato.R - 1, n + k);
+      aggiorna();
+    }
+
+    function setModulo(m) { stato.modulo = m; aggiorna(); }
+    function setScala(s) { if (s === stato.scala) return; stato.scala = s; aggiorna({ ricostruisci: true }); }
+    function setRighe(R) {
+      R = Math.max(4, Math.min(MAX_RIGHE, Math.round(R)));
+      if (R === stato.R) return;
+      stato.R = R; aggiorna({ ricostruisci: true }); inquadra();
+    }
+
+    function collega() {
+      document.querySelectorAll('[data-modulo]').forEach((b) => b.addEventListener('click', () => setModulo(b.dataset.modulo)));
+      document.querySelectorAll('[data-scala]').forEach((b) => b.addEventListener('click', () => setScala(b.dataset.scala)));
+      document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { stato.m = +b.dataset.m; aggiorna(); }));
+      document.querySelectorAll('[data-righe]').forEach((b) => b.addEventListener('click', () => setRighe(+b.dataset.righe)));
+      $('righe').addEventListener('input', (e) => setRighe(+e.target.value));
+      $('sel-n').addEventListener('input', (e) => { stato.n = +e.target.value; aggiorna(); });
+      $('sel-k').addEventListener('input', (e) => { stato.k = +e.target.value; aggiorna(); });
+      $('sel-d').addEventListener('input', (e) => { stato.d = +e.target.value; aggiorna(); });
+      $('sagome').addEventListener('change', (e) => { stato.sagome = e.target.checked; disegnaSagome(); });
+      $('numeri').addEventListener('change', (e) => { stato.numeri = e.target.checked; aggiornaRuoli(); });
+      $('inquadra').addEventListener('click', inquadra);
+      $('costruisci').addEventListener('click', () => {
+        if (effettiRidotti()) return;
+        costruzione = { t0: performance.now(), passo: Math.min(350, 4200 / stato.R) };
+        serveDisegno = true;
+      });
+      ['stampante', 'passo', 'scala-z'].forEach((id) => $(id).addEventListener('change', aggiornaStampa));
+      $('adatta').addEventListener('click', adattaAlPiatto);
+      $('esporta-3mf').addEventListener('click', esporta3MF);
+      $('esporta-stl').addEventListener('click', esportaSTL);
+
+      // puntatore: passaggio = evidenzia, tocco senza trascinare = scegli
+      const el = renderer.domElement;
+      const ndc = new THREE.Vector2();
+      const colpita = (ev) => {
+        const r = el.getBoundingClientRect();
+        ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hit = raycaster.intersectObjects(celle.filter((c) => c.material.opacity === 1 || stato.modulo === 'multipli'))[0];
+        return hit ? hit.object : null;
+      };
+      let giu = null;
+      el.addEventListener('pointerdown', (ev) => { giu = { x: ev.clientX, y: ev.clientY }; });
+      el.addEventListener('pointerup', (ev) => {
+        if (!giu || Math.hypot(ev.clientX - giu.x, ev.clientY - giu.y) > 6) { giu = null; return; }
+        giu = null;
+        const m = colpita(ev);
+        if (m) seleziona(m.userData.n, m.userData.k);
+      });
+      el.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType !== 'mouse' || ev.buttons) return;
+        const m = colpita(ev);
+        if (m === sopra) return;
+        if (sopra) { sopra.material.emissive.setHex(0); sopra.material.emissiveIntensity = 0; }
+        sopra = m; evidenzia(sopra, true);
+        el.style.cursor = m ? 'pointer' : '';
+        serveDisegno = true;
+      });
+      el.addEventListener('pointerleave', () => { if (sopra) { sopra.material.emissive.setHex(0); sopra.material.emissiveIntensity = 0; sopra = null; serveDisegno = true; } });
+
+      document.addEventListener('ok:tema', cambiaTema);
+      window.addEventListener('storage', (e) => { if (e.key === 'orfini_theme') setTimeout(cambiaTema, 30); });
+    }
+
+    function cambiaTema() {
+      leggiPalette();
+      coloraFondo();
+      disegnaSagome();
+      aggiornaRuoli();
+      aggiornaTesti();
+    }
+
+    /* ================= ANIMAZIONE ================= */
+    const morbido = (t) => 1 - Math.pow(1 - t, 3);
+    function anima(ora) {
+      requestAnimationFrame(anima);
+      if (controls.update()) serveDisegno = true;
+      if (crescita) {
+        const t = Math.min(1, (ora - crescita.t0) / 650), e = morbido(t);
+        for (const m of celle) {
+          const meta = Math.max(m.userData.h, 0.03);
+          m.scale.y = (m.userData.da ??= m.scale.y) + (meta - m.userData.da) * e;
+          m.userData.etichetta.position.y = m.scale.y + 0.006;
+        }
+        if (t >= 1) { crescita = null; celle.forEach((m) => { delete m.userData.da; }); }
+        serveDisegno = true;
+      }
+      if (costruzione) {
+        const t = ora - costruzione.t0, P = costruzione.passo;
+        let finito = true;
+        for (const m of celle) {
+          const f = Math.max(0, Math.min(1, (t - m.userData.n * P) / 420));
+          if (f < 1) finito = false;
+          m.scale.y = Math.max(0.001, Math.max(m.userData.h, 0.03) * morbido(f));
+          m.userData.etichetta.position.y = m.scale.y + 0.006;
+          m.userData.etichetta.visible = f >= 1 && stato.numeri && m.material.opacity === 1 && String(m.userData.c).length <= (stato.R <= 16 ? 6 : 4);
+        }
+        if (finito) { costruzione = null; aggiornaRuoli(); }
+        serveDisegno = true;
+      }
+      if (serveDisegno) { renderer.render(scena3d, camera); serveDisegno = false; }
+    }
+
+    /* ================= STAMPA 3D ================= */
+    // Stampanti della scuola: stessi limiti della Tavola pitagorica 3D, di Tetracubi 3D e di FullControl Studio
+    const STAMPANTI = { mini: { nome: 'A1 mini', piatto: 180, z: 180 }, a1: { nome: 'A1', piatto: 256, z: 256 }, p2s: { nome: 'P2S', piatto: 238, z: 256 } };
+    const PASSI = [12, 10, 8, 6], SCALE_Z = [1.5, 1, 0.5, 0.25];
+    const BASE_H = 2, MARGINE = 2, SOLCO_L = 1, SOLCO_P = 1;
+
+    function configStampa(R = stato.R, passo = +$('passo').value, zScala = +$('scala-z').value) {
+      const lato = R * passo + 2 * MARGINE;
+      const maxCol = altezzaMax(stato.scala, R) * 10 * zScala;
+      return { R, passo, zScala, larghezza: lato, profondita: lato, maxCol, altezza: BASE_H + maxCol };
+    }
+    const stampante = () => STAMPANTI[$('stampante').value] || STAMPANTI.a1;
+    const entra = (cfg, s) => cfg.larghezza <= s.piatto && cfg.profondita <= s.piatto && cfg.altezza <= s.z;
+    function migliore(R, s) {
+      for (const z of SCALE_Z) for (const p of PASSI) { const cfg = configStampa(R, p, z); if (entra(cfg, s)) return cfg; }
+      return null;
+    }
+
+    function aggiornaStampa() {
+      const cfg = configStampa(), s = stampante(), ok = entra(cfg, s);
+      const mis = $('stampa-misure');
+      mis.textContent = `Ingombro: ${fmt(Math.round(cfg.larghezza))} × ${fmt(Math.round(cfg.profondita))} × ${fmt(Math.round(cfg.altezza * 10) / 10)} mm · ${ok ? 'entra' : 'non entra'} nella ${s.nome}`;
+      mis.classList.toggle('avviso', !ok);
+      $('esporta-3mf').disabled = !ok; $('esporta-stl').disabled = !ok;
+      const consiglio = $('stampa-consiglio');
+      if (ok) {
+        const note = [];
+        const minimo = Math.min(...celle.map((m) => m.userData.h)) * 10 * cfg.zScala;
+        if (minimo < 1 && stato.modulo !== 'multipli') note.push('Le colonne sui lati sono alte meno di 1 mm sopra la base: in scala lineare si distinguono appena; in logaritmica no.');
+        const snella = cfg.maxCol / (cfg.passo - SOLCO_L);
+        if (snella > 12) note.push(`Le colonne centrali sono alte ${fmt(Math.round(snella))} volte la loro larghezza: con un'altezza più bassa la stampa è più sicura.`);
+        consiglio.textContent = note.join(' ');
+        $('adatta').hidden = true;
+        return;
+      }
+      const perche = [];
+      if (cfg.altezza > s.z) perche.push(`troppo alto (massimo ${s.z} mm)`);
+      if (cfg.larghezza > s.piatto) perche.push(`troppo largo (massimo ${s.piatto} mm)`);
+      const best = migliore(stato.R, s);
+      consiglio.textContent = best
+        ? `Il triangolo è ${perche.join(' e ')}. Riduci passo o altezza, oppure premi Adatta al piatto.`
+        : `Il triangolo è ${perche.join(' e ')} anche con passo e altezza minimi: usa meno righe.`;
+      $('adatta').hidden = !best;
+    }
+
+    function adattaAlPiatto() {
+      const best = migliore(stato.R, stampante());
+      if (!best) return;
+      $('passo').value = String(best.passo); $('scala-z').value = String(best.zScala);
+      aggiornaStampa();
+    }
+
+    /* Mesh di stampa come campo di altezze su rettangoli (stesso metodo della Tavola pitagorica 3D):
+       un solo solido chiuso, ogni spigolo condiviso da due triangoli. Le colonne della riga n stanno sfalsate
+       di mezzo passo rispetto alla riga sopra, come i mattoni di un muro: i tagli in x cadono su una griglia
+       di mezzi passi. Tra due colonne vicine la striscia larga SOLCO_L è piena fino a SOLCO_P sotto la più bassa. */
+    function meshStampa() {
+      const { R, passo: p, zScala } = configStampa();
+      const W = R * p + 2 * MARGINE;
+      const x0 = (n) => MARGINE + p * (R - 1 - n) / 2;          // bordo sinistro della riga n
+      const x1 = (n) => x0(n) + (n + 1) * p;                      // bordo destro
+      const piena = (n, k) => stato.modulo !== 'multipli' || C(n, k) % stato.m !== 0;
+      const hCol = (n, k) => Math.round((BASE_H + (piena(n, k) ? altezzaU(n, k) * 10 * zScala : 0)) * 1000) / 1000;
+      const vicine = (n, x) => {                                  // colonne della riga n a meno di mezzo solco da x
+        const ks = [];
+        for (let k = 0; k <= n; k++) { const a = x0(n) + k * p; if (x > a - SOLCO_L / 2 && x < a + p + SOLCO_L / 2) ks.push(k); }
+        return ks;
+      };
+      const dentro = (n, x) => x > x0(n) && x < x1(n);
+      const sullaBase = (n, x) => x > x0(n) - MARGINE && x < x1(n) + MARGINE;
+
+      // tagli in x: griglia dei mezzi passi, ± mezzo solco, ± margine
+      const tx = new Set([0, W]);
+      for (let j = 0; j <= 2 * R; j++) {
+        const c = MARGINE + j * p / 2;
+        [c, c - SOLCO_L / 2, c + SOLCO_L / 2, c - MARGINE, c + MARGINE].forEach((v) => { if (v >= 0 && v <= W) tx.add(Math.round(v * 1e6) / 1e6); });
+      }
+      const cutsX = [...tx].sort((a, b) => a - b);
+      // tagli in y: margine, righe, strisce tra le righe
+      const cutsY = [0], infoY = [];
+      for (let n = 0; n < R; n++) {
+        const a = MARGINE + n * p + (n > 0 ? SOLCO_L / 2 : 0);
+        const b = MARGINE + (n + 1) * p - (n < R - 1 ? SOLCO_L / 2 : 0);
+        if (n === 0) { infoY.push({ bordo: 0 }); cutsY.push(a); }
+        infoY.push({ riga: n }); cutsY.push(b);
+        if (n < R - 1) { infoY.push({ tra: n }); cutsY.push(MARGINE + (n + 1) * p + SOLCO_L / 2); }
+      }
+      infoY.push({ bordo: R - 1 }); cutsY.push(R * p + 2 * MARGINE);
+
+      const quota = (i, j) => {
+        if (i < 0 || j < 0 || i >= cutsX.length - 1 || j >= cutsY.length - 1) return 0;
+        const x = (cutsX[i] + cutsX[i + 1]) / 2, Y = infoY[j];
+        if (Y.bordo !== undefined) return sullaBase(Y.bordo, x) ? BASE_H : 0;
+        if (Y.riga !== undefined) {
+          const n = Y.riga;
+          if (!dentro(n, x)) return sullaBase(n, x) ? BASE_H : 0;
+          const ks = vicine(n, x);
+          if (ks.length === 1) return hCol(n, ks[0]);
+          return Math.max(BASE_H, Math.min(...ks.map((k) => hCol(n, k))) - SOLCO_P);
+        }
+        const n = Y.tra;
+        if (!dentro(n, x) || !dentro(n + 1, x)) return sullaBase(n + 1, x) ? BASE_H : 0;
+        const hs = [...vicine(n, x).map((k) => hCol(n, k)), ...vicine(n + 1, x).map((k) => hCol(n + 1, k))];
+        return Math.max(BASE_H, Math.min(...hs) - SOLCO_P);
+      };
+
+      const verts = [], tris = [], indice = new Map();
+      const v = (i, j, h) => {
+        const chiave = `${i},${j},${h.toFixed(4)}`;
+        let id = indice.get(chiave);
+        if (id === undefined) { id = verts.length; verts.push([cutsX[i], cutsY[j], h]); indice.set(chiave, id); }
+        return id;
+      };
+      const livelli = (i, j) => [...new Set([0, quota(i - 1, j - 1), quota(i, j - 1), quota(i - 1, j), quota(i, j)])].sort((a, b) => a - b);
+      const parete = (pi, pj, qi, qj, lo, hi, giro) => {
+        const P = livelli(pi, pj).filter((h) => h >= lo && h <= hi).map((h) => v(pi, pj, h));
+        const Q = livelli(qi, qj).filter((h) => h >= lo && h <= hi).map((h) => v(qi, qj, h));
+        let a = 0, b = 0;
+        const add = (t) => tris.push(giro ? [t[0], t[2], t[1]] : t);
+        while (a < P.length - 1 || b < Q.length - 1) {
+          const nq = b < Q.length - 1 ? verts[Q[b + 1]][2] : Infinity;
+          const np = a < P.length - 1 ? verts[P[a + 1]][2] : Infinity;
+          if (nq <= np) { add([P[a], Q[b], Q[b + 1]]); b++; } else { add([P[a], Q[b], P[a + 1]]); a++; }
+        }
+      };
+      const NX = cutsX.length - 1, NY = cutsY.length - 1;
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+        const h = quota(i, j);
+        if (h === 0) continue;
+        const a = v(i, j, h), b = v(i + 1, j, h), c = v(i + 1, j + 1, h), d = v(i, j + 1, h);
+        tris.push([a, b, c], [a, c, d]);
+        const a0 = v(i, j, 0), b0 = v(i + 1, j, 0), c0 = v(i + 1, j + 1, 0), d0 = v(i, j + 1, 0);
+        tris.push([a0, c0, b0], [a0, d0, c0]);
+      }
+      for (let i = 0; i <= NX; i++) for (let j = 0; j < NY; j++) {
+        const hl = quota(i - 1, j), hr = quota(i, j);
+        if (hl !== hr) parete(i, j, i, j + 1, Math.min(hl, hr), Math.max(hl, hr), hr > hl);
+      }
+      for (let j = 0; j <= NY; j++) for (let i = 0; i < NX; i++) {
+        const hb = quota(i, j - 1), ht = quota(i, j);
+        if (hb !== ht) parete(i, j, i + 1, j, Math.min(hb, ht), Math.max(hb, ht), hb > ht);
+      }
+      return { verts, tris };
+    }
+
+    const nomeFile = (est) => `tartaglia_${stato.scala === 'log' ? 'log' : 'lineare'}_${stato.R}righe${stato.modulo === 'multipli' ? `_senza_multipli_di_${stato.m}` : ''}.${est}`;
+
+    // ZIP minimo per il 3MF (lo stesso della Tavola pitagorica 3D e di Tetracubi 3D)
+    const enc = (s) => new TextEncoder().encode(s);
+    function crc32(u8) {
+      const t = [];
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c; }
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) crc = t[(crc ^ u8[i]) & 255] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    async function deflateRaw(u8) {
+      if (typeof CompressionStream === 'undefined') return null;
+      try { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch { return null; }
+    }
+    async function zip(files) {
+      const parts = [], central = [];
+      let offset = 0;
+      const d = new Date();
+      const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+      const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+      for (const f of files) {
+        const nameB = enc(f.name), crc = crc32(f.data), usize = f.data.length;
+        let data = f.data, method = 0;
+        const def = await deflateRaw(f.data);
+        if (def && def.length < usize) { data = def; method = 8; }
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, method, true);
+        lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, usize, true); lh.setUint16(26, nameB.length, true);
+        parts.push(new Uint8Array(lh.buffer), nameB, data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+        ch.setUint16(10, method, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, usize, true);
+        ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), nameB);
+        offset += 30 + nameB.length + data.length;
+      }
+      const cdSize = central.reduce((s, p) => s + p.length, 0);
+      const eo = new DataView(new ArrayBuffer(22));
+      eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+      eo.setUint32(12, cdSize, true); eo.setUint32(16, offset, true);
+      const all = [...parts, ...central, new Uint8Array(eo.buffer)];
+      const out = new Uint8Array(all.reduce((s, p) => s + p.length, 0));
+      let o = 0; for (const p of all) { out.set(p, o); o += p.length; }
+      return out;
+    }
+
+    async function esporta3MF() {
+      const { verts, tris } = meshStampa();
+      const vx = verts.map((p) => `<vertex x="${p[0].toFixed(3)}" y="${p[1].toFixed(3)}" z="${p[2].toFixed(3)}"/>`).join('');
+      const tx = tris.map((t) => `<triangle v1="${t[0]}" v2="${t[1]}" v3="${t[2]}"/>`).join('');
+      const titolo = `Triangolo di Tartaglia, ${stato.R} righe${stato.scala === 'log' ? ' (scala logaritmica)' : ''}`;
+      const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Tartaglia 3D, Orfini Math Lab</metadata><metadata name="Title">${titolo}</metadata><resources><object id="1" type="model"><metadata name="name">Tartaglia ${stato.R} righe</metadata><mesh><vertices>${vx}</vertices><triangles>${tx}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`;
+      const ct = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
+      const rels = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
+      const bytes = await zip([{ name: '[Content_Types].xml', data: enc(ct) }, { name: '_rels/.rels', data: enc(rels) }, { name: '3D/3dmodel.model', data: enc(model) }]);
+      scarica(new Blob([bytes], { type: 'model/3mf' }), nomeFile('3mf'));
+    }
+
+    function esportaSTL() {
+      const { verts, tris } = meshStampa();
+      const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
+      dv.setUint32(80, tris.length, true);
+      let off = 84;
+      for (const [i0, i1, i2] of tris) {
+        const a = verts[i0], b = verts[i1], c = verts[i2];
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const nn = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+        const l = Math.hypot(...nn) || 1;
+        nn.forEach((x, i) => dv.setFloat32(off + 4 * i, x / l, true)); off += 12;
+        for (const q of [a, b, c]) { q.forEach((x, i) => dv.setFloat32(off + 4 * i, x, true)); off += 12; }
+        dv.setUint16(off, 0, true); off += 2;
+      }
+      scarica(new Blob([buf], { type: 'application/octet-stream' }), nomeFile('stl'));
+    }
+
+    function scarica(blob, nome) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      OK.avviso(`Scaricato <b>${nome}</b>: aprilo in Bambu Studio o nel tuo slicer.`, 'si');
+    }
+
+    /* ================= AVVIO ================= */
+    initScena();
+    coloraFondo();
+    collega();
+    $('sagome').checked = stato.sagome;
+    aggiornaComandi();
+    costruisciTriangolo();
+    aggiornaTesti();
+    inquadra();
+    requestAnimationFrame(anima);
+    if (window.renderMathInElement) renderMathInElement(document.querySelector('.comandi'), { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+
+    if (TEST) {
+      window.__tartaglia = {
+        C, altezzaU, altezzaMax, stato, seleziona, setModulo, setScala, setRighe, configStampa, meshStampa, nomeFile,
+        ruoli: () => Object.fromEntries(ruoli()),
+        // centro della cima di una colonna, in coordinate della pagina
+        punto(n, k) {
+          const m = mappa.get(`${n},${k}`);
+          const p = new THREE.Vector3(m.position.x, m.scale.y, m.position.z).project(camera);
+          const r = renderer.domElement.getBoundingClientRect();
+          return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
+        },
+        pronto: true,
+      };
+    }
+  </script>
+</body>
+
+</html>

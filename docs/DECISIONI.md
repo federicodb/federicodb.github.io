@@ -298,3 +298,10 @@ Ogni voce: data, decisione, motivo.
 - **Le app solo scure restano scure** anche nel tema chiaro (AstroMath, Tetracubi, Math Bubble, la bicicletta…): una miniatura chiara mostrerebbe una cosa che non esiste. `thumbnails.py` scarta da solo una cattura «chiara» che resta scura.
 - **Copertine del Journal sempre scure**: sono fotografie di un momento di gioco e la regola `COVER_MAX_LUMA` resta.
 - Miniature fisse (momento di gioco scelto a mano) rifatte con `tools/miniature_fisse.cjs`, una ricetta per app, in tutti e due i temi.
+
+## 2026-12-05 — Tavola in scala logaritmica e Tartaglia 3D
+
+- **La scala logaritmica entra nella Tavola pitagorica 3D** invece di restare un'app a parte (l'app caricata dal docente è conservata fra le bozze): stesso modello, due scale; in logaritmica ogni colonna è la somma delle due colonne di bordo, come un regolo. La stampa segue la scala scelta.
+- **Tartaglia 3D è un'app nuova** (`tartaglia_3d.html`, richiesta del docente: interattiva, «massima coerenza con il resto del sito»): sul kit delle app (tipo laboratorio), con il motore 3D, la stampa (stampanti, Adatta al piatto, solido unico chiuso con solchi) e la scala logaritmica della Tavola. Non è una modalità della Tavola né dell'Esploratore numerico: il triangolo si esplora in modo diverso dal quadrato e i comandi della Tavola sono già molti.
+- Cinque percorsi, uno per regolarità: la regola della somma, righe e binomio ($2^n$), mazza da hockey, Fibonacci sulle diagonali, pari e dispari (Sierpiński; in stampa le colonne multiple restano alla base). Le colonne del percorso hanno un contorno sempre visibile, così si seguono anche dietro le colonne più alte; la punta sta in fondo, come sul foglio, per non capovolgere «sopra» e «sotto».
+- In scala lineare la colonna più alta misura sempre 6 unità (i coefficienti crescono troppo per un'unità fissa); in logaritmica vale la stessa regola della Tavola, $0{,}2 + 2\log_{10}$.

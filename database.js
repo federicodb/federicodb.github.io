@@ -4,6 +4,80 @@
 
 const db = [
     {
+        "title": "Triangolo di Tartaglia 3D",
+        "excerpt": "Il triangolo di Tartaglia in 3D: ogni colonna è alta quanto il suo coefficiente, in scala lineare o logaritmica. Tocca una colonna e scopri la regola della somma, le righe che sommano a 2ⁿ e i coefficienti di (a + b)ⁿ, la mazza da hockey, Fibonacci sulle diagonali e il triangolo di Sierpiński dei numeri dispari; poi esporta il modello in 3MF o STL per la stampa 3D.",
+        "tags": [
+            "3 MF",
+            "BINOMIO DI NEWTON",
+            "CALCOLO COMBINATORIO",
+            "COEFFICIENTI BINOMIALI",
+            "FIBONACCI",
+            "IND_C3:FABBRICAZIONE DIGITALE 3D",
+            "MAT_C3:DATI E STRUMENTI STATISTICI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "SCALA LOGARITMICA",
+            "SIERPIŃSKI",
+            "STAMPA 3D",
+            "STL",
+            "TRIANGOLO DI PASCAL",
+            "TRIANGOLO DI TARTAGLIA"
+        ],
+        "date": "2026-12-05",
+        "url": "content/apps/tartaglia_3d.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/tartaglia_3d.webp",
+        "allenamento": [
+            {
+                "id": "calcolo-triangolo-dei-coefficienti",
+                "titolo": "Il triangolo dei coefficienti",
+                "url": "allenamento/#/lezione/calcolo-triangolo-dei-coefficienti/1",
+                "mat": [
+                    "MAT_K4",
+                    "MAT_C3"
+                ]
+            },
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "combinatoria",
+                "titolo": "Calcolo combinatorio",
+                "url": "allenamento/#/lezione/combinatoria/1",
+                "mat": [
+                    "MAT_K4",
+                    "MAT_C3"
+                ]
+            },
+            {
+                "id": "fibonacci",
+                "titolo": "Successione di Fibonacci",
+                "url": "allenamento/#/lezione/fibonacci/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "potenze",
+                "titolo": "Proprietà delle potenze",
+                "url": "allenamento/#/lezione/potenze/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/tartaglia_3d.html"
+    },
+    {
         "title": "Il Polinomio Ignoto: indagine sulle scomposizioni",
         "excerpt": "Gioco investigativo sulle scomposizioni: tra 12, 16 o 24 polinomi sospetti uno è il colpevole. Fai domande sì/no sui raccoglimenti totali e parziali, sui prodotti notevoli e sui fattori, scagiona chi non c'entra, accusa e fatti confessare la scomposizione completa, con il rettangolo delle aree come prova.",
         "tags": [
