@@ -85,6 +85,20 @@
     .ok-finestra em { color: var(--accento); font-style: normal; font-weight: 700; }
     .due { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     [hidden] { display: none !important; }
+    .centro { display: flex; flex-direction: column; gap: 14px; }
+    /* telefono: il voto finale è una fascia compatta che resta sotto la testata; sotto, i comandi dell'avatar
+       e poi termometro, grafico, numero di studenti e registro. Si muove il cursore e il voto si vede cambiare. */
+    @media (max-width: 699px) {
+      .colonne, .centro { display: contents; }
+      #box-voto { order: 0; } #avatar { order: 1; } .termometro { order: 2; } .convenienza { order: 3; }
+      .impostazioni { order: 4; } .registro-classe { order: 5; }
+      .msg-tel { order: 2; } .msg-tel .nota { margin: 0; }
+      .termometro { order: 3; } .convenienza { order: 4; } .impostazioni { order: 5; } .registro-classe { order: 6; }
+      #box-voto { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "num et" "num esito"; column-gap: 16px; row-gap: 2px; align-items: center; text-align: left; padding: 10px 16px; }
+      #box-voto .ok-etichetta { grid-area: et; margin: 0; }
+      #box-voto .grande { grid-area: num; font-size: 3.2rem; margin: 0; min-width: 2ch; text-align: center; }
+      #box-voto .esito { grid-area: esito; font-size: 1rem; }
+    }
     @media (max-width: 1100px) { .colonne { grid-template-columns: 1fr 1fr; } .colonne > :last-child { grid-column: 1 / -1; } }
     @media (max-width: 720px) {
       .colonne { grid-template-columns: 1fr; } .due { grid-template-columns: 1fr; }
@@ -142,15 +156,15 @@
       </section>
 
       <!-- RISULTATO, TENSIONE, GRAFICO -->
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <section class="ok-pannello voto" id="box-voto" aria-live="polite">
+      <div class="centro">
+        <section class="ok-pannello voto ok-scena" id="box-voto" aria-live="polite">
           <p class="ok-etichetta">Il tuo voto finale</p>
           <div class="grande" id="voto-finale"></div>
           <div class="esito" id="esito"></div>
           <p class="nota" id="messaggio"></p>
         </section>
 
-        <section class="ok-pannello">
+        <section class="ok-pannello termometro">
           <h2>Termometro della classe <span class="stato ambigua" id="conta"></span></h2>
           <div class="metro-box">
             <span class="cartello" id="cartello"></span>
@@ -159,7 +173,7 @@
           <div class="zone"><span>Il sistema regge</span><span>Penalità per tutti</span></div>
         </section>
 
-        <section class="ok-pannello">
+        <section class="ok-pannello convenienza">
           <h2>Ti conviene chiedere di più?</h2>
           <p class="nota" style="margin-top:0">Il tuo voto, nei due casi, al variare di quanti <strong>compagni</strong> chiedono più del merito.</p>
           <svg id="grafico" viewBox="0 0 520 260" role="img" aria-label="Voto con richiesta onesta e con richiesta in più, al variare dei compagni che chiedono di più"></svg>
@@ -169,7 +183,7 @@
       </div>
 
       <!-- REGISTRO -->
-      <section class="ok-pannello">
+      <section class="ok-pannello registro-classe">
         <h2>Registro di classe <button class="ok-btn" id="mescola">Nuove scelte dei compagni</button></h2>
         <p class="nota" style="margin-top:0">Compagni simulati: cambia le loro richieste e guarda che cosa succede a tutti.</p>
         <div class="registro">
@@ -349,6 +363,14 @@
       document.querySelectorAll('[data-tex]').forEach((el) => OK.kt(el, el.dataset.tex));
       nuovaClasse();
       aggiorna();
+      // telefono: nella fascia ferma in alto restano voto ed esito; il messaggio scende in un riquadro sotto i comandi
+      (() => {
+        const tel = matchMedia('(max-width: 699px)'), casa = $('box-voto'), msg = $('messaggio');
+        const fuori = document.createElement('section');
+        fuori.className = 'ok-pannello msg-tel'; fuori.setAttribute('aria-live', 'polite');
+        const posto = () => { if (tel.matches) { casa.after(fuori); fuori.append(msg); } else if (fuori.isConnected) { casa.append(msg); fuori.remove(); } };
+        posto(); tel.addEventListener('change', posto);
+      })();
       // il messaggio ha l'altezza del caso più lungo (soglia superata dalla tua richiesta, classe di 100): i riquadri sotto restano fermi
       OK.riserva($('messaggio'), [messaggio(true, true, true, 100, 33, 10, 10), messaggio(true, false, false, 100, 33, 10, 10), messaggio(false, true, false, 0, 33, 10, 9)]);
       if (test) window.__voto = { calcola, soglia, S, aggiorna, altriFurbi, totFurbi };
