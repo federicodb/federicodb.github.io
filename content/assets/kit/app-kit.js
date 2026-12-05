@@ -46,6 +46,19 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', collega); else collega();
+
+  /* ---------- Telefono: scena ferma e spiegazioni piegate ----------
+     --ok-testata-h: altezza della testata fissa, così una .ok-scena si ferma appena sotto.
+     details.ok-piega: aperti su computer e LIM, chiusi sul telefono all'apertura della pagina (poi decide chi legge). */
+  var stretto = window.matchMedia('(max-width: 699px)');
+  function telefono() {
+    var t = document.querySelector('.ok-testata, [data-ok-testata]');
+    var misura = function () { root.style.setProperty('--ok-testata-h', (t ? Math.round(t.getBoundingClientRect().height) : 0) + 'px'); };
+    misura();
+    if (t && window.ResizeObserver) new ResizeObserver(misura).observe(t);
+    if (stretto.matches) document.querySelectorAll('details.ok-piega[open]').forEach(function (d) { d.open = false; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefono); else telefono();
   window.addEventListener('storage', function (e) { if (e.key === TEMA) applicaTema(e.newValue === 'light' ? 'light' : 'dark'); });
 
   // ---------- Aiuti ----------
