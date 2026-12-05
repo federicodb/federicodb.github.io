@@ -4,7 +4,6 @@ data: 2026-12-05
 descrizione: Un gioco in cui ogni numero della parabola sposta, apre o taglia la pista delle biglie, fino a prendere tutte le stelle.
 attivita: pista_parabole
 copertina: media/pista-parabole-volo.png
-stato: bozza
 ---
 
 ## Cosa è
