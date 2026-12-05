@@ -93,6 +93,11 @@
     .fine input { min-height: 46px; border-radius: 12px; border: 1px solid var(--border-forte); background: var(--bg); color: var(--text); padding: 0 12px; font: 500 1rem var(--sans); }
     .fine .salva .ok-btn { grid-column: 1 / -1; }
     .fine .scelte { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    /* telefono: il solido è più basso, così «Avanti» e il modello stanno insieme sullo schermo */
+    @media (max-width: 699px) {
+      #tela { height: clamp(260px, 40svh, 360px); }
+      .esercizio { scroll-margin-top: calc(var(--ok-testata-h, 0px) + 8px); }
+    }
   </style>
 </head>
 
@@ -474,6 +479,7 @@
         OK.suono && OK.suono('giusto');
         progresso();
         if (!PROVA) $('avanti').focus({ preventScroll: true });
+        mostraSulTelefono(document.querySelector('.scena'), 'end');
         return;
       }
       campo.classList.add('no');
@@ -484,7 +490,16 @@
       else if (r.esito === 'incompleto') scriviCommento(`Giusto fin qui, ma non è finita: ${formula(r.fattore)} si scompone ancora, in ${formula(r.come)}.`, 'no');
     }
     function avanti() {
-      if (S.fatti >= 5) fineLivello(); else nuovo();
+      if (S.fatti >= 5) fineLivello(); else { nuovo(); mostraSulTelefono(document.querySelector('.esercizio'), 'start'); }
+    }
+    // telefono: dopo una risposta giusta si scende al solido che si ricompone (con «Avanti» appena sopra);
+    // con «Avanti» si torna all'esercizio. Niente scorrimento su schermi larghi, dove si vede tutto insieme.
+    const telefono = matchMedia('(max-width: 699px)');
+    function mostraSulTelefono(el, dove) {
+      if (!telefono.matches || !el) return;
+      const r = el.getBoundingClientRect();
+      if (dove === 'end' ? r.bottom <= innerHeight : r.top >= 0) return;
+      el.scrollIntoView({ block: dove, behavior: OK.effettiRidotti && OK.effettiRidotti() ? 'auto' : 'smooth' });
     }
     function fineLivello() {
       const i = MODI.indexOf(S.modo);
