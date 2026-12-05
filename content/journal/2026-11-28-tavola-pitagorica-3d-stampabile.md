@@ -8,6 +8,8 @@ copertina: media/tavola-pitagorica-3d-diagonale.png
 
 ## Cosa è
 
+*Aggiornamento del 5 dicembre 2026: la tavola ha anche la **scala logaritmica**, raccontata nella nota [Scala lineare e scala logaritmica](../2026-12-05-tavola-pitagorica-3d-scala-lineare-e-logaritmica/).*
+
 Un modello 3D della tavola pitagorica regolabile da $5 \times 5$ fino a $20 \times 20$. Ogni casella $(x, y)$ è una colonna alta esattamente $\frac{x \cdot y}{10}$: passando con il cursore o toccando una colonna sullo schermo si leggono i due fattori, il prodotto e l'altezza, mentre si illumina anche la sua gemella $(y, x)$. Sulla diagonale si accendono anche le due colonne accanto, $(n-1, n+1)$ e $(n+1, n-1)$, il cui prodotto è il quadrato meno uno.
 
 Con **Solo metà ($Y \ge X$)** restano piene soltanto le colonne sopra la diagonale: le altre diventano sagome trasparenti, perché la proprietà commutativa le ricostruisce. Anche il modello da stampare perde quella metà, e usa meno filamento.

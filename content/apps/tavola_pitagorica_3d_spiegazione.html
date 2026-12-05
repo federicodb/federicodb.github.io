@@ -101,7 +101,7 @@ section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
 (() => {
 const W = 1280, H = 720;
 const TITLE = "Inter,system-ui,sans-serif", BODY = "Inter,system-ui,sans-serif", MONO = "'JetBrains Mono',ui-monospace,monospace";
-const BG = '#000000', PANEL = '#111a2e', PANEL2 = '#1e293b', FG = '#f1f5f9', MUT = '#94a3b8', ACC = '#38bdf8', ON_ACC = '#04131c', OK = '#34d399', WARN = '#fbbf24', PINK = '#f472b6', BAD = '#fb7185';
+const BG = '#000000', PANEL = '#111a2e', PANEL2 = '#1e293b', FG = '#f1f5f9', MUT = '#94a3b8', ACC = '#38bdf8', ON_ACC = '#04131c', OK = '#34d399', WARN = '#fbbf24', PINK = '#f472b6', BAD = '#fb7185', VIOLA = '#a78bfa';
 
 /* ---------- helpers ---------- */
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -159,10 +159,12 @@ const SCENES = [
     cap: '3 × 8 e 8 × 3 fanno entrambi 24: le due colonne sono <b>alte uguali</b>. La tavola è simmetrica rispetto alla diagonale.' },
   { id: 'diagonale', label: 'Diagonale', chip: 'Quadrati e vicine', a: 29, b: 43, c: WARN,
     cap: 'Sulla diagonale ci sono i quadrati 1, 4, 9, …, 100: le cime disegnano una <b>parabola</b>. Accanto a 7 × 7 = 49 c\'è 6 × 8 = 48 = 7² − 1.' },
-  { id: 'stampa', label: 'Stampa 3D', chip: 'Esporta per la stampante', a: 43, b: 56, c: PINK,
+  { id: 'logaritmica', label: 'Lineare o log', chip: 'Scala lineare o logaritmica', a: 43, b: 57, c: VIOLA,
+    cap: 'In scala <b>lineare</b> la colonna di 100 è alta 100 volte quella di 1 e i prodotti piccoli quasi spariscono. In scala <b>logaritmica</b> ogni ×10 sale di 2 unità; e siccome log 16 = log 2 + log 8, moltiplicare diventa <b>sommare</b>, come in un regolo.' },
+  { id: 'stampa', label: 'Stampa 3D', chip: 'Esporta per la stampante', a: 57, b: 70, c: PINK,
     cap: 'La 10 × 10 a scala 1× misura 104 × 104 × 102 mm ed entra nella A1. La 20 × 20 sarebbe alta 402 mm: <b>Adatta al piatto</b> sceglie passo 12 mm e scala 0,5×.' },
-  { id: 'end', label: 'Riepilogo', a: 56, b: 61, c: ACC,
-    cap: 'Altezza = prodotto ÷ 10, colonne gemelle uguali, quadrati sulla parabola. Ora tocca a te: <b>ruota la tavola</b> e stampala.' }
+  { id: 'end', label: 'Riepilogo', a: 70, b: 75, c: ACC,
+    cap: 'Altezza = prodotto ÷ 10, colonne gemelle uguali, quadrati sulla parabola; in scala logaritmica il prodotto diventa una somma. Ora tocca a te: <b>ruota la tavola</b> e stampala.' }
 ];
 
 /* colori «Spettro» dell'app: dal blu al giallo con il prodotto */
@@ -310,6 +312,27 @@ function sDiagonale(u) {
   }
 }
 
+/* scala logaritmica dell'app: h = 0,2 + 2·log₁₀(x·y) unità */
+const hLog = p => 0.2 + 2 * Math.log10(p);
+function sLog(u) {
+  const o = { x: 440, y: 560, cw: 24, ch: 14 }, kz = 2.0, K = 40;
+  const verso = eio(prog(u, 3, 5.2)); // da lineare a logaritmica
+  const regolo = u > 8.4;
+  const eq = (x, y) => regolo && ((x === 2 && y === 8) || (x === 8 && y === 2) || (x === 4 && y === 4));
+  tavola(o, 10, kz, (x, y) => { const p = x * y; return lerp(1, hLog(p) * K / (p * kz), verso); }, {
+    alfa: (x, y) => (regolo ? (eq(x, y) ? 1 : 0.4) : 1),
+    glow: (x, y) => (eq(x, y) ? '#c4b5fd' : null)
+  });
+  etichette(o, 10, regolo ? [2, 4, 8] : [], regolo ? [2, 4, 8] : [], .9);
+  steps([
+    { t: .6, lab: 'scala lineare: h = x · y ÷ 10', f: '+10 nel prodotto → +1', mono: true, col: ACC },
+    { t: 4.6, lab: 'scala logaritmica', f: '×10 nel prodotto → +2', mono: true, col: VIOLA },
+    { t: 6.2, lab: 'prodotto  1  ·  10  ·  100', f: 'h = 0,2 · 2,2 · 4,2', mono: true, col: FG },
+    { t: 8.6, lab: '2 × 8 e 4 × 4: stessa altezza', f: 'log 16 = log 2 + log 8', mono: true, col: WARN, w: 800 }
+  ], 780, 190, 118, u, 30);
+  fade(prog(u, 10.4, 11), () => T('moltiplicare diventa sommare, come in un regolo', 1000, 660, 23, MUT));
+}
+
 const PLATE = { mini: 180, a1: 256 };
 function piatto(x, y, lato, sc, nome, col) {
   box(x, y, lato * sc, lato * sc, 'rgba(148,163,184,.08)', col, 8);
@@ -356,17 +379,18 @@ function sEnd(u) {
   const R = [
     { t: 'h = x · y ÷ 10', s: 'l\'altezza è il prodotto', c: ACC },
     { t: 'a · b = b · a', s: 'colonne gemelle alte uguali', c: OK },
-    { t: 'n² e n² − 1', s: 'la diagonale e le sue vicine', c: WARN }
+    { t: 'n² e n² − 1', s: 'la diagonale e le sue vicine', c: WARN },
+    { t: 'log(x·y) = log x + log y', s: 'scala logaritmica: ogni ×10 sale di 2', c: VIOLA }
   ];
-  R.forEach((r, i) => pop(640, 170 + i * 130, prog(u, .1 + i * .35, .7 + i * .35), () => {
-    box(-330, -52, 660, 104, PANEL, r.c, 20);
-    T(r.t, -300, -12, 34, r.c, { al: 'left', f: MONO, w: 700 });
-    T(r.s, -300, 26, 22, MUT, { al: 'left' });
+  R.forEach((r, i) => pop(640, 120 + i * 112, prog(u, .1 + i * .3, .7 + i * .3), () => {
+    box(-340, -46, 680, 92, PANEL, r.c, 20);
+    T(r.t, -310, -10, 32, r.c, { al: 'left', f: MONO, w: 700 });
+    T(r.s, -310, 24, 21, MUT, { al: 'left' });
   }));
-  pop(640, 600, prog(u, 1.4, 2), () => T('Ora tocca a te: ruota, tocca, stampa!', 0, 0, 40, FG, { f: TITLE, w: 800 }));
+  pop(640, 640, prog(u, 1.6, 2.2), () => T('Ora tocca a te: ruota, tocca, stampa!', 0, 0, 40, FG, { f: TITLE, w: 800 }));
 }
 
-const FN = { intro: sIntro, altezza: sAltezza, simmetria: sSimmetria, diagonale: sDiagonale, stampa: sStampa, end: sEnd };
+const FN = { intro: sIntro, altezza: sAltezza, simmetria: sSimmetria, diagonale: sDiagonale, logaritmica: sLog, stampa: sStampa, end: sEnd };
 
 
 const SC = SCENES;

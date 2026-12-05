@@ -54,5 +54,6 @@ Questa tabella è un promemoria rigenerabile, non la fonte.
 | Snake of Life | `snake_conway_self.html` | nessuno | `nessuno` |
 | Studio Plotter CNC | `pen_plotter__23v2_8K.html` | nessuno | `nessuno` |
 | Teoria dei giochi e valutazione consapevole | `voto_cosapevole.2.5.html` | Statistica, Probabilità, Problemi di scelta | `statistica, probabilita, problemi-scelta` |
+| Tavola Pitagorica 3D · Modello stampabile | `tavola_pitagorica_3d.html` | Somma per differenza, Il quadrato del 5, Raddoppia e dimezza, Potenze, La parabola, Logaritmi | `calcolo-somma-per-differenza, calcolo-quadrato-del-5, calcolo-raddoppia-e-dimezza, potenze, parabola, logaritmi` |
 | Tetracubi 3D: gioco e puzzle da stampare | `tetracubi_3d.html` | Solidi e volumi, Proporzionalità diretta e inversa | `solidi, proporzionalita` |
 | φ è irrazionale: il rapporto aureo | `phi_is_irrational_01.html` | Rapporto aureo e sezione aurea, Successione di Fibonacci | `rapporto-aureo, fibonacci` |

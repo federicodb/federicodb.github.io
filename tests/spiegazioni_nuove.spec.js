@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const SCENE = {
-  tavola_pitagorica_3d: ['intro', 'altezza', 'simmetria', 'diagonale', 'stampa', 'end'],
+  tavola_pitagorica_3d: ['intro', 'altezza', 'simmetria', 'diagonale', 'logaritmica', 'stampa', 'end'],
   sistemi_lineari_interattivi: ['intro', 'grafico', 'casi', 'sostituzione', 'confronto', 'riduzione', 'cramer', 'end'],
   proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end'],
   polinomio_ignoto: ['intro', 'domande', 'dimezza', 'confessione', 'tessere', 'duello', 'end']

@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tavola Pitagorica 3D · Modello stampabile</title>
-    <meta name="description" content="Esplora la tavola pitagorica in 3D dove ogni colonna è alta (X·Y)/10, osserva la simmetria commutativa e la parabola dei quadrati sulla diagonale, ed esporta il modello in 3MF o STL per la stampa 3D.">
-    <meta name="keywords" content="Tavola pitagorica 3D, Moltiplicazione, Quadrati perfetti, Proprietà commutativa, Stampa 3D, 3MF, STL, MAT_K1:Insiemi numerici, MAT_K3:Geometria euclidea, IND_C3:Fabbricazione Digitale 3D, 1 EL, 2 EL, Biennio">
-    <meta name="allenamento" content="calcolo-somma-per-differenza, calcolo-quadrato-del-5, calcolo-raddoppia-e-dimezza, potenze, parabola">
-    <meta name="parole" content="numeri, potenze, calcolo-mentale, geometria, stampa-3d">
+    <meta name="description" content="Esplora la tavola pitagorica in 3D in scala lineare (ogni colonna è alta X·Y/10) o logaritmica (ogni ×10 del prodotto sale di 2): simmetria commutativa, parabola dei quadrati, log(x·y) = log x + log y come un regolo, ed esporta il modello in 3MF o STL per la stampa 3D.">
+    <meta name="keywords" content="Tavola pitagorica 3D, Moltiplicazione, Quadrati perfetti, Proprietà commutativa, Logaritmi, Scala logaritmica, Stampa 3D, 3MF, STL, MAT_K1:Insiemi numerici, MAT_K3:Geometria euclidea, IND_C3:Fabbricazione Digitale 3D, 1 EL, 2 EL, Biennio">
+    <meta name="allenamento" content="calcolo-somma-per-differenza, calcolo-quadrato-del-5, calcolo-raddoppia-e-dimezza, potenze, parabola, logaritmi">
+    <meta name="parole" content="numeri, potenze, calcolo-mentale, logaritmo, geometria, stampa-3d">
     <meta name="date" content="2026-11-28">
     <!-- miniatura catturata a mano (scena in uso), da non rigenerare con thumbnails.py -->
     <meta name="miniatura" content="fissa">
@@ -405,6 +405,17 @@
     .explain-close{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
       background:#1f2937;color:#fff;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
     .explain-close:hover{background:#374151}
+        .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+        .scala-nota { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--text-2); }
+        .scala-nota a { color: var(--accent); font-weight: 600; }
+        .link-spiega { background: none; border: 0; padding: 0; color: var(--accent); font-size: 11.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+        .insp-log { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--text-2); }
+        .insp-log:empty { display: none; }
+        .insp-log b { font-family: var(--mono); font-weight: 700; }
+        .insp-log .pezzo-x { color: #f59e0b; }
+        .insp-log .pezzo-y { color: #a78bfa; }
+        html.theme-light .insp-log .pezzo-x { color: #b45309; }
+        html.theme-light .insp-log .pezzo-y { color: #6d28d9; }
         .btn.spiega { width: 100%; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--panel-border)); }
     </style>
 </head>
@@ -417,14 +428,24 @@
                 <a class="back-link" href="../../index.html" aria-label="Torna ai laboratori" title="Torna ai laboratori">←</a>
                 <h1>Tavola Pitagorica 3D</h1>
             </div>
-            <span class="badge-formula">h = X·Y/10</span>
+            <span class="badge-formula" id="badge-formula">h = X·Y/10</span>
             <button type="button" id="toggle-panel" class="btn panel-toggle" aria-expanded="true" aria-controls="controls-body">Comandi</button>
         </div>
         <div id="controls-body" class="controls-body">
 
-        <p class="lead">
+        <p class="lead" id="lead">
             Ogni colonna ha altezza pari a <strong>1/10 del prodotto</strong>. Osserva la simmetria rispetto alla diagonale dei quadrati.
         </p>
+
+        <div class="field-row">
+            <span class="field-label" id="scala-label">Scala delle altezze</span>
+            <div class="seg-2" role="group" aria-labelledby="scala-label">
+                <button type="button" class="btn" id="scala-lineare" data-scala="lineare" aria-pressed="true">Lineare</button>
+                <button type="button" class="btn" id="scala-log" data-scala="log" aria-pressed="false">Logaritmica</button>
+            </div>
+            <p class="scala-nota" id="scala-nota">Ogni +10 nel prodotto fa salire la colonna di 1 unità.</p>
+            <button type="button" class="link-spiega" data-explain="logaritmica">▶ Lineare o logaritmica? Spiegamelo</button>
+        </div>
 
         <div class="field-row">
             <div class="field-label">
@@ -459,6 +480,10 @@
             <label class="check-item" title="Sulla diagonale si accendono anche (n − 1) × (n + 1): valgono n² − 1">
                 <input type="checkbox" id="toggle-neighbors" checked>
                 <span>Vicine dei quadrati (n² − 1)</span>
+            </label>
+            <label class="check-item" title="Sagome in filo di ferro con le altezze dell'altra scala">
+                <input type="checkbox" id="toggle-ghost">
+                <span id="ghost-label">Confronta con la scala logaritmica</span>
             </label>
             <label class="check-item" title="Le celle con X > Y diventano trasparenti e non si stampano: le ricostruisce la proprietà commutativa">
                 <input type="checkbox" id="toggle-half">
@@ -526,6 +551,7 @@
         </div>
         <div id="insp-sym" class="insp-sym"></div>
         <div id="insp-near" class="insp-sym insp-near"></div>
+        <div id="insp-log" class="insp-log"></div>
     </div>
 
     <div class="glass-panel hint-pill">
@@ -539,9 +565,10 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
         let scene, camera, renderer, controls;
-        let tableGroup, labelsGroup, baseMesh = null;
+        let tableGroup, labelsGroup, ghostGroup, regoloGroup, baseMesh = null;
         let raycaster, mouse;
-        let hoveredMesh = null, twinMesh = null, nearMeshes = [];
+        let hoveredMesh = null, twinMesh = null, nearMeshes = [], bordoMeshes = [];
+        let crescita = null; // passaggio animato tra le due scale: { t0, da: Map(chiave → altezza) }
         let cellMeshes = [];
         let cellMap = new Map();
         let needsRender = true;
@@ -555,9 +582,25 @@
             showSymmetry: true,
             showNeighbors: true,
             half: false,
+            scala: 'lineare', // 'lineare' | 'log'
+            ghost: false,
             cellSize: 1.0,
             cellGap: 0.12
         };
+
+        /* ---- Le due scale delle altezze (in unità: 1 unità = 10 mm a scala 1×) ----
+           lineare:       h = x·y / 10            → ogni +10 nel prodotto sale di 1 unità
+           logaritmica:   h = 0,2 + 2·log₁₀(x·y)  → ogni ×10 nel prodotto sale di 2 unità;
+                          0,2 è il gradino della colonna 1 × 1 (log 1 = 0), che così resta visibile e stampabile.
+           Nella logaritmica, tolto il gradino, h(x, y) = h(x, 1) + h(1, y): log(x·y) = log x + log y, come un regolo. */
+        const LOG_GRADINO = 0.2, LOG_PASSO = 2;
+        function altezzaU(x, y, scala = state.scala) {
+            const p = x * y;
+            return scala === 'log' ? LOG_GRADINO + LOG_PASSO * Math.log10(p) : p / 10;
+        }
+        const altezzaMax = (N, scala = state.scala) => altezzaU(N, N, scala);
+        const altra = (scala = state.scala) => (scala === 'log' ? 'lineare' : 'log');
+        const riduciMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
         function getBgHex() {
             return document.documentElement.classList.contains('theme-light') ? 0xf1f5f9 : 0x0b1120;
@@ -611,8 +654,12 @@
 
             tableGroup = new THREE.Group();
             labelsGroup = new THREE.Group();
+            ghostGroup = new THREE.Group();
+            regoloGroup = new THREE.Group();
             scene.add(tableGroup);
             scene.add(labelsGroup);
+            scene.add(ghostGroup);
+            scene.add(regoloGroup);
 
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2(-999, -999);
@@ -623,7 +670,7 @@
         // vista di partenza dall'alto, dall'angolo del «×»: 1 × 1 davanti, si leggono i numeri sulle colonne
         function fitCameraToGrid() {
             const N = state.gridSize;
-            const maxH = (N * N) / 10;
+            const maxH = altezzaMax(N);
             const d = Math.max(16, N * 1.65, maxH * 1.15) * 1.02;
             camera.position.set(-1.1 * d, 1.35 * d, -0.45 * d);
             controls.maxDistance = Math.max(60, d * 2.5);
@@ -711,16 +758,19 @@
         function generatePythagoreanTable() {
             disposeGroup(tableGroup);
             disposeGroup(labelsGroup);
+            disposeGroup(regoloGroup);
             cellMeshes = [];
             cellMap.clear();
             hoveredMesh = null;
             twinMesh = null;
             nearMeshes = [];
+            bordoMeshes = [];
 
             const N = state.gridSize;
             const step = state.cellSize + state.cellGap;
             const offset = ((N + 1) * step) / 2 - step / 2;
             const maxProduct = N * N;
+            const hMax = altezzaMax(N);
 
             const baseWidth = (N + 1) * step + 0.6;
             const baseGeo = new THREE.BoxGeometry(baseWidth, 0.2, baseWidth);
@@ -742,8 +792,9 @@
             for (let x = 1; x <= N; x++) {
                 for (let y = 1; y <= N; y++) {
                     const product = x * y;
-                    const cellHeight = product / 10.0;
-                    const normalizedVal = product / maxProduct;
+                    const cellHeight = altezzaU(x, y);
+                    // il colore segue l'altezza: in scala logaritmica anche i prodotti piccoli cambiano colore
+                    const normalizedVal = state.scala === 'log' ? (cellHeight - LOG_GRADINO) / (hMax - LOG_GRADINO || 1) : product / maxProduct;
                     const baseColor = getColorForValue(normalizedVal, state.theme);
                     const isSquare = x === y;
 
@@ -779,7 +830,8 @@
                     }
                     const mesh = new THREE.Mesh(boxGeo, materials);
                     mesh.position.set(x * step - offset, 0, y * step - offset);
-                    mesh.scale.y = cellHeight;
+                    const partenza = crescita && crescita.da.get(`${x},${y}`);
+                    mesh.scale.y = partenza !== undefined && partenza !== null ? partenza : cellHeight;
                     mesh.castShadow = !(state.half && x > y);
                     mesh.receiveShadow = true;
                     mesh.userData = { x, y, product, height: cellHeight };
@@ -790,8 +842,55 @@
                 }
             }
 
+            disegnaSagome();
             updatePrintDims();
             needsRender = true;
+        }
+
+        // sagome in filo di ferro con le altezze dell'altra scala (una sola geometria per tutte le colonne)
+        function disegnaSagome() {
+            disposeGroup(ghostGroup);
+            if (!state.ghost) { needsRender = true; return; }
+            const N = state.gridSize, step = state.cellSize + state.cellGap;
+            const offset = ((N + 1) * step) / 2 - step / 2;
+            const r = state.cellSize * 0.5;
+            const pos = [];
+            for (let x = 1; x <= N; x++) for (let y = 1; y <= N; y++) {
+                if (state.half && x > y) continue;
+                const h = altezzaU(x, y, altra()), cx = x * step - offset, cz = y * step - offset;
+                const P = [[cx - r, cz - r], [cx + r, cz - r], [cx + r, cz + r], [cx - r, cz + r]];
+                for (let k = 0; k < 4; k++) {
+                    const [ax, az] = P[k], [bx, bz] = P[(k + 1) % 4];
+                    pos.push(ax, h, az, bx, h, bz);   // bordo in cima
+                    pos.push(ax, 0, az, ax, h, az);   // spigolo verticale
+                }
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            const chiaro = document.documentElement.classList.contains('theme-light');
+            const mat = new THREE.LineBasicMaterial({ color: chiaro ? 0x334155 : 0xe2e8f0, transparent: true, opacity: chiaro ? 0.55 : 0.4 });
+            ghostGroup.add(new THREE.LineSegments(geo, mat));
+            needsRender = true;
+        }
+
+        // regolo: sopra il gradino, la colonna (x, y) è la colonna (x, 1) con sopra la colonna (1, y)
+        function disegnaRegolo(mesh) {
+            disposeGroup(regoloGroup);
+            if (!mesh) return;
+            const { x, y } = mesh.userData;
+            const step = state.cellSize + state.cellGap, N = state.gridSize;
+            const offset = ((N + 1) * step) / 2 - step / 2;
+            const cx = x * step - offset, cz = y * step - offset, w = state.cellSize * 1.12;
+            const h1 = LOG_GRADINO, h2 = altezzaU(x, 1, 'log'), h3 = altezzaU(x, y, 'log');
+            const chiaro = document.documentElement.classList.contains('theme-light');
+            [[h1, h2, chiaro ? 0xb45309 : 0xf59e0b], [h2, h3, chiaro ? 0x6d28d9 : 0xa78bfa]].forEach(([a, b, col]) => {
+                if (b - a < 0.01) return;
+                const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, b - a, w));
+                const seg = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: col, depthTest: false }));
+                seg.renderOrder = 2; // sempre visibile, anche dietro le colonne vicine
+                seg.position.set(cx, (a + b) / 2, cz);
+                regoloGroup.add(seg);
+            });
         }
 
         function setMeshEmissive(mesh, hex, intensity) {
@@ -810,9 +909,13 @@
             if (hoveredMesh) setMeshEmissive(hoveredMesh, 0x000000, 0);
             if (twinMesh) setMeshEmissive(twinMesh, 0x000000, 0);
             nearMeshes.forEach(m => setMeshEmissive(m, 0x000000, 0));
+            bordoMeshes.forEach(m => setMeshEmissive(m, 0x000000, 0));
             hoveredMesh = null;
             twinMesh = null;
             nearMeshes = [];
+            bordoMeshes = [];
+            disposeGroup(regoloGroup);
+            document.getElementById('insp-log').innerHTML = '';
             needsRender = true;
         }
 
@@ -837,7 +940,7 @@
                     document.getElementById('insp-x').textContent = x;
                     document.getElementById('insp-y').textContent = y;
                     document.getElementById('insp-prod').textContent = product;
-                    document.getElementById('insp-height').textContent = `${fmtIt(height)} u`;
+                    document.getElementById('insp-height').textContent = `${state.scala === 'log' ? '≈ ' : ''}${fmtIt(height)} u`;
                     let symText = x === y
                         ? 'Quadrato perfetto (sulla diagonale)'
                         : (state.showSymmetry ? `Simmetrica: ${y} × ${x} = ${product} (stessa altezza)` : '');
@@ -859,6 +962,21 @@
                         nearMeshes.forEach(m => setMeshEmissive(m, 0xfbbf24, 0.45));
                     }
                     document.getElementById('insp-near').textContent = nearText;
+
+                    // scala logaritmica: la colonna è la somma delle due colonne di bordo (tolto il gradino)
+                    const logEl = document.getElementById('insp-log');
+                    logEl.innerHTML = '';
+                    if (state.scala === 'log' && x > 1 && y > 1) {
+                        bordoMeshes = [cellMap.get(`${x},1`), cellMap.get(`1,${y}`)].filter(Boolean);
+                        const chiaro = document.documentElement.classList.contains('theme-light');
+                        if (bordoMeshes[0]) setMeshEmissive(bordoMeshes[0], chiaro ? 0xb45309 : 0xf59e0b, 0.55);
+                        if (bordoMeshes[1]) setMeshEmissive(bordoMeshes[1], chiaro ? 0x6d28d9 : 0xa78bfa, 0.55);
+                        disegnaRegolo(hoveredMesh);
+                        logEl.innerHTML = `Come un regolo: <b>log ${product} = <span class="pezzo-x">log ${x}</span> + <span class="pezzo-y">log ${y}</span></b>. `
+                            + `Sopra il gradino, la colonna è alta quanto <span class="pezzo-x">${x} × 1</span> e <span class="pezzo-y">1 × ${y}</span> una sopra l'altra.`;
+                    } else if (state.scala === 'log' && product === 1) {
+                        logEl.textContent = 'log 1 = 0: resta solo il gradino di 0,2 unità (2 mm a scala 1×).';
+                    }
 
                     inspector.classList.remove('hidden-insp');
                     needsRender = true;
@@ -885,8 +1003,8 @@
             const baseH = 2.0; // base unica da 2 mm
             const margin = 2.0; // bordo attorno alla griglia
             const sideMm = N * cellMm + margin * 2;
-            const maxColH = N * N * zScale; // altezza X·Y/10 unità, 1 unità = 10 mm a scala 1×
-            return { N, cellMm, zScale, baseH, margin, sideMm, totalH: baseH + maxColH };
+            const maxColH = altezzaMax(N) * 10 * zScale; // 1 unità = 10 mm a scala 1×
+            return { N, cellMm, zScale, baseH, margin, sideMm, maxColH, totalH: baseH + maxColH };
         }
 
         function getPrintConfig() {
@@ -932,9 +1050,9 @@
             if (ok) {
                 // avvisi di stampabilità (non bloccano l'export)
                 const note = [];
-                const colMin = cfg.zScale; // colonna 1 × 1 sopra la base, in mm
+                const colMin = altezzaU(1, 1) * 10 * cfg.zScale; // colonna 1 × 1 sopra la base, in mm
                 if (colMin < 1) note.push(`Le colonne più basse (1 × 1, 1 × 2) sono alte meno di 1 mm sopra la base: si distinguono appena.`);
-                const snella = (cfg.N * cfg.N * cfg.zScale) / (cfg.cellMm - 0.6);
+                const snella = cfg.maxColH / (cfg.cellMm - 0.6);
                 if (snella > 12) note.push(`Le colonne centrali sono alte ${fmtIt(Math.round(snella))} volte la loro larghezza: possono oscillare. Con una scala più bassa o un passo più largo la stampa è più sicura.`);
                 advice.hidden = note.length === 0;
                 advice.textContent = note.join(' ');
@@ -987,7 +1105,7 @@
             const hCol = (x, y) => {
                 if (x < 1 || y < 1 || x > N || y > N) return null; // bordo
                 if (state.half && x > y) return baseH;
-                return baseH + x * y * zScale;
+                return baseH + altezzaU(x, y) * 10 * zScale;
             };
             const heightAt = (i, j) => {
                 if (i < 0 || j < 0 || i >= R || j >= R) return 0; // fuori dal pezzo
@@ -1127,7 +1245,7 @@
             const { verts, tris, N } = buildPrintMeshData();
             const vx = verts.map(v => `<vertex x="${v[0].toFixed(3)}" y="${v[1].toFixed(3)}" z="${v[2].toFixed(3)}"/>`).join('');
             const tx = tris.map(t => `<triangle v1="${t[0]}" v2="${t[1]}" v3="${t[2]}"/>`).join('');
-            const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Tavola Pitagorica 3D, Orfini Math Lab</metadata><metadata name="Title">Tavola Pitagorica ${N}x${N}</metadata><resources><object id="1" type="model"><metadata name="name">Tavola ${N}x${N}</metadata><mesh><vertices>${vx}</vertices><triangles>${tx}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`;
+            const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Tavola Pitagorica 3D, Orfini Math Lab</metadata><metadata name="Title">Tavola Pitagorica ${N}x${N}${state.scala === 'log' ? ' (scala logaritmica)' : ''}</metadata><resources><object id="1" type="model"><metadata name="name">Tavola ${N}x${N}</metadata><mesh><vertices>${vx}</vertices><triangles>${tx}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>`;
             const ct = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
             const rels = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
             const bytes = await zipStore([
@@ -1135,7 +1253,7 @@
                 { name: '_rels/.rels', data: enc(rels) },
                 { name: '3D/3dmodel.model', data: enc(model) }
             ]);
-            triggerDownload(new Blob([bytes], { type: 'model/3mf' }), `tavola_pitagorica_${N}x${N}.3mf`);
+            triggerDownload(new Blob([bytes], { type: 'model/3mf' }), `tavola_pitagorica_${state.scala === 'log' ? 'log_' : ''}${N}x${N}.3mf`);
         }
 
         function exportSTL() {
@@ -1163,7 +1281,7 @@
                 view.setUint16(off, 0, true);
                 off += 2;
             }
-            triggerDownload(new Blob([buf], { type: 'application/octet-stream' }), `tavola_pitagorica_${N}x${N}.stl`);
+            triggerDownload(new Blob([buf], { type: 'application/octet-stream' }), `tavola_pitagorica_${state.scala === 'log' ? 'log_' : ''}${N}x${N}.stl`);
         }
 
         function triggerDownload(blob, filename) {
@@ -1235,6 +1353,12 @@
 
             document.getElementById('reset-camera-btn').addEventListener('click', fitCameraToGrid);
 
+            document.querySelectorAll('[data-scala]').forEach(b => b.addEventListener('click', () => setScala(b.dataset.scala)));
+            document.getElementById('toggle-ghost').addEventListener('change', (e) => {
+                state.ghost = e.target.checked;
+                disegnaSagome();
+            });
+
             document.getElementById('toggle-neighbors').addEventListener('change', (e) => {
                 state.showNeighbors = e.target.checked;
                 clearHighlights();
@@ -1267,6 +1391,7 @@
                 const bg = getBgHex();
                 scene.background.setHex(bg);
                 scene.fog.color.setHex(bg);
+                disegnaSagome();
                 needsRender = true;
             });
 
@@ -1274,8 +1399,55 @@
             document.getElementById('btn-export-stl').addEventListener('click', exportSTL);
         }
 
+        const TESTI_SCALA = {
+            lineare: {
+                badge: 'h = X·Y/10',
+                lead: 'Ogni colonna ha altezza pari a <strong>1/10 del prodotto</strong>. Osserva la simmetria rispetto alla diagonale dei quadrati.',
+                nota: 'Scala lineare: ogni +10 nel prodotto fa salire la colonna di 1 unità. La colonna di 100 è alta 100 volte quella di 1.',
+                ghost: 'Confronta con la scala logaritmica'
+            },
+            log: {
+                badge: 'h ∝ log(X·Y)',
+                lead: 'Ogni volta che il prodotto <strong>si moltiplica per 10</strong>, la colonna sale di 2 unità: i prodotti grandi si schiacciano, quelli piccoli si distinguono. Tocca una colonna: è fatta delle due colonne di bordo.',
+                nota: 'Scala logaritmica: h = 0,2 + 2 · log₁₀(X·Y). Prodotto 1 → 0,2; 10 → 2,2; 100 → 4,2 unità. Le stesse scale con dati veri: <a href="scale_logaritmiche.html">Esploratore di scale logaritmiche</a>.',
+                ghost: 'Confronta con la scala lineare'
+            }
+        };
+        function setScala(scala, anima = true) {
+            if (scala !== 'log') scala = 'lineare';
+            const prima = state.scala;
+            const T = TESTI_SCALA[scala];
+            document.getElementById('badge-formula').textContent = T.badge;
+            document.getElementById('lead').innerHTML = T.lead;
+            document.getElementById('scala-nota').innerHTML = T.nota;
+            document.getElementById('ghost-label').textContent = T.ghost;
+            document.querySelectorAll('[data-scala]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scala === scala)));
+            if (prima === scala && cellMeshes.length) return;
+            const da = new Map(cellMeshes.map(m => [`${m.userData.x},${m.userData.y}`, m.scale.y]));
+            state.scala = scala;
+            clearHighlights();
+            document.getElementById('inspector-panel').classList.add('hidden-insp');
+            crescita = anima && !riduciMovimento.matches && da.size ? { t0: performance.now(), da } : null;
+            generatePythagoreanTable();
+            // l'indirizzo ricorda la scala: si può condividere con la classe (?scala=log)
+            const q = new URLSearchParams(location.search);
+            if (scala === 'log') q.set('scala', 'log'); else q.delete('scala');
+            const qs = q.toString();
+            history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        }
+
         function animate() {
             requestAnimationFrame(animate);
+            if (crescita) {
+                const p = Math.min(1, (performance.now() - crescita.t0) / 700);
+                const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+                cellMeshes.forEach(m => {
+                    const da = crescita.da.get(`${m.userData.x},${m.userData.y}`);
+                    m.scale.y = da === undefined ? m.userData.height : da + (m.userData.height - da) * e;
+                });
+                if (p >= 1) crescita = null;
+                needsRender = true;
+            }
             const moved = controls.update();
             if (moved || needsRender) {
                 renderer.render(scene, camera);
@@ -1323,12 +1495,16 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (new URLSearchParams(location.search).get('scala') === 'log') state.scala = 'log';
             initThreeJS();
             generatePythagoreanTable();
             setupEventListeners();
+            setScala(state.scala, false);
             // gancio per i test automatici (tests/nuove_app.spec.js)
             if (new URLSearchParams(location.search).has('test')) {
-                window.__tavola = { state, buildPrintMeshData, generatePythagoreanTable, updatePrintDims,
+                window.__tavola = { state, buildPrintMeshData, generatePythagoreanTable, updatePrintDims, altezzaU, setScala, getPrintConfig,
+                    // punto dello schermo sopra la cima della colonna (x, y), per i test che ci passano sopra
+                    punto: (x, y) => { const m = cellMap.get(`${x},${y}`); const v = new THREE.Vector3(m.position.x, m.scale.y, m.position.z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
                     camera: ([kx, ky, kz]) => { const d = Math.max(16, state.gridSize * 1.65); camera.position.set(kx * d, ky * d, kz * d); controls.target.set(0, 1.5, 0); controls.update(); needsRender = true; } };
             }
             animate();

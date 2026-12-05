@@ -159,6 +159,67 @@ test.describe('Tavola pitagorica 3D', () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#btn-export-3mf').click()]);
     expect(dl.suggestedFilename()).toBe('tavola_pitagorica_10x10.3mf');
   });
+
+  test('scala logaritmica: ogni ×10 sale di 2, e ogni colonna è la somma delle due di bordo (regolo)', async ({ page }) => {
+    const errori = sorveglia(page);
+    await apri(page);
+    const h = await page.evaluate(() => {
+      const H = window.__tavola.altezzaU, out = { scarti: 0 };
+      for (let x = 1; x <= 20; x++) for (let y = 1; y <= 20; y++) {
+        // tolto il gradino di 0,2: h(x, y) = h(x, 1) + h(1, y)
+        const d = (H(x, y, 'log') - 0.2) - ((H(x, 1, 'log') - 0.2) + (H(1, y, 'log') - 0.2));
+        if (Math.abs(d) > 1e-9) out.scarti++;
+      }
+      out.uno = H(1, 1, 'log'); out.dieci = H(2, 5, 'log'); out.cento = H(10, 10, 'log');
+      out.gemelle = H(2, 8, 'log') - H(4, 4, 'log');
+      out.lineare = H(3, 4, 'lineare');
+      return out;
+    });
+    expect(h.scarti).toBe(0);
+    expect(h.uno).toBeCloseTo(0.2, 9);
+    expect(h.dieci).toBeCloseTo(2.2, 9);
+    expect(h.cento).toBeCloseTo(4.2, 9);
+    expect(Math.abs(h.gemelle)).toBeLessThan(1e-9);
+    expect(h.lineare).toBeCloseTo(1.2, 9);
+
+    // il pulsante cambia scala, testi e indirizzo
+    await page.locator('#scala-log').click();
+    await expect(page.locator('#scala-log')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#scala-lineare')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#scala-nota')).toContainText('10 → 2,2');
+    expect(new globalThis.URL(page.url()).searchParams.get('scala')).toBe('log');
+    // 10 × 10, scala 1×: colonna più alta 4,2 unità = 42 mm, più la base da 2 mm
+    expect(await page.evaluate(() => window.__tavola.getPrintConfig().totalH)).toBeCloseTo(44, 6);
+
+    // passando sopra 2 × 8 l'ispettore mostra il regolo
+    await page.waitForTimeout(900); // fine del passaggio animato tra le scale
+    const [px, py] = await page.evaluate(() => window.__tavola.punto(2, 8));
+    await page.mouse.move(px, py + 3);
+    await expect(page.locator('#insp-equation')).toHaveText('2 × 8 = 16');
+    await expect(page.locator('#insp-log')).toContainText('log 16 = log 2 + log 8');
+    expect(errori).toEqual([]);
+  });
+
+  test('scala logaritmica: si apre da ?scala=log, la mesh di stampa resta chiusa e il file lo dice', async ({ page }) => {
+    await page.goto(URL + '&scala=log');
+    await page.waitForFunction(() => !!window.__tavola, null, { timeout: 30000 });
+    await expect(page.locator('#scala-log')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => window.__tavola.state.scala)).toBe('log');
+    for (const [N, passo, scala, meta] of [[10, '10', '1', false], [5, '12', '1.5', false], [20, '8', '0.25', true], [20, '12', '0.5', false]]) {
+      await page.evaluate(([N, passo, scala, meta]) => {
+        window.__tavola.state.gridSize = N;
+        window.__tavola.state.half = meta;
+        document.getElementById('print-step').value = passo;
+        document.getElementById('print-zscale').value = scala;
+      }, [N, passo, scala, meta]);
+      const m = await analizza(page);
+      expect(m, `log ${N}×${N} passo ${passo} scala ${scala} metà ${meta}`).toMatchObject({ doppi: 0, senzaOpposto: 0, degeneri: 0, componenti: 1, eulero: 2 });
+      expect(m.volume).toBeGreaterThan(0);
+    }
+    await page.evaluate(() => { window.__tavola.state.gridSize = 10; window.__tavola.state.half = false; document.getElementById('print-step').value = '10'; document.getElementById('print-zscale').value = '1'; window.__tavola.updatePrintDims(); });
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#btn-export-3mf').click()]);
+    expect(dl.suggestedFilename()).toBe('tavola_pitagorica_log_10x10.3mf');
+  });
 });
 
 test.describe('Sistemi lineari', () => {

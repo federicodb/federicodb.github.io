@@ -129,18 +129,20 @@ const db = [
     },
     {
         "title": "Tavola Pitagorica 3D · Modello stampabile",
-        "excerpt": "Esplora la tavola pitagorica in 3D dove ogni colonna è alta (X·Y)/10, osserva la simmetria commutativa e la parabola dei quadrati sulla diagonale, ed esporta il modello in 3MF o STL per la stampa 3D.",
+        "excerpt": "Esplora la tavola pitagorica in 3D in scala lineare (ogni colonna è alta X·Y/10) o logaritmica (ogni ×10 del prodotto sale di 2): simmetria commutativa, parabola dei quadrati, log(x·y) = log x + log y come un regolo, ed esporta il modello in 3MF o STL per la stampa 3D.",
         "tags": [
             "1 EL",
             "2 EL",
             "3 MF",
             "BIENNIO",
             "IND_C3:FABBRICAZIONE DIGITALE 3D",
+            "LOGARITMI",
             "MAT_K1:INSIEMI NUMERICI",
             "MAT_K3:GEOMETRIA EUCLIDEA",
             "MOLTIPLICAZIONE",
             "PROPRIETÀ COMMUTATIVA",
             "QUADRATI PERFETTI",
+            "SCALA LOGARITMICA",
             "STAMPA 3D",
             "STL",
             "TAVOLA PITAGORICA 3D"
@@ -196,10 +198,24 @@ const db = [
                     "MAT_K2",
                     "MAT_K3"
                 ]
+            },
+            {
+                "id": "logaritmi",
+                "titolo": "Logaritmi",
+                "url": "allenamento/#/lezione/logaritmi/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_A3"
+                ]
             }
         ],
         "scheda": "schede/tavola_pitagorica_3d.html",
         "journal": [
+            {
+                "titolo": "Tavola Pitagorica 3D: scala lineare e scala logaritmica",
+                "url": "journal/2026-12-05-tavola-pitagorica-3d-scala-lineare-e-logaritmica/",
+                "data": "2026-12-05"
+            },
             {
                 "titolo": "Tavola Pitagorica 3D: moltiplicazioni che diventano un plastico",
                 "url": "journal/2026-11-28-tavola-pitagorica-3d-stampabile/",
@@ -1999,7 +2015,14 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/scale_logaritmiche.html"
+        "scheda": "schede/scale_logaritmiche.html",
+        "journal": [
+            {
+                "titolo": "Tavola Pitagorica 3D: scala lineare e scala logaritmica",
+                "url": "journal/2026-12-05-tavola-pitagorica-3d-scala-lineare-e-logaritmica/",
+                "data": "2026-12-05"
+            }
+        ]
     },
     {
         "title": "Random Walk 3D: Passeggiate aleatorie e frattali",
