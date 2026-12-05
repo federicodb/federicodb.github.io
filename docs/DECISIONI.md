@@ -291,3 +291,10 @@ Ogni voce: data, decisione, motivo.
 - **Accenti per tipo di app invece del solo giallo** (scelta del docente: «per tipo di app»; vincolo: «i colori devono continuare ad avere un valore semantico utile all'orientamento nelle sezioni»): laboratorio, esercizio e gioco hanno tre tinte della famiglia fredda della sezione Attività (ciano, azzurro, lilla chiaro), distinte tra loro e lontane dai colori delle altre sezioni (verde Allenati, ambra Archivio, rosa Journal). Una prima proposta per area (corallo, verde acqua, ambra) è stata scartata: il verde acqua si confondeva con «giusto» e l'ambra con l'Archivio. Il lilla del gioco è pastello e non è una palette viola da template (`tools/anti_slop.mjs` passa). Dettagli e valori in `DESIGN.md`.
 - **Miniature e schermate del Journal ricatturate** in tema scuro con i nuovi accenti (11 miniature; note su Insiemi, Logic Lab, Fractions Lab).
 - **Insiemi, pillole che non si coprono**: nelle lunette strette le etichette lunghe (scenario Animali) si sovrapponevano anche su master; un secondo giro di posizionamento accetta che un angolo sporga dalla zona.
+
+## 2026-12-05 — Miniature nel tema della pagina
+
+- **Miniatura chiara accanto a quella scura** (richiesta del docente): `x.chiaro.webp` per le 41 app che hanno un tema chiaro; nell'elenco della home si vede quella del tema in uso e cambia con il pulsante del tema, scaricando solo quella che serve. L'URL della miniatura scura non cambia.
+- **Le app solo scure restano scure** anche nel tema chiaro (AstroMath, Tetracubi, Math Bubble, la bicicletta…): una miniatura chiara mostrerebbe una cosa che non esiste. `thumbnails.py` scarta da solo una cattura «chiara» che resta scura.
+- **Copertine del Journal sempre scure**: sono fotografie di un momento di gioco e la regola `COVER_MAX_LUMA` resta.
+- Miniature fisse (momento di gioco scelto a mano) rifatte con `tools/miniature_fisse.cjs`, una ricetta per app, in tutti e due i temi.
