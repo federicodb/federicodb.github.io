@@ -227,6 +227,8 @@ const APP = [
     // coppie di carte a distanza 2 (giuste o sbagliate secondo il mazzo), dentro il mazzo più piccolo del primo livello
     azioni: [...Array(g === 'cards_polinomi_memory004' ? 4 : 10).keys()].flatMap((i) => [`#tavolo .carta:nth-child(${i + 1})`, `#tavolo .carta:nth-child(${i + 3})`]),
     clicDiretto: true,
+    // la carta presa fa un battito di scala voluto (non sposta niente): si misura con il movimento ridotto
+    ridotto: true,
   })),
   {
     nome: 'Il Polinomio Ignoto, foglio del telefono',
@@ -303,6 +305,7 @@ for (const app of APP) {
   for (const [w, h] of app.viste || VISTE) {
     test(`${app.nome}: riquadri fermi durante l'uso (${w}px)`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
+      if (app.ridotto) await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(app.url);
       await page.waitForLoadState('load');
       for (const c of app.prima || []) await fai(page, c, app.clicDiretto);
