@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Pista di Parabole in un minuto</title>
+<meta name="description" content="Animazione di poco più di un minuto su Pista di Parabole 3D: forma del vertice, apertura, forma classica e vertice a mente, radici e scomposizione, dominio limitato e volo della biglia, piste combinate, quota e velocità della biglia che rotola (Orfini Math Lab).">
+<link href="/content/assets/fonts/atkinsonhyperlegible-bricolagegrotesque-817534.css" rel="stylesheet">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<style>
+/* Stessa grafica dell'app: nero AMOLED, lilla dei giochi, font Bricolage Grotesque e Atkinson Hyperlegible. */
+:root{
+  --bg:#000000; --panel:#0f0f12; --panel2:#18181d; --line:rgba(255,255,255,.12);
+  --fg:#f5f5f4; --muted:#a8a29e; --accent:#cbb1ff; --on-accent:#170b2e;
+  --title:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif; --body:'Atkinson Hyperlegible',system-ui,sans-serif; --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%}
+::selection{background:var(--accent);color:var(--on-accent)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.back{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;color:var(--fg);text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.screen{border-radius:20px;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--bg);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font-family:var(--body);font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;
+  background:var(--panel2);color:var(--fg);cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.chap:focus-visible,.ts:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.play{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:118px}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px}
+.chap{font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chap::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chap[aria-current="true"]{border-color:var(--c);background:rgba(255,255,255,.06)}
+.caption{margin:0;min-height:3.2em;font-size:clamp(17px,2.2vw,20px);line-height:1.45;font-weight:500;max-width:72ch}
+.caption b{color:var(--accent);font-weight:700}
+section.tx{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
+.txlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px}
+.txlist li{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ts{align-self:flex-start;font-family:var(--mono);font-size:13px;color:#000;background:var(--c);border:0;border-radius:8px;padding:2px 8px;cursor:pointer}
+.txlist strong{font-family:var(--title);font-size:18px}
+.txlist p{margin:0;color:var(--muted);max-width:60ch}
+.txlist b{color:var(--fg)}
+.cta{display:inline-block;align-self:flex-start;text-decoration:none;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin:0}
+/* modalità incorporata (?embed): solo schermo e comandi */
+.embed header,.embed section.tx,.embed .hint,.embed .cta{display:none}
+.embed .wrap{padding-block:12px;gap:12px}
+.embed .caption{min-height:0;font-size:17px}
+@media (max-width:560px){.btn{font-size:15px;padding:8px 14px}.play{min-width:100px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
+    <h1>Pista di Parabole <span>in un minuto</span></h1>
+    <p class="lead">La pista delle biglie è il grafico di una parabola: ogni numero della formula la sposta, la apre o la taglia. Qui vedi che cosa fa ciascuno, e perché le biglie corrono come corrono.</p>
+  </header>
+
+  <div class="screen">
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: biglie che rotolano su piste a forma di parabola; forma del vertice, apertura, forma classica, radici, dominio, piste combinate, quota e velocità"></canvas>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="77" step="0.1" value="4.6" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:04 / 1:17</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/pista_parabole.html">Gioca a Pista di Parabole</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+const W = 1280, H = 720;
+const TITLE = "'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif", BODY = "'Atkinson Hyperlegible',system-ui,sans-serif";
+// palette dell'app (kit, tema scuro): lilla dei giochi, tinte delle parabole --t1…--t4, stelle gialle
+const BG = '#000000', PANEL = '#0f0f12', PANEL2 = '#18181d', FG = '#f5f5f4', MUT = '#a8a29e';
+const ACC = '#cbb1ff', ON_ACC = '#170b2e', CIELO = '#38bdf8', ORO = '#facc15', ROSA = '#fb7185', VERDE = '#34d399', STELLA = '#ffd54f';
+
+/* ---------- helpers (motore delle spiegazioni del sito) ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (u, a, b) => clamp((u - a) / (b - a));
+const eo = p => 1 - Math.pow(1 - p, 3);
+const back = p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+let S = 1, BASE = 1;
+const A = a => { ctx.globalAlpha = BASE * clamp(a); };
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function line(x1, y1, x2, y2, col, w = 2, dash) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); }
+function T(s, x, y, size, col, o = {}) {
+  ctx.font = `${o.w || 600} ${size}px ${o.f || BODY}`;
+  ctx.textAlign = o.al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col;
+  ctx.fillText(s, x, y);
+}
+function TW(s, size, f = BODY, w = 600) { ctx.font = `${w} ${size}px ${f}`; return ctx.measureText(s).width; }
+function pop(x, y, p, fn, rot = 0) {
+  if (p <= 0) return;
+  const s = back(Math.min(p, 1));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const keep = BASE; BASE = keep * Math.min(1, p * 2.5); A(1); fn(); BASE = keep;
+  ctx.restore(); A(1);
+}
+function fade(p, fn) { if (p <= 0) return; const keep = BASE; BASE = keep * clamp(p); A(1); fn(); BASE = keep; A(1); }
+function box(x, y, w, h, fill, stroke, r = 16, lw = 2) { rr(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
+/* testo a pezzi colorati, centrato su x: [[testo, colore], …] */
+function TC(pezzi, x, y, size, o = {}) {
+  const tot = pezzi.reduce((s, [t]) => s + TW(t, size, o.f || BODY, o.w || 700), 0);
+  let cx = x - tot / 2;
+  pezzi.forEach(([t, c]) => { T(t, cx, y, size, c, { ...o, al: 'left' }); cx += TW(t, size, o.f || BODY, o.w || 700); });
+}
+function freccia(x1, y1, x2, y2, col, w = 3) {
+  line(x1, y1, x2, y2, col, w);
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 12;
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - L * Math.cos(a - .45), y2 - L * Math.sin(a - .45)); ctx.lineTo(x2 - L * Math.cos(a + .45), y2 - L * Math.sin(a + .45));
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+}
+/* numeri all'italiana: virgola decimale e segno meno tipografico */
+const fmt = n => { const r = Math.round(n * 100) / 100; return (r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
+
+/* ---------- parabole in forma del vertice: y = a(x − h)² + k, dominio [lo, hi] ---------- */
+const V = (a, h, k, lo = -99, hi = 99) => ({ a, h, k, lo, hi });
+const fV = (c, x) => c.a * (x - c.h) * (x - c.h) + c.k;
+const dV = (c, x) => 2 * c.a * (x - c.h);
+
+/* piano cartesiano: origine in (ox, oy) px, s px per unità */
+function piano(ox, oy, s, x0, x1, y0, y1) {
+  const P = { s, x0, x1, y0, y1, X: x => ox + x * s, Y: y => oy - y * s };
+  P.L = P.X(x0); P.R = P.X(x1); P.T = P.Y(y1); P.B = P.Y(y0);
+  return P;
+}
+function griglia(P, p = 1) {
+  fade(p, () => {
+    box(P.L - 6, P.T - 6, P.R - P.L + 12, P.B - P.T + 12, '#050507', 'rgba(56,189,248,.16)', 14, 1.5);
+    for (let x = Math.ceil(P.x0); x <= P.x1; x++) line(P.X(x), P.T, P.X(x), P.B, 'rgba(56,189,248,.09)', 1);
+    for (let y = Math.ceil(P.y0); y <= P.y1; y++) line(P.L, P.Y(y), P.R, P.Y(y), 'rgba(56,189,248,.09)', 1);
+    line(P.L, P.Y(0), P.R, P.Y(0), 'rgba(56,189,248,.55)', 2);
+    line(P.X(0), P.T, P.X(0), P.B, 'rgba(56,189,248,.55)', 2);
+    for (let x = Math.ceil(P.x0 / 2) * 2; x <= P.x1; x += 2) if (x) T(fmt(x), P.X(x), P.Y(0) + 18, 20, '#8aa4c2');
+    for (let y = Math.ceil(P.y0 / 2) * 2; y <= P.y1; y += 2) if (y) T(fmt(y), P.X(0) - 10, P.Y(y), 20, '#8aa4c2', { al: 'right' });
+  });
+}
+function clipPiano(P, fn) { ctx.save(); ctx.beginPath(); ctx.rect(P.L, P.T, P.R - P.L, P.B - P.T); ctx.clip(); fn(); ctx.restore(); }
+/* rotaia al neon come nell'app (alone, fascia, nucleo); ghost = tratto fuori dominio */
+function curva(P, c, col, o = {}) {
+  const lo = Math.max(P.x0, o.lo ?? c.lo), hi = Math.min(P.x1, o.hi ?? c.hi), xe = lo + (hi - lo) * (o.p ?? 1);
+  if (xe <= lo) return;
+  clipPiano(P, () => {
+    ctx.beginPath();
+    const n = 220;
+    for (let i = 0; i <= n; i++) { const x = lo + (xe - lo) * i / n, px = P.X(x), py = P.Y(fV(c, x)); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (o.ghost) { A(.35); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([8, 9]); ctx.stroke(); ctx.setLineDash([]); }
+    else {
+      A(.16); ctx.strokeStyle = col; ctx.lineWidth = 16; ctx.stroke();
+      A(.6); ctx.lineWidth = 7; ctx.stroke();
+      A(1); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha *= .75; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    A(1); ctx.lineCap = 'butt';
+  });
+}
+function rombo(x, y, col, r = 9) { ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fillStyle = BG; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke(); }
+function etichetta(x, y, s, col, size = 22, al = 'center') {
+  const w = TW(s, size, BODY, 700) + 22, x0 = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x;
+  box(x0, y - size * .85, w, size * 1.7, 'rgba(15,15,18,.92)', col, 10, 1.5);
+  T(s, x0 + w / 2, y + 1, size, col, { w: 700 });
+}
+function percorsoStella(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .44 : r; i ? ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : ctx.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  ctx.closePath();
+}
+/* stella del livello; tc = secondi da quando una biglia l'ha presa (negativo: ancora da prendere) */
+function stellaP(P, sx, sy, tc) {
+  const x = P.X(sx), y = P.Y(sy);
+  if (tc < 0) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 34); g.addColorStop(0, 'rgba(255,213,79,.45)'); g.addColorStop(1, 'rgba(255,213,79,0)');
+    ctx.fillStyle = g; circ(x, y, 34); ctx.fill();
+    percorsoStella(x, y, 16); ctx.fillStyle = STELLA; ctx.fill(); ctx.strokeStyle = '#fff7d6'; ctx.lineWidth = 1.5; ctx.stroke();
+  } else {
+    if (tc < .6) { A(1 - tc / .6); circ(x, y, 16 + tc * 90); ctx.strokeStyle = STELLA; ctx.lineWidth = 3; ctx.stroke(); A(1); }
+    A(.55); percorsoStella(x, y, 11); ctx.fillStyle = STELLA; ctx.fill(); A(1);
+  }
+}
+const R_BIGLIA = 11;
+function bigliaP(P, s, col) {
+  if (!s) return;
+  let x = P.X(s.x), y = P.Y(s.y);
+  if (s.m === 'rot') { const n = Math.hypot(1, s.d1); x += -s.d1 / n * R_BIGLIA; y -= R_BIGLIA / n; } else y -= R_BIGLIA;
+  circ(x, y, R_BIGLIA); ctx.fillStyle = '#16122a'; ctx.fill();
+  A(.55); ctx.fillStyle = col; ctx.fill(); A(1);
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+  circ(x - 3.5, y - 3.5, 3); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+}
+function portale(P, x, y) {
+  const px = P.X(x), py = P.Y(y);
+  const g = ctx.createRadialGradient(px, py, 0, px, py, 40); g.addColorStop(0, 'rgba(203,177,255,.35)'); g.addColorStop(1, 'rgba(203,177,255,0)');
+  ctx.fillStyle = g; circ(px, py, 40); ctx.fill();
+  circ(px, py, 18); ctx.strokeStyle = ACC; ctx.lineWidth = 3; ctx.stroke();
+  circ(px, py, 12); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+/* ---------- la fisica delle biglie, calcolata una volta sola (deterministica) ----------
+   Stessa gravità dell'app (g = 19,5 unità/s²). Sulla rotaia la biglia rotola: sfera piena, I = 2/5·m·R²,
+   quindi lungo la pista accelera i 5/7 di quanto accelererebbe scivolando. Fuori dal dominio vola per inerzia
+   (moto parabolico); se la pista curva verso il basso più in fretta della biglia, la biglia si stacca. */
+const G = 19.5;
+function simula(curve, o) {
+  const dt = 1 / 480, out = [], sm = o.smorza ?? .12, n = Math.round(o.T / dt);
+  let m, x, y, vx = 0, vy = 0, xd = 0, ci = -1;
+  if (o.sulla != null) { m = 'rot'; ci = o.sulla; x = o.x; y = fV(curve[ci], x); } else { m = 'volo'; x = o.x; y = o.y; }
+  for (let i = 0; i <= n; i++) {
+    if (i % 4 === 0) {
+      const d1 = m === 'rot' ? dV(curve[ci], x) : 0;
+      out.push({ t: i * dt, x, y, m, d1, v: m === 'rot' ? Math.abs(xd) * Math.hypot(1, d1) : Math.hypot(vx, vy) });
+    }
+    if (m === 'volo') {
+      const px = x, py = y;
+      vy -= G * dt; x += vx * dt; y += vy * dt;
+      for (let j = 0; j < curve.length; j++) {
+        const c = curve[j];
+        if (x < c.lo || x > c.hi || px < c.lo || px > c.hi) continue;
+        if (y <= fV(c, x) && py > fV(c, px)) { const d1 = dV(c, x); xd = (vx + vy * d1) / (1 + d1 * d1); y = fV(c, x); m = 'rot'; ci = j; break; }
+      }
+    } else {
+      const c = curve[ci], d1 = dV(c, x), d2 = 2 * c.a;
+      xd += (-((5 / 7) * G * d1 + d1 * d2 * xd * xd) / (1 + d1 * d1) - sm * xd) * dt;
+      x += xd * dt;
+      const e = dV(c, Math.max(c.lo, Math.min(c.hi, x)));
+      const stacca = (G + d2 * xd * xd) < 0;            // reazione della rotaia negativa: la biglia decolla
+      if (x < c.lo || x > c.hi || stacca) { x = Math.max(c.lo, Math.min(c.hi, x)); y = fV(c, x); vx = xd; vy = xd * e; m = 'volo'; ci = -1; }
+      else y = fV(c, x);
+    }
+  }
+  return out;
+}
+const at = (tr, t) => tr[clamp(Math.round(t * 120), 0, tr.length - 1)];
+const presa = (tr, sx, sy) => { for (const s of tr) if (Math.hypot(s.x - sx, s.y - sy) < .55) return s.t; return 1e9; };
+
+/* intro: cinque biglie dal portale in (−4; 4,2) sulla coppa y = 0,25x² − 2 */
+const cI = V(.25, 0, -2);
+const trI = [0, 1, 2, 3, 4].map(j => simula([cI], { x: -4 + j * .06, y: 4.2, T: 5, smorza: .22 }));
+const RIT_I = j => .3 + j * .3;
+const stI = [[-2, -.65], [0, -1.65], [2, -.65]].map(([x, y]) => [x, y, Math.min(...trI.map((tr, j) => RIT_I(j) + presa(tr, x, y)))]);
+
+/* dominio: la coppa y = 0,25x² intera trattiene, tagliata in x ≤ 2 lancia */
+const cD = V(.25, 0, 0), cDt = V(.25, 0, 0, -99, 2);
+const trDA = simula([cD], { sulla: 0, x: -4, T: 4.6, smorza: .12 });
+const trDB = simula([cDt], { sulla: 0, x: -4, T: 3 });
+const tRelD = trDB.find(s => s.m === 'volo').t;
+const stD = [.2, .45, .7].map(d => at(trDB, tRelD + d)).map(s => [s.x, s.y, presa(trDB, s.x, s.y)]);
+
+/* piste: la pista alta finisce nel vertice (−2; 2), la coppa bassa (vertice (2; −4)) parte da x = −2, come nel livello 9 */
+const cP1 = V(.25, -2, 2, -99, -2), cP2 = V(.25, 2, -4, -2, 99);
+const trP = simula([cP1, cP2], { x: -5.5, y: 6.5, T: 5.4, smorza: .25 });
+const tRelP = trP.find(s => s.m === 'volo' && s.t > .3 && s.x > -2.01).t;
+const stP = [at(trP, tRelP + .38), { x: 2, y: -3.7 }].map(s => [s.x, s.y, presa(trP, s.x, s.y)]);
+/* spartiacque: tetto y = −0,25x² + 3, due cascate in x = −1 e x = 1 */
+const cS = V(-.25, 0, 3);
+const trSL = simula([cS], { x: -1, y: 6.2, T: 3.6 }), trSR = simula([cS], { x: 1, y: 6.2, T: 3.6 });
+const stS = [trSL, trSR].map(tr => { const s = tr.find(q => q.y < -1.6); return [s.x, s.y, s.t]; });
+
+/* moto: una biglia lasciata in x = −4 sulla coppa y = 0,25x² */
+const trM = simula([V(.25, 0, 0)], { sulla: 0, x: -4, T: 7.6, smorza: .1 });
+const tMin = trM.find(s => s.x >= 0).t;
+
+/* ---------- scene ---------- */
+const INTRO_FRAME = 4.6;
+const SCENES = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: ACC,
+    cap: 'Una cascata di biglie cade dal portale e rotola sulla pista. La pista è il grafico di una <b>parabola</b>: cambi i numeri della formula e la pista cambia forma. Il livello è finito quando le biglie hanno preso <b>tutte le stelle</b>.' },
+  { id: 'vertice', label: 'Vertice', chip: 'Forma del vertice: h e k', a: 5, b: 16, c: ROSA,
+    cap: 'In <b>y = a(x − h)² + k</b> il vertice è V(h; k). <b>k</b> alza o abbassa la curva intera: da k = 3 a k = 0 scende di 3 e arriva alle stelle. <b>h</b> la sposta in orizzontale, con il segno al contrario: (x + 2)² ha il vertice in x = −2.' },
+  { id: 'apertura', label: 'Apertura', chip: 'Il coefficiente a', a: 16, b: 24, c: VERDE,
+    cap: '<b>a</b> decide la forma. Con a positivo la parabola è una coppa, con a negativo è un tetto; per a = 0 diventa una retta. Più |a| è piccolo, più la coppa è larga: con 0,25 è più larga che con 1.' },
+  { id: 'classica', label: 'Forma classica', chip: 'y = ax² + bx + c', a: 24, b: 34, c: CIELO,
+    cap: 'Nella forma classica <b>y = ax² + bx + c</b> il numero c si legge sull’asse y: per x = 0 resta solo c. Il vertice sta in <b>x = −b / 2a</b>: con y = 0,5x² − 2x + 1 viene x = 2, e y = 2 − 4 + 1 = −1.' },
+  { id: 'radici', label: 'Radici', chip: 'Scomposizione e radici', a: 34, b: 44, c: ORO,
+    cap: 'Due stelle sull’asse x, in −2 e in 4. La parabola che passa di lì si scrive scomposta: <b>y = 0,5(x + 2)(x − 4)</b>, che vale zero quando una parentesi vale zero. Sviluppata è 0,5x² − x − 4: somma delle radici 2, quindi b = −1; prodotto −8, quindi c = −4.' },
+  { id: 'dominio', label: 'Dominio', chip: 'Tagliare la pista', a: 44, b: 54, c: ACC,
+    cap: 'Lasciata intera, la coppa trattiene le biglie: salgono, tornano indietro, oscillano. Con il <b>dominio</b> x ≤ 2 la pista finisce lì e la biglia prosegue per inerzia. In volo disegna un’altra parabola: è il moto di un corpo lanciato.' },
+  { id: 'piste', label: 'Più piste', chip: 'Due piste e lo spartiacque', a: 54, b: 63, c: VERDE,
+    cap: 'Con due parabole si costruisce un percorso: la pista alta finisce nel vertice e lancia le biglie in orizzontale sulla coppa bassa. Una parabola con a negativo fa da <b>spartiacque</b>: divide due cascate, una a sinistra e una a destra.' },
+  { id: 'moto', label: 'Il moto', chip: 'Quota e velocità', a: 63, b: 72, c: ORO,
+    cap: 'Il grafico dell’app segue la biglia di testa. Quando la quota <b>y</b> è minima la velocità <b>v</b> è massima: l’altezza persa diventa velocità. Una biglia che rotola accelera i <b>5/7</b> di quanto farebbe scivolando: una parte dell’energia la fa girare.' },
+  { id: 'end', label: 'Riepilogo', a: 72, b: 77, c: ACC,
+    cap: 'Vertice, apertura, forma classica, radici, dominio, più piste, energia. <b>Ora tocca a te</b>: costruisci la pista e porta le biglie su tutte le stelle.' }
+];
+
+const PC = piano(400, 380, 40, -8, 8, -5, 7);       // piano comune: x da −8 a 8, y da −5 a 7
+const PX = 1000;                                     // centro del pannello delle formule
+
+function sIntro(u) {
+  const P = piano(640, 330, 38, -10, 10, -4.5, 4.8);
+  griglia(P, prog(u, 0, .5));
+  curva(P, cI, CIELO, { p: eo(prog(u, .1, 1)) });
+  fade(prog(u, .1, .4), () => portale(P, -4, 4.2));
+  stI.forEach(([x, y, tp]) => fade(prog(u, .5, .9), () => stellaP(P, x, y, u - tp)));
+  clipPiano(P, () => trI.forEach((tr, j) => { if (u > RIT_I(j)) bigliaP(P, at(tr, u - RIT_I(j)), j % 2 ? CIELO : ACC); }));
+  pop(640, 74, prog(u, .2, .8), () => TC([['Pista di ', FG], ['Parabole', ACC]], 0, 0, 56, { f: TITLE, w: 800 }));
+  fade(prog(u, 2.6, 3.2), () => TC([['Cambia la formula, ', FG], ['cambia la pista', ACC]], 640, 580, 32));
+  fade(prog(u, 3.2, 3.8), () => T('e porta le biglie su tutte le stelle', 640, 632, 24, MUT));
+}
+
+function sVertice(u) {
+  const P = PC;
+  griglia(P, prog(u, 0, .4));
+  const fase2 = u > 5.3;
+  const k = fase2 ? 0 : 3 - .5 * Math.floor(prog(u, 1, 3.6) * 6 + 1e-9);
+  const h = fase2 ? 2 - .5 * Math.floor(prog(u, 6, 8.4) * 8 + 1e-9) : 2;
+  const c = V(.25, h, k);
+  // stelle: prima sopra la pista abbassata, poi a sinistra del nuovo vertice
+  const st = fase2 ? [[-4, 1.35], [-2, .35], [0, 1.35]] : [[0, 1.35], [2, .35], [4, 1.35]];
+  const tc = fase2 ? (h === -2 ? u - 8.4 : -1) : (k === 0 ? u - 3.6 : -1);
+  fade(fase2 ? prog(u, 5.3, 5.8) : 1 - prog(u, 5, 5.3), () => st.forEach(([x, y]) => stellaP(P, x, y, tc)));
+  if (!fase2 && k < 3) curva(P, V(.25, 2, 3), CIELO, { ghost: true });
+  if (fase2 && h < 2) curva(P, V(.25, 2, 0), CIELO, { ghost: true });
+  curva(P, c, CIELO, { p: eo(prog(u, .1, 1)) });
+  fade(prog(u, .8, 1.1), () => {
+    rombo(P.X(h), P.Y(k), ROSA);
+    etichetta(P.X(h) + 18, P.Y(k) + 30, `V(${fmt(h)}; ${fmt(k)})`, ROSA, 20, 'left');
+  });
+  if (!fase2) fade(prog(u, 3.6, 4), () => { freccia(P.X(2), P.Y(3) - 6, P.X(2), P.Y(0) - 24, ORO, 4); T('−3', P.X(2) + 16, P.Y(1.6), 26, ORO, { al: 'left', w: 800 }); });
+  // pannello delle formule
+  pop(PX, 150, prog(u, .3, .8), () => TC([['y = ', FG], ['a', VERDE], ['(x − ', FG], ['h', ROSA], [')² + ', FG], ['k', ORO]], 0, 0, 42, { f: TITLE, w: 800 }));
+  fade(prog(u, .6, 1), () => T('il vertice è V(h; k)', PX, 205, 24, MUT));
+  fade(1 - prog(u, 5, 5.3), () => {
+    TC([['y = 0,25(x − 2)² ', FG], [`+ ${fmt(k)}`, ORO]], PX, 300, 34);
+    T(`k = ${fmt(k)}`, PX, 370, 46, ORO, { f: TITLE, w: 800 });
+    fade(prog(u, 3.7, 4.1), () => { T('la curva scende di 3,', PX, 440, 26, FG, { w: 700 }); T('la forma non cambia', PX, 476, 26, FG, { w: 700 }); });
+  });
+  if (fase2) fade(prog(u, 5.3, 5.7), () => {
+    const dentro = h > 0 ? `(x − ${fmt(h)})²` : h === 0 ? 'x²' : `(x + ${fmt(-h)})²`;
+    TC([['y = 0,25', FG], [dentro, ROSA]], PX, 300, 34);
+    T(`h = ${fmt(h)}`, PX, 370, 46, ROSA, { f: TITLE, w: 800 });
+    fade(prog(u, 8.6, 9), () => {
+      T('(x + 2) = (x − (−2))', PX, 444, 28, FG, { w: 700 });
+      T('segno al contrario: h = −2', PX, 494, 26, ROSA, { w: 800 });
+    });
+  });
+}
+
+function sApertura(u) {
+  const P = PC;
+  griglia(P);
+  const a = -.5 + prog(u, 1, 4), aS = Math.round(a * 4) / 4;
+  const confronto = prog(u, 4.5, 5);
+  fade(confronto, () => { curva(P, V(1, 0, -1), ROSA); curva(P, V(.25, 0, -1), VERDE); });
+  curva(P, V(Math.abs(a) < .02 ? 0 : a, 0, -1), CIELO, { p: eo(prog(u, .1, .8)) });
+  rombo(P.X(0), P.Y(-1), ROSA);
+  pop(PX, 150, prog(u, .2, .7), () => TC([['y = ', FG], ['a', VERDE], ['x² − 1', FG]], 0, 0, 42, { f: TITLE, w: 800 }));
+  T(`a = ${fmt(Math.abs(a) < .02 ? 0 : aS)}`, PX, 235, 48, VERDE, { f: TITLE, w: 800 });
+  const stato = a < -.04 ? ['a < 0: un tetto', ROSA] : a <= .04 ? ['a = 0: una retta', FG] : ['a > 0: una coppa', CIELO];
+  T(stato[0], PX, 300, 30, stato[1], { w: 800 });
+  fade(confronto, () => {
+    [['a = 1: più stretta', ROSA], ['a = 0,5', CIELO], ['a = 0,25: più larga', VERDE]].forEach(([t, col], i) => {
+      const y = 390 + i * 50; line(PX - 150, y, PX - 110, y, col, 6); T(t, PX - 96, y, 26, FG, { al: 'left', w: 700 });
+    });
+  });
+  fade(prog(u, 6.2, 6.7), () => TC([['più ', FG], ['|a|', VERDE], [' è piccolo, più la coppa è larga', FG]], 640, 650, 28));
+}
+
+function sClassica(u) {
+  const P = PC;
+  griglia(P);
+  const c = V(.5, 2, -1);              // 0,5x² − 2x + 1 = 0,5(x − 2)² − 1
+  fade(prog(u, 4.5, 5), () => line(P.X(2), P.T, P.X(2), P.B, ROSA, 2, [10, 8]));
+  curva(P, c, CIELO, { p: eo(prog(u, .3, 1.5)) });
+  pop(PX, 150, prog(u, .2, .7), () => TC([['y = ', FG], ['0,5', VERDE], ['x² ', FG], ['− 2', CIELO], ['x ', FG], ['+ 1', ORO]], 0, 0, 42, { f: TITLE, w: 800 }));
+  fade(prog(u, .8, 1.2), () => TC([['a = 0,5', VERDE], ['    b = −2', CIELO], ['    c = 1', ORO]], PX, 208, 24));
+  // c sull'asse y
+  pop(P.X(0), P.Y(1), prog(u, 1.6, 2), () => { circ(0, 0, 9); ctx.fillStyle = ORO; ctx.fill(); });
+  fade(prog(u, 1.9, 2.3), () => { etichetta(P.X(0) - 18, P.Y(1), 'x = 0 → y = c = 1', ORO, 22, 'right'); T('per x = 0 resta solo c', PX, 280, 26, ORO, { w: 700 }); });
+  // il vertice a mente
+  fade(prog(u, 4.5, 4.9), () => T('vertice: x = −b / 2a', PX, 360, 28, FG, { w: 800 }));
+  fade(prog(u, 5.3, 5.7), () => T('= −(−2) / (2 · 0,5) = 2 / 1 = 2', PX, 408, 26, CIELO, { w: 700 }));
+  fade(prog(u, 6.3, 6.7), () => T('y = 0,5 · 4 − 4 + 1 = −1', PX, 462, 26, FG, { w: 700 }));
+  pop(P.X(2), P.Y(-1), prog(u, 7, 7.4), () => rombo(0, 0, ROSA, 11));
+  pop(PX, 524, prog(u, 7, 7.4), () => T('V(2; −1)', 0, 0, 38, ROSA, { f: TITLE, w: 800 }));
+  // il punto simmetrico di (0; 1)
+  fade(prog(u, 7.8, 8.3), () => {
+    line(P.X(0) + 12, P.Y(1), P.X(4) - 12, P.Y(1), ORO, 2, [6, 7]);
+    circ(P.X(4), P.Y(1), 9); ctx.strokeStyle = ORO; ctx.lineWidth = 3; ctx.stroke();
+    T('(4; 1): stessa quota, dall’altra parte dell’asse x = 2', 640, 650, 26, FG, { w: 700 });
+  });
+}
+
+function sRadici(u) {
+  const P = PC;
+  griglia(P);
+  const c = V(.5, 1, -4.5);            // 0,5(x + 2)(x − 4) = 0,5(x − 1)² − 4,5
+  const p = prog(u, 1, 3.5), xe = -8 + 16 * p;
+  const st = [[-2, .35, ROSA], [4, .35, VERDE], [1, -4.15, ORO]];
+  st.forEach(([x, y]) => fade(prog(u, .2, .6), () => stellaP(P, x, y, p > 0 && xe >= x ? u - (1 + 2.5 * (x + 8) / 16) : -1)));
+  curva(P, c, CIELO, { p });
+  pop(PX, 150, prog(u, .3, .8), () => TC([['y = 0,5', FG], ['(x + 2)', ROSA], ['(x − 4)', VERDE]], 0, 0, 42, { f: TITLE, w: 800 }));
+  fade(prog(u, 2.6, 3), () => TC([['x = −2', ROSA], [' annulla ', FG], ['(x + 2)', ROSA]], PX, 226, 26));
+  fade(prog(u, 3.1, 3.5), () => TC([['x = 4', VERDE], [' annulla ', FG], ['(x − 4)', VERDE]], PX, 268, 26));
+  fade(prog(u, 4.8, 5.2), () => T('= 0,5x² − x − 4', PX, 348, 38, FG, { f: TITLE, w: 800 }));
+  fade(prog(u, 6, 6.4), () => TC([['x₁ + x₂ = 2', CIELO], ['  →  b = −0,5 · 2 = −1', FG]], PX, 424, 24));
+  fade(prog(u, 7.1, 7.5), () => TC([['x₁ · x₂ = −8', ORO], ['  →  c = 0,5 · (−8) = −4', FG]], PX, 472, 24));
+  fade(prog(u, 8.2, 8.6), () => {
+    rombo(P.X(1), P.Y(-4.5), ROSA);
+    T('il vertice sta a metà tra le radici: x = 1', 640, 650, 26, FG, { w: 700 });
+  });
+}
+
+function sDominio(u) {
+  const P = piano(368, 330, 48, -6, 9.5, -3, 5);
+  griglia(P);
+  const PXD = 1052;
+  const fase2 = u > 4.4;
+  if (!fase2) {
+    curva(P, cD, CIELO);
+    stD.forEach(([x, y]) => stellaP(P, x, y, -1));
+    clipPiano(P, () => bigliaP(P, at(trDA, Math.max(0, u - .3)), ACC));
+    pop(PXD, 150, prog(u, .2, .7), () => T('y = 0,25x²', 0, 0, 42, FG, { f: TITLE, w: 800 }));
+    fade(prog(u, .8, 1.2), () => T('pista intera', PXD, 210, 26, MUT, { w: 700 }));
+    fade(prog(u, 1.8, 2.3) * (1 - prog(u, 4.1, 4.4)), () => {
+      T('la biglia resta nella coppa:', 640, 560, 28, ROSA, { w: 800 });
+      T('sale, torna indietro, oscilla', 640, 604, 26, FG, { w: 700 });
+    });
+    return;
+  }
+  const v = u - 4.4, uB = u - 5.4;
+  curva(P, cDt, CIELO);
+  curva(P, cD, CIELO, { ghost: true, lo: 2 });
+  pop(P.X(2), P.Y(1), prog(v, 0, .4), () => { circ(0, 0, 11); ctx.strokeStyle = ACC; ctx.lineWidth = 4; ctx.stroke(); });
+  stD.forEach(([x, y, tp]) => stellaP(P, x, y, uB - tp));
+  // la scia del volo: la biglia disegna un'altra parabola
+  clipPiano(P, () => {
+    ctx.fillStyle = 'rgba(56,189,248,.7)';
+    for (let t = tRelD; t < uB; t += .05) { const s = at(trDB, t); circ(P.X(s.x), P.Y(s.y), 3); ctx.fill(); }
+    if (uB > 0) bigliaP(P, at(trDB, uB), ACC);
+  });
+  T('y = 0,25x²', PXD, 150, 42, FG, { f: TITLE, w: 800 });
+  pop(PXD, 224, prog(v, .1, .5), () => TC([['dominio: ', FG], ['x ≤ 2', ACC]], 0, 0, 34, { w: 800 }));
+  fade(prog(v, .4, .8), () => T('la pista finisce in x = 2', PXD, 276, 24, MUT, { w: 700 }));
+  fade(prog(uB, tRelD + .7, tRelD + 1.1), () => {
+    T('in volo la biglia disegna', 640, 560, 28, CIELO, { w: 800 });
+    T('un’altra parabola: il moto di un corpo lanciato', 640, 604, 26, FG, { w: 700 });
+  });
+}
+
+function sPiste(u) {
+  const P = PC;
+  griglia(P);
+  if (u < 5.6) {
+    const uP = u - .3;
+    curva(P, cP1, CIELO);
+    curva(P, V(.25, -2, 2), CIELO, { ghost: true, lo: -2 });
+    curva(P, cP2, VERDE, { p: eo(prog(u, 0, .6)) });
+    portale(P, -5.5, 6.5);
+    stP.forEach(([x, y, tp]) => stellaP(P, x, y, uP - tp));
+    clipPiano(P, () => {
+      ctx.fillStyle = 'rgba(56,189,248,.7)';
+      for (let t = tRelP; t < uP; t += .05) { const s = at(trP, t); if (s.m === 'volo') { circ(P.X(s.x), P.Y(s.y), 3); ctx.fill(); } }
+      if (uP > 0) bigliaP(P, at(trP, uP), ACC);
+    });
+    pop(PX, 160, prog(u, .2, .6), () => TC([['pista alta: ', FG], ['x ≤ −2', CIELO]], 0, 0, 32, { w: 800 }));
+    fade(prog(u, .6, 1), () => { T('finisce nel vertice:', PX, 210, 24, MUT, { w: 700 }); T('lancia in orizzontale', PX, 244, 24, MUT, { w: 700 }); });
+    fade(prog(u, 1.4, 1.8), () => TC([['pista bassa: ', FG], ['una coppa', VERDE]], PX, 320, 32, { w: 800 }));
+    return;
+  }
+  const v = u - 5.6;
+  curva(P, cS, ROSA, { p: eo(prog(v, 0, .5)) });
+  portale(P, -1, 6.2); portale(P, 1, 6.2);
+  stS.forEach(([x, y, tp]) => stellaP(P, x, y, v - .3 - tp));
+  clipPiano(P, () => [0, 1, 2].forEach(j => {
+    const t = v - .3 - j * .32;
+    if (t > 0) { bigliaP(P, at(trSL, t), j % 2 ? CIELO : ACC); bigliaP(P, at(trSR, t), j % 2 ? ACC : CIELO); }
+  }));
+  pop(PX, 160, prog(v, .1, .5), () => TC([['y = ', FG], ['−0,25', ROSA], ['x² + 3', FG]], 0, 0, 38, { f: TITLE, w: 800 }));
+  fade(prog(v, .5, .9), () => T('a < 0: un tetto', PX, 224, 28, ROSA, { w: 800 }));
+  fade(prog(v, 1.2, 1.6), () => { T('lo spartiacque divide', PX, 290, 26, FG, { w: 700 }); T('le due cascate', PX, 326, 26, FG, { w: 700 }); });
+}
+
+function sMoto(u) {
+  const P = piano(300, 330, 40, -5, 5, -1, 5);
+  griglia(P);
+  const tg = clamp(u - .5, 0, 7.5);
+  curva(P, V(.25, 0, 0), CIELO);
+  clipPiano(P, () => bigliaP(P, at(trM, tg), ACC));
+  // grafico di quota y(t) e velocità v(t), come quello dell'app
+  const GX = t => 600 + t * 84, GY = q => 440 - q * 26;
+  fade(prog(u, 0, .4), () => {
+    box(574, 92, 680, 400, PANEL, 'rgba(255,255,255,.1)', 14, 1);
+    line(GX(0), GY(0), GX(7.5), GY(0), 'rgba(255,255,255,.4)', 2);
+    line(GX(0), GY(0), GX(0), GY(11.5), 'rgba(255,255,255,.4)', 2);
+    for (let t = 1; t <= 7; t++) T(String(t), GX(t), GY(0) + 20, 20, MUT);
+    T('t (s)', GX(7.5), GY(0) - 18, 20, MUT, { al: 'right' });
+    for (let q = 2; q <= 10; q += 4) T(String(q), GX(0) - 10, GY(q), 20, MUT, { al: 'right' });
+    line(640, 122, 676, 122, CIELO, 5); T('quota y', 686, 122, 22, FG, { al: 'left', w: 700 });
+    line(820, 122, 856, 122, ORO, 5); T('velocità v', 866, 122, 22, FG, { al: 'left', w: 700 });
+  });
+  fade(prog(u, 3.4, 3.8), () => { line(GX(tMin), GY(0), GX(tMin), GY(11), ROSA, 2, [8, 7]); T('y minima, v massima', GX(tMin) + 12, GY(10.4), 22, ROSA, { al: 'left', w: 800 }); });
+  [['y', CIELO], ['v', ORO]].forEach(([k, col]) => {
+    ctx.beginPath();
+    for (let t = 0; t <= tg; t += 1 / 60) { const s = at(trM, t); t ? ctx.lineTo(GX(t), GY(s[k])) : ctx.moveTo(GX(t), GY(s[k])); }
+    ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.stroke();
+    const s = at(trM, tg); circ(GX(tg), GY(s[k]), 6); ctx.fillStyle = col; ctx.fill();
+  });
+  fade(prog(u, 5.2, 5.6), () => T('l’altezza persa diventa velocità', 640, 572, 30, FG, { w: 800 }));
+  fade(prog(u, 6.2, 6.6), () => TC([['rotolando accelera i ', MUT], ['5/7', ORO], [' di quanto farebbe scivolando', MUT]], 640, 626, 24));
+}
+
+function sEnd(u) {
+  const voci = [['Vertice V(h; k)', ROSA], ['Apertura a', VERDE], ['c sull’asse y', CIELO], ['x = −b / 2a', CIELO], ['Radici', ORO], ['Dominio', ACC], ['Più piste', VERDE], ['Quota e velocità', ORO]];
+  voci.forEach(([t, c], i) => {
+    const x = 205 + (i % 4) * 290, y = 200 + Math.floor(i / 4) * 110;
+    pop(x, y, prog(u, .1 + i * .18, .5 + i * .18), () => { box(-135, -38, 270, 76, PANEL, c, 38); T(t, 0, 2, 26, c, { w: 800 }); });
+  });
+  pop(640, 470, prog(u, 1.8, 2.4), () => T('Ogni numero della formula muove la pista', 0, 0, 34, FG, { f: TITLE, w: 800 }));
+  pop(640, 590, prog(u, 2.8, 3.4), () => { box(-340, -38, 680, 76, ACC, null, 38); T('Ora tocca a te: prendi tutte le stelle', 0, 2, 28, ON_ACC, { w: 800 }); });
+}
+
+const FN = { intro: sIntro, vertice: sVertice, apertura: sApertura, classica: sClassica, radici: sRadici, dominio: sDominio, piste: sPiste, moto: sMoto, end: sEnd };
+
+
+const SC = SCENES;
+const TOTAL = SC[SC.length - 1].b;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t = INTRO_FRAME, playing = false, speed = 1, lastTs = null, curScene = -1, stopAt = null;
+/* ?embed → aperta da dentro l'app; #<scena> → parte da quella scena e si ferma a fine scena */
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+(() => {
+  const k = SC.findIndex(s => s.id === location.hash.slice(1));
+  if (k >= 0) { t = SC[k].a + .01; if (EMBED) { playing = !reduce; stopAt = SC[k].b; } }
+  else if (EMBED) { t = 0; playing = !reduce; }
+})();
+const finish = () => { if (EMBED && window.parent !== window) window.parent.postMessage({ type: 'spiegazione-finita' }, location.origin); };
+const sceneAt = tt => { for (let i = SC.length - 1; i >= 0; i--) if (tt >= SC[i].a) return i; return 0; };
+
+function draw() {
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  const i = sceneAt(t), sc = SC[i], u = t - sc.a;
+  let f = 1; if (i > 0) f = Math.min(f, prog(u, 0, .35)); if (i < SC.length - 1) f = Math.min(f, prog(sc.b - t, 0, .35));
+  BASE = f; A(1);
+  FN[sc.id](u);
+  BASE = f; A(1);
+  if (sc.chip) { const w = TW(sc.chip, 22, BODY, 700) + 40; box(32, 28, w, 46, PANEL, sc.c, 23); circ(52, 51, 7); ctx.fillStyle = sc.c; ctx.fill(); T(sc.chip, 66, 52, 22, FG, { al: 'left', w: 700 }); }
+  BASE = 1; ctx.globalAlpha = 1;
+}
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const playB = $('play'), seek = $('seek'), timeEl = $('time'), cap = $('cap'), speedB = $('speed');
+seek.max = TOTAL;
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const chapBtns = SC.map(sc => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chap'; b.style.setProperty('--c', sc.c);
+  b.textContent = sc.label; b.addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; }); $('chaps').appendChild(b); return b;
+});
+SC.forEach(sc => {
+  const li = document.createElement('li'); li.style.setProperty('--c', sc.c);
+  li.innerHTML = `<button type="button" class="ts">${fmtT(sc.a)}</button><strong>${sc.label}</strong><p>${sc.cap}</p>`;
+  li.querySelector('.ts').addEventListener('click', () => { t = sc.a + .01; playing = true; stopAt = null; window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+  $('tx').appendChild(li);
+});
+function toggle() { stopAt = null; if (!playing && t >= TOTAL - .05) t = 0; playing = !playing; }
+playB.addEventListener('click', toggle);
+cv.addEventListener('click', toggle);
+speedB.addEventListener('click', () => { speed = speed === 1 ? .75 : speed === .75 ? .5 : 1; speedB.textContent = String(speed).replace('.', ',') + '×'; });
+let dragging = false;
+seek.addEventListener('input', () => { dragging = true; t = +seek.value; });
+seek.addEventListener('change', () => { dragging = false; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && EMBED && window.parent !== window) { window.parent.postMessage({ type: 'spiegazione-chiudi' }, location.origin); return; }
+  if (e.target.closest('input,button') && e.code === 'Space') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') t = Math.min(TOTAL - .01, t + 5);
+  if (e.code === 'ArrowLeft') t = Math.max(0, t - 5);
+});
+function ui() {
+  const ended = t >= TOTAL - .05;
+  playB.textContent = playing ? '❚❚ Pausa' : ended ? '↺ Rivedi' : '▶ Play';
+  if (!dragging) seek.value = t.toFixed(1);
+  timeEl.textContent = `${fmtT(t)} / ${fmtT(TOTAL)}`;
+  const i = sceneAt(t);
+  if (i !== curScene) { curScene = i; cap.innerHTML = SC[i].cap; chapBtns.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false')); }
+}
+function loop(ts) {
+  if (playing && lastTs != null) {
+    t += Math.min(.1, (ts - lastTs) / 1000) * speed;
+    if (stopAt != null && t >= stopAt - .02) { t = stopAt - .02; playing = false; stopAt = null; finish(); }
+    if (t >= TOTAL) { t = TOTAL - .01; playing = false; finish(); }
+  }
+  lastTs = ts; draw(); ui(); requestAnimationFrame(loop);
+}
+function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || W; S = cw / W * dpr; cv.width = Math.round(W * S); cv.height = Math.round(H * S); draw(); }
+new ResizeObserver(fit).observe(cv);
+fit(); requestAnimationFrame(loop);
+if (document.fonts) document.fonts.ready.then(fit);
+// gancio per i test automatici
+if (/[?&]test\b/.test(location.search)) window.__spiegazione = { SC, vai: (x) => { t = x; playing = false; }, stelle: { stI, stD, stP, stS } };
+})();
+</script>
+</body>
+</html>

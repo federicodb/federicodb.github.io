@@ -683,6 +683,36 @@ def studio_funzione():
     return _svg(620, 280, "".join(out + box), "Studio del grafico di una parabola con zeri, minimo e segno, e una retta sovrapposta")
 
 
+def parabola_vertice():
+    """ y = 0,5(x − 2)² − 1 = 0,5x² − 2x + 1: traslazione da y = 0,5x², vertice, asse di simmetria, c sull'asse y """
+    ax = _Assi(40, 12, 300, 250, (-2.5, 5.5), (-2, 5.5))
+    f = lambda x: 0.5 * (x - 2) ** 2 - 1
+    out = [ax.griglia(1, False)]
+    for v in (-2, -1, 1, 2, 3, 4, 5):
+        out.append(_t(ax.p(v, 0)[0], ax.p(v, 0)[1] + 15, str(v).replace("-", "−"), 11))
+    for v in (-1, 1, 2, 3, 4, 5):
+        out.append(_t(ax.p(0, v)[0] - 8, ax.p(0, v)[1] + 4, str(v).replace("-", "−"), 11, "end"))
+    out += [_line(*ax.p(2, -2), *ax.p(2, 5.5), ACC2, 1.4, "6 4"),
+            ax.curva(lambda x: 0.5 * x * x, -2.5, 3.5, color=INK, w=1.4).replace('stroke-width="1.4"', 'stroke-width="1.4" stroke-dasharray="5 4"'),
+            ax.curva(f, -1.5, 5.5, color=ACC)]
+    v0, v1 = ax.p(0, 0), ax.p(2, -1)
+    out += [_line(v0[0] + 6, v0[1] + 3, v1[0] - 6, v1[1] - 3, ACC2, 1.6),
+            _dot(*v0, 3.5, INK, "#fff"), _dot(*v1, 4.5, ACC),
+            _t(v1[0] + 8, v1[1] + 16, "V(2; −1)", 12, "start", ACC, 700),
+            _dot(*ax.p(0, 1), 4, ACC2), _t(ax.p(0, 1)[0] - 8, ax.p(0, 1)[1] - 6, "(0; 1)", 11.5, "end", ACC2, 600),
+            _dot(*ax.p(4, 1), 4, ACC2, "#fff"), _t(ax.p(4, 1)[0] + 8, ax.p(4, 1)[1] + 4, "(4; 1)", 11.5, "start", ACC2),
+            _t(ax.p(2, 5.2)[0] + 6, ax.p(2, 5.2)[1], "x = 2", 11.5, "start", ACC2, 600)]
+    box = [_t(370, 46, "y = 0,5(x − 2)² − 1", 16, "start", ACC, 700),
+           _t(370, 70, "= 0,5x² − 2x + 1", 14, "start", ACC, 600),
+           _t(370, 104, "da y = 0,5x² (tratteggiata):", 12.5, "start"),
+           _t(370, 124, "2 a destra e 1 in giù", 12.5, "start", weight=600),
+           _t(370, 158, "vertice: x = −b / 2a = 2 / 1 = 2", 12.5, "start"),
+           _t(370, 180, "y = 0,5 · 4 − 4 + 1 = −1", 12.5, "start"),
+           _t(370, 214, "asse y: x = 0  →  y = c = 1", 12.5, "start", ACC2, 600),
+           _t(370, 236, "(4; 1) è il suo simmetrico", 12.5, "start")]
+    return _svg(620, 280, "".join(out + box), "Parabola in forma del vertice traslata da y uguale a 0,5 x quadro, con vertice, asse di simmetria e intersezione con l'asse y")
+
+
 def pitagora_teorema():
     """ Triangolo 3-4-5 con i quadrati sui tre lati (anche quello obliquo sull'ipotenusa) e distanza tra due punti """
     u = 16

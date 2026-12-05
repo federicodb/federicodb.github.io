@@ -4,6 +4,67 @@
 
 const db = [
     {
+        "title": "Pista di Parabole 3D",
+        "excerpt": "Costruisci piste di parabole per guidare cascate di biglie su tutte le stelle: forma del vertice, forma classica ax² + bx + c, scomposizione, dominio limitato e grafico di quota e velocità della biglia. Dodici livelli, set sempre nuovi a pari difficoltà.",
+        "tags": [
+            "BIGLIE",
+            "DOMINIO",
+            "FUNZIONE QUADRATICA",
+            "GIOCO MATEMATICO",
+            "MAT_A2:RAPPRESENTARE DATI MEDIANTE TABELLE, GRAFICI E FUNZIONI",
+            "MAT_C2:MODELLI E GRAFICI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K2:EQUAZIONI E DISEQUAZIONI",
+            "MOTO PARABOLICO",
+            "PARABOLA",
+            "SCOMPOSIZIONE",
+            "VERTICE"
+        ],
+        "date": "2026-12-05",
+        "url": "content/apps/pista_parabole.html",
+        "type": "app",
+        "icon": "🧱",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/pista_parabole.webp",
+        "allenamento": [
+            {
+                "id": "parabola",
+                "titolo": "La parabola",
+                "url": "allenamento/#/lezione/parabola/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "equazioni-2",
+                "titolo": "Equazioni di secondo grado",
+                "url": "allenamento/#/lezione/equazioni-2/1",
+                "mat": [
+                    "MAT_A3",
+                    "MAT_K2"
+                ]
+            },
+            {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A3"
+                ]
+            }
+        ],
+        "scheda": "schede/pista_parabole.html",
+        "journal": [
+            {
+                "titolo": "Pista di Parabole: la formula diventa una rotaia",
+                "url": "journal/2026-12-05-pista-di-parabole/",
+                "data": "2026-12-05"
+            }
+        ]
+    },
+    {
         "title": "Triangolo di Tartaglia 3D",
         "excerpt": "Il triangolo di Tartaglia in 3D: ogni colonna è alta quanto il suo coefficiente, in scala lineare o logaritmica. Tocca una colonna e scopri la regola della somma, le righe che sommano a 2ⁿ e i coefficienti di (a + b)ⁿ, la mazza da hockey, Fibonacci sulle diagonali e il triangolo di Sierpiński dei numeri dispari; poi esporta il modello in 3MF o STL per la stampa 3D.",
         "tags": [
