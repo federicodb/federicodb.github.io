@@ -888,58 +888,6 @@ const db = [
         ]
     },
     {
-        "title": "φ è irrazionale: il rapporto aureo",
-        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.",
-        "tags": [
-            "3D",
-            "FILLOTASSI",
-            "GEOMETRIA",
-            "INCOMMENSURABILITÀ",
-            "MATEMATICA",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "RAPPORTO AUREO",
-            "SEZIONE AUREA",
-            "SPIRALE",
-            "WEBGL"
-        ],
-        "date": "2026-10-30",
-        "url": "content/apps/phi_is_irrational_01.html",
-        "type": "app",
-        "icon": "📐",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/phi_is_irrational_01.webp",
-        "allenamento": [
-            {
-                "id": "rapporto-aureo",
-                "titolo": "Rapporto aureo e sezione aurea",
-                "url": "allenamento/#/lezione/rapporto-aureo/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            },
-            {
-                "id": "fibonacci",
-                "titolo": "Successione di Fibonacci",
-                "url": "allenamento/#/lezione/fibonacci/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_K3"
-                ]
-            }
-        ],
-        "scheda": "schede/phi_is_irrational_01.html",
-        "journal": [
-            {
-                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
-                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
-                "data": "2026-10-30"
-            }
-        ]
-    },
-    {
         "title": "Parabola e disequazioni di secondo grado",
         "excerpt": "Inserisci una disequazione di secondo grado o scegline una pronta, prova a scomporla e confronta metodo del Δ, parabola e quadro dei segni per trovare gli intervalli soluzione senza errori sul verso.",
         "tags": [
@@ -1001,6 +949,58 @@ const db = [
             {
                 "titolo": "Disequazioni di secondo grado: la risposta si legge sulla parabola",
                 "url": "journal/2026-10-30-disequazioni-di-secondo-grado-sulla-parabola/",
+                "data": "2026-10-30"
+            }
+        ]
+    },
+    {
+        "title": "φ è irrazionale: il rapporto aureo",
+        "excerpt": "Confronta due punti che ruotano con velocità in rapporto razionale (3/2, 5/3, 8/5, 13/8, 21/13) o aureo (φ) sul piano e sulla sfera: osserva quando il tracciato si chiude e perché con φ non si chiude mai.",
+        "tags": [
+            "3D",
+            "FILLOTASSI",
+            "GEOMETRIA",
+            "INCOMMENSURABILITÀ",
+            "MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "RAPPORTO AUREO",
+            "SEZIONE AUREA",
+            "SPIRALE",
+            "WEBGL"
+        ],
+        "date": "2026-10-30",
+        "url": "content/apps/phi_is_irrational_01.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/phi_is_irrational_01.webp",
+        "allenamento": [
+            {
+                "id": "rapporto-aureo",
+                "titolo": "Rapporto aureo e sezione aurea",
+                "url": "allenamento/#/lezione/rapporto-aureo/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            },
+            {
+                "id": "fibonacci",
+                "titolo": "Successione di Fibonacci",
+                "url": "allenamento/#/lezione/fibonacci/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_K3"
+                ]
+            }
+        ],
+        "scheda": "schede/phi_is_irrational_01.html",
+        "journal": [
+            {
+                "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
+                "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",
                 "data": "2026-10-30"
             }
         ]
@@ -3004,64 +3004,47 @@ const db = [
         ]
     },
     {
-        "title": "Sketch to Pattern: Arte Generativa",
-        "excerpt": "Disegna a mano libera sul riquadro sinistro e regola semplificazione del tratto, distanza dei punti e densità per generare pattern geometrici con triangolazione di Delaunay esportabili in PNG e SVG.",
-        "tags": [
-            "ARTE",
-            "CIT_4:COMPETENZA DIGITALE",
-            "CODING",
-            "CREATIVITÀ",
-            "EU:CULTURALE",
-            "EU:DIGITALE",
-            "GEOMETRIA",
-            "LAB",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "PATTERN",
-            "TECNOLOGIA",
-            "TINKERING"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/sketch_to_pattern_gemini_005.html",
-        "type": "app",
-        "icon": "📐",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/sketch_to_pattern_gemini_005.webp",
-        "scheda": "schede/sketch_to_pattern_gemini_005.html"
-    },
-    {
-        "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",
-        "excerpt": "Le tessere algebriche in 2D e 3D: un trinomio diventa un rettangolo di quadrati, rettangoli e unità, un polinomio di terzo grado un parallelepipedo di blocchi. I lati sono i fattori, il numero dei pezzi sono i coefficienti. Vista esplosa ed esportazione STL per stampare il kit.",
+        "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
+        "excerpt": "Prodotti notevoli e scomposizioni come aree e volumi: quadrato e cubo di binomio, somma per differenza con la striscia che si sposta, trinomio speciale, raccoglimenti, somma e differenza di cubi. Il numero dei pezzi di ogni tipo è il coefficiente, i lati sono i fattori, con la verifica sui numeri.",
         "tags": [
             "1 EL",
             "2 EL",
             "2 GP",
+            "3 MEC",
+            "4 EL",
             "ALGEBRA",
-            "ALGEBRA TILES",
-            "AREE",
+            "CUBO DI BINOMIO",
             "EU:STEM",
             "GEOMETRIA",
-            "IND:STRUMENTAZIONE",
             "LAB",
             "MAT:GEOMETRIA",
             "MAT:MODELLIZZAZIONE",
             "MATEMATICA",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "POLINOMI",
+            "PRODOTTI NOTEVOLI",
+            "RACCOGLIMENTO",
             "SCOMPOSIZIONE",
-            "STAMPA 3D",
-            "STL",
-            "TESSERE ALGEBRICHE",
-            "TRINOMIO",
-            "VOLUMI"
+            "SOMMA DI CUBI",
+            "TRINOMIO SPECIALE",
+            "VISUALIZZAZIONE"
         ],
         "date": "2025-12-08",
-        "url": "content/apps/visualizzatore polinomi 2d 3d 001.html",
+        "url": "content/apps/scomp_3d_grafica_002.html",
         "type": "app",
         "icon": "🧱",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/visualizzatore polinomi 2d 3d 001.webp",
+        "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/scomp_3d_grafica_002.webp",
         "allenamento": [
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
             {
                 "id": "scomposizioni",
                 "titolo": "Scomposizioni",
@@ -3070,240 +3053,9 @@ const db = [
                     "MAT_K1",
                     "MAT_A3"
                 ]
-            },
-            {
-                "id": "prodotti-notevoli",
-                "titolo": "Prodotti notevoli",
-                "url": "allenamento/#/lezione/prodotti-notevoli/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
             }
         ],
-        "scheda": "schede/visualizzatore_polinomi_2d_3d_001.html"
-    },
-    {
-        "title": "Laboratorio di operazioni tra Frazioni",
-        "excerpt": "Cambia numeratori, denominatori ed esponenti per confrontare frazioni a torta, posizione sulla retta numerica e passaggi di somma, sottrazione, moltiplicazione (anche come area), divisione e potenza, con semplificazione in croce, numero misto e decimale periodico.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "ARITMETICA",
-            "EU:STEM",
-            "FRAZIONI",
-            "LAB",
-            "MAT:CALCOLO",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_A1:CALCOLO NEGLI INSIEMI NUMERICI",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "NUMERI RAZIONALI"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/fractions_lab_001.html",
-        "type": "app",
-        "icon": "🍰",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/fractions_lab_001.webp",
-        "allenamento": [
-            {
-                "id": "frazioni",
-                "titolo": "Frazioni",
-                "url": "allenamento/#/lezione/frazioni/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
-            },
-            {
-                "id": "potenze",
-                "titolo": "Proprietà delle potenze",
-                "url": "allenamento/#/lezione/potenze/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
-            }
-        ],
-        "scheda": "schede/fractions_lab_001.html",
-        "journal": [
-            {
-                "titolo": "Fractions Lab: le frazioni in torte e sulla retta",
-                "url": "journal/2026-11-01-fractions-lab-frazioni-in-torte-e-sulla-retta/",
-                "data": "2026-11-01"
-            },
-            {
-                "titolo": "Il filo di Dedalo: un labirinto da risolvere con la matematica",
-                "url": "journal/2026-10-11-il-filo-di-dedalo/",
-                "data": "2026-10-11"
-            }
-        ]
-    },
-    {
-        "title": "GonioMatch: Memory su valori notevoli di funzioni goniometriche",
-        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°). Ogni coppia trovata mostra l'angolo sulla circonferenza e la riduzione al primo quadrante.",
-        "tags": [
-            "3 MEC",
-            "4 EL",
-            "ANGOLI",
-            "FUNZIONI",
-            "GAMIFICATION",
-            "GONIOMETRIA",
-            "LAB",
-            "MAT:ANALISI",
-            "MATEMATICA",
-            "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
-            "TRIGONOMETRIA"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/gioco_sin_cos_01.html",
-        "type": "app",
-        "icon": "📈",
-        "game_type": "memory",
-        "thumbnail": "content/assets/thumbnails/gioco_sin_cos_01.webp",
-        "allenamento": [
-            {
-                "id": "goniometria",
-                "titolo": "Goniometria",
-                "url": "allenamento/#/lezione/goniometria/1",
-                "mat": [
-                    "MAT_K2",
-                    "MAT_K3"
-                ]
-            },
-            {
-                "id": "trigonometria",
-                "titolo": "Trigonometria del triangolo rettangolo",
-                "url": "allenamento/#/lezione/trigonometria/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            }
-        ],
-        "scheda": "schede/gioco_sin_cos_01.html",
-        "journal": [
-            {
-                "titolo": "Ruote che non sobbalzano: la catenaria, Reuleaux e gli ingranaggi da stampare",
-                "url": "journal/2026-11-05-ruote-che-non-sobbalzano/",
-                "data": "2026-11-05"
-            }
-        ]
-    },
-    {
-        "title": "Esploratore Numerico: Pitagora & Tartaglia",
-        "excerpt": "Filtra numeri primi, quadrati, cubi e multipli nella Tavola Pitagorica, evidenzia diagonali e somma delle righe nel Triangolo di Tartaglia e verifica i criteri di divisibilità.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "4 EL",
-            "ARITMETICA",
-            "DIVISIBILITÀ",
-            "LAB",
-            "MAT:CALCOLO",
-            "MAT:DATI",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_A4:APPLICARE PROPRIETÀ GEOMETRICHE IN CONTESTI OPERATIVI",
-            "MAT_C3:ANALIZZARE DATI E INTERPRETARE INFORMAZIONI CON STRUMENTI STATISTICI E PROBABILISTICI",
-            "NUMERI",
-            "PITAGORA",
-            "TARTAGLIA"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/tavola_tart_canva0003.html",
-        "type": "app",
-        "icon": "📐",
-        "game_type": "document",
-        "thumbnail": "content/assets/thumbnails/tavola_tart_canva0003.webp",
-        "allenamento": [
-            {
-                "id": "calcolo-triangolo-dei-coefficienti",
-                "titolo": "Il triangolo dei coefficienti",
-                "url": "allenamento/#/lezione/calcolo-triangolo-dei-coefficienti/1",
-                "mat": [
-                    "MAT_K4",
-                    "MAT_C3"
-                ]
-            },
-            {
-                "id": "pitagora",
-                "titolo": "Il teorema di Pitagora",
-                "url": "allenamento/#/lezione/pitagora/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_A4",
-                    "MAT_C4"
-                ]
-            },
-            {
-                "id": "prodotti-notevoli",
-                "titolo": "Prodotti notevoli",
-                "url": "allenamento/#/lezione/prodotti-notevoli/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
-            }
-        ],
-        "scheda": "schede/tavola_tart_canva0003.html",
-        "journal": [
-            {
-                "titolo": "Il teorema di Pitagora, dal triangolo all'albero frattale",
-                "url": "journal/2026-11-01-il-teorema-di-pitagora-nell-albero/",
-                "data": "2026-11-01"
-            }
-        ]
-    },
-    {
-        "title": "Mappe & Distorsioni: Mercatore",
-        "excerpt": "Trascina una nazione dall'equatore ai poli sulla mappa di Mercatore per misurare la distorsione di scala e confrontare la superficie apparente con quella reale.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "COORDINATE",
-            "EU:STEM",
-            "GEOGRAFIA",
-            "LAB",
-            "MAT:GEOMETRIA",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "MERCATORE",
-            "PROIEZIONI",
-            "SCALA"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/mercatore_correzione_001_gemini_worksproperly.html",
-        "type": "app",
-        "icon": "🌍",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/mercatore_correzione_001_gemini_worksproperly.webp",
-        "allenamento": [
-            {
-                "id": "proporzioni",
-                "titolo": "Proporzioni",
-                "url": "allenamento/#/lezione/proporzioni/1",
-                "mat": [
-                    "MAT_K2",
-                    "MAT_C2"
-                ]
-            },
-            {
-                "id": "trigonometria",
-                "titolo": "Trigonometria del triangolo rettangolo",
-                "url": "allenamento/#/lezione/trigonometria/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            }
-        ],
-        "scheda": "schede/mercatore_correzione_001_gemini_worksproperly.html"
+        "scheda": "schede/scomp_3d_grafica_002.html"
     },
     {
         "title": "Logic Lab: Insiemi & Venn",
@@ -3377,6 +3129,307 @@ const db = [
         ]
     },
     {
+        "title": "Simulazione CA: Fasori & Onde",
+        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.",
+        "tags": [
+            "4 EL",
+            "CORRENTE ALTERNATA",
+            "ELETTROTECNICA",
+            "FASORI",
+            "FISICA",
+            "IND:STRUMENTAZIONE",
+            "LAB",
+            "MAT:ANALISI",
+            "MAT:MODELLIZZAZIONE",
+            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K2:FUNZIONI ELEMENTARI",
+            "ONDE"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/corrente_4el_sincos.html",
+        "type": "app",
+        "icon": "⚡",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/corrente_4el_sincos.webp",
+        "allenamento": [
+            {
+                "id": "goniometria",
+                "titolo": "Goniometria",
+                "url": "allenamento/#/lezione/goniometria/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "trigonometria",
+                "titolo": "Trigonometria del triangolo rettangolo",
+                "url": "allenamento/#/lezione/trigonometria/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/corrente_4el_sincos.html"
+    },
+    {
+        "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",
+        "excerpt": "Le tessere algebriche in 2D e 3D: un trinomio diventa un rettangolo di quadrati, rettangoli e unità, un polinomio di terzo grado un parallelepipedo di blocchi. I lati sono i fattori, il numero dei pezzi sono i coefficienti. Vista esplosa ed esportazione STL per stampare il kit.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "ALGEBRA",
+            "ALGEBRA TILES",
+            "AREE",
+            "EU:STEM",
+            "GEOMETRIA",
+            "IND:STRUMENTAZIONE",
+            "LAB",
+            "MAT:GEOMETRIA",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "POLINOMI",
+            "SCOMPOSIZIONE",
+            "STAMPA 3D",
+            "STL",
+            "TESSERE ALGEBRICHE",
+            "TRINOMIO",
+            "VOLUMI"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/visualizzatore polinomi 2d 3d 001.html",
+        "type": "app",
+        "icon": "🧱",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/visualizzatore polinomi 2d 3d 001.webp",
+        "allenamento": [
+            {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A3"
+                ]
+            },
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/visualizzatore_polinomi_2d_3d_001.html"
+    },
+    {
+        "title": "Esploratore Numerico: Pitagora & Tartaglia",
+        "excerpt": "Filtra numeri primi, quadrati, cubi e multipli nella Tavola Pitagorica, evidenzia diagonali e somma delle righe nel Triangolo di Tartaglia e verifica i criteri di divisibilità.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "4 EL",
+            "ARITMETICA",
+            "DIVISIBILITÀ",
+            "LAB",
+            "MAT:CALCOLO",
+            "MAT:DATI",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_A4:APPLICARE PROPRIETÀ GEOMETRICHE IN CONTESTI OPERATIVI",
+            "MAT_C3:ANALIZZARE DATI E INTERPRETARE INFORMAZIONI CON STRUMENTI STATISTICI E PROBABILISTICI",
+            "NUMERI",
+            "PITAGORA",
+            "TARTAGLIA"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/tavola_tart_canva0003.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "document",
+        "thumbnail": "content/assets/thumbnails/tavola_tart_canva0003.webp",
+        "allenamento": [
+            {
+                "id": "calcolo-triangolo-dei-coefficienti",
+                "titolo": "Il triangolo dei coefficienti",
+                "url": "allenamento/#/lezione/calcolo-triangolo-dei-coefficienti/1",
+                "mat": [
+                    "MAT_K4",
+                    "MAT_C3"
+                ]
+            },
+            {
+                "id": "pitagora",
+                "titolo": "Il teorema di Pitagora",
+                "url": "allenamento/#/lezione/pitagora/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_A4",
+                    "MAT_C4"
+                ]
+            },
+            {
+                "id": "prodotti-notevoli",
+                "titolo": "Prodotti notevoli",
+                "url": "allenamento/#/lezione/prodotti-notevoli/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/tavola_tart_canva0003.html",
+        "journal": [
+            {
+                "titolo": "Il teorema di Pitagora, dal triangolo all'albero frattale",
+                "url": "journal/2026-11-01-il-teorema-di-pitagora-nell-albero/",
+                "data": "2026-11-01"
+            }
+        ]
+    },
+    {
+        "title": "GonioMatch: Memory su valori notevoli di funzioni goniometriche",
+        "excerpt": "Gioco memory sulla circonferenza goniometrica: abbina seno, coseno e tangente degli angoli notevoli ai loro valori esatti ed evita le trappole sui valori impossibili (come sin x = 2 o tan 90°). Ogni coppia trovata mostra l'angolo sulla circonferenza e la riduzione al primo quadrante.",
+        "tags": [
+            "3 MEC",
+            "4 EL",
+            "ANGOLI",
+            "FUNZIONI",
+            "GAMIFICATION",
+            "GONIOMETRIA",
+            "LAB",
+            "MAT:ANALISI",
+            "MATEMATICA",
+            "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
+            "TRIGONOMETRIA"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/gioco_sin_cos_01.html",
+        "type": "app",
+        "icon": "📈",
+        "game_type": "memory",
+        "thumbnail": "content/assets/thumbnails/gioco_sin_cos_01.webp",
+        "allenamento": [
+            {
+                "id": "goniometria",
+                "titolo": "Goniometria",
+                "url": "allenamento/#/lezione/goniometria/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "trigonometria",
+                "titolo": "Trigonometria del triangolo rettangolo",
+                "url": "allenamento/#/lezione/trigonometria/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/gioco_sin_cos_01.html",
+        "journal": [
+            {
+                "titolo": "Ruote che non sobbalzano: la catenaria, Reuleaux e gli ingranaggi da stampare",
+                "url": "journal/2026-11-05-ruote-che-non-sobbalzano/",
+                "data": "2026-11-05"
+            }
+        ]
+    },
+    {
+        "title": "Laboratorio di operazioni tra Frazioni",
+        "excerpt": "Cambia numeratori, denominatori ed esponenti per confrontare frazioni a torta, posizione sulla retta numerica e passaggi di somma, sottrazione, moltiplicazione (anche come area), divisione e potenza, con semplificazione in croce, numero misto e decimale periodico.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "ARITMETICA",
+            "EU:STEM",
+            "FRAZIONI",
+            "LAB",
+            "MAT:CALCOLO",
+            "MAT:MODELLIZZAZIONE",
+            "MATEMATICA",
+            "MAT_A1:CALCOLO NEGLI INSIEMI NUMERICI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "NUMERI RAZIONALI"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/fractions_lab_001.html",
+        "type": "app",
+        "icon": "🍰",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/fractions_lab_001.webp",
+        "allenamento": [
+            {
+                "id": "frazioni",
+                "titolo": "Frazioni",
+                "url": "allenamento/#/lezione/frazioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            },
+            {
+                "id": "potenze",
+                "titolo": "Proprietà delle potenze",
+                "url": "allenamento/#/lezione/potenze/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/fractions_lab_001.html",
+        "journal": [
+            {
+                "titolo": "Fractions Lab: le frazioni in torte e sulla retta",
+                "url": "journal/2026-11-01-fractions-lab-frazioni-in-torte-e-sulla-retta/",
+                "data": "2026-11-01"
+            },
+            {
+                "titolo": "Il filo di Dedalo: un labirinto da risolvere con la matematica",
+                "url": "journal/2026-10-11-il-filo-di-dedalo/",
+                "data": "2026-10-11"
+            }
+        ]
+    },
+    {
+        "title": "Sketch to Pattern: Arte Generativa",
+        "excerpt": "Disegna a mano libera sul riquadro sinistro e regola semplificazione del tratto, distanza dei punti e densità per generare pattern geometrici con triangolazione di Delaunay esportabili in PNG e SVG.",
+        "tags": [
+            "ARTE",
+            "CIT_4:COMPETENZA DIGITALE",
+            "CODING",
+            "CREATIVITÀ",
+            "EU:CULTURALE",
+            "EU:DIGITALE",
+            "GEOMETRIA",
+            "LAB",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "PATTERN",
+            "TECNOLOGIA",
+            "TINKERING"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/sketch_to_pattern_gemini_005.html",
+        "type": "app",
+        "icon": "📐",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/sketch_to_pattern_gemini_005.webp",
+        "scheda": "schede/sketch_to_pattern_gemini_005.html"
+    },
+    {
         "title": "Albero di Pitagora: Frattali 3D",
         "excerpt": "Simulatore 3D dell'Albero di Pitagora: varia livelli di ricorsione, angolo del triangolo rettangolo, spessore e torsione per osservare come cambiano i cateti e scaricare il modello .STL.",
         "tags": [
@@ -3442,37 +3495,38 @@ const db = [
         ]
     },
     {
-        "title": "Simulazione CA: Fasori & Onde",
-        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.",
+        "title": "Mappe & Distorsioni: Mercatore",
+        "excerpt": "Trascina una nazione dall'equatore ai poli sulla mappa di Mercatore per misurare la distorsione di scala e confrontare la superficie apparente con quella reale.",
         "tags": [
-            "4 EL",
-            "CORRENTE ALTERNATA",
-            "ELETTROTECNICA",
-            "FASORI",
-            "FISICA",
-            "IND:STRUMENTAZIONE",
+            "1 EL",
+            "2 EL",
+            "2 GP",
+            "COORDINATE",
+            "EU:STEM",
+            "GEOGRAFIA",
             "LAB",
-            "MAT:ANALISI",
+            "MAT:GEOMETRIA",
             "MAT:MODELLIZZAZIONE",
-            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "MAT_K2:FUNZIONI ELEMENTARI",
-            "ONDE"
+            "MATEMATICA",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "MERCATORE",
+            "PROIEZIONI",
+            "SCALA"
         ],
         "date": "2025-12-08",
-        "url": "content/apps/corrente_4el_sincos.html",
+        "url": "content/apps/mercatore_correzione_001_gemini_worksproperly.html",
         "type": "app",
-        "icon": "⚡",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/corrente_4el_sincos.webp",
+        "icon": "🌍",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/mercatore_correzione_001_gemini_worksproperly.webp",
         "allenamento": [
             {
-                "id": "goniometria",
-                "titolo": "Goniometria",
-                "url": "allenamento/#/lezione/goniometria/1",
+                "id": "proporzioni",
+                "titolo": "Proporzioni",
+                "url": "allenamento/#/lezione/proporzioni/1",
                 "mat": [
                     "MAT_K2",
-                    "MAT_K3"
+                    "MAT_C2"
                 ]
             },
             {
@@ -3485,61 +3539,7 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/corrente_4el_sincos.html"
-    },
-    {
-        "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
-        "excerpt": "Prodotti notevoli e scomposizioni come aree e volumi: quadrato e cubo di binomio, somma per differenza con la striscia che si sposta, trinomio speciale, raccoglimenti, somma e differenza di cubi. Il numero dei pezzi di ogni tipo è il coefficiente, i lati sono i fattori, con la verifica sui numeri.",
-        "tags": [
-            "1 EL",
-            "2 EL",
-            "2 GP",
-            "3 MEC",
-            "4 EL",
-            "ALGEBRA",
-            "CUBO DI BINOMIO",
-            "EU:STEM",
-            "GEOMETRIA",
-            "LAB",
-            "MAT:GEOMETRIA",
-            "MAT:MODELLIZZAZIONE",
-            "MATEMATICA",
-            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
-            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
-            "PRODOTTI NOTEVOLI",
-            "RACCOGLIMENTO",
-            "SCOMPOSIZIONE",
-            "SOMMA DI CUBI",
-            "TRINOMIO SPECIALE",
-            "VISUALIZZAZIONE"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/scomp_3d_grafica_002.html",
-        "type": "app",
-        "icon": "🧱",
-        "game_type": "document",
-        "thumbnail": "content/assets/thumbnails/scomp_3d_grafica_002.webp",
-        "allenamento": [
-            {
-                "id": "prodotti-notevoli",
-                "titolo": "Prodotti notevoli",
-                "url": "allenamento/#/lezione/prodotti-notevoli/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A1"
-                ]
-            },
-            {
-                "id": "scomposizioni",
-                "titolo": "Scomposizioni",
-                "url": "allenamento/#/lezione/scomposizioni/1",
-                "mat": [
-                    "MAT_K1",
-                    "MAT_A3"
-                ]
-            }
-        ],
-        "scheda": "schede/scomp_3d_grafica_002.html"
+        "scheda": "schede/mercatore_correzione_001_gemini_worksproperly.html"
     },
     {
         "title": "Math Underground: Mappa per la classificazione di Funzioni",
