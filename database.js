@@ -75,7 +75,14 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/tartaglia_3d.html"
+        "scheda": "schede/tartaglia_3d.html",
+        "journal": [
+            {
+                "titolo": "Tartaglia 3D: un triangolo di numeri pieno di segreti",
+                "url": "journal/2026-12-05-tartaglia-3d-un-triangolo-pieno-di-segreti/",
+                "data": "2026-12-05"
+            }
+        ]
     },
     {
         "title": "Il Polinomio Ignoto: indagine sulle scomposizioni",
@@ -288,6 +295,11 @@ const db = [
             {
                 "titolo": "Tavola Pitagorica 3D: scala lineare e scala logaritmica",
                 "url": "journal/2026-12-05-tavola-pitagorica-3d-scala-lineare-e-logaritmica/",
+                "data": "2026-12-05"
+            },
+            {
+                "titolo": "Tartaglia 3D: un triangolo di numeri pieno di segreti",
+                "url": "journal/2026-12-05-tartaglia-3d-un-triangolo-pieno-di-segreti/",
                 "data": "2026-12-05"
             },
             {
@@ -1972,6 +1984,11 @@ const db = [
         ],
         "scheda": "schede/fibonacci_anim.html",
         "journal": [
+            {
+                "titolo": "Tartaglia 3D: un triangolo di numeri pieno di segreti",
+                "url": "journal/2026-12-05-tartaglia-3d-un-triangolo-pieno-di-segreti/",
+                "data": "2026-12-05"
+            },
             {
                 "titolo": "φ e le frazioni di Fibonacci: vedere un numero che non si lascia scrivere",
                 "url": "journal/2026-10-30-phi-e-le-frazioni-di-fibonacci/",

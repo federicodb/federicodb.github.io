@@ -22,7 +22,8 @@ const SCENE = {
   tavola_pitagorica_3d: ['intro', 'altezza', 'simmetria', 'diagonale', 'logaritmica', 'stampa', 'end'],
   sistemi_lineari_interattivi: ['intro', 'grafico', 'casi', 'sostituzione', 'confronto', 'riduzione', 'cramer', 'end'],
   proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end'],
-  polinomio_ignoto: ['intro', 'domande', 'dimezza', 'confessione', 'tessere', 'duello', 'end']
+  polinomio_ignoto: ['intro', 'domande', 'dimezza', 'confessione', 'tessere', 'duello', 'end'],
+  tartaglia_3d: ['intro', 'storia', 'regola', 'righe', 'scelte', 'hockey', 'fibonacci', 'multipli', 'end']
 };
 
 test('Polinomio Ignoto: Spiegami in testata e nel banco delle tessere, Esc chiude', async ({ page }) => {
@@ -44,6 +45,22 @@ test('Polinomio Ignoto: Spiegami in testata e nel banco delle tessere, Esc chiud
   await page.click('#explainClose');
   await expect(page.locator('#explain')).toBeHidden();
   await expect(page.locator('#dlg-tessere')).toBeVisible();
+});
+
+test('Tartaglia 3D: Spiegami in testata e sul percorso scelto, Esc chiude', async ({ page }) => {
+  await page.goto('/content/apps/tartaglia_3d.html?test');
+  await page.waitForFunction(() => window.__tartaglia && window.__tartaglia.pronto);
+  await page.getByRole('button', { name: '▶ Spiegami', exact: true }).click();
+  await expect(page.locator('#explain')).toBeVisible();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'tartaglia_3d_spiegazione.html?embed=1');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#explain')).toBeHidden();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'about:blank');
+  await page.click('[data-modulo="hockey"]');
+  await page.getByRole('button', { name: '▶ Spiegami questo percorso' }).click();
+  await expect(page.locator('#explainFrame')).toHaveAttribute('src', 'tartaglia_3d_spiegazione.html?embed=1#hockey');
+  await page.click('#explainClose');
+  await expect(page.locator('#explain')).toBeHidden();
 });
 
 for (const [app, scene] of Object.entries(SCENE)) {

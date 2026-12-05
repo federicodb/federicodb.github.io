@@ -88,6 +88,15 @@
     .misure { font-variant-numeric: tabular-nums; margin: 10px 0 0; }
     .misure .avviso, .misure.avviso { color: var(--no); }
     #stampa-consiglio { min-height: calc(2 * 1.45em); }
+    /* Spiegami: la spiegazione animata in una finestra sopra l'app */
+    #explain { width: min(1000px, 96vw); height: min(88vh, 820px); padding: 0; overflow: hidden; border-radius: 20px; background: #000; border: 1px solid var(--border); }
+    #explain::backdrop { background: var(--velo); }
+    #explain iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #explainClose { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: #1f1f24; color: #fff; font-size: 1.1rem; cursor: pointer; }
+    #explainClose:hover { background: #33333a; }
+    .spiega-percorso { width: 100%; margin-top: 10px; }
+    .ok-azioni .ok-btn, .ok-logo h1 { white-space: nowrap; }
+    @media (max-width: 420px) { .indietro-testo { display: none; } .ok-testata-in { gap: 10px; } .ok-azioni .ok-btn { padding: 8px 10px; } }
     [hidden] { display: none !important; }
     @media (max-width: 900px) {
       main { display: flex; flex-direction: column; padding: 10px; }
@@ -107,12 +116,12 @@
 <body>
   <header class="ok-testata">
     <div class="ok-testata-in">
-      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <a class="ok-indietro" href="../../index.html" aria-label="Torna ai laboratori">← <span class="indietro-testo">Laboratori</span></a>
       <div class="ok-logo">
         <small>Triangolo di Tartaglia</small>
         <h1>Tartaglia <span>3D</span></h1>
       </div>
-      <div class="ok-azioni"><button data-ok-tema></button></div>
+      <div class="ok-azioni"><button type="button" class="ok-btn" data-explain="">▶ Spiegami</button><button data-ok-tema></button></div>
     </div>
   </header>
 
@@ -126,6 +135,7 @@
           <button type="button" data-modulo="fibonacci" aria-pressed="false">Fibonacci</button>
           <button type="button" data-modulo="multipli" aria-pressed="false">Pari e dispari</button>
         </div>
+        <button type="button" class="ok-btn spiega-percorso" id="spiega-percorso" data-explain="regola">▶ Spiegami questo percorso</button>
       </section>
 
       <!-- LA REGOLA -->
@@ -218,6 +228,17 @@
         <p class="nota" id="nota-scala"></p>
         <label class="spunta"><input type="checkbox" id="sagome"> <span id="sagome-label">Confronta con la scala logaritmica</span></label>
         <label class="spunta"><input type="checkbox" id="numeri" checked> Numeri sulle colonne</label>
+        <div class="campi" style="grid-template-columns: 1fr">
+          <label>Colori delle celle
+            <select id="colori">
+              <option value="ciano">Ciano: dal basso all'alto</option>
+              <option value="fuoco">Fuoco: dal rosso scuro al giallo</option>
+              <option value="mare">Mare e sole: dal blu al giallo</option>
+              <option value="grafite">Grafite: scala di grigi</option>
+              <option value="righe">Per riga: un colore per ogni riga</option>
+            </select>
+          </label>
+        </div>
         <div class="cursore" id="cur-n">
           <label for="sel-n">Riga $n$</label><output id="o-n"></output>
           <input type="range" id="sel-n" min="0" max="7" value="4" step="1">
@@ -284,6 +305,11 @@
     </section>
   </main>
 
+  <dialog id="explain" aria-label="Spiegazione animata">
+    <button type="button" id="explainClose" aria-label="Chiudi spiegazione">✕</button>
+    <iframe id="explainFrame" title="Spiegazione animata del triangolo di Tartaglia" allow="fullscreen"></iframe>
+  </dialog>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -318,7 +344,7 @@
     const altra = (s = stato.scala) => (s === 'log' ? 'lineare' : 'log');
 
     const stato = {
-      R: 8, scala: 'lineare', modulo: 'regola', n: 4, k: 2, d: 5, m: 2, numeri: true, sagome: false,
+      R: 8, scala: 'lineare', modulo: 'regola', n: 4, k: 2, d: 5, m: 2, numeri: true, sagome: false, colori: 'ciano',
     };
     // indirizzo: ?righe=16&scala=log&percorso=multipli (per preparare la LIM)
     const MODULI = ['regola', 'righe', 'hockey', 'fibonacci', 'multipli'];
@@ -326,10 +352,22 @@
     if (parametri.get('scala') === 'log') stato.scala = 'log';
     if (MODULI.includes(parametri.get('percorso'))) stato.modulo = parametri.get('percorso');
     if ([2, 3, 5].includes(+parametri.get('m'))) stato.m = +parametri.get('m');
+    const coloriUrl = parametri.get('colori');
     stato.n = Math.min(stato.n, stato.R - 1); stato.k = Math.min(stato.k, stato.n); stato.d = Math.min(stato.d, stato.R - 1);
 
     /* ================= COLORI DAL TEMA ================= */
     let pal = {};
+    /* palette delle celle: tre tappe dal basso all'alto, [tema scuro, tema chiaro]. «Per riga» usa le tinte dei gruppi del kit.
+       Mare e sole (blu → grigio → giallo) si legge anche con il daltonismo rosso-verde. */
+    const PALETTE = {
+      ciano: [['#103e46', '#2c9ea3', '#b9f1ec'], ['#d3eced', '#55aeb2', '#0b5c60']],
+      fuoco: [['#4a1010', '#d9480f', '#fcd34d'], ['#fde68a', '#ea580c', '#7f1d1d']],
+      mare: [['#173a63', '#7c8a8f', '#f4d35e'], ['#f6e08a', '#8b979b', '#1d4a7a']],
+      grafite: [['#2a2a30', '#7a7a84', '#ececf1'], ['#e4e4e9', '#9a9aa3', '#2c2c33']],
+      righe: [['#103e46', '#2c9ea3', '#b9f1ec'], ['#d3eced', '#55aeb2', '#0b5c60']],
+    };
+    try { const c = localStorage.getItem('orfini_tartaglia_colori'); if (c && c in PALETTE) stato.colori = c; } catch (e) { /* archivio bloccato */ }
+    if (coloriUrl && coloriUrl in PALETTE) stato.colori = coloriUrl; // l'indirizzo vince sulla scelta salvata
     function leggiPalette() {
       const s = getComputedStyle(document.documentElement);
       const v = (nome) => s.getPropertyValue(nome).trim();
@@ -340,7 +378,8 @@
         base: new THREE.Color(v('--surface-3') || '#1d1d24'),
         griglia: new THREE.Color(chiaro ? '#e4e7ec' : '#17171d'),
         // rampa delle colonne: dal basso all'alto, nella famiglia del ciano dei laboratori
-        rampa: chiaro ? ['#d3eced', '#55aeb2', '#0b5c60'].map((c) => new THREE.Color(c)) : ['#103e46', '#2c9ea3', '#b9f1ec'].map((c) => new THREE.Color(c)),
+        rampa: (PALETTE[stato.colori] || PALETTE.ciano)[chiaro ? 1 : 0].map((c) => new THREE.Color(c)),
+        righe: ['--t1', '--t2', '--t3', '--t4', '--t5', '--t6', '--t7', '--t8'].map((t) => new THREE.Color(v(t))),
         somma: new THREE.Color(v('--t2')),
         addendo: new THREE.Color(v('--t1')),
         tinte: ['--t1', '--t2', '--t3', '--t4'].map((t) => new THREE.Color(v(t))),
@@ -567,10 +606,10 @@
         const { n, k, h } = mesh.userData;
         const ruolo = R.get(`${n},${k}`) || '';
         const t = stato.scala === 'log' ? (h - LOG_GRADINO) / Math.max(0.001, hMax - LOG_GRADINO) : h / hMax;
-        let col = rampa(0.12 + 0.88 * t), opac = 1;
+        let col = stato.colori === 'righe' ? pal.righe[n % 8].clone() : rampa(0.12 + 0.88 * t), opac = 1;
         if (ruolo === 'somma') col = pal.somma.clone();
         else if (ruolo === 'addendo') col = pal.addendo.clone();
-        else if (ruolo === 'spenta') col = col.lerp(pal.fondo, 0.62);
+        else if (ruolo === 'spenta') col = col.lerp(pal.fondo, pal.chiaro ? 0.28 : 0.55);
         else if (ruolo === 'sagoma') { col = col.lerp(pal.fondo, 0.4); opac = 0.13; }
         else if (ruolo.startsWith('resto')) col = pal.tinte[(+ruolo.slice(5) - 1) % 4].clone();
         mesh.userData.ruolo = ruolo;
@@ -687,6 +726,7 @@
       document.querySelectorAll('[data-pannello]').forEach((p) => { p.hidden = p.dataset.pannello !== stato.modulo; });
       document.querySelectorAll('[data-scala]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scala === stato.scala)));
       document.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.m === stato.m)));
+      $('spiega-percorso').dataset.explain = stato.modulo; // gli id delle scene sono quelli dei percorsi
       $('nota-scala').innerHTML = TESTI_SCALA[stato.scala];
       $('sagome-label').textContent = `Confronta con la scala ${stato.scala === 'log' ? 'lineare' : 'logaritmica'}`;
       $('righe').value = stato.R; $('o-righe').textContent = stato.R;
@@ -701,6 +741,8 @@
       u.searchParams.set('righe', stato.R);
       if (stato.scala === 'log') u.searchParams.set('scala', 'log'); else u.searchParams.delete('scala');
       if (stato.modulo === 'multipli' && stato.m !== 2) u.searchParams.set('m', stato.m); else u.searchParams.delete('m');
+      if (stato.colori !== 'ciano') u.searchParams.set('colori', stato.colori); else u.searchParams.delete('colori');
+      $('colori').value = stato.colori;
       history.replaceState(null, '', u);
     }
 
@@ -719,6 +761,12 @@
       aggiorna();
     }
 
+    function setColori(c) {
+      if (!(c in PALETTE)) return;
+      stato.colori = c;
+      try { localStorage.setItem('orfini_tartaglia_colori', c); } catch (e) { /* archivio bloccato */ }
+      leggiPalette(); aggiornaComandi(); aggiornaRuoli();
+    }
     function setModulo(m) { stato.modulo = m; aggiorna(); }
     function setScala(s) { if (s === stato.scala) return; stato.scala = s; aggiorna({ ricostruisci: true }); }
     function setRighe(R) {
@@ -738,6 +786,7 @@
       $('sel-d').addEventListener('input', (e) => { stato.d = +e.target.value; aggiorna(); });
       $('sagome').addEventListener('change', (e) => { stato.sagome = e.target.checked; disegnaSagome(); });
       $('numeri').addEventListener('change', (e) => { stato.numeri = e.target.checked; aggiornaRuoli(); });
+      $('colori').addEventListener('change', (e) => { setColori(e.target.value); });
       $('inquadra').addEventListener('click', inquadra);
       $('costruisci').addEventListener('click', () => {
         if (effettiRidotti()) return;
@@ -779,6 +828,22 @@
       el.addEventListener('pointerleave', () => { if (sopra) { sopra.material.emissive.setHex(0); sopra.material.emissiveIntensity = 0; sopra = null; serveDisegno = true; } });
 
       document.addEventListener('ok:tema', cambiaTema);
+
+      // Spiegami: scena '' = tutta, oppure l'id del percorso
+      let apertoDa = null;
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-explain]');
+        if (!b) return;
+        apertoDa = b;
+        $('explainFrame').src = 'tartaglia_3d_spiegazione.html?embed=1' + (b.dataset.explain ? '#' + b.dataset.explain : '');
+        $('explain').showModal();
+        $('explainClose').focus();
+      });
+      $('explain').addEventListener('close', () => { $('explainFrame').src = 'about:blank'; if (apertoDa) apertoDa.focus(); });
+      $('explainClose').addEventListener('click', () => $('explain').close());
+      window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === $('explainFrame').contentWindow) $('explain').close();
+      });
       window.addEventListener('storage', (e) => { if (e.key === 'orfini_theme') setTimeout(cambiaTema, 30); });
     }
 
@@ -1065,7 +1130,7 @@
 
     if (TEST) {
       window.__tartaglia = {
-        C, altezzaU, altezzaMax, stato, seleziona, setModulo, setScala, setRighe, configStampa, meshStampa, nomeFile,
+        C, altezzaU, altezzaMax, stato, seleziona, setModulo, setColori, colore: (n, k) => '#' + mappa.get(`${n},${k}`).material.color.getHexString(), setScala, setRighe, configStampa, meshStampa, nomeFile,
         ruoli: () => Object.fromEntries(ruoli()),
         // centro della cima di una colonna, in coordinate della pagina
         punto(n, k) {

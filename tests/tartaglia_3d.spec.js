@@ -198,3 +198,26 @@ test('stampa: un solo solido chiuso e orientato, multipli al livello della base,
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#esporta-stl')]);
   expect(download.suggestedFilename()).toBe('tartaglia_log_32righe.stl');
 });
+
+test('palette delle celle: cambiano i colori, restano nell\'indirizzo e nella scelta salvata', async ({ page }) => {
+  const errori = sorveglia(page);
+  await apri(page, '&percorso=multipli&m=5&righe=8');
+  // con i multipli di 5 le colonne della riga 0 hanno resto 1: colore dei resti, non della palette; si guarda la regola
+  await page.click('[data-modulo="regola"]');
+  const prima = await page.evaluate(() => window.__tartaglia.colore(7, 3));
+  await page.selectOption('#colori', 'fuoco');
+  const dopo = await page.evaluate(() => window.__tartaglia.colore(7, 3));
+  expect(dopo).not.toBe(prima);
+  expect(new globalThis.URL(page.url()).searchParams.get('colori')).toBe('fuoco');
+  // per riga: due colonne della stessa riga hanno lo stesso colore, due righe vicine no
+  await page.selectOption('#colori', 'righe');
+  const [a, b, c] = await page.evaluate(() => [window.__tartaglia.colore(7, 0), window.__tartaglia.colore(7, 6), window.__tartaglia.colore(6, 0)]);
+  expect(a).toBe(b);
+  expect(a).not.toBe(c);
+  // la scelta resta alla visita successiva
+  await page.goto('/content/apps/tartaglia_3d.html?test');
+  await page.waitForFunction(() => window.__tartaglia && window.__tartaglia.pronto);
+  await expect(page.locator('#colori')).toHaveValue('righe');
+  expect(errori).toEqual([]);
+});
+
