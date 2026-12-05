@@ -9,6 +9,22 @@
     const datiVoc = document.getElementById('om-vocabolario');
     if (!griglia || !datiVoc) return;
 
+    // Miniature nel tema della pagina: le app con un tema chiaro hanno anche x.chiaro.webp (data-chiara).
+    // Si scarica solo quella del tema in uso; le app solo scure restano scure in tutti e due i temi.
+    const conDueTemi = griglia.querySelectorAll('img[data-chiara]');
+    if (conDueTemi.length) {
+        const radiceHtml = document.documentElement;
+        const allinea = () => {
+            const chiaro = radiceHtml.classList.contains('theme-light');
+            conDueTemi.forEach((img) => {
+                const src = chiaro ? img.dataset.chiara : img.dataset.scura;
+                if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+            });
+        };
+        allinea();
+        new MutationObserver(allinea).observe(radiceHtml, { attributes: true, attributeFilter: ['class'] });
+    }
+
     const norma = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9φπ]+/g, ' ').trim();
     const radice = (s) => norma(s).split(' ').map((p) => (p.length >= 5 ? p.replace(/[aeiou]$/, '') : p)).join(' ');
 

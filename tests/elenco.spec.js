@@ -164,6 +164,33 @@ test('il tema si cambia dalla barra e si ricorda; il vecchio #about apre "Chi so
   await expect(page.locator('#chi-sono')).toBeVisible();
 });
 
+test('miniature nel tema della pagina: chiara nel tema chiaro dove esiste, scura altrimenti; cambiano con il tema', async ({ page }) => {
+  const scaricate = [];
+  page.on('request', (r) => { if (r.url().includes('/thumbnails/')) scaricate.push(decodeURIComponent(r.url())); });
+  await page.addInitScript(() => localStorage.setItem('orfini_theme', 'light'));
+  await page.goto('/index.html?vista=elenco');
+  const doppie = page.locator('.card-img[data-chiara]');
+  expect(await doppie.count()).toBeGreaterThan(30);
+  const prima = doppie.first();
+  await expect(prima).toHaveAttribute('src', /\.chiaro\.webp$/);
+  // ogni file indicato esiste
+  for (const src of await page.$$eval('.card-img[data-chiara]', (els) => els.flatMap((e) => [e.dataset.chiara, e.dataset.scura]))) {
+    expect((await page.request.get(src)).status(), src).toBe(200);
+  }
+  // le app solo scure (AstroMath) tengono la miniatura scura anche nel tema chiaro
+  const astro = await page.$eval('.card-img[src$="/astromath.webp"]', (e) => [e.getAttribute('src'), e.hasAttribute('data-chiara')]);
+  expect(astro).toEqual(['content/assets/thumbnails/astromath.webp', false]);
+  // nel tema chiaro, per le schede già caricate non si scarica la versione scura delle app che hanno la chiara
+  await prima.scrollIntoViewIfNeeded(); await expect(prima).toHaveJSProperty('complete', true);
+  const scura = await prima.getAttribute('data-scura');
+  expect(scaricate.some((u) => u.endsWith(decodeURIComponent(scura).split('/').pop()) && !u.includes('.chiaro.'))).toBe(false);
+  // la barra si nasconde scorrendo in giù: si torna in cima per usare il pulsante del tema
+  await page.evaluate(() => scrollTo(0, 0)); await page.mouse.wheel(0, -200);
+  await page.locator('#orfini-theme-toggle').click();
+  await expect(page.locator('html')).not.toHaveClass(/theme-light/);
+  await expect(prima).toHaveAttribute('src', scura);
+});
+
 test('lo stesso menu in tutte le pagine, con la voce giusta evidenziata', async ({ page }) => {
   const attese = { 'index.html': 'Esplora', 'verifiche.html': 'Archivio', 'competenze.html': 'Competenze', 'scuola.html': 'La Scuola', 'calcolo-mentale.html': 'Calcolo veloce', 'journal/': 'Journal', 'journal/2026-10-16-studio-plotter-cnc/': 'Journal' };
   for (const p of PAGINE_CON_MENU) {

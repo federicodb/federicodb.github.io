@@ -64,6 +64,10 @@ def _voce(id_, titolo, descrizione, url, sezione, tipo, parole, miniatura="", da
          "parole": list(parole)}
     if miniatura and os.path.exists(miniatura):
         v["miniatura"] = miniatura
+        # versione per il tema chiaro, accanto: x.webp -> x.chiaro.webp (solo per le app che hanno un tema chiaro)
+        chiara = os.path.splitext(miniatura)[0] + ".chiaro.webp"
+        if os.path.exists(chiara):
+            v["miniaturaChiara"] = chiara
     if data:
         v["data"] = data
     return v

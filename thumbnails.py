@@ -32,11 +32,24 @@ except ImportError:
     HAS_PLAYWRIGHT = False
     print("⚠️  Playwright non installato. Impossibile processare App Web.")
 
-def get_thumb_path(file_path):
-    """Calcola il percorso di destinazione della thumbnail basato sul nome file."""
+def get_thumb_path(file_path, tema="scuro"):
+    """Calcola il percorso di destinazione della thumbnail basato sul nome file.
+    Il tema chiaro sta accanto: x.webp (scuro, URL storico) e x.chiaro.webp."""
     filename = os.path.basename(file_path)
     name, _ = os.path.splitext(filename)
-    return os.path.join(THUMB_DIR, f"{name}.webp")
+    return os.path.join(THUMB_DIR, f"{name}.chiaro.webp" if tema == "chiaro" else f"{name}.webp")
+
+
+# Sotto questa luminosità media (0-255) una cattura "chiara" è in realtà scura: l'app non ha un tema chiaro
+# (AstroMath, Tetracubi…) e la miniatura chiara non si salva: nel tema chiaro resta quella scura.
+CHIARO_MIN_LUMA = 120
+
+
+def luminosita_media(percorso):
+    with Image.open(percorso) as im:
+        g = im.convert("L").resize((64, 40))
+        dati = list(g.getdata())
+        return sum(dati) / len(dati)
 
 def get_semantic_selector(filename):
     """Restituisce un selettore CSS specifico basato sul nome del file."""
@@ -80,11 +93,12 @@ def get_semantic_selector(filename):
     # Selettori Generici "High Value"
     return ["main", "#app", "#root", ".container", "svg", "canvas"]
 
-def generate_app_thumbnail(file_path, thumb_path):
+def generate_app_thumbnail(file_path, thumb_path, tema="scuro"):
     if not HAS_PLAYWRIGHT: return False
     
     filename = os.path.basename(file_path)
-    print(f"📸 Snapshot App (Semantic): {filename}...")
+    print(f"📸 Snapshot App (Semantic, tema {tema}): {filename}...")
+    chiave = "light" if tema == "chiaro" else "dark"
     
     try:
         abs_path = os.path.abspath(file_path)
@@ -93,9 +107,9 @@ def generate_app_thumbnail(file_path, thumb_path):
         with sync_playwright() as p:
             # Lancia browser headless con viewport HD
             browser = p.chromium.launch(headless=True)
-            # tema scuro, come il resto del sito: preferenza di sistema e chiave condivisa orfini_theme
-            page = browser.new_page(viewport={'width': 1280, 'height': 800}, color_scheme='dark')
-            page.add_init_script("try { localStorage.setItem('orfini_theme', 'dark'); } catch (e) {}")
+            # tema richiesto: preferenza di sistema e chiave condivisa orfini_theme
+            page = browser.new_page(viewport={'width': 1280, 'height': 800}, color_scheme=chiave)
+            page.add_init_script("try { localStorage.setItem('orfini_theme', '%s'); } catch (e) {}" % chiave)
             
             page.goto(url)
             try:
@@ -151,6 +165,10 @@ def generate_app_thumbnail(file_path, thumb_path):
             with Image.open(thumb_path) as img:
                 img.thumbnail(THUMB_SIZE)
                 img.save(thumb_path, "WEBP", quality=85)
+            if tema == "chiaro" and luminosita_media(thumb_path) < CHIARO_MIN_LUMA:
+                os.remove(thumb_path)
+                print("   -> resta scura: l'app non ha un tema chiaro, niente miniatura chiara.")
+                return False
                 
         return True
     except Exception as e:
@@ -206,17 +224,29 @@ def main():
             file_path = os.path.join(root, file)
             thumb_path = get_thumb_path(file_path)
             
+            testa = ""
+            if file.lower().endswith('.html'):
+                try:
+                    with open(file_path, encoding='utf-8', errors='ignore') as fh:
+                        testa = fh.read()
+                except OSError:
+                    pass
+            # Miniatura fatta a mano (es. una scena di gioco): <meta name="miniatura" content="fissa"> la conserva,
+            # anche quella chiara (si cattura con lo stesso momento di gioco, a mano)
+            fissa = 'name="miniatura" content="fissa"' in testa[:6000]
+
+            # Tema chiaro: solo per le app che ne hanno uno (kit, chiave orfini_theme, classe theme-light)
+            if testa and not fissa and any(k in testa for k in ('theme-light', 'orfini_theme', 'app-kit.css')):
+                chiara = get_thumb_path(file_path, "chiaro")
+                if not os.path.exists(chiara) or os.path.getmtime(file_path) > os.path.getmtime(chiara):
+                    if generate_app_thumbnail(file_path, chiara, "chiaro"):
+                        count_new += 1
+
             # Se esiste già, salta (Incremental build)
             if os.path.exists(thumb_path):
-                # Miniatura fatta a mano (es. una scena di gioco): <meta name="miniatura" content="fissa"> la conserva
-                if file.lower().endswith('.html'):
-                    try:
-                        with open(file_path, encoding='utf-8', errors='ignore') as fh:
-                            if 'name="miniatura" content="fissa"' in fh.read(6000):
-                                count_skip += 1
-                                continue
-                    except OSError:
-                        pass
+                if fissa:
+                    count_skip += 1
+                    continue
                 # Opzionale: controlla data modifica per rigenerare se file originale è più nuovo
                 if os.path.getmtime(file_path) <= os.path.getmtime(thumb_path):
                     count_skip += 1

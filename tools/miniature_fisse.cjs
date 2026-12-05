@@ -1,0 +1,111 @@
+// Miniature "fisse" (<meta name="miniatura" content="fissa">): un momento d'uso scelto a mano per ogni app,
+// catturato nel tema richiesto. thumbnails.py non le tocca; si rifanno con questo file.
+//
+//   node tools/miniature_fisse.cjs chiaro            → content/assets/thumbnails/<app>.chiaro.webp (tutte)
+//   node tools/miniature_fisse.cjs scuro percentuali_001 fibonacci_anim
+//
+// Serve il sito su http://127.0.0.1:8092 (python3 -m http.server 8092), oppure MINIATURE_URL=…
+// Le app solo scure (AstroMath, Tetracubi, la bicicletta) non sono qui: hanno una sola miniatura.
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const RADICE = path.resolve(__dirname, '..');
+const BASE = (process.env.MINIATURE_URL || 'http://127.0.0.1:8092') + '/content/apps/';
+const attesa = (p, ms) => p.waitForTimeout(ms);
+const valore = (sel, v) => async (p) => { await p.locator(sel).fill(String(v)); await p.locator(sel).dispatchEvent('input'); };
+
+// giochi a carte: si girano le prime n coppie vere (aggancio ?test), poi una carta resta scoperta
+const COPPIE = (gancio, chiave, n) => async (p) => {
+  await p.$eval('#gioca', (e) => e.click()); await attesa(p, 600);
+  const gruppi = await p.evaluate(([g, k]) => { const m = new Map(); window[g].S.carte.forEach((c, i) => { const v = c[k]; if (!m.has(v)) m.set(v, []); m.get(v).push(i); }); return [...m.values()]; }, [gancio, chiave]);
+  for (const gr of gruppi.slice(0, n)) { for (const i of gr) { await p.$eval(`#tavolo .carta:nth-child(${i + 1})`, (e) => e.click()); await attesa(p, 250); } await attesa(p, 1400); }
+  const resto = gruppi.slice(n).flat();
+  if (resto.length) { await p.$eval(`#tavolo .carta:nth-child(${resto[0] + 1})`, (e) => e.click()); await attesa(p, 900); }
+};
+const CARTE = (n) => async (p) => {
+  await p.$eval('#gioca', (e) => e.click()); await attesa(p, 500);
+  for (let i = 0; i < n; i++) { await p.$eval(`#tavolo .carta:nth-child(${i + 1})`, (e) => e.click()); await attesa(p, 150); await p.$eval(`#tavolo .carta:nth-child(${i + 3})`, (e) => e.click()); await attesa(p, 1300); }
+};
+
+// app: { q: query, v: [larghezza, altezza], passi, el: selettore da fotografare (assente = schermata), gl: WebGL vero, rapporto: ritaglio }
+const APPS = {
+  cards_polinomi_memory004: { q: '?test&seme=9', passi: COPPIE('__memory', 'g', 2) },
+  card_frazioni_algebriche_005: { q: '?test&seme=9', passi: COPPIE('__ce', 'coppia', 3) },
+  gioco_sin_cos_01: { q: '?test&seme=9', passi: CARTE(6) },
+  memory_1el_numeri_004: { q: '?test&seme=9', passi: CARTE(6) },
+  math_underground003_4el: { q: '?seme=4', passi: async (p) => { await p.click('#tab-viaggio'); await attesa(p, 1200); } },
+  percentuali_001: {},
+  scale_logaritmiche: { passi: async (p) => { await p.click('[data-asse="y"][data-scala="logarithmic"]'); await attesa(p, 900); } },
+  polinomio_ignoto: { q: '?test&seme=777&livello=1', passi: async (p) => { await p.evaluate(() => { [...document.querySelectorAll('[data-domanda]')].slice(0, 2).map((b) => b.dataset.domanda).forEach((id) => window.__ignoto.chiedi(id)); }); await attesa(p, 800); } },
+  corrente_4el_sincos: { passi: async (p) => { await p.$eval('#vm', (e) => { e.value = 325; e.dispatchEvent(new Event('input', { bubbles: true })); }); await attesa(p, 1500); } },
+  phi_is_irrational_01: { q: '?test', v: [1100, 760], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__phi); await p.evaluate(() => window.__phi.updateSystemToTime(2 * Math.PI * 13.3)); await attesa(p, 800); await p.evaluate(() => { const a = document.querySelector('.aiuto'); if (a) a.hidden = true; }); } },
+  fibonacci_anim: { v: [1100, 760], el: '.scena', passi: async (p) => { await p.locator('#n-spirale').fill('8'); await attesa(p, 2500); } },
+  esaustione_01: { q: '?test', v: [1100, 700], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__esaustione); await p.locator('#n-slider').fill('7'); await attesa(p, 400); } },
+  operazioni_polinomi_graph: { q: '?op=div&p=x^2%2Bx-2&q=x^2-1', v: [1400, 900], el: '#piano', rapporto: 0.625 },
+  voto_cosapevole: null, // nome con il punto: vedi sotto
+  sketch_to_pattern_gemini_005: { v: [1200, 800], el: '#pattern', passi: async (p) => { await p.click('#esempio'); await attesa(p, 500); } },
+  mercatore_correzione_001_gemini_worksproperly: { v: [1200, 800], el: '.mappa', passi: async (p) => { await attesa(p, 800); await p.click('[data-prova="304"]'); await attesa(p, 500); } },
+  scomp_3d_grafica_002: { q: '?modello=cube_bin', v: [1366, 900], el: '#tela', gl: true, passi: async (p) => { await attesa(p, 800); await valore('#esplosione', 45)(p); await attesa(p, 600); } },
+  'visualizzatore polinomi 2d 3d 001': { q: '?grado=3&c=1,6,11,6', v: [1366, 900], el: '#tela', gl: true, passi: async (p) => { await attesa(p, 800); await valore('#esplosione', 35)(p); await attesa(p, 600); } },
+  // scomposizione giusta: il solido si ricompone
+  polinomi_challenge_v2_pro: { q: '?test&seme=7', v: [1366, 900], el: '#tela', centro: 0.5, gl: true, passi: async (p) => {
+    await p.waitForFunction(() => window.__sfida); await attesa(p, 800);
+    await p.evaluate(() => { const G = window.__sfida; document.getElementById('risposta').value = G.S.p.sol; G.controlla(); });
+    await attesa(p, 3000); } },
+  proporzionalita_diretta_inversa: { v: [1366, 900], passi: async (p) => { await p.click('.mode[data-mode="i"]'); await attesa(p, 900); } },
+  fractions_lab_001: { q: '?a=3/4&b=2/3&op=mul', v: [1280, 900], el: '.colonne > section.ok-pannello', rapporto: 0.625, dallAlto: true },
+  sistemi_lineari_interattivi: { v: [1366, 800] },
+  tavola_pitagorica_3d: { v: [1366, 800], gl: true, passi: async (p) => { await attesa(p, 2500); } },
+  insiemi004: { el: '.canvas-wrap' },
+  attrattori_001_dec25: { el: '#scena', passi: async (p) => { await attesa(p, 5000); } },
+  'parabola e disequazioni di secondo grado maggio 2026': { passi: async (p) => { await attesa(p, 1500); } },
+  curva_di_accelerazione_tecnologica: { v: [1600, 1000] },
+  fullcontrol_studio: { v: [1280, 800], el: 'canvas', gl: true, passi: async (p) => { await attesa(p, 25000); } },
+};
+delete APPS.voto_cosapevole;
+APPS['voto_cosapevole.2.5'] = { q: '?seme=3', v: [1440, 900], el: '.centro', rapporto: 0.75, dallAlto: true, passi: async (p) => { await p.evaluate(() => { document.querySelector('.ok-testata').style.position = 'static'; }); } };
+
+(async () => {
+  const tema = process.argv[2];
+  if (!['chiaro', 'scuro'].includes(tema)) { console.error('uso: node tools/miniature_fisse.cjs chiaro|scuro [app…]'); process.exit(2); }
+  const solo = process.argv.slice(3);
+  const chiave = tema === 'chiaro' ? 'light' : 'dark';
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'miniature-'));
+  const browser = await chromium.launch();
+  const browserGl = await chromium.launch({ args: ['--use-angle=gl'] });
+  for (const [app, r] of Object.entries(APPS)) {
+    if (solo.length && !solo.includes(app)) continue;
+    const [w, h] = r.v || [1280, 800];
+    const ctx = await (r.gl ? browserGl : browser).newContext({ viewport: { width: w, height: h }, colorScheme: chiave });
+    await ctx.addInitScript((k) => { try { localStorage.setItem('orfini_theme', k); localStorage.setItem('orfini_cookie_consent', 'rejected'); } catch (e) {} }, chiave);
+    const p = await ctx.newPage();
+    try {
+      await p.goto(BASE + encodeURI(app) + '.html' + (r.q || ''));
+      await attesa(p, 1500);
+      if (r.passi) await r.passi(p);
+      const png = path.join(tmp, 'm.png');
+      if (!r.el) await p.screenshot({ path: png });
+      else {
+        // coordinate della pagina intera: un ritaglio sotto il bordo dello schermo non resta tagliato
+        const box = await p.locator(r.el).first().evaluate((e) => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; });
+        if (r.centro) { // solo la parte centrale (scene 3D con l'oggetto piccolo in mezzo)
+          const cw = box.width * r.centro, ch = Math.min(box.height, cw * 0.625);
+          await p.screenshot({ path: png, fullPage: true, clip: { x: box.x + (box.width - cw) / 2, y: box.y + (box.height - ch) / 2, width: cw, height: ch } });
+        } else if (r.rapporto) {
+          const alta = box.width * r.rapporto;
+          await p.screenshot({ path: png, fullPage: true, clip: { x: box.x, y: box.y + (r.dallAlto ? 0 : Math.max(0, (box.height - alta) / 2)), width: box.width, height: Math.min(alta, box.height) } });
+        } else await p.locator(r.el).first().screenshot({ path: png });
+      }
+      const out = path.join(RADICE, 'content/assets/thumbnails', app + (tema === 'chiaro' ? '.chiaro.webp' : '.webp'));
+      execFileSync('magick', [png, '-resize', '600x400', '-quality', '82', out]);
+      console.log('fatta', path.relative(RADICE, out));
+    } catch (e) {
+      console.log('NON fatta', app, '-', e.message.split('\n')[0]);
+    }
+    await ctx.close();
+  }
+  await browser.close(); await browserGl.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+})();

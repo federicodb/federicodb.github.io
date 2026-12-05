@@ -3004,6 +3004,52 @@ const db = [
         ]
     },
     {
+        "title": "Simulazione CA: Fasori & Onde",
+        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.",
+        "tags": [
+            "4 EL",
+            "CORRENTE ALTERNATA",
+            "ELETTROTECNICA",
+            "FASORI",
+            "FISICA",
+            "IND:STRUMENTAZIONE",
+            "LAB",
+            "MAT:ANALISI",
+            "MAT:MODELLIZZAZIONE",
+            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K2:FUNZIONI ELEMENTARI",
+            "ONDE"
+        ],
+        "date": "2025-12-08",
+        "url": "content/apps/corrente_4el_sincos.html",
+        "type": "app",
+        "icon": "⚡",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/corrente_4el_sincos.webp",
+        "allenamento": [
+            {
+                "id": "goniometria",
+                "titolo": "Goniometria",
+                "url": "allenamento/#/lezione/goniometria/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_K3"
+                ]
+            },
+            {
+                "id": "trigonometria",
+                "titolo": "Trigonometria del triangolo rettangolo",
+                "url": "allenamento/#/lezione/trigonometria/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/corrente_4el_sincos.html"
+    },
+    {
         "title": "AlgebraLab 3D: Scomposizione di polinomi attraverso prodotti notevoli e trinomio speciale",
         "excerpt": "Prodotti notevoli e scomposizioni come aree e volumi: quadrato e cubo di binomio, somma per differenza con la striscia che si sposta, trinomio speciale, raccoglimenti, somma e differenza di cubi. Il numero dei pezzi di ogni tipo è il coefficiente, i lati sono i fattori, con la verifica sui numeri.",
         "tags": [
@@ -3127,52 +3173,6 @@ const db = [
                 "data": "2026-12-02"
             }
         ]
-    },
-    {
-        "title": "Simulazione CA: Fasori & Onde",
-        "excerpt": "Simulatore interattivo del comportamento in Corrente Alternata (Sfasamento, Valori Efficaci, Potenza) per il corso di macchine elettriche: il fasore che ruota disegna la sinusoide, corrente in anticipo o in ritardo, valori efficaci, potenza istantanea e potenza media con il fattore di potenza.",
-        "tags": [
-            "4 EL",
-            "CORRENTE ALTERNATA",
-            "ELETTROTECNICA",
-            "FASORI",
-            "FISICA",
-            "IND:STRUMENTAZIONE",
-            "LAB",
-            "MAT:ANALISI",
-            "MAT:MODELLIZZAZIONE",
-            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
-            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
-            "MAT_K2:FUNZIONI ELEMENTARI",
-            "ONDE"
-        ],
-        "date": "2025-12-08",
-        "url": "content/apps/corrente_4el_sincos.html",
-        "type": "app",
-        "icon": "⚡",
-        "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/corrente_4el_sincos.webp",
-        "allenamento": [
-            {
-                "id": "goniometria",
-                "titolo": "Goniometria",
-                "url": "allenamento/#/lezione/goniometria/1",
-                "mat": [
-                    "MAT_K2",
-                    "MAT_K3"
-                ]
-            },
-            {
-                "id": "trigonometria",
-                "titolo": "Trigonometria del triangolo rettangolo",
-                "url": "allenamento/#/lezione/trigonometria/1",
-                "mat": [
-                    "MAT_K3",
-                    "MAT_C4"
-                ]
-            }
-        ],
-        "scheda": "schede/corrente_4el_sincos.html"
     },
     {
         "title": "Guida 3D: Scomposizione di Polinomi (Algebra Tiles)",

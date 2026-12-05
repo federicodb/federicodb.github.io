@@ -86,7 +86,7 @@ function scheda(a, i) {
   const esterno = /^https?:/.test(a.url);
   const conImmagine = a.miniatura && (a.sezione === 'attivita' || a.sezione === 'journal');
   const immagine = conImmagine
-    ? `<img class="card-img" src="${href(a.miniatura)}" alt="" width="600" height="338" loading="lazy" decoding="async">`
+    ? `<img class="card-img" src="${href(a.miniatura)}"${a.miniaturaChiara ? ` data-scura="${href(a.miniatura)}" data-chiara="${href(a.miniaturaChiara)}"` : ''} alt="" width="600" height="338" loading="lazy" decoding="async">`
     : '';
   const quando = a.sezione === 'journal' && a.data ? ` · <time datetime="${esc(a.data)}">${dataIt(a.data)}</time>` : '';
   const chips = a.parole.map((id) => `<li><a href="?parola=${id}" data-parola="${id}">${esc(parole.get(id)?.nomeCompleto ?? id)}</a></li>`).join('');
