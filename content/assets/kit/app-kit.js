@@ -53,9 +53,17 @@
   var stretto = window.matchMedia('(max-width: 699px)');
   function telefono() {
     var t = document.querySelector('.ok-testata, [data-ok-testata]');
-    var misura = function () { root.style.setProperty('--ok-testata-h', (t ? Math.round(t.getBoundingClientRect().height) : 0) + 'px'); };
+    var scena = document.querySelector('.ok-scena');
+    // il comando che riceve il fuoco (Tab o tocco) non deve finire sotto testata e scena ferme: scroll-padding le scavalca
+    var misura = function () {
+      var ht = t ? Math.round(t.getBoundingClientRect().height) : 0;
+      root.style.setProperty('--ok-testata-h', ht + 'px');
+      var hs = scena && stretto.matches && getComputedStyle(scena).position === 'sticky' ? Math.round(scena.getBoundingClientRect().height) : 0;
+      root.style.scrollPaddingTop = (ht + hs + 12) + 'px';
+    };
     misura();
-    if (t && window.ResizeObserver) new ResizeObserver(misura).observe(t);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(misura); if (t) ro.observe(t); if (scena) ro.observe(scena); }
+    stretto.addEventListener('change', misura);
     if (stretto.matches) document.querySelectorAll('details.ok-piega[open]').forEach(function (d) { d.open = false; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefono); else telefono();
