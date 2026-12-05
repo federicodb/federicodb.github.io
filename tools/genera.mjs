@@ -168,7 +168,9 @@ ${listaRadici}
 <div id="main-grid" class="elenco">
 ${sezioni}
     <p id="vuoto" class="vuoto" hidden>Nessun risultato. Prova con una delle parole chiave qui sopra, oppure <a href="./">azzera i filtri</a>.</p>
-</div>`;
+</div>
+<script>/* tema chiaro: miniature chiare prima che il browser scarichi le scure (elenco.js arriva dopo) */
+if (document.documentElement.classList.contains('theme-light')) document.querySelectorAll('#main-grid img[data-chiara]').forEach(function (i) { i.src = i.dataset.chiara; });</script>`;
 }
 
 function vocabolarioPerRicerca() {
