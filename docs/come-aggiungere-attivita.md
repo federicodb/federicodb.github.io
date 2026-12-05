@@ -16,6 +16,18 @@ Guida di una pagina. Titolo, descrizione e indirizzo si scrivono una volta sola,
 
 Per un'app nuova restano validi i passi di sempre: `<title>`, `description`, `keywords` con i codici `MAT_…`, `<meta name="allenamento">`, miniatura.
 
+### Miniature nei due temi
+
+Ogni app ha la miniatura scura `content/assets/thumbnails/<app>.webp` (URL storico, non rinominare). Se l'app ha anche il tema chiaro (usa il kit `app-kit.css` o la chiave `orfini_theme`), serve anche `<app>.chiaro.webp`: la home mostra quella giusta per il tema della pagina. Un'app solo scura ha una sola miniatura.
+
+- **Miniatura automatica** (schermata d'avvio):
+  ```
+  .venv/bin/python3 -c "import thumbnails as t; fp='content/apps/X.html'; t.generate_app_thumbnail(fp, t.get_thumb_path(fp)); t.generate_app_thumbnail(fp, t.get_thumb_path(fp, 'chiaro'), 'chiaro')"
+  ```
+  Una cattura chiara troppo scura (luminosità media sotto 120) viene scartata: vuol dire che l'app non ha davvero il tema chiaro.
+- **Miniatura fissa** (un momento di gioco scelto a mano, `<meta name="miniatura" content="fissa">`): aggiungi la ricetta dell'app in `tools/miniature_fisse.cjs` (query, viewport, passi, elemento da ritagliare), servi il sito su 8092 e lancia `node tools/miniature_fisse.cjs scuro X` e `node tools/miniature_fisse.cjs chiaro X`.
+- Guarda tutte e due le immagini prima del build: nel tema chiaro non devono restare riquadri scuri o grafici vuoti.
+
 ## 2. Rigenera e controlla
 
 ```
