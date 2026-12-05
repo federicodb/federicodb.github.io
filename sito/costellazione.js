@@ -354,7 +354,9 @@ function avviaTutto() {
         const lay = strato(0), coda = veloce ? strato(0.04) : null;
         const carta = colori.chiaro, tinte = carta ? TINTE_INCHIOSTRO : TINTE, dischi = carta ? sprite.stelleInchiostro : sprite.stelle;
         const forza = 1; // stessa intensità del tema scuro, a colori capovolti
-        ctx.globalCompositeOperation = carta ? 'multiply' : 'lighter';
+        // sulla carta niente «multiply»: con segni piccoli e tenui il risultato è quasi identico, ma molte GPU dei telefoni
+        // lo eseguono ricopiando il fondo a ogni stella (centinaia di copie per fotogramma) e la nebulosa scatta
+        ctx.globalCompositeOperation = carta ? 'source-over' : 'lighter';
         for (const b of cupola.bande) { // Via Lattea: nubi appena percettibili
             const L = lay[1], x1 = b.dx * L.ci + b.dz * L.si, z1 = -b.dx * L.si + b.dz * L.ci, y2 = b.dy * L.cb - z1 * L.sb, z2 = b.dy * L.sb + z1 * L.cb;
             if (z2 > 0.6) continue;
@@ -1090,6 +1092,16 @@ function avviaTutto() {
             }
         };
         requestAnimationFrame(giroProva);
+    }
+
+    // ?prova nell'indirizzo: fotogrammi al secondo in un angolo, per misurare la fluidità sul telefono
+    if (new URLSearchParams(location.search).has('prova')) {
+        const fps = document.createElement('output');
+        fps.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:4px 8px;border-radius:6px;font:600 13px/1 ui-monospace,monospace;background:#000;color:#fff;pointer-events:none';
+        document.body.append(fps);
+        let n = 0, t0 = performance.now(), peggiore = 0, prima = t0;
+        const conta = (ora) => { n++; peggiore = Math.max(peggiore, ora - prima); prima = ora; if (ora - t0 >= 1000) { fps.textContent = `${Math.round((n * 1000) / (ora - t0))} fps · peggiore ${Math.round(peggiore)} ms`; n = 0; t0 = ora; peggiore = 0; } requestAnimationFrame(conta); };
+        requestAnimationFrame(conta);
     }
 
     // ---------- partenza ----------
