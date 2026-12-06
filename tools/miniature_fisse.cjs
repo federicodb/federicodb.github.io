@@ -65,6 +65,15 @@ const APPS = {
   'parabola e disequazioni di secondo grado maggio 2026': { passi: async (p) => { await attesa(p, 1500); } },
   curva_di_accelerazione_tecnologica: { v: [1600, 1000] },
   fullcontrol_studio: { v: [1280, 800], el: 'canvas', gl: true, passi: async (p) => { await attesa(p, 25000); } },
+  // FuncLab vive su AI Studio, nell'iframe: esempio già pronto (non chiama Gemini), somme di Darboux di x² su [0; 3]
+  functions_lab_008: { v: [1280, 853], passi: async (p) => {
+    await p.click('#gateGo');
+    const f = p.frameLocator('iframe');
+    const campo = f.locator('input[aria-label^="Espressione"]');
+    await campo.waitFor({ timeout: 30000 }); await attesa(p, 1500);
+    const chiudi = f.locator('[aria-label="Chiudi tutor"]'); if (await chiudi.count()) await chiudi.click();
+    await campo.fill('x^2 con somma superiore e inferiore da 0 a 3'); await campo.press('Enter');
+    await attesa(p, 3000); } },
 };
 delete APPS.voto_cosapevole;
 APPS['voto_cosapevole.2.5'] = { q: '?seme=3', v: [1440, 900], el: '.centro', rapporto: 0.75, dallAlto: true, passi: async (p) => { await p.evaluate(() => { document.querySelector('.ok-testata').style.position = 'static'; }); } };
