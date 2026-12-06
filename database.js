@@ -1464,7 +1464,7 @@ const db = [
     },
     {
         "title": "FuncLab AI: Esploratore di Funzioni",
-        "excerpt": "Laboratorio interattivo di analisi matematica: descrivi una funzione a parole e l'AI la disegna su un piano cartesiano navigabile (zoom, trascinamento, lettura dei punti), con zeri, massimi e minimi evidenziati, più funzioni sovrapposte e Tutor Socratico con sintesi vocale.",
+        "excerpt": "Laboratorio interattivo di analisi matematica: scrivi una formula (o descrivi una funzione a parole all'AI) e la vedi sul piano cartesiano con lo studio automatico (asintoti, zeri, massimi, minimi, flessi), parametri con cursori, funzioni a tratti, derivate, integrali, somme di Darboux, Taylor, modalità sfida a formula nascosta e Tutor Socratico.",
         "tags": [
             "AI",
             "ANALISI",
@@ -1486,7 +1486,7 @@ const db = [
         "url": "content/apps/functions_lab_008.html",
         "type": "app",
         "icon": "📈",
-        "game_type": "sim",
+        "game_type": "arcade",
         "thumbnail": "content/assets/thumbnails/functions_lab_008.webp",
         "allenamento": [
             {
@@ -1519,6 +1519,11 @@ const db = [
         ],
         "scheda": "schede/functions_lab_008.html",
         "journal": [
+            {
+                "titolo": "FuncLab cambia: lo studio di funzione si controlla da solo",
+                "url": "journal/2026-12-06-funclab-studio-di-funzione-per-la-verifica/",
+                "data": "2026-12-06"
+            },
             {
                 "titolo": "Ruote che non sobbalzano: la catenaria, Reuleaux e gli ingranaggi da stampare",
                 "url": "journal/2026-11-05-ruote-che-non-sobbalzano/",
@@ -3772,6 +3777,11 @@ const db = [
         ],
         "scheda": "schede/math_underground003_4el.html",
         "journal": [
+            {
+                "titolo": "FuncLab cambia: lo studio di funzione si controlla da solo",
+                "url": "journal/2026-12-06-funclab-studio-di-funzione-per-la-verifica/",
+                "data": "2026-12-06"
+            },
             {
                 "titolo": "Lo studio di funzione con FuncLab: un'onda chiusa in un cerchio",
                 "url": "journal/2026-11-01-lo-studio-di-funzione-con-funclab/",
