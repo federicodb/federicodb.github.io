@@ -26,7 +26,7 @@
         .gate-box a:not(.ok-btn) { color: var(--info); }
         body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
         .stage { position: relative; flex: 1; min-height: 0; }
-        .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+        .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
         .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; }
         .gate { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto; }
         .gate-box { max-width: 520px; }
@@ -41,7 +41,7 @@
         <div class="ok-testata-in">
             <a class="ok-indietro" href="../../index.html">← Laboratori</a>
             <div class="ok-logo"><small>Esploratore di funzioni</small><h1>FuncLab <span>AI</span></h1></div>
-            <div class="ok-azioni"><a class="ok-btn" href="https://funclab-ai-esploratore-di-funzioni.ai.studio/" target="_blank" rel="noopener" title="Apri FuncLab AI in una nuova scheda">Apri <span class="long">a tutto schermo</span> ↗</a><button data-ok-tema></button></div>
+            <div class="ok-azioni"><a class="ok-btn" id="apriFuori" href="https://funclab-ai-esploratore-di-funzioni.ai.studio/" target="_blank" rel="noopener" title="Apri FuncLab AI in una nuova scheda">Apri <span class="long">a tutto schermo</span> ↗</a><button data-ok-tema></button></div>
         </div>
     </header>
     <main class="stage">
@@ -60,13 +60,25 @@
         (() => {
             const URL_APP = 'https://funclab-ai-esploratore-di-funzioni.ai.studio/';
             const stage = document.querySelector('.stage'), gate = document.getElementById('gate'), loading = document.getElementById('loading');
+            const apriFuori = document.getElementById('apriFuori');
+            // Il tema passa a FuncLab con ?theme= all'avvio e con il messaggio ok:tema a ogni cambio
+            // (FuncLab lo ascolta e, appena pronto, manda funclab:ready).
+            const tema = () => document.documentElement.classList.contains('theme-light') ? 'light' : 'dark';
+            const conTema = (t) => `${URL_APP}?theme=${t}`;
+            let f = null;
+            const inviaTema = (t) => f && f.contentWindow && f.contentWindow.postMessage({ type: 'ok:tema', detail: t }, '*');
+            apriFuori.href = conTema(tema());
+            document.addEventListener('ok:tema', (e) => { apriFuori.href = conTema(e.detail); inviaTema(e.detail); });
+            window.addEventListener('message', (e) => {
+                if (f && e.source === f.contentWindow && e.data && e.data.type === 'funclab:ready') inviaTema(tema());
+            });
             function carica() {
-                if (stage.querySelector('iframe')) return;
+                if (f) return;
                 gate.remove(); loading.hidden = false;
-                const f = document.createElement('iframe');
-                f.src = URL_APP; f.title = 'FuncLab AI: Esploratore di Funzioni';
+                f = document.createElement('iframe');
+                f.src = `${URL_APP}?embed=1&theme=${tema()}`; f.title = 'FuncLab AI: Esploratore di Funzioni';
                 f.allow = 'autoplay; fullscreen; clipboard-write'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-                f.addEventListener('load', () => loading.remove());
+                f.addEventListener('load', () => { loading.remove(); inviaTema(tema()); });
                 stage.appendChild(f);
             }
             let consenso = false;
