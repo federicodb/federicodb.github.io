@@ -61,6 +61,13 @@ const APPS = {
   insiemi004: { el: '.canvas-wrap' },
   // i dispari del triangolo (Sierpiński) in scala logaritmica
   tartaglia_3d: { q: '?test&percorso=multipli&righe=16&scala=log', v: [1600, 820], el: '#tela', gl: true, passi: async (p) => { await p.waitForFunction(() => window.__tartaglia); await p.addStyleTag({ content: '.didascalia, .aiuto-scena, .comandi-scena { display: none !important; }' }); await attesa(p, 1200); } },
+  // Pista di Funzioni: la cascata sull'onda del seno con la soluzione di riferimento, biglie in volo verso le stelle
+  pista_funzioni: { q: '?test&seme=4242&argomento=f6', v: [1280, 800], el: '#tela-wrap', gl: true, passi: async (p) => {
+    await p.waitForFunction(() => window.__pista && document.querySelector('.curva-card'));
+    await p.addStyleTag({ content: '.hud-alto, .hud-basso, .esito-box { display: none !important; }' });
+    await p.evaluate(() => { const P = window.__pista, liv = P.stato.livelli[window.PistaMotore.PERCORSO[P.stato.pos].id];
+      P.stato.parabole = liv.soluzioneRif.map((c) => Object.assign({}, c)); P.ricostruisciCurve3D(); P.avviaLancio(); });
+    await attesa(p, 1250); } },
   attrattori_001_dec25: { el: '#scena', passi: async (p) => { await attesa(p, 5000); } },
   'parabola e disequazioni di secondo grado maggio 2026': { passi: async (p) => { await attesa(p, 1500); } },
   curva_di_accelerazione_tecnologica: { v: [1600, 1000] },

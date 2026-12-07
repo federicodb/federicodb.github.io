@@ -45,7 +45,7 @@ Questa tabella è un promemoria rigenerabile, non la fonte.
 | Parabola Challenge: Disequazioni | `disequazioni grafiche 4el.html` | Disequazioni di secondo grado, La parabola | `disequazioni-2, parabola` |
 | Parabola e disequazioni di secondo grado | `parabola e disequazioni di secondo grado maggio 2026.html` | Disequazioni di secondo grado, Equazioni di secondo grado, La parabola | `disequazioni-2, equazioni-2, parabola` |
 | Percent Lab | `percentuali_001.html` | Percentuali, Percentuali che si scambiano, Guadagni e perdite in percentuale | `percentuali, calcolo-percentuali-scambiate, calcolo-ricarico-e-margine` |
-| Pista di Parabole 3D | `pista_parabole.html` | La parabola, Equazioni di secondo grado, Scomposizioni | `parabola, equazioni-2, scomposizioni` |
+| Pista di Funzioni 3D | `pista_funzioni.html` | Funzioni lineari, Pendenza di una retta, Rette parallele e perpendicolari, La parabola, Equazioni di secondo grado, Scomposizioni | `funzioni-lineari, retta-pendenza, rette-parallele, parabola, equazioni-2, scomposizioni` |
 | Prodotti Notevoli: dimostrazioni geometriche 2D e 3D | `dimostrazione_geometrica_prodotti_notevoli.html` | Prodotti notevoli, Solidi e volumi | `prodotti-notevoli, solidi` |
 | Proporzionalità diretta e inversa | `proporzionalita_diretta_inversa.html` | Proporzionalità diretta e inversa, Proporzioni | `proporzionalita, proporzioni` |
 | Random Walk 3D: Hypercaos & Chromatic Memory | `random_walk.html` | Probabilità | `probabilita` |

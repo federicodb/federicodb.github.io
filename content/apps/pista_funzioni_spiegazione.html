@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<title>Pista di Parabole in un minuto</title>
-<meta name="description" content="Animazione di poco più di un minuto su Pista di Parabole 3D: forma del vertice, apertura, forma classica e vertice a mente, radici e scomposizione, dominio limitato e volo della biglia, piste combinate, quota e velocità della biglia che rotola (Orfini Math Lab).">
+<title>Pista di Funzioni in un minuto e mezzo</title>
+<meta name="description" content="Animazione di un minuto e mezzo su Pista di Funzioni 3D: pendenza e quota della retta, forma del vertice, apertura, forma classica, radici, dominio e volo della biglia, piste combinate, modulo, funzioni razionali e irrazionali, seno e coseno, quota e velocità della biglia (Orfini Math Lab).">
 <link href="/content/assets/fonts/atkinsonhyperlegible-bricolagegrotesque-817534.css" rel="stylesheet">
 <script src="../assets/kit/tema-spiegazione.js"></script>
 <style>
@@ -69,27 +69,27 @@ section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
 <div class="wrap">
   <header>
     <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
-    <h1>Pista di Parabole <span>in un minuto</span></h1>
-    <p class="lead">La pista delle biglie è il grafico di una parabola: ogni numero della formula la sposta, la apre o la taglia. Qui vedi che cosa fa ciascuno, e perché le biglie corrono come corrono.</p>
+    <h1>Pista di Funzioni <span>in un minuto e mezzo</span></h1>
+    <p class="lead">La pista delle biglie è il grafico di una funzione: una retta, una parabola o qualsiasi altra curva. Ogni numero della formula la sposta, la inclina, la apre o la taglia. Qui vedi che cosa fa ciascuno, e perché le biglie corrono come corrono.</p>
   </header>
 
   <div class="screen">
-    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: biglie che rotolano su piste a forma di parabola; forma del vertice, apertura, forma classica, radici, dominio, piste combinate, quota e velocità"></canvas>
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: biglie che rotolano su piste a forma di retta, parabola e altre funzioni; pendenza e quota, forma del vertice, apertura, forma classica, radici, dominio, piste combinate, modulo, razionali, irrazionali, seno e coseno, quota e velocità"></canvas>
   </div>
 
   <div class="bar">
     <button class="btn play" id="play" type="button">▶ Play</button>
     <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
     <div class="scrub">
-      <input id="seek" type="range" min="0" max="77" step="0.1" value="4.6" aria-label="Posizione nell'animazione">
-      <span class="time" id="time">0:04 / 1:17</span>
+      <input id="seek" type="range" min="0" max="104" step="0.1" value="4.6" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:04 / 1:44</span>
     </div>
   </div>
   <div class="chaps" id="chaps"></div>
   <p class="caption" id="cap" aria-live="polite"></p>
   <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
 
-  <a class="btn cta" href="https://federicodb.github.io/content/apps/pista_parabole.html">Gioca a Pista di Parabole</a>
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/pista_funzioni.html">Gioca a Pista di Funzioni</a>
 
   <section class="tx">
     <h2>Il testo dell'animazione</h2>
@@ -148,8 +148,11 @@ const fmt = n => { const r = Math.round(n * 100) / 100; return (r < 0 ? '−' : 
 
 /* ---------- parabole in forma del vertice: y = a(x − h)² + k, dominio [lo, hi] ---------- */
 const V = (a, h, k, lo = -99, hi = 99) => ({ a, h, k, lo, hi });
-const fV = (c, x) => c.a * (x - c.h) * (x - c.h) + c.k;
-const dV = (c, x) => 2 * c.a * (x - c.h);
+/* curva qualsiasi y = f(x) (retta, modulo, seno…): derivate numeriche */
+const Fz = (f, lo = -99, hi = 99) => ({ f, a: 0, h: 0, k: 0, lo, hi });
+const fV = (c, x) => c.f ? c.f(x) : c.a * (x - c.h) * (x - c.h) + c.k;
+const dV = (c, x) => c.f ? (c.f(x + 1e-4) - c.f(x - 1e-4)) / 2e-4 : 2 * c.a * (x - c.h);
+const d2V = (c, x) => c.f ? (c.f(x + 1e-3) - 2 * c.f(x) + c.f(x - 1e-3)) / 1e-6 : 2 * c.a;
 
 /* piano cartesiano: origine in (ox, oy) px, s px per unità */
 function piano(ox, oy, s, x0, x1, y0, y1) {
@@ -176,7 +179,12 @@ function curva(P, c, col, o = {}) {
   clipPiano(P, () => {
     ctx.beginPath();
     const n = 220;
-    for (let i = 0; i <= n; i++) { const x = lo + (xe - lo) * i / n, px = P.X(x), py = P.Y(fV(c, x)); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    let su = false;
+    for (let i = 0; i <= n; i++) {
+      const x = lo + (xe - lo) * i / n, y = fV(c, x);
+      if (!isFinite(y) || Math.abs(y) > 40) { su = false; continue; }
+      const px = P.X(x), py = P.Y(y); su ? ctx.lineTo(px, py) : ctx.moveTo(px, py); su = true;
+    }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (o.ghost) { A(.35); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([8, 9]); ctx.stroke(); ctx.setLineDash([]); }
     else {
@@ -251,7 +259,7 @@ function simula(curve, o) {
         if (y <= fV(c, x) && py > fV(c, px)) { const d1 = dV(c, x); xd = (vx + vy * d1) / (1 + d1 * d1); y = fV(c, x); m = 'rot'; ci = j; break; }
       }
     } else {
-      const c = curve[ci], d1 = dV(c, x), d2 = 2 * c.a;
+      const c = curve[ci], d1 = dV(c, x), d2 = d2V(c, x);
       xd += (-((5 / 7) * G * d1 + d1 * d2 * xd * xd) / (1 + d1 * d1) - sm * xd) * dt;
       x += xd * dt;
       const e = dV(c, Math.max(c.lo, Math.min(c.hi, x)));
@@ -292,27 +300,45 @@ const stS = [trSL, trSR].map(tr => { const s = tr.find(q => q.y < -1.6); return 
 const trM = simula([V(.25, 0, 0)], { sulla: 0, x: -4, T: 7.6, smorza: .1 });
 const tMin = trM.find(s => s.x >= 0).t;
 
+/* rette: una biglia scende lungo y = −0,75x + 1 */
+const cR = Fz(x => -0.75 * x + 1);
+const trR = simula([cR], { x: -6, y: fV(cR, -6) + 2.2, T: 5, smorza: .15 });
+const stR = [-3, 0, 3].map(x => [x, fV(cR, x) + .35, presa(trR, x, fV(cR, x) + .35)]);
+
+/* onde: il coseno fa da coppa, tagliato in x = 1 lancia la biglia */
+const cO = Fz(x => -1.5 * Math.cos(x) - 1, -99, 1);
+const trO = simula([cO], { x: -2.2, y: fV(cO, -2.2) + 1.5, T: 3.5, smorza: .12 });
+const volO = trO.find(s => s.m === 'volo' && s.t > .3 && s.x > .95);
+const tRelO = volO ? volO.t : 1.5;
+const stO = [.2, .42].map(d => at(trO, tRelO + d)).map(s => [s.x, s.y, presa(trO, s.x, s.y)]);
+
 /* ---------- scene ---------- */
 const INTRO_FRAME = 4.6;
 const SCENES = [
   { id: 'intro', label: 'Intro', a: 0, b: 5, c: ACC,
-    cap: 'Una cascata di biglie cade dal portale e rotola sulla pista. La pista è il grafico di una <b>parabola</b>: cambi i numeri della formula e la pista cambia forma. Il livello è finito quando le biglie hanno preso <b>tutte le stelle</b>.' },
-  { id: 'vertice', label: 'Vertice', chip: 'Forma del vertice: h e k', a: 5, b: 16, c: ROSA,
+    cap: 'Una cascata di biglie cade dal portale e rotola sulla pista. La pista è il grafico di una <b>funzione</b>: una retta, una parabola o un’altra curva. Cambi i numeri della formula e la pista cambia forma. Il livello è finito quando le biglie hanno preso <b>tutte le stelle</b>.' },
+  { id: 'rette', label: 'Rette', chip: 'Retta: pendenza e quota', a: 5, b: 14, c: VERDE,
+    cap: 'Nella retta <b>y = mx + q</b> il numero <b>m</b> è la pendenza: di quanto cambia la quota quando x aumenta di 1, cioè Δy / Δx. <b>q</b> è la quota del punto in cui la retta taglia l’asse y. Una pista dritta in discesa fa accelerare le biglie.' },
+  { id: 'vertice', label: 'Vertice', chip: 'Forma del vertice: h e k', a: 14, b: 25, c: ROSA,
     cap: 'In <b>y = a(x − h)² + k</b> il vertice è V(h; k). <b>k</b> alza o abbassa la curva intera: da k = 3 a k = 0 scende di 3 e arriva alle stelle. <b>h</b> la sposta in orizzontale, con il segno al contrario: (x + 2)² ha il vertice in x = −2.' },
-  { id: 'apertura', label: 'Apertura', chip: 'Il coefficiente a', a: 16, b: 24, c: VERDE,
+  { id: 'apertura', label: 'Apertura', chip: 'Il coefficiente a', a: 25, b: 33, c: VERDE,
     cap: '<b>a</b> decide la forma. Con a positivo la parabola è una coppa, con a negativo è un tetto; per a = 0 diventa una retta. Più |a| è piccolo, più la coppa è larga: con 0,25 è più larga che con 1.' },
-  { id: 'classica', label: 'Forma classica', chip: 'y = ax² + bx + c', a: 24, b: 34, c: CIELO,
+  { id: 'classica', label: 'Forma classica', chip: 'y = ax² + bx + c', a: 33, b: 43, c: CIELO,
     cap: 'Nella forma classica <b>y = ax² + bx + c</b> il numero c si legge sull’asse y: per x = 0 resta solo c. Il vertice sta in <b>x = −b / 2a</b>: con y = 0,5x² − 2x + 1 viene x = 2, e y = 2 − 4 + 1 = −1.' },
-  { id: 'radici', label: 'Radici', chip: 'Scomposizione e radici', a: 34, b: 44, c: ORO,
+  { id: 'radici', label: 'Radici', chip: 'Scomposizione e radici', a: 43, b: 53, c: ORO,
     cap: 'Due stelle sull’asse x, in −2 e in 4. La parabola che passa di lì si scrive scomposta: <b>y = 0,5(x + 2)(x − 4)</b>, che vale zero quando una parentesi vale zero. Sviluppata è 0,5x² − x − 4: somma delle radici 2, quindi b = −1; prodotto −8, quindi c = −4.' },
-  { id: 'dominio', label: 'Dominio', chip: 'Tagliare la pista', a: 44, b: 54, c: ACC,
+  { id: 'dominio', label: 'Dominio', chip: 'Tagliare la pista', a: 53, b: 63, c: ACC,
     cap: 'Lasciata intera, la coppa trattiene le biglie: salgono, tornano indietro, oscillano. Con il <b>dominio</b> x ≤ 2 la pista finisce lì e la biglia prosegue per inerzia. In volo disegna un’altra parabola: è il moto di un corpo lanciato.' },
-  { id: 'piste', label: 'Più piste', chip: 'Due piste e lo spartiacque', a: 54, b: 63, c: VERDE,
+  { id: 'piste', label: 'Più piste', chip: 'Due piste e lo spartiacque', a: 63, b: 72, c: VERDE,
     cap: 'Con due parabole si costruisce un percorso: la pista alta finisce nel vertice e lancia le biglie in orizzontale sulla coppa bassa. Una parabola con a negativo fa da <b>spartiacque</b>: divide due cascate, una a sinistra e una a destra.' },
-  { id: 'moto', label: 'Il moto', chip: 'Quota e velocità', a: 63, b: 72, c: ORO,
+  { id: 'funzioni', label: 'Funzioni', chip: 'Vale tutto: famiglie di funzioni', a: 72, b: 82, c: ROSA,
+    cap: 'Nel mondo Funzioni <b>vale tutto</b>. Il <b>modulo</b> fa una V; una <b>razionale intera</b> come la cubica ha un flesso; una <b>razionale fratta</b> non esiste dove il denominatore si annulla; una <b>irrazionale</b> esiste solo dove il radicando non è negativo. L’app riconosce la famiglia della formula e ne fa dei cursori.' },
+  { id: 'onde', label: 'Seno e coseno', chip: 'Seno, coseno e dominio', a: 82, b: 90, c: CIELO,
+    cap: 'In <b>y = A sin x + k</b> la pista oscilla fra k − A e k + A; se A cambia segno, creste e avvallamenti si scambiano. Il coseno fa da coppa: tagliato con il <b>dominio</b> sulla salita, lancia le biglie in aria.' },
+  { id: 'moto', label: 'Il moto', chip: 'Quota e velocità', a: 90, b: 99, c: ORO,
     cap: 'Il grafico dell’app segue la biglia di testa. Quando la quota <b>y</b> è minima la velocità <b>v</b> è massima: l’altezza persa diventa velocità. Una biglia che rotola accelera i <b>5/7</b> di quanto farebbe scivolando: una parte dell’energia la fa girare.' },
-  { id: 'end', label: 'Riepilogo', a: 72, b: 77, c: ACC,
-    cap: 'Vertice, apertura, forma classica, radici, dominio, più piste, energia. <b>Ora tocca a te</b>: costruisci la pista e porta le biglie su tutte le stelle.' }
+  { id: 'end', label: 'Riepilogo', a: 99, b: 104, c: ACC,
+    cap: 'Rette, parabole, modulo, razionali, irrazionali, seno e coseno, dominio, energia. <b>Ora tocca a te</b>: costruisci la pista e porta le biglie su tutte le stelle.' }
 ];
 
 const PC = piano(400, 380, 40, -8, 8, -5, 7);       // piano comune: x da −8 a 8, y da −5 a 7
@@ -325,9 +351,40 @@ function sIntro(u) {
   fade(prog(u, .1, .4), () => portale(P, -4, 4.2));
   stI.forEach(([x, y, tp]) => fade(prog(u, .5, .9), () => stellaP(P, x, y, u - tp)));
   clipPiano(P, () => trI.forEach((tr, j) => { if (u > RIT_I(j)) bigliaP(P, at(tr, u - RIT_I(j)), j % 2 ? CIELO : ACC); }));
-  pop(640, 74, prog(u, .2, .8), () => TC([['Pista di ', FG], ['Parabole', ACC]], 0, 0, 56, { f: TITLE, w: 800 }));
+  pop(640, 74, prog(u, .2, .8), () => TC([['Pista di ', FG], ['Funzioni', ACC]], 0, 0, 56, { f: TITLE, w: 800 }));
   fade(prog(u, 2.6, 3.2), () => TC([['Cambia la formula, ', FG], ['cambia la pista', ACC]], 640, 580, 32));
   fade(prog(u, 3.2, 3.8), () => T('e porta le biglie su tutte le stelle', 640, 632, 24, MUT));
+}
+
+function sRette(u) {
+  const P = PC;
+  griglia(P, prog(u, 0, .4));
+  if (u < 4.6) {
+    const m = -0.25 * Math.min(3, Math.floor(prog(u, .8, 3.2) * 4 + 1e-9));
+    const c = Fz(x => m * x + 1);
+    curva(P, c, CIELO, { p: eo(prog(u, .1, .8)) });
+    fade(prog(u, .6, 1), () => { circ(P.X(0), P.Y(1), 8); ctx.fillStyle = ORO; ctx.fill(); etichetta(P.X(0) + 16, P.Y(1) - 32, 'q = 1', ORO, 20, 'left'); });
+    if (m) fade(prog(u, 3.2, 3.6), () => {
+      const ya = m * 2 + 1, yb = m * 4 + 1;
+      line(P.X(2), P.Y(ya), P.X(4), P.Y(ya), VERDE, 3, [6, 6]);
+      line(P.X(4), P.Y(ya), P.X(4), P.Y(yb), ROSA, 3, [6, 6]);
+      T('Δx = 2', P.X(3), P.Y(ya) - 18, 20, VERDE, { w: 700 });
+      T('Δy = ' + fmt(yb - ya), P.X(4) + 12, (P.Y(ya) + P.Y(yb)) / 2, 20, ROSA, { al: 'left', w: 700 });
+    });
+    pop(PX, 150, prog(u, .3, .8), () => TC([['y = ', FG], ['m', VERDE], ['x + ', FG], ['q', ORO]], 0, 0, 42, { f: TITLE, w: 800 }));
+    T(`m = ${fmt(m)}`, PX, 235, 46, VERDE, { f: TITLE, w: 800 });
+    T(m < 0 ? 'm < 0: la retta scende' : 'm = 0: la retta è piatta', PX, 300, 28, m < 0 ? ROSA : FG, { w: 800 });
+    fade(prog(u, 3.4, 3.8), () => T('m = Δy / Δx = −1,5 / 2 = −0,75', PX, 380, 26, FG, { w: 700 }));
+    return;
+  }
+  const v = u - 4.6;
+  curva(P, cR, CIELO);
+  portale(P, -6, fV(cR, -6) + 2.2);
+  stR.forEach(([x, y, tp]) => stellaP(P, x, y, v - .3 - tp));
+  clipPiano(P, () => { if (v > .3) bigliaP(P, at(trR, v - .3), ACC); });
+  pop(PX, 150, prog(v, 0, .4), () => T('y = −0,75x + 1', 0, 0, 40, FG, { f: TITLE, w: 800 }));
+  fade(prog(v, .4, .8), () => T('in discesa la biglia accelera', PX, 220, 26, MUT, { w: 700 }));
+  fade(prog(v, .8, 1.2), () => T('q = 1: taglia l’asse y in (0; 1)', PX, 270, 24, ORO, { w: 700 }));
 }
 
 function sVertice(u) {
@@ -503,6 +560,59 @@ function sPiste(u) {
   fade(prog(v, 1.2, 1.6), () => { T('lo spartiacque divide', PX, 290, 26, FG, { w: 700 }); T('le due cascate', PX, 326, 26, FG, { w: 700 }); });
 }
 
+function sFunzioni(u) {
+  const P = PC;
+  griglia(P);
+  const FAM = [
+    ['Modulo', 'y = 0,5|x − 2| − 2', Fz(x => 0.5 * Math.abs(x - 2) - 2), ROSA, 'spigolo in (2; −2)', [2, -2]],
+    ['Razionale intera', 'y = −0,1(x − 1)³ + 1', Fz(x => -0.1 * Math.pow(x - 1, 3) + 1), VERDE, 'flesso in (1; 1)', [1, 1]],
+    ['Razionale fratta', 'y = 4 / (x + 1) − 1', Fz(x => 4 / (x + 1) - 1), CIELO, 'C.E. x ≠ −1: asintoto verticale', null],
+    ['Irrazionale', 'y = −1,5√(x + 4) + 3', Fz(x => -1.5 * Math.sqrt(x + 4) + 3), ORO, 'C.E. x ≥ −4: la pista parte lì', [-4, 3]]
+  ];
+  const D = 2.2, i = Math.min(3, Math.floor(u / D)), w = u - i * D;
+  const [, formula, c, col, nota, punto] = FAM[i];
+  if (i === 2) fade(prog(w, .4, .8), () => line(P.X(-1), P.T, P.X(-1), P.B, CIELO, 2, [10, 8]));
+  curva(P, c, col, { p: eo(prog(w, 0, .8)) });
+  if (punto) pop(P.X(punto[0]), P.Y(punto[1]), prog(w, .6, 1), () => rombo(0, 0, col, 10));
+  FAM.forEach(([nome, , , cc], j) => {
+    const y = 120 + j * 52, attivo = j === i;
+    fade(attivo ? 1 : .45, () => { circ(PX - 150, y, 8); ctx.fillStyle = cc; ctx.fill(); T(nome, PX - 130, y, 28, attivo ? FG : MUT, { al: 'left', w: 800 }); });
+  });
+  fade(prog(w, .2, .6), () => T(formula, PX, 360, 32, col, { f: TITLE, w: 800 }));
+  fade(prog(w, .6, 1), () => T(nota, PX, 412, 24, FG, { w: 700 }));
+  fade(prog(u, 8.6, 9), () => TC([['vale tutto: ', ROSA], ['l’app riconosce la famiglia e ne fa dei cursori', FG]], 640, 650, 26));
+}
+
+function sOnde(u) {
+  const P = PC;
+  griglia(P);
+  if (u < 4.3) {
+    const A = 1.5 - 3 * eo(prog(u, 1.2, 3.2)), Ar = Math.round(A * 4) / 4;
+    line(P.L, P.Y(.5), P.R, P.Y(.5), ORO, 2, [8, 8]);
+    T('k', P.R - 14, P.Y(.5) - 16, 22, ORO, { w: 800 });
+    curva(P, Fz(x => A * Math.sin(x) + .5), CIELO, { p: eo(prog(u, 0, .8)) });
+    pop(PX, 150, prog(u, .2, .7), () => TC([['y = ', FG], ['A', VERDE], [' sin x + ', FG], ['k', ORO]], 0, 0, 42, { f: TITLE, w: 800 }));
+    T(`A = ${fmt(Ar)}`, PX, 235, 46, VERDE, { f: TITLE, w: 800 });
+    T(A > 0 ? 'cresta in x = π/2 ≈ 1,57' : 'A < 0: creste e avvallamenti scambiati', PX, 300, 26, A > 0 ? FG : ROSA, { w: 800 });
+    fade(prog(u, .8, 1.2), () => T('oscilla fra k − |A| e k + |A|', PX, 360, 24, MUT, { w: 700 }));
+    return;
+  }
+  const v = u - 4.3, uB = v - .3;
+  curva(P, cO, CIELO);
+  curva(P, Fz(x => -1.5 * Math.cos(x) - 1), CIELO, { ghost: true, lo: 1 });
+  pop(P.X(1), P.Y(fV(cO, 1)), prog(v, 0, .4), () => { circ(0, 0, 11); ctx.strokeStyle = ACC; ctx.lineWidth = 4; ctx.stroke(); });
+  portale(P, -2.2, fV(cO, -2.2) + 1.5);
+  stO.forEach(([x, y, tp]) => stellaP(P, x, y, uB - tp));
+  clipPiano(P, () => {
+    ctx.fillStyle = 'rgba(56,189,248,.7)';
+    for (let t = tRelO; t < uB; t += .05) { const s = at(trO, t); circ(P.X(s.x), P.Y(s.y), 3); ctx.fill(); }
+    if (uB > 0) bigliaP(P, at(trO, uB), ACC);
+  });
+  pop(PX, 150, prog(v, 0, .4), () => T('y = −1,5 cos x − 1', 0, 0, 38, FG, { f: TITLE, w: 800 }));
+  fade(prog(v, .3, .7), () => TC([['dominio: ', FG], ['x ≤ 1', ACC]], PX, 224, 32, { w: 800 }));
+  fade(prog(v, .8, 1.2), () => T('la pista finisce in salita: la biglia vola', PX, 280, 24, MUT, { w: 700 }));
+}
+
 function sMoto(u) {
   const P = piano(300, 330, 40, -5, 5, -1, 5);
   griglia(P);
@@ -533,16 +643,16 @@ function sMoto(u) {
 }
 
 function sEnd(u) {
-  const voci = [['Vertice V(h; k)', ROSA], ['Apertura a', VERDE], ['c sull’asse y', CIELO], ['x = −b / 2a', CIELO], ['Radici', ORO], ['Dominio', ACC], ['Più piste', VERDE], ['Quota e velocità', ORO]];
+  const voci = [['Pendenza m e quota q', VERDE], ['Vertice V(h; k)', ROSA], ['Apertura a', VERDE], ['x = −b / 2a', CIELO], ['Radici', ORO], ['Dominio', ACC], ['Più piste', VERDE], ['Modulo', ROSA], ['Razionali', CIELO], ['Irrazionali', ORO], ['Seno e coseno', CIELO], ['Quota e velocità', ORO]];
   voci.forEach(([t, c], i) => {
-    const x = 205 + (i % 4) * 290, y = 200 + Math.floor(i / 4) * 110;
-    pop(x, y, prog(u, .1 + i * .18, .5 + i * .18), () => { box(-135, -38, 270, 76, PANEL, c, 38); T(t, 0, 2, 26, c, { w: 800 }); });
+    const x = 205 + (i % 4) * 290, y = 120 + Math.floor(i / 4) * 92;
+    pop(x, y, prog(u, .1 + i * .12, .5 + i * .12), () => { box(-135, -34, 270, 68, PANEL, c, 34); T(t, 0, 2, 24, c, { w: 800 }); });
   });
   pop(640, 470, prog(u, 1.8, 2.4), () => T('Ogni numero della formula muove la pista', 0, 0, 34, FG, { f: TITLE, w: 800 }));
   pop(640, 590, prog(u, 2.8, 3.4), () => { box(-340, -38, 680, 76, ACC, null, 38); T('Ora tocca a te: prendi tutte le stelle', 0, 2, 28, ON_ACC, { w: 800 }); });
 }
 
-const FN = { intro: sIntro, vertice: sVertice, apertura: sApertura, classica: sClassica, radici: sRadici, dominio: sDominio, piste: sPiste, moto: sMoto, end: sEnd };
+const FN = { intro: sIntro, rette: sRette, vertice: sVertice, apertura: sApertura, classica: sClassica, radici: sRadici, dominio: sDominio, piste: sPiste, funzioni: sFunzioni, onde: sOnde, moto: sMoto, end: sEnd };
 
 
 const SC = SCENES;
@@ -622,7 +732,7 @@ new ResizeObserver(fit).observe(cv);
 fit(); requestAnimationFrame(loop);
 if (document.fonts) document.fonts.ready.then(fit);
 // gancio per i test automatici
-if (/[?&]test\b/.test(location.search)) window.__spiegazione = { SC, vai: (x) => { t = x; playing = false; }, stelle: { stI, stD, stP, stS } };
+if (/[?&]test\b/.test(location.search)) window.__spiegazione = { SC, vai: (x) => { t = x; playing = false; }, stelle: { stI, stR, stD, stP, stS, stO } };
 })();
 </script>
 </body>
