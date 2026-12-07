@@ -4,29 +4,62 @@
 
 const db = [
     {
-        "title": "Pista di Parabole 3D",
-        "excerpt": "Costruisci piste di parabole per guidare cascate di biglie su tutte le stelle: forma del vertice, forma classica ax² + bx + c, scomposizione, dominio limitato e grafico di quota e velocità della biglia. Dodici livelli, set sempre nuovi a pari difficoltà.",
+        "title": "Pista di Funzioni 3D",
+        "excerpt": "Costruisci piste con rette, parabole e qualsiasi funzione per guidare cascate di biglie su tutte le stelle: pendenza e quota della retta, forma del vertice e forma classica della parabola, valore assoluto, iperbole, cubica, dominio limitato e grafico di quota e velocità. Tre mondi, livelli sempre nuovi e mai ripetuti.",
         "tags": [
             "BIGLIE",
             "DOMINIO",
             "FUNZIONE QUADRATICA",
+            "FUNZIONI",
             "GIOCO MATEMATICO",
+            "IPERBOLE",
             "MAT_A2:RAPPRESENTARE DATI MEDIANTE TABELLE, GRAFICI E FUNZIONI",
             "MAT_C2:MODELLI E GRAFICI",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K2:EQUAZIONI E DISEQUAZIONI",
+            "MAT_K2:FUNZIONI ELEMENTARI E LORO RAPPRESENTAZIONE",
             "MOTO PARABOLICO",
             "PARABOLA",
+            "PENDENZA",
+            "RETTA",
             "SCOMPOSIZIONE",
+            "VALORE ASSOLUTO",
             "VERTICE"
         ],
-        "date": "2026-12-05",
-        "url": "content/apps/pista_parabole.html",
+        "date": "2026-12-07",
+        "url": "content/apps/pista_funzioni.html",
         "type": "app",
         "icon": "🧱",
         "game_type": "sim",
-        "thumbnail": "content/assets/thumbnails/pista_parabole.webp",
+        "thumbnail": "content/assets/thumbnails/pista_funzioni.webp",
         "allenamento": [
+            {
+                "id": "funzioni-lineari",
+                "titolo": "Funzioni lineari",
+                "url": "allenamento/#/lezione/funzioni-lineari/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_A2"
+                ]
+            },
+            {
+                "id": "retta-pendenza",
+                "titolo": "Pendenza di una retta",
+                "url": "allenamento/#/lezione/retta-pendenza/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_K2"
+                ]
+            },
+            {
+                "id": "rette-parallele",
+                "titolo": "Rette parallele e perpendicolari",
+                "url": "allenamento/#/lezione/rette-parallele/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_A2"
+                ]
+            },
             {
                 "id": "parabola",
                 "titolo": "La parabola",
@@ -55,12 +88,12 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/pista_parabole.html",
+        "scheda": "schede/pista_funzioni.html",
         "journal": [
             {
-                "titolo": "Pista di Parabole: la formula diventa una rotaia",
-                "url": "journal/2026-12-05-pista-di-parabole/",
-                "data": "2026-12-05"
+                "titolo": "Pista di Funzioni: la formula diventa una rotaia",
+                "url": "journal/2026-12-07-pista-di-funzioni/",
+                "data": "2026-12-07"
             }
         ]
     },
