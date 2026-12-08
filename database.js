@@ -42,7 +42,14 @@ const db = [
                 ]
             }
         ],
-        "scheda": "schede/arcade_challenge_scomposizioni_ii.html"
+        "scheda": "schede/arcade_challenge_scomposizioni_ii.html",
+        "journal": [
+            {
+                "titolo": "Scomposizioni II: Ruffini, MCD, mcm e frazioni algebriche",
+                "url": "journal/2026-12-08-scomposizioni-ii-ruffini-mcd-mcm-frazioni/",
+                "data": "2026-12-08"
+            }
+        ]
     },
     {
         "title": "Pista di Funzioni 3D",
