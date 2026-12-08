@@ -3,7 +3,7 @@
 // come chiederli. In 2ª e 3ª è il seguito delle scomposizioni; in 4ª e 5ª il ripasso che serve per il dominio
 // delle funzioni fratte e per le equazioni e disequazioni frazionarie.
 
-import { nuovaStoria, polinomio, condizioni, semplifica, ARCADE } from './polygen-passi.js';
+import { nuovaStoria, polinomio, condizioni, semplifica, ARCADE, SPIEGA_MCD, SPIEGA_FRAZIONI } from './polygen-passi.js';
 
 export default {
   id: 'mcd-mcm-frazioni',
@@ -14,7 +14,7 @@ export default {
   title: 'MCD, mcm e frazioni algebriche',
   summary: 'Come con i numeri, ma con i fattori dei polinomi: fino al denominatore comune e alle condizioni di esistenza.',
   glyph: 'mcm',
-  vedi: [ARCADE],
+  vedi: [ARCADE, SPIEGA_MCD, SPIEGA_FRAZIONI],
   levels: [
     { name: 'MCD e mcm a vista', desc: 'Polinomi già scomposti: fattori comuni o tutti i fattori, con l\'esponente giusto' },
     { name: 'Prima scomponi', desc: 'MCD e mcm di polinomi da scomporre, poi il denominatore comune' },

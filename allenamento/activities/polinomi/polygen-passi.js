@@ -60,7 +60,7 @@ export function scomponi(rng, storia, tipo, livello, { es = null, prompt = null 
 export function ruffiniGuidato(rng, storia) {
   const es = esercizio('ruffini', 1, rng, storia);
   const ru = es.ruffini, l = ru.lettera, P = `P(${l}) = ${ru.polinomio}`;
-  const prima = ru.candidati.slice(0, ru.pos);
+  const prima = ru.candidati.slice(0, ru.pos - 1);   // candidati provati prima della radice (pos conta da 1)
   const piccoli = prima.filter((c) => Math.abs(c) <= 2);
   const a = piccoli.length ? rng.pick(piccoli) : ru.radice;
   const coeffsP = G.poli(ru.coeffs.map((c, i) => [c, { [l]: ru.coeffs.length - 1 - i }]));
@@ -154,3 +154,8 @@ export function semplifica(rng, storia) {
 
 /** Pagine del sito collegate (scheda dell'attività nella Quest) */
 export const ARCADE = { label: 'Arcade Challenge: Scomposizioni II', url: '../content/apps/arcade_challenge_scomposizioni_II.html' };
+/** Spiegazioni animate (esempi dallo stesso generatore) */
+const SPIEGA = '../content/apps/arcade_challenge_scomposizioni_II_';
+export const SPIEGA_RUFFINI = { label: 'Spiegami: Ruffini e teorema del resto', url: `${SPIEGA}ruffini_spiegazione.html`, glyph: '▶' };
+export const SPIEGA_MCD = { label: 'Spiegami: MCD e mcm di polinomi', url: `${SPIEGA}mcd_mcm_spiegazione.html`, glyph: '▶' };
+export const SPIEGA_FRAZIONI = { label: 'Spiegami: frazioni algebriche', url: `${SPIEGA}frazioni_spiegazione.html`, glyph: '▶' };
