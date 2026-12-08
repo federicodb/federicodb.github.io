@@ -39,6 +39,17 @@ const APPS = {
   percentuali_001: {},
   scale_logaritmiche: { passi: async (p) => { await p.click('[data-asse="y"][data-scala="logarithmic"]'); await attesa(p, 900); } },
   polinomio_ignoto: { q: '?test&seme=777&livello=1', passi: async (p) => { await p.evaluate(() => { [...document.querySelectorAll('[data-domanda]')].slice(0, 2).map((b) => b.dataset.domanda).forEach((id) => window.__ignoto.chiedi(id)); }); await attesa(p, 800); } },
+  // Scomposizioni II: Ruffini in fase 1, candidato provato (resto zero) e radice scelta, prima della scomposizione
+  arcade_challenge_scomposizioni_II: { q: '?test&lv=1&fase=1&seme=2026', passi: async (p) => {
+    await p.waitForFunction(() => window.__sc2?.R && window.renderMathInElement);
+    // candidati e prove P(a), poi metà della tabella di Ruffini; la casella successiva lampeggia con la risposta scelta
+    await p.evaluate(() => {
+      const A = window.__sc2, giusta = () => A.R.passi[A.R.k].opzioni.findIndex((o) => o.corretta);
+      while (!A.R.passi[A.R.k].attiva) { A.seleziona(giusta()); A.conferma(); }
+      for (let c = 0; c < A.R.es.ruffini.coeffs.length - 1; c++) { A.seleziona(giusta()); A.conferma(); }
+      A.seleziona(giusta());
+    });
+    await attesa(p, 900); } },
   corrente_4el_sincos: { passi: async (p) => { await p.$eval('#vm', (e) => { e.value = 325; e.dispatchEvent(new Event('input', { bubbles: true })); }); await attesa(p, 1500); } },
   phi_is_irrational_01: { q: '?test', v: [1100, 760], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__phi); await p.evaluate(() => window.__phi.updateSystemToTime(2 * Math.PI * 13.3)); await attesa(p, 800); await p.evaluate(() => { const a = document.querySelector('.aiuto'); if (a) a.hidden = true; }); } },
   fibonacci_anim: { v: [1100, 760], el: '.scena', passi: async (p) => { await p.locator('#n-spirale').fill('8'); await attesa(p, 2500); } },

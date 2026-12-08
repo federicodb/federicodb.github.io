@@ -4,6 +4,47 @@
 
 const db = [
     {
+        "title": "Arcade Challenge: Scomposizioni II, Ruffini, MCD e mcm",
+        "excerpt": "Arcade Challenge: gioco arcade a sfida sulle scomposizioni del secondo anno. Regola di Ruffini e teorema del resto, scomposizioni a catena, MCD e mcm di polinomi, frazioni algebriche con condizioni di esistenza. Otto livelli in tre fasi (con gli strumenti, aiuto a richiesta, a mente), esercizi sempre nuovi, nessun timer.",
+        "tags": [
+            "2 EL",
+            "ARCADE",
+            "ARCADE CHALLENGE",
+            "BIENNIO",
+            "CONDIZIONI DI ESISTENZA",
+            "FRAZIONI ALGEBRICHE",
+            "GAMIFICATION",
+            "MAT_A3:EQUAZIONI E DISEQUAZIONI",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MCD DI POLINOMI",
+            "MCM DI POLINOMI",
+            "REGOLA DI RUFFINI",
+            "SCOMPOSIZIONE A CATENA",
+            "SCOMPOSIZIONI",
+            "SOMMA E DIFFERENZA DI CUBI",
+            "TEOREMA DEL RESTO"
+        ],
+        "date": "2026-12-08",
+        "url": "content/apps/arcade_challenge_scomposizioni_II.html",
+        "type": "app",
+        "icon": "🔢",
+        "game_type": "arcade",
+        "thumbnail": "content/assets/thumbnails/arcade_challenge_scomposizioni_II.webp",
+        "allenamento": [
+            {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A3"
+                ]
+            }
+        ],
+        "scheda": "schede/arcade_challenge_scomposizioni_ii.html"
+    },
+    {
         "title": "Pista di Funzioni 3D",
         "excerpt": "Costruisci piste con rette, parabole e qualsiasi funzione per guidare cascate di biglie su tutte le stelle: pendenza e quota della retta, forma del vertice e forma classica della parabola, valore assoluto, iperbole, cubica, dominio limitato e grafico di quota e velocità. Tre mondi, livelli sempre nuovi e mai ripetuti.",
         "tags": [
