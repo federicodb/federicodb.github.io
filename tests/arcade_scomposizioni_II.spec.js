@@ -282,3 +282,28 @@ test.describe('Arcade Challenge: Scomposizioni II', () => {
     expect(errori).toEqual([]);
   });
 });
+
+test('offline dopo il primo caricamento: l\'Arcade (anche aperto da solo, dal QR) e le sue spiegazioni', async ({ page, context }) => {
+  test.setTimeout(60000);
+  // prima visita diretta all'Arcade: è lui a registrare il service worker
+  await page.goto(APP + '?test');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload(); await pronta(page);   // ora il service worker controlla la pagina e salva ciò che si apre
+  await page.click('[data-modo="percorso"]');
+  await page.locator('[data-explain="1"]').click();
+  await expect(page.frameLocator('#explainFrame').locator('.strato:visible .katex').first()).toBeVisible();
+  await page.goto('/content/apps/arcade_challenge_scomposizioni_II_frazioni_spiegazione.html');
+  await expect(page.locator('#tela .katex').first()).toBeAttached();
+
+  await context.setOffline(true);
+  await page.goto(APP + '?test&lv=3&fase=1');
+  await pronta(page);
+  await expect(page.locator('#lavagna .tess').first()).toBeVisible();
+  await page.evaluate(() => window.__sc2.risolvi(true));
+  await expect(page.locator('#sheet')).toHaveClass(/show/);
+  await expectFormuleDisegnate(page, 'Arcade offline');
+  await page.goto('/content/apps/arcade_challenge_scomposizioni_II_ruffini_spiegazione.html?test');
+  await page.waitForFunction(() => window.__spiegazione);
+  await expectFormuleDisegnate(page, 'spiegazione offline');
+  await context.setOffline(false);
+});
