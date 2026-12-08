@@ -327,7 +327,6 @@ export const nellaFascia = (d, fa) => COMPONENTI.every((k) => d[k] >= fa[k][0] &
 const bin = (l, r) => poli([[1, { [l]: 1 }], [-r, {}]]); // (l − r)
 const lin2 = (l1, c, l2) => poli([[1, { [l1]: 1 }], [c, { [l2]: 1 }]]); // (l1 + c·l2)
 const mono = (c, m) => poli([[c, m]]);
-const segnato = (n) => (n < 0 ? `(${n})` : `${n}`);
 const radiciDi = (F) => normalizzaF(F).f.flatMap(({ p }) => {
   const ls = lettereDi(p);
   if (ls.length !== 1) return [];
@@ -472,7 +471,7 @@ function datiRuffini(P, l) {
   const cs = coeffU(P, l), cand = candidati(cs[cs.length - 1]);
   const radici = cand.filter((d) => cs.reduce((s, c) => s * d + c, 0) === 0);
   const a = radici[0], tab = tabellaRuffini(cs, a);
-  return { coeffs: cs, candidati: cand, radici, radice: a, pos: cand.indexOf(a) + 1, tabella: tab, quoziente: daCoeff(tab.quoziente, l) };
+  return { coeffs: cs, candidati: cand, radici, radice: a, pos: cand.indexOf(a) + 1, tabella: tab, quoziente: daCoeff(tab.quoziente, l), lettera: l, polinomio: texP(P) };
 }
 function genRuffini(rng, fa) {
   const l = rng.pick(LETTERE), R = fa.radiceMax[1];
@@ -500,7 +499,7 @@ function genRuffini(rng, fa) {
     ruffini: ru,
     passaggi: [
       { tecnica: 'ruffini', nota: `Candidati: $${ru.candidati.slice(0, Math.max(ru.pos, 4)).join(',\\ ')}${ru.candidati.length > Math.max(ru.pos, 4) ? ',\\ \\dots' : ''}$` },
-      { tecnica: 'ruffini', nota: `$${nomeP.replace(l, segnato(a))} = 0$: il fattore è $(${texP(bin(l, a))})$.` },
+      { tecnica: 'ruffini', nota: `$P(${a}) = 0$: il fattore è $(${texP(bin(l, a))})$.` },
       { tecnica: 'ruffini', F, tex: texF(F), nota: `Quoziente dalla tabella: $${texP(Q)}$.` },
     ],
     intermedi: [...ru.tabella.prodotti.filter((v) => v !== null), ...ru.tabella.somme],
@@ -1229,7 +1228,7 @@ export function verificaScelta(es, indice, elenco = 'opzioni') {
     soluzione    { F (fattorizzazione), tex, … }: radice e quoziente (Ruffini), quale (MCD/mcm), N, D, ce (frazioni),
                  complementari (denominatore comune), scomposizioni (MCD/mcm completo), tecnica (livello 0)
     passaggi     [{ tecnica, F?, tex?, nota }]: i passaggi della soluzione, nell'ordine
-    ruffini      { coeffs, candidati, radice, pos, tabella } quando serve Ruffini
+    ruffini      { coeffs, candidati, radice, pos, tabella, lettera, polinomio } quando serve Ruffini
     opzioni      4 risposte { tex, corretta, codice, msg } per la scelta multipla (distrattori dal catalogo ERRORI)
     opzioniRadice  (Ruffini) 4 radici candidate
     difficolta   componenti misurate (vedi difficolta.json)

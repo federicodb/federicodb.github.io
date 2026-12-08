@@ -1,5 +1,6 @@
 // Service worker del sito (catalogo, app, Journal, Mappa): ciò che si è aperto almeno una volta funziona anche senza rete.
-// Stessa strategia della Quest (allenamento/sw.js), che ha il suo service worker e non passa di qui:
+// Stessa strategia della Quest (allenamento/sw.js), che ha il suo service worker: le sue pagine non passano di qui,
+// i suoi moduli importati dalle pagine del sito sì.
 // - file del sito: prima la rete (con la connessione si vede sempre la versione aggiornata), la copia solo se offline;
 // - librerie su CDN con la versione nell'indirizzo: dalla cache, perché a parità di indirizzo non cambiano;
 // - altre risorse dei CDN ammessi: dalla cache, aggiornate in background; tutto il resto passa senza copie.
@@ -73,7 +74,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    if (url.pathname.startsWith(QUEST)) return; // la Quest ha il suo service worker
+    // le pagine della Quest hanno il loro service worker; i moduli della Quest importati dalle pagine del sito (AstroMath, Calcolo mentale, Arcade) li tiene questo
+    if (url.pathname.startsWith(QUEST) && req.mode === 'navigate') return;
     e.respondWith(networkFirst(req));
   } else if (isVersioned(url)) {
     e.respondWith(cacheFirst(req));
