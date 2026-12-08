@@ -2539,6 +2539,15 @@ const db = [
         "game_type": "document",
         "allenamento": [
             {
+                "id": "scomposizioni",
+                "titolo": "Scomposizioni",
+                "url": "allenamento/#/lezione/scomposizioni/1",
+                "mat": [
+                    "MAT_A3",
+                    "MAT_K1"
+                ]
+            },
+            {
                 "id": "equazioni-2",
                 "titolo": "Equazioni di secondo grado",
                 "url": "allenamento/#/lezione/equazioni-2/1",
@@ -2554,15 +2563,6 @@ const db = [
                 "mat": [
                     "MAT_A3",
                     "MAT_K2"
-                ]
-            },
-            {
-                "id": "scomposizioni",
-                "titolo": "Scomposizioni",
-                "url": "allenamento/#/lezione/scomposizioni/1",
-                "mat": [
-                    "MAT_A3",
-                    "MAT_K1"
                 ]
             },
             {
@@ -2843,6 +2843,15 @@ const db = [
         "thumbnail": "content/assets/thumbnails/diseq_duesfighe.webp",
         "allenamento": [
             {
+                "id": "mcd-mcm-frazioni",
+                "titolo": "MCD, mcm e frazioni algebriche",
+                "url": "allenamento/#/lezione/mcd-mcm-frazioni/1",
+                "mat": [
+                    "MAT_A3",
+                    "MAT_K1"
+                ]
+            },
+            {
                 "id": "equazioni-1",
                 "titolo": "Equazioni di primo grado",
                 "url": "allenamento/#/lezione/equazioni-1/1",
@@ -2866,14 +2875,6 @@ const db = [
                 "url": "allenamento/#/lezione/disequazioni-1/1",
                 "mat": [
                     "MAT_A3",
-                    "MAT_K1"
-                ]
-            },
-            {
-                "id": "numeri-relativi",
-                "titolo": "Numeri relativi",
-                "url": "allenamento/#/lezione/numeri-relativi/1",
-                "mat": [
                     "MAT_K1"
                 ]
             }
@@ -3161,6 +3162,15 @@ const db = [
         "thumbnail": "content/assets/thumbnails/tattoo_delta.webp",
         "allenamento": [
             {
+                "id": "mcd-mcm-frazioni",
+                "titolo": "MCD, mcm e frazioni algebriche",
+                "url": "allenamento/#/lezione/mcd-mcm-frazioni/1",
+                "mat": [
+                    "MAT_A3",
+                    "MAT_K1"
+                ]
+            },
+            {
                 "id": "equazioni-1",
                 "titolo": "Equazioni di primo grado",
                 "url": "allenamento/#/lezione/equazioni-1/1",
@@ -3184,14 +3194,6 @@ const db = [
                 "url": "allenamento/#/lezione/disequazioni-1/1",
                 "mat": [
                     "MAT_A3",
-                    "MAT_K1"
-                ]
-            },
-            {
-                "id": "numeri-relativi",
-                "titolo": "Numeri relativi",
-                "url": "allenamento/#/lezione/numeri-relativi/1",
-                "mat": [
                     "MAT_K1"
                 ]
             }
