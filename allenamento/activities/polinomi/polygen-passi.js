@@ -60,7 +60,7 @@ export function scomponi(rng, storia, tipo, livello, { es = null, prompt = null 
 export function ruffiniGuidato(rng, storia) {
   const es = esercizio('ruffini', 1, rng, storia);
   const ru = es.ruffini, l = ru.lettera, P = `P(${l}) = ${ru.polinomio}`;
-  const prima = ru.candidati.slice(0, ru.pos);
+  const prima = ru.candidati.slice(0, ru.pos - 1);   // candidati provati prima della radice (pos conta da 1)
   const piccoli = prima.filter((c) => Math.abs(c) <= 2);
   const a = piccoli.length ? rng.pick(piccoli) : ru.radice;
   const coeffsP = G.poli(ru.coeffs.map((c, i) => [c, { [l]: ru.coeffs.length - 1 - i }]));
