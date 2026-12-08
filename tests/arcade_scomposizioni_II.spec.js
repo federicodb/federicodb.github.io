@@ -54,7 +54,7 @@ test.describe('Arcade Challenge: Scomposizioni II', () => {
     await page.click('#lbBtn');
     const voce = await page.evaluate(() => JSON.parse(localStorage.getItem('mi_sc2_lb'))[0]);
     const codice = await page.evaluate((v) => window.__sc2.K.codice(window.__sc2.SALE, v.n, v.m, v.l, v.s, v.d), voce);
-    await page.locator('.teacher summary').click();
+    await page.locator('#s-lb .teacher summary').click();
     await page.fill('#vName', voce.n); await page.fill('#vScore', String(voce.s)); await page.fill('#vDate', voce.d); await page.fill('#vCode', codice);
     await page.click('#vBtn');
     await expect(page.locator('#vRes')).toContainText('Codice autentico');
@@ -101,17 +101,74 @@ test.describe('Arcade Challenge: Scomposizioni II', () => {
     await expectFormuleDisegnate(page, 'Ruffini guidato');
   });
 
-  test('un passo sbagliato: si legge il perché, si va avanti, niente punti e niente serie', async ({ page }) => {
+  test('un passo sbagliato: si legge il perché, si va avanti, la domanda vale con meno punti e senza serie', async ({ page }) => {
     await apri(page);
+    // riferimento: la stessa domanda senza errori
+    const pieni = await page.evaluate(() => { const A = window.__sc2; A.avvia('P', 1, 2, { nuovo: true }); A.risolvi(true); return A.R.punti; });
     await page.evaluate(() => window.__sc2.avvia('P', 1, 2, { nuovo: true }));
     await passoConLeMani(page, false);   // candidati sbagliati
     await expect(page.locator('#lavagna .avviso-passo')).toContainText('termine noto');
     await expect(page.locator('#conferma')).toHaveText(/Avanti/);
     await page.click('#conferma');
     await rispondi(page, true);
+    await expect(page.locator('#sheet')).toHaveClass(/mezzo/);
+    await expect(page.locator('#shTitle')).toContainText('un passo da rivedere');
+    await expect(page.locator('#shPts')).toContainText('−25%');
+    const [punti, serie, giuste, err] = await page.evaluate(() => { const R = window.__sc2.R; return [R.punti, R.serie, R.giuste, R.errori.C || R.errori.E3]; });
+    expect([serie, giuste, err]).toEqual([0, 1, 1]);
+    expect(punti).toBe(Math.round(pieni * 0.75));
+    await page.click('#shBtn');
+    await expect(page.locator('#prog i.mezzo')).toHaveCount(1);
+    // risposta finale sbagliata: la domanda non vale
+    await rispondi(page, false);
     await expect(page.locator('#sheet')).toHaveClass(/bad/);
-    await expect(page.locator('#shPts')).toContainText('passaggio era sbagliato');
-    expect(await page.evaluate(() => [window.__sc2.R.punti, window.__sc2.R.serie, window.__sc2.R.errori.C || window.__sc2.R.errori.E3])).toEqual([0, 0, 1]);
+  });
+
+  test('la lavagna mostra la scomposizione in figura, senza anticipare la risposta', async ({ page }) => {
+    await apri(page);
+    const casi = await page.evaluate(() => {
+      const A = window.__sc2, out = [];
+      for (const [lv, f] of [[0, 1], [0, 3], [1, 1], [2, 1], [2, 3], [3, 3], [4, 1], [4, 2], [4, 3], [5, 1], [5, 3], [6, 3], [7, 3]]) {
+        for (let r = 0; r < 3; r++) {
+          A.avvia('P', lv, f, { nuovo: true });
+          const lav = document.getElementById('lavagna');
+          const prima = { tess: lav.querySelectorAll('.tess').length, fattori: lav.querySelectorAll('.tess:not(.termine)').length, ris: lav.querySelectorAll('.fig-eti.ris').length };
+          A.risolvi(true);
+          const dopo = { fattori: lav.querySelectorAll('.tess:not(.termine)').length, ris: lav.querySelectorAll('.fig-eti.ris').length, tipo: A.R.es.tipo };
+          out.push({ lv, f, prima, dopo });
+          A.prossima();
+        }
+      }
+      return out;
+    });
+    for (const c of casi) {
+      const dove = `livello ${c.lv}, fase ${c.f}, ${c.dopo.tipo}`;
+      if (c.dopo.tipo !== 'ruffini') expect(c.prima.tess, dove).toBeGreaterThan(0);   // la lavagna non è mai vuota
+      expect(c.prima.ris, dove).toBe(0);                                             // niente risultato prima della risposta
+      expect(c.dopo.fattori, dove).toBeGreaterThan(0);                               // con la soluzione, i fattori
+      // in fase 3 (e nel richiamo) i fattori del risultato non si vedono prima: solo le tessere dei termini o il testo già scomposto
+      if (c.f === 3 && !['mcdmcm-vista'].includes(c.dopo.tipo)) expect(c.prima.fattori, dove).toBe(0);
+      if (c.lv === 0) expect(c.prima.fattori, dove).toBe(0);
+    }
+    await expectFormuleDisegnate(page, 'figura');
+  });
+
+  test('codice docente: «orfini» apre tutti i livelli e tutte le fasi, poi si richiude', async ({ page }) => {
+    await apri(page);
+    await page.click('[data-modo="percorso"]');
+    await expect(page.locator('.fase:disabled')).not.toHaveCount(0);
+    await page.locator('#docente summary').click();
+    await page.fill('#dCode', 'sbagliato'); await page.click('#dBtn');
+    await expect(page.locator('#dRes')).toContainText('non valido');
+    await page.fill('#dCode', ' Orfini '); await page.press('#dCode', 'Enter');
+    await expect(page.locator('.fase:disabled')).toHaveCount(0);
+    await expect(page.locator('.docente-on')).toBeVisible();
+    await page.reload(); await pronta(page);   // resta aperto su questo dispositivo
+    expect(await page.evaluate(() => window.__sc2.sbloccato(7, 3))).toBe(true);
+    await page.click('[data-modo="percorso"]');
+    await page.click('#dChiudi');
+    await expect(page.locator('.fase:disabled')).not.toHaveCount(0);
+    expect(await page.evaluate(() => window.__sc2.sbloccato(7, 3))).toBe(false);
   });
 
   test('catene: in fase 1 la tecnica a ogni passo, in fase 2 i passi si aprono con l\'Aiuto, in fase 3 solo il risultato', async ({ page }) => {
@@ -127,7 +184,10 @@ test.describe('Arcade Challenge: Scomposizioni II', () => {
     await page.evaluate(() => window.__sc2.avvia('P', 2, 1, { nuovo: true }));
     await expect(page.locator('#passo')).toContainText('da dove parti');
     await passoConLeMani(page);
-    await expect(page.locator('#lavagna .passi-fatti li:not(.no)')).toHaveCount(1);
+    // la catena cresce in figura: la somma, poi una riga di fattori per ogni passaggio confermato
+    const righe = await page.evaluate(() => 1 + window.__sc2.R.traccia.length);
+    await expect(page.locator('#lavagna .fig-riga')).toHaveCount(righe);
+    await expect(page.locator('#lavagna .fig-eti.no')).toHaveCount(0);
     await page.evaluate(() => window.__sc2.avvia('P', 2, 2, { nuovo: true }));
     await page.click('#hintBtn');
     await expect(page.locator('#passo')).toContainText('da dove parti');

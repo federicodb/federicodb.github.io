@@ -13,11 +13,15 @@ Arcade Challenge: Scomposizioni II continua il lavoro sulle scomposizioni oltre 
 
 Ogni livello ha tre fasi. Nella prima gli strumenti sono in vista: la tabella di Ruffini, l'elenco dei candidati, i passaggi della catena. Nella seconda gli strumenti si aprono solo con l'Aiuto. Nella terza si lavora a mente e la risposta giusta vale un po' di più. Non c'è cronometro.
 
-Nessuna domanda si risolve tirando a caso. Ogni esercizio è una fila di passi: si sceglie, poi si conferma. Per Ruffini si sceglie prima l'elenco dei candidati, poi si calcola $P(a)$ per i candidati in ordine fino al primo zero, poi si compila lo schema una casella alla volta. Un passo sbagliato non toglie punti, ma la domanda non conta e il gioco spiega l'errore.
+Nessuna domanda si risolve tirando a caso. Ogni esercizio è una fila di passi: si sceglie, poi si conferma. Per Ruffini si sceglie prima l'elenco dei candidati, poi si calcola $P(a)$ per i candidati in ordine fino al primo zero, poi si compila lo schema una casella alla volta. Un passo sbagliato mostra subito il valore giusto e il perché, poi si va avanti: non c'è un secondo tentativo, quindi non conviene provare a caso. Se la risposta finale è giusta la domanda conta lo stesso, con un quarto dei punti in meno per ogni passo sbagliato (al massimo la metà); un errore di conto non fa perdere tutto l'esercizio.
 
 Gli esercizi cambiano a ogni partita restando della stessa difficoltà: il polinomio è diverso, il tipo di ragionamento è lo stesso. Gli stessi esercizi si trovano nella Quest, nelle lezioni **Scomposizioni** (livello 4) e **MCD, mcm e frazioni algebriche**, dove le risposte si scrivono.
 
 ![Regola di Ruffini nella prima fase: i candidati provati in ordine, P(−2) = 0 e lo schema compilato con il resto 0](media/scomposizioni-ii-ruffini.png)
+
+Al centro dello schermo c'è una lavagna che mostra la scomposizione in figura. Prima di scomporre il polinomio è una fila di **tessere dei termini**, cioè una somma; a ogni passaggio diventa una fila di **tessere dei fattori**, cioè un prodotto. Ogni fattore ha il suo colore, uguale in tutti i polinomi dell'esercizio, e le tessere tratteggiate sono quelle ancora da scomporre. Nei livelli di MCD, mcm e frazioni i fattori sono incolonnati, una tessera per ogni unità di esponente: il minimo, il massimo e i fattori che si semplificano si contano a occhio. La figura non anticipa la risposta: in fase 1 c'è subito, in fase 2 si apre con l'Aiuto, in fase 3 compare insieme alla soluzione.
+
+![Scomposizione a catena in figura: quattro termini, poi il raccoglimento totale con una tessera ancora da scomporre, poi il raccoglimento parziale](media/scomposizioni-ii-catena.png)
 
 ## L'idea matematica
 
@@ -25,7 +29,11 @@ Gli esercizi cambiano a ogni partita restando della stessa difficoltà: il polin
 
 **MCD e mcm.** Si fanno come con i numeri: i fattori irriducibili prendono il posto dei fattori primi. Con $6x^2(x - 1)$ e $4x(x - 1)^2(x + 2)$ il MCD prende i fattori comuni con l'esponente minimo, $2x(x - 1)$. Il mcm prende tutti i fattori con l'esponente massimo, $12x^2(x - 1)^2(x + 2)$. Se compare $(1 - x)$, è $-(x - 1)$: è lo stesso fattore, e il segno passa al numero davanti.
 
+![MCD e mcm con le tessere: 4a²(a − 3) e 3(a − 3)(a − 1) incolonnati, e la riga del mcm 12a²(a − 3)(a − 1)](media/scomposizioni-ii-mcd.png)
+
 **Frazioni algebriche.** Si semplificano solo i fattori. $\frac{x^2 - 4}{x^2 + 2x} = \frac{(x - 2)(x + 2)}{x(x + 2)} = \frac{x - 2}{x}$, con $x \neq 0$ e $x \neq -2$. Le condizioni di esistenza si leggono sul denominatore di partenza, anche per il fattore $(x + 2)$ che poi sparisce. Il denominatore comune è il mcm dei denominatori scomposti.
+
+![Frazione semplificata con le tessere: sopra −3x(x − 2)(x − 4), sotto 3(x − 4); il 3 e il fattore (x − 4) sono barrati, e la condizione di esistenza è x ≠ 4](media/scomposizioni-ii-frazione.png)
 
 ## Per prepararti alla verifica
 
@@ -50,6 +58,7 @@ Per la frazione: $\frac{(x + 3)(x - 3)}{x(x - 3)} = \frac{x + 3}{x}$, con $x \ne
 - **Alla LIM, tutti sullo stesso esercizio**: a fine partita il resoconto riporta un indirizzo con livello, fase e seme. Aperto alla LIM o condiviso con la classe, dà a tutti gli stessi polinomi. La classe sceglie ad alta voce il passo prima di confermarlo.
 - **Sul telefono**: ogni esercizio sta in una sola schermata, senza scorrere, e le risposte restano ferme in basso. Si gioca anche senza tastiera.
 - **Ripasso rapido**: sei domande, una per livello. Serve come controllo d'ingresso: il percorso si apre fino al primo errore.
+- **Tutti i livelli aperti**: nel Percorso, la voce «Docente: apri tutti i livelli» chiede il codice docente e apre tutti i livelli e tutte le fasi su quel dispositivo, per esempio sul computer della LIM. Le stelle si guadagnano comunque giocando, e il blocco si può rimettere.
 - **Codice di verifica**: a fine partita lo studente riceve un codice. Nell'Area Docente della pagina si inseriscono nome, punteggio, data e codice per controllare livello e fase svolti.
 - Dopo il gioco: la Quest, dove le stesse scomposizioni si scrivono per intero.
 
