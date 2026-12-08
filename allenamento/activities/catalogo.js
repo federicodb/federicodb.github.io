@@ -18,6 +18,7 @@ import fibonacci from './numeri/fibonacci.js';
 import monomi from './polinomi/monomi.js';
 import prodotti from './polinomi/prodotti-notevoli.js';
 import scomposizioni from './polinomi/scomposizioni.js';
+import mcdMcmFrazioni from './polinomi/mcd-mcm-frazioni.js';
 import eq1 from './equazioni/equazioni-primo-grado.js';
 import eq1s from './equazioni/equazioni-primo-grado-speciali.js';
 import dis1 from './equazioni/disequazioni-primo-grado.js';
@@ -62,7 +63,7 @@ export const areas = [
   // matematica al lavoro: si vede solo l'attività dell'indirizzo scelto (o quella della vita reale)
   { id: 'lavoro', title: 'Matematica al lavoro', summary: 'Problemi veri del tuo indirizzo.', hue: 18, mat: 'MAT_C2', activities: [vita, meccanico, elettrico, moda, grafica, odonto, socio] },
   { id: 'numeri', title: 'Numeri', summary: 'Numeri relativi, frazioni, percentuali, potenze, proporzionalità, radicali, Fibonacci.', hue: 190, mat: 'MAT_K1', activities: [relativi, frazioni, percentuali, potenze, proporzioni, proporzionalita, notazione, radicali, fibonacci] },
-  { id: 'polinomi', title: 'Polinomi', summary: 'Il calcolo con le lettere.', hue: 255, mat: 'MAT_K1', activities: [monomi, prodotti, scomposizioni] },
+  { id: 'polinomi', title: 'Polinomi', summary: 'Il calcolo con le lettere.', hue: 255, mat: 'MAT_K1', activities: [monomi, prodotti, scomposizioni, mcdMcmFrazioni] },
   { id: 'equazioni', title: 'Equazioni e disequazioni', summary: 'Primo e secondo grado.', hue: 285, mat: 'MAT_A3', activities: [eq1, eq1s, dis1, eq2, dis2] },
   { id: 'rette', title: 'Funzioni lineari e rette', summary: 'Grafici, pendenze, rette nel piano.', hue: 160, mat: 'MAT_K2', activities: [lineari, pendenza, parallele] },
   { id: 'sistemi', title: 'Sistemi lineari', summary: 'Due equazioni, due incognite.', hue: 130, mat: 'MAT_A3', activities: [sistemi] },
@@ -112,6 +113,7 @@ export const PREREQ = {
   'rapporto-aureo': ['fibonacci'],
   'prodotti-notevoli': ['monomi'],
   scomposizioni: ['prodotti-notevoli'],
+  'mcd-mcm-frazioni': ['scomposizioni'],
   'equazioni-1': ['monomi'],
   'equazioni-1-speciali': ['equazioni-1', 'frazioni', 'prodotti-notevoli'],
   'disequazioni-1': ['equazioni-1'],
@@ -161,6 +163,7 @@ export const PAROLE = {
   'monomi': ['polinomi'],
   'prodotti-notevoli': ['prodotti-notevoli'],
   'scomposizioni': ['scomposizione'],
+  'mcd-mcm-frazioni': ['mcm-mcd', 'frazione-algebrica', 'scomposizione'],
   'equazioni-1': ['equazione-primo-grado'],
   'equazioni-1-speciali': ['equazione-primo-grado', 'frazione'],
   'disequazioni-1': ['disequazione'],

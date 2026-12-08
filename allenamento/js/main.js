@@ -66,7 +66,9 @@ function route() {
 
 // funzionamento offline (dalla seconda visita): il service worker ha come ambito solo /allenamento/
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // a pagina già caricata si registra subito: i moduli con await (fasce di polygen.js) possono finire dopo «load»
+  const registra = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState === 'complete') registra(); else window.addEventListener('load', registra);
 }
 
 window.addEventListener('hashchange', route);

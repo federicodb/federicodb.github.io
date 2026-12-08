@@ -1126,10 +1126,10 @@ export function leggi(src) {
   const peek = () => tk[i], next = () => tk[i++];
   function espr() {
     const terms = [];
-    let segno = 1;
-    if (peek() && (peek().t === '+' || peek().t === '-')) segno = next().t === '-' ? -1 : 1;
-    terms.push({ segno, ...termine() });
-    while (peek() && (peek().t === '+' || peek().t === '-')) { const sg = next().t === '-' ? -1 : 1; terms.push({ segno: sg, ...termine() }); }
+    // segni consecutivi come «+ -10» o «- -3»: si combinano, come sul quaderno
+    const segni = () => { let sg = 1; while (peek() && (peek().t === '+' || peek().t === '-')) if (next().t === '-') sg = -sg; return sg; };
+    terms.push({ segno: segni(), ...termine() });
+    while (peek() && (peek().t === '+' || peek().t === '-')) { const sg = segni(); terms.push({ segno: sg, ...termine() }); }
     let p = new Map();
     for (const t of terms) p = somma(p, scala(t.p, t.segno));
     return { p, terms };

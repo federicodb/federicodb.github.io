@@ -117,15 +117,17 @@ function verify(step, where) {
   }
   if (step.type === 'expr') {
     const big = (() => { try { return Math.abs(math.evaluate(step.answer.replace(/π/g, 'pi'), { x: 1.3, y: 0.7, a: 1.1, b: 2.3, k: 0.6 })) > 1e8; } catch { return false; } })();
+    // step.verify: correzione propria dell'attività (polygen.js), la stessa che usa la lezione
+    const chk = step.verify ? (v) => step.verify(v) : (v, spec = step) => checkExpr(v, spec);
     for (const w of big ? [`2*(${step.answer})`, `(${step.answer})*1.001`] : [`(${step.answer})+1`, `2*(${step.answer})`]) {
-      const r = checkExpr(w, { ...step, form: null });
+      const r = step.verify ? chk(w) : checkExpr(w, { ...step, form: null });
       let val = 1;
       try { val = math.evaluate(step.answer.replace(/π/g, 'pi').replace(/\b0([a-z])/g, '0*$1'), { x: 1.3, y: 0.7, a: 1.1, b: 2.3, k: 0.6 }); } catch { /* math.js non legge questa scrittura */ }
       if (r.ok && Math.abs(val) > 1e-9) fail(where, `espressione SBAGLIATA ${w} accettata`);
     }
-    for (const v of exprVariants(step)) {
+    for (const v of exprVariants(step).filter((x) => !(step.verify && x.includes('=')))) {
       stats.variants++;
-      const r = checkExpr(v, step);
+      const r = chk(v);
       if (!r.ok && !(r.equivalent && v !== step.answer)) fail(where, `"${v}" rifiutata (attesa ${step.answer}): ${r.message || 'sbagliata'}`);
     }
   }
