@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0722">
+<title>Regola di Ruffini e teorema del resto in un minuto</title>
+<meta name="description" content="Animazione di circa un minuto: perché P(a) = 0 vuol dire avere il fattore (x − a), come si scelgono i candidati fra i divisori del termine noto, la tabella di Ruffini passo per passo e la scomposizione a catena. Esempi sempre nuovi dallo stesso generatore di Arcade Challenge: Scomposizioni II.">
+<link rel="stylesheet" href="/content/assets/fonts/fredoka-lilitaone-jetbrainsmono-1b93fc.css">
+<link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<link rel="stylesheet" href="shared/spiega_kit.css">
+<script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+<script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="https://federicodb.github.io/index.html">← Orfini Math Lab</a> · Algebra · Seconda e terza</div>
+    <h1>Ruffini e il teorema del resto</h1>
+    <p class="lead">Perché P(a) = 0 vuol dire avere il fattore (x − a), quali numeri provare, la tabella passo per passo e la scomposizione a catena. Ogni «Nuovo esempio» è un polinomio diverso, dallo stesso generatore dell'Arcade e della Quest.</p>
+  </header>
+
+  <div class="screen">
+    <div class="palco" id="palco" tabindex="0" role="img" aria-label="Animazione: teorema del resto, candidati, prove, tabella di Ruffini e scomposizione a catena"><div class="tela" id="tela"></div></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <button class="btn nuovo" id="nuovo" type="button">🎲 Nuovo esempio</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="73" step="0.1" value="4" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:04 / 1:13</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="arcade_challenge_scomposizioni_II.html">🎮 Gioca ad Arcade Challenge: Scomposizioni II</a>
+  <a class="btn cta" href="../../allenamento/#/lezione/scomposizioni/4" style="--c:var(--p);--d:var(--pd);--t:#fff">Allenati nella Quest</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script type="module">
+import { avvia, pezzo, vedi, prog, eo, lerp, didascalie } from './shared/spiega_kit.js';
+import { pronto, esempioRuffini, G } from './shared/spiega_esempi.js';
+await pronto;
+
+const Y = '#ffd23f', B = '#4cc9f0', G_ = '#3ddc84', R = '#ff4d6d', P = '#9b5de5', K = '#f15bb5', O = '#ff8c42', MUT = '#bdb6ee';
+const TEC = { totale: 'raccoglimento totale', parziale: 'raccoglimento parziale', differenza: 'differenza di quadrati', quadrato: 'quadrato di binomio', trinomio: 'trinomio speciale', ruffini: 'regola di Ruffini', cubi: 'somma o differenza di cubi' };
+const lista = (v) => v.join(',\\ ');
+
+const SC = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: Y,
+    cap: (E) => `Un polinomio di grado ${E.ru.coeffs.length - 1} senza raccoglimenti né prodotti notevoli: $${E.es.testo}$. Per scomporlo serve una <b>radice intera</b>.` },
+  { id: 'perche', label: 'Il teorema del resto', a: 5, b: 17, c: B,
+    cap: () => 'Dividendo $P(x)$ per $(x - a)$ resta $R$: $P(x) = (x - a)\\,Q(x) + R$. Con $x = a$ il primo pezzo vale zero, quindi $P(a) = R$. <b>$P(a) = 0$ vuol dire resto zero</b>: $(x - a)$ è un fattore.' },
+  { id: 'candidati', label: 'I candidati', a: 17, b: 29, c: O,
+    cap: (E) => `Se $P(a) = 0$, il numero $a$ divide il termine noto, $${E.termine}$. I candidati sono i suoi divisori <b>con i due segni</b>: $${lista(E.cand)}$. Dimenticare i negativi è l'errore più comune.` },
+  { id: 'prove', label: 'Le prove in ordine', a: 29, b: 40, c: P,
+    cap: (E) => `Si provano i candidati in ordine, senza tirare a caso: ${E.prove.map((p) => `$P(${p.a}) = ${p.v}$`).join(', ')}. Il primo che dà zero è la radice: $${E.ru.radice}$, quindi il fattore è $(${E.fattore})$.` },
+  { id: 'tabella', label: 'La tabella', a: 40, b: 56, c: Y,
+    cap: (E) => `Nella tabella il primo coefficiente <b>scende</b>, poi si <b>moltiplica</b> per la radice $${E.ru.radice}$ e si <b>somma</b> in colonna. L'ultima somma è il resto: $0$. Le altre sono i coefficienti del quoziente: $${E.es.testo} = (${E.fattore})(${E.Q})$.` },
+  { id: 'catena', label: 'A catena', a: 56, b: 68, c: K,
+    cap: (E) => `Una scomposizione si fa a catena: prima il raccoglimento totale, poi si contano i termini; Ruffini quando non c'è altra strada. ${E.cat.passaggi.map((p) => TEC[p.tecnica]).join(', poi ')}: $${E.cat.testo} = ${E.cat.soluzione.tex}$.` },
+  { id: 'end', label: 'Riepilogo', a: 68, b: 73, c: G_,
+    cap: () => 'Candidati: i divisori del termine noto, con i due segni. Si provano <b>in ordine</b> fino a $P(a) = 0$. Tabella: scende, moltiplica, somma; il resto deve essere $0$. Ora tocca a te!' },
+];
+
+/* ---------- scene ---------- */
+const costruttori = {
+  intro(s, E) {
+    const a = pezzo(s, { x: 640, y: 170, size: 46, cls: 'titolo', col: '#fff', text: 'ARCADE CHALLENGE · SCOMPOSIZIONI II' });
+    const b = pezzo(s, { x: 640, y: 270, size: 96, cls: 'titolo', text: 'RUFFINI' });
+    const c = pezzo(s, { x: 640, y: 360, size: 34, cls: 'dida', text: 'e il teorema del resto' });
+    const d = pezzo(s, { x: 640, y: 480, size: 54, col: '#fff', tex: `P(${E.l}) = ${E.es.testo}` });
+    const e = pezzo(s, { x: 640, y: 590, size: 26, cls: 'dida', text: 'Niente raccoglimenti, niente prodotti notevoli: da dove si comincia?' });
+    return (u) => { vedi(a, prog(u, 0, .6)); vedi(b, prog(u, .3, .9)); vedi(c, prog(u, .7, 1.2)); vedi(d, prog(u, 1.4, 2)); vedi(e, prog(u, 2.4, 2.9)); };
+  },
+  perche(s) {
+    const r = [
+      pezzo(s, { x: 640, y: 150, size: 30, cls: 'dida', text: 'Dividere P(x) per (x − a): quoziente Q(x), resto R' }),
+      pezzo(s, { x: 640, y: 240, size: 56, col: '#fff', tex: 'P(x) = (x - a)\\cdot Q(x) + R' }),
+      pezzo(s, { x: 640, y: 330, size: 28, cls: 'dida', col: B, text: 'Sostituisci x = a' }),
+      pezzo(s, { x: 640, y: 410, size: 52, col: '#fff', tex: 'P(a) = (a - a)\\cdot Q(a) + R' }),
+      pezzo(s, { x: 640, y: 490, size: 52, col: Y, tex: '= 0\\cdot Q(a) + R = R' }),
+      pezzo(s, { x: 640, y: 610, size: 40, cls: 'riq', col: '#fff', style: { '--c': G_ }, tex: 'P(a) = 0 \\iff R = 0 \\iff (x - a)\\ \\text{è un fattore}' }),
+    ];
+    const t = [.3, .8, 3, 3.8, 6.2, 8.6];
+    return (u) => r.forEach((el, i) => vedi(el, prog(u, t[i], t[i] + .6)));
+  },
+  candidati(s, E) {
+    const l = E.l, n = E.cand.length;
+    const poli = pezzo(s, { x: 640, y: 140, size: 46, col: '#fff', tex: `P(${l}) = ${E.es.testo.replace(/(\d+)$/, '\\boxed{$1}')}` });
+    const tn = pezzo(s, { x: 640, y: 215, size: 28, cls: 'dida', col: O, html: `termine noto: $${E.termine}$` });
+    const why = pezzo(s, { x: 640, y: 285, size: 30, cls: 'dida', col: '#fff', html: `se $P(a) = 0$, allora $a$ divide $${E.termine}$` });
+    const passo = Math.min(118, 1100 / n);
+    const pills = E.cand.map((c, i) => pezzo(s, { x: 640 + (i - (n - 1) / 2) * passo, y: 400, size: 34, cls: 'chipz', style: { '--c': c > 0 ? B : O, '--d': c > 0 ? '#1a7fa3' : '#b85a1c' }, tex: String(c) }));
+    const err = pezzo(s, { x: 640, y: 560, size: 28, cls: 'riq', col: '#fff', style: { '--c': R }, html: `✗ solo $${lista(E.cand.filter((c) => c > 0))}$? Mancano i <b>negativi</b>: anche loro dividono $${E.termine}$` });
+    return (u) => {
+      vedi(poli, prog(u, 0, .6)); vedi(tn, prog(u, 1.2, 1.7)); vedi(why, prog(u, 2.4, 3));
+      pills.forEach((p, i) => vedi(p, prog(u, 4 + i * .3, 4.5 + i * .3), { s: 1 }));
+      vedi(err, prog(u, 7.6 + n * .1, 8.2 + n * .1));
+    };
+  },
+  prove(s, E) {
+    const l = E.l, k = E.prove.length;
+    const poli = pezzo(s, { x: 640, y: 130, size: 40, col: '#fff', tex: `P(${l}) = ${E.es.testo}` });
+    const dt = Math.min(2, 6.4 / k);
+    const righe = E.prove.map((p, i) => {
+      const zero = p.v === 0;
+      return [
+        pezzo(s, { x: 560, y: 230 + i * 78, size: 42, al: 'r', col: '#fff', tex: `P(${p.a}) = ${p.v}` }),
+        pezzo(s, { x: 600, y: 230 + i * 78, size: 30, al: 'l', cls: 'dida', col: zero ? G_ : R, html: zero ? '✓ zero: è la radice' : '✗ non è zero, avanti' }),
+      ];
+    });
+    const fin = pezzo(s, { x: 640, y: 640, size: 40, cls: 'riq', col: '#fff', style: { '--c': G_ }, tex: `P(${E.ru.radice}) = 0 \\ \\Rightarrow\\ (${E.fattore})\\ \\text{è un fattore}` });
+    return (u) => {
+      vedi(poli, prog(u, 0, .5));
+      righe.forEach(([a, b], i) => { vedi(a, prog(u, 1 + i * dt, 1.5 + i * dt)); vedi(b, prog(u, 1.6 + i * dt, 2 + i * dt)); });
+      vedi(fin, prog(u, 2 + k * dt, 2.6 + k * dt));
+    };
+  },
+  tabella(s, E) {
+    const c = E.ru.coeffs, n = c.length - 1, a = E.ru.radice, T = E.tab;
+    const W = 110, H = 76, x0 = 640 - ((n + 2) * W) / 2, y0 = 150;
+    const X = (j) => x0 + (j + 1) * W + W / 2, Yr = (r) => y0 + r * H + H / 2;
+    const cella = (j, r, testo, cls = '') => pezzo(s, { x: X(j), y: Yr(r), w: W - 8, h: H - 8, size: 36, cls: `cella ${cls}`, col: '#fff', tex: String(testo) });
+    const testa = c.map((v, j) => cella(j, 0, v));
+    const rad = pezzo(s, { x: x0 + W / 2, y: Yr(1), size: 40, col: Y, tex: String(a) });
+    const prod = T.prodotti.map((v, j) => (j ? cella(j, 1, v) : null));
+    const somme = T.somme.map((v, j) => cella(j, 2, v, j === n ? 'ok' : ''));
+    const linea = pezzo(s, { x: x0 + W, y: y0 + 2 * H, w: (n + 1) * W, h: 5, al: 'l', style: { background: Y, borderRadius: '3px' } });
+    const sep = pezzo(s, { x: x0 + (n + 1) * W, y: y0 + 1.5 * H, w: 5, h: 3 * H, style: { background: Y, borderRadius: '3px' } });
+    // tempi: il primo scende, poi per ogni colonna prodotto e somma
+    const tP = (j) => 1.6 + (j - 1) * 2.2, tS = (j) => (j === 0 ? .9 : tP(j) + 1.1);
+    const ops = [[.9, `il primo coefficiente scende: $${c[0]}$`, MUT]];
+    for (let j = 1; j <= n; j++) {
+      ops.push([tP(j), `moltiplica: $${T.somme[j - 1]}\\cdot(${a}) = ${T.prodotti[j]}$`, O]);
+      ops.push([tS(j), `somma in colonna: $${c[j]} + (${T.prodotti[j]}) = ${T.somme[j]}$`, B]);
+    }
+    const fine = tS(n) + 1.2;
+    ops.push([fine, `resto $0$: $(${E.fattore})$ divide il polinomio`, G_]);
+    const op = didascalie(s, ops, 640, 470, 32);
+    const ris = pezzo(s, { x: 640, y: 570, size: 42, col: Y, tex: `${E.es.testo} = (${E.fattore})(${E.Q})` });
+    const nota = pezzo(s, { x: 640, y: 640, size: 24, cls: 'dida', text: 'le somme, tranne l’ultima, sono i coefficienti del quoziente' });
+    return (u) => {
+      testa.forEach((el, j) => vedi(el, prog(u, 0, .4 + j * .08)));
+      vedi(rad, prog(u, .4, .8)); vedi(linea, prog(u, .3, .7), { sale: 0 }); vedi(sep, prog(u, .3, .7), { sale: 0 });
+      prod.forEach((el, j) => el && vedi(el, prog(u, tP(j) + .3, tP(j) + .7)));
+      somme.forEach((el, j) => vedi(el, prog(u, tS(j) + .3, tS(j) + .7)));
+      // la casella che si sta riempiendo si accende
+      let att = null;
+      for (let j = 0; j <= n; j++) { if (j && u >= tP(j) && u < tS(j) + .3) att = prod[j]; if (u >= tS(j) && u < (j < n ? tP(j + 1) : fine)) att = somme[j]; }
+      [...prod, ...somme].forEach((el) => el && el.classList.toggle('on', el === att && el !== somme[n]));
+      op(u); vedi(ris, prog(u, fine + 1.2, fine + 1.8)); vedi(nota, prog(u, fine + 2, fine + 2.5));
+    };
+  },
+  catena(s, E) {
+    const p = E.cat.passaggi;
+    const tit = pezzo(s, { x: 640, y: 120, size: 30, cls: 'dida', col: '#fff', text: 'Prima il raccoglimento totale, poi conta i termini; Ruffini per ultimo' });
+    const poli = pezzo(s, { x: 640, y: 210, size: 46, col: '#fff', tex: E.cat.testo });
+    const righe = p.map((q, i) => [
+      pezzo(s, { x: 400, y: 310 + i * 100, size: 26, al: 'r', cls: 'chipz', style: { '--c': [B, O, P][i % 3], '--d': '#150f45' }, text: TEC[q.tecnica] }),
+      pezzo(s, { x: 430, y: 310 + i * 100, size: 42, al: 'l', col: i === p.length - 1 ? Y : '#fff', tex: `= ${q.tex}` }),
+    ]);
+    const fin = pezzo(s, { x: 640, y: 320 + p.length * 100, size: 26, cls: 'dida', col: G_, text: 'fine: nessun fattore si scompone ancora' });
+    return (u) => {
+      vedi(tit, prog(u, 0, .6)); vedi(poli, prog(u, .6, 1.2));
+      righe.forEach(([a, b], i) => { vedi(a, prog(u, 2 + i * 2.6, 2.5 + i * 2.6)); vedi(b, prog(u, 2.8 + i * 2.6, 3.3 + i * 2.6)); });
+      vedi(fin, prog(u, 2.8 + p.length * 2.6, 3.3 + p.length * 2.6));
+    };
+  },
+  end(s) {
+    const cards = [
+      ['Candidati', 'a \\mid \\text{termine noto}', 'con i due segni', B],
+      ['Prove in ordine', 'P(a) = 0', 'il primo zero', P],
+      ['Tabella', '\\downarrow\\ \\times\\ +', 'resto 0', Y],
+    ].map(([h, f, sub, c], i) => [
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 280, w: 330, h: 250, cls: 'riq', style: { '--c': c } }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 210, size: 34, cls: 'titolo', col: c, text: h }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 290, size: 40, col: '#fff', tex: f }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 360, size: 26, cls: 'dida', text: sub }),
+    ]);
+    const fine = pezzo(s, { x: 640, y: 560, size: 50, cls: 'titolo', text: 'Ora tocca a te!' });
+    return (u) => { cards.forEach((els, i) => els.forEach((el) => vedi(el, prog(u, .2 + i * .4, .8 + i * .4)))); vedi(fine, prog(u, 1.8, 2.4)); };
+  },
+};
+
+avvia({ SC, costruttori, esempio: esempioRuffini, semeIniziale: '1', titolo: 'Ruffini' });
+</script>
+</body>
+</html>

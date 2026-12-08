@@ -36,7 +36,7 @@ test.describe('Spiegazioni: tema scuro e chiaro', () => {
       await page.waitForTimeout(500);
       const chiaro = await luce(page, 2, 2);
       expect(chiaro, 'fondo chiaro').toBeGreaterThan(200);
-      const tela = page.locator('canvas').first();
+      const tela = page.locator('canvas, .palco').first();   // tela del disegno: canvas o palco di pezzi HTML (spiega_kit)
       const r = await tela.boundingBox();
       if (r) {
         const t = await luce(page, r.x + 12, r.y + 12);

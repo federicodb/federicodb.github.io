@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0722">
+<title>MCD e mcm di polinomi in un minuto</title>
+<meta name="description" content="Animazione di circa un minuto: MCD e mcm di polinomi come per i numeri interi. I fattori irriducibili fanno la parte dei fattori primi; si prende l'esponente minimo (MCD) o massimo (mcm). Fattori opposti, coefficienti numerici, un esercizio completo. Esempi sempre nuovi dallo stesso generatore di Arcade Challenge: Scomposizioni II.">
+<link rel="stylesheet" href="/content/assets/fonts/fredoka-lilitaone-jetbrainsmono-1b93fc.css">
+<link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<link rel="stylesheet" href="shared/spiega_kit.css">
+<script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+<script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="https://federicodb.github.io/index.html">← Orfini Math Lab</a> · Algebra · Seconda e terza</div>
+    <h1>MCD e mcm di polinomi</h1>
+    <p class="lead">Si fanno come con i numeri interi: i fattori irriducibili prendono il posto dei fattori primi, poi esponente minimo per il MCD e massimo per il mcm. Ogni «Nuovo esempio» è un esercizio diverso, dallo stesso generatore dell'Arcade e della Quest.</p>
+  </header>
+
+  <div class="screen">
+    <div class="palco" id="palco" tabindex="0" role="img" aria-label="Animazione: MCD e mcm fra interi, fra polinomi scomposti, fattori opposti, coefficienti numerici, esercizio completo"><div class="tela" id="tela"></div></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <button class="btn nuovo" id="nuovo" type="button">🎲 Nuovo esempio</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="64" step="0.1" value="4" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:04 / 1:04</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="arcade_challenge_scomposizioni_II.html">🎮 Gioca ad Arcade Challenge: Scomposizioni II</a>
+  <a class="btn cta" href="../../allenamento/#/lezione/mcd-mcm-frazioni/1" style="--c:var(--p);--d:var(--pd);--t:#fff">Allenati nella Quest</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script type="module">
+import { avvia, pezzo, vedi, prog } from './shared/spiega_kit.js';
+import { pronto, esempioMcd } from './shared/spiega_esempi.js';
+await pronto;
+
+const Y = '#ffd23f', B = '#4cc9f0', G_ = '#3ddc84', R = '#ff4d6d', P = '#9b5de5', K = '#f15bb5', O = '#ff8c42', MUT = '#bdb6ee';
+const TEC = { totale: 'raccoglimento totale', parziale: 'raccoglimento parziale', differenza: 'differenza di quadrati', quadrato: 'quadrato di binomio', trinomio: 'trinomio speciale', ruffini: 'regola di Ruffini', cubi: 'somma o differenza di cubi' };
+const mcdN = (a, b) => (b ? mcdN(b, a % b) : Math.abs(a));
+const mcmN = (a, b) => Math.abs(a * b) / mcdN(a, b);
+/** Un fattore con il suo esponente: le lettere sole senza parentesi */
+const pot = (f, e) => (e === 0 ? '' : (/^([a-z]|\d+)$/.test(f) ? f : `(${f})`) + (e > 1 ? `^{${e}}` : ''));
+const prodotto = (fs, es) => fs.map((f, j) => pot(f, es[j])).join('') || '1';
+const minimi = (E) => E.fattori.map((_, j) => Math.min(...E.esp.map((r) => r[j])));
+const massimi = (E) => E.fattori.map((_, j) => Math.max(...E.esp.map((r) => r[j])));
+const kMcd = (E) => E.ks.map(Math.abs).reduce(mcdN), kMcm = (E) => E.ks.map(Math.abs).reduce(mcmN);
+
+const SC = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: Y,
+    cap: (E) => `Due polinomi già scomposti: $${E.es.testi[0]}$ e $${E.es.testi[1]}$. Come si trovano MCD e mcm? Esattamente come con i numeri.` },
+  { id: 'interi', label: 'Con i numeri', a: 5, b: 16, c: B,
+    cap: () => '$12 = 2^2\\cdot 3$ e $18 = 2\\cdot 3^2$. Il <b>MCD</b> prende i fattori comuni con l\'esponente <b>minimo</b>: $2\\cdot 3 = 6$. Il <b>mcm</b> prende tutti i fattori con l\'esponente <b>massimo</b>: $2^2\\cdot 3^2 = 36$.' },
+  { id: 'polinomi', label: 'Con i polinomi', a: 16, b: 30, c: P,
+    cap: (E) => `I fattori irriducibili fanno la parte dei numeri primi: ${E.fattori.map((f) => `$${pot(f, 1)}$`).join(', ')}. Per ognuno si legge l'esponente; un fattore che manca ha esponente $0$ e resta fuori dal MCD. Parte letterale: MCD $= ${prodotto(E.fattori, minimi(E))}$, mcm $= ${prodotto(E.fattori, massimi(E))}$.` },
+  { id: 'opposti', label: 'Fattori opposti', a: 30, b: 39, c: O,
+    cap: (E) => `$(${E.opp})$ e $(${E.bin})$ sono <b>opposti</b>: $${E.opp} = -(${E.bin})$. Sono lo stesso fattore con il segno cambiato: si scrive uno solo dei due e il segno $-$ passa al numero davanti.` },
+  { id: 'coefficienti', label: 'I numeri davanti', a: 39, b: 47, c: K,
+    cap: (E) => `I coefficienti si trattano come interi, senza segno: MCD$(${E.ks.map(Math.abs).join(', ')}) = ${kMcd(E)}$, mcm$(${E.ks.map(Math.abs).join(', ')}) = ${kMcm(E)}$. Risultato: MCD $= ${E.mcd.tex}$, mcm $= ${E.mcm.tex}$.` },
+  { id: 'completo', label: 'Esercizio completo', a: 47, b: 59, c: Y,
+    cap: (E) => `Se i polinomi non sono scomposti, <b>prima si scompone</b> ognuno, poi si fa la tabella degli esponenti. ${E.comp.passaggi.slice(0, -1).map((p) => `$${p.tex}$`).join('; ')}. ${E.comp.soluzione.quale} $= ${E.comp.soluzione.tex}$.` },
+  { id: 'end', label: 'Riepilogo', a: 59, b: 64, c: G_,
+    cap: () => 'Scomponi tutto. MCD: solo i fattori comuni, esponente minimo. mcm: tutti i fattori, esponente massimo. Fattori opposti: uno solo, il segno va al numero. Ora tocca a te!' },
+];
+
+/**
+ * Tabella degli esponenti: righe = numeri o polinomi, colonne = fattori.
+ * Restituisce disegna(u): righe, poi la riga del MCD (minimi), poi la riga del mcm (massimi).
+ */
+function griglia(s, { righe, colonne, esp, y0 = 170, t0 = .6, tMcd, tMcm, xs = 330, W = 190, H = 74 }) {
+  const nC = colonne.length;
+  const W2 = Math.min(W, (1220 - xs) / nC);
+  const X = (j) => xs + j * W2 + W2 / 2;
+  const testa = colonne.map((c, j) => pezzo(s, { x: X(j), y: y0, size: 34, col: Y, tex: pot(c, 1) }));
+  const nomi = righe.map((r, i) => pezzo(s, { x: xs - 24, y: y0 + (i + 1) * H, size: 32, al: 'r', col: '#fff', tex: r }));
+  const celle = esp.map((r, i) => r.map((e, j) => pezzo(s, { x: X(j), y: y0 + (i + 1) * H, w: W2 - 12, h: H - 12, size: 34, cls: 'cella', col: e ? '#fff' : MUT, tex: String(e) })));
+  const min = colonne.map((_, j) => Math.min(...esp.map((r) => r[j])));
+  const max = colonne.map((_, j) => Math.max(...esp.map((r) => r[j])));
+  const yM = y0 + (righe.length + 1) * H + 14, yN = yM + H;
+  const nM = pezzo(s, { x: xs - 24, y: yM, size: 30, al: 'r', cls: 'titolo', col: G_, text: 'MCD · min' });
+  const nN = pezzo(s, { x: xs - 24, y: yN, size: 30, al: 'r', cls: 'titolo', col: K, text: 'mcm · max' });
+  const cM = min.map((e, j) => pezzo(s, { x: X(j), y: yM, w: W2 - 12, h: H - 12, size: 34, cls: 'cella', col: e ? G_ : MUT, tex: String(e) }));
+  const cN = max.map((e, j) => pezzo(s, { x: X(j), y: yN, w: W2 - 12, h: H - 12, size: 34, cls: 'cella', col: K, tex: String(e) }));
+  return (u) => {
+    testa.forEach((el, j) => vedi(el, prog(u, t0 + j * .15, t0 + .5 + j * .15)));
+    nomi.forEach((el, i) => vedi(el, prog(u, t0 + .4 + i * .5, t0 + .9 + i * .5)));
+    celle.forEach((r, i) => r.forEach((el, j) => vedi(el, prog(u, t0 + 1 + i * .8 + j * .12, t0 + 1.4 + i * .8 + j * .12))));
+    vedi(nM, prog(u, tMcd, tMcd + .4));
+    cM.forEach((el, j) => vedi(el, prog(u, tMcd + .3 + j * .35, tMcd + .7 + j * .35)));
+    vedi(nN, prog(u, tMcm, tMcm + .4));
+    cN.forEach((el, j) => vedi(el, prog(u, tMcm + .3 + j * .35, tMcm + .7 + j * .35)));
+    // mentre si sceglie, si accendono le celle con il minimo (poi il massimo) della colonna
+    const fase = u >= tMcm && u < tMcm + .7 + nC * .35 ? max : u >= tMcd && u < tMcd + .7 + nC * .35 ? min : null;
+    celle.forEach((r) => r.forEach((el, j) => el.classList.toggle('on', !!fase && esp[celle.indexOf(r)][j] === fase[j])));
+  };
+}
+
+/* ---------- scene ---------- */
+const costruttori = {
+  intro(s, E) {
+    const a = pezzo(s, { x: 640, y: 150, size: 46, cls: 'titolo', col: '#fff', text: 'ARCADE CHALLENGE · SCOMPOSIZIONI II' });
+    const b = pezzo(s, { x: 640, y: 250, size: 90, cls: 'titolo', text: 'MCD e mcm' });
+    const c = pezzo(s, { x: 640, y: 335, size: 34, cls: 'dida', text: 'di polinomi' });
+    const d = pezzo(s, { x: 640, y: 450, size: 44, col: '#fff', tex: E.es.testi[0] });
+    const e = pezzo(s, { x: 640, y: 530, size: 44, col: '#fff', tex: E.es.testi[1] });
+    const f = pezzo(s, { x: 640, y: 630, size: 28, cls: 'dida', text: 'Si fa come con i numeri interi' });
+    return (u) => { vedi(a, prog(u, 0, .6)); vedi(b, prog(u, .3, .9)); vedi(c, prog(u, .7, 1.2)); vedi(d, prog(u, 1.4, 2)); vedi(e, prog(u, 1.8, 2.4)); vedi(f, prog(u, 2.8, 3.3)); };
+  },
+  interi(s) {
+    const tit = pezzo(s, { x: 640, y: 80, size: 30, cls: 'dida', col: '#fff', text: 'Ogni numero si scrive con i suoi fattori primi' });
+    const g = griglia(s, { righe: ['12 = 2^2\\cdot 3', '18 = 2\\cdot 3^2'], colonne: ['2', '3'], esp: [[2, 1], [1, 2]], y0: 170, xs: 560, W: 160, tMcd: 4, tMcm: 6.4 });
+    const m = pezzo(s, { x: 640, y: 620, size: 40, col: G_, tex: '\\text{MCD} = 2\\cdot 3 = 6' });
+    const n = pezzo(s, { x: 640, y: 680, size: 40, col: K, tex: '\\text{mcm} = 2^2\\cdot 3^2 = 36' });
+    return (u) => { vedi(tit, prog(u, 0, .5)); g(u); vedi(m, prog(u, 8.4, 9)); vedi(n, prog(u, 9.2, 9.8)); };
+  },
+  polinomi(s, E) {
+    const tit = pezzo(s, { x: 640, y: 60, size: 26, cls: 'dida', col: '#fff', text: 'I fattori irriducibili fanno la parte dei numeri primi' });
+    const A = pezzo(s, { x: 640, y: 115, size: 34, col: '#fff', tex: `A = ${E.Ntex[0]}` });
+    const Bp = pezzo(s, { x: 640, y: 165, size: 34, col: '#fff', tex: `B = ${E.Ntex[1]}` });
+    const g = griglia(s, { righe: ['A', 'B'], colonne: E.fattori, esp: E.esp, y0: 228, xs: 400, H: 68, tMcd: 5, tMcm: 7.8 });
+    const nota = pezzo(s, { x: 640, y: 595, size: 22, cls: 'dida', html: E.oppNelTesto
+      ? `nel testo c'era $(${E.opp})$: qui è già scritto come $-(${E.bin})$, lo vediamo fra poco`
+      : 'i numeri davanti si fanno dopo; un fattore che manca ha esponente 0' });
+    const m = pezzo(s, { x: 640, y: 643, size: 32, col: G_, tex: `\\text{MCD}:\\ ${prodotto(E.fattori, minimi(E))}` });
+    const n = pezzo(s, { x: 640, y: 693, size: 32, col: K, tex: `\\text{mcm}:\\ ${prodotto(E.fattori, massimi(E))}` });
+    return (u) => { vedi(tit, prog(u, 0, .5)); vedi(A, prog(u, .2, .7)); vedi(Bp, prog(u, .4, .9)); g(u); vedi(nota, prog(u, 3.2, 3.7)); vedi(m, prog(u, 10.6, 11.2)); vedi(n, prog(u, 11.6, 12.2)); };
+  },
+  opposti(s, E) {
+    const tit = pezzo(s, { x: 640, y: 100, size: 30, cls: 'dida', col: '#fff', text: E.oppNelTesto ? 'Nel testo c’è un fattore scritto «al contrario»' : 'Attenzione ai fattori scritti «al contrario»' });
+    const coppia = pezzo(s, { x: 640, y: 200, size: 54, col: '#fff', tex: `(${E.opp})\\quad\\text{e}\\quad(${E.bin})` });
+    const prova = pezzo(s, { x: 640, y: 300, size: 46, col: O, tex: `${E.opp} = -(${E.bin})` });
+    const dida = pezzo(s, { x: 640, y: 380, size: 28, cls: 'dida', text: 'stesso fattore, segno cambiato: nella tabella è una colonna sola' });
+    const giro = E.oppNelTesto
+      ? [pezzo(s, { x: 640, y: 480, size: 44, col: '#fff', tex: E.es.testi[0] }),
+         pezzo(s, { x: 640, y: 560, size: 44, col: Y, tex: `= ${E.Ntex[0]}` })]
+      : [pezzo(s, { x: 640, y: 480, size: 44, col: '#fff', tex: `5(${E.opp}) = -5(${E.bin})` })];
+    const fin = pezzo(s, { x: 640, y: 655, size: 28, cls: 'riq', col: '#fff', style: { '--c': O }, html: 'il segno $-$ passa al numero davanti' });
+    return (u) => {
+      vedi(tit, prog(u, 0, .5)); vedi(coppia, prog(u, .8, 1.4)); vedi(prova, prog(u, 2.2, 2.8)); vedi(dida, prog(u, 3.2, 3.7));
+      giro.forEach((el, i) => vedi(el, prog(u, 4.4 + i * 1.2, 5 + i * 1.2))); vedi(fin, prog(u, 6.8, 7.3));
+    };
+  },
+  coefficienti(s, E) {
+    const k = E.ks.map(Math.abs);
+    const tit = pezzo(s, { x: 640, y: 100, size: 30, cls: 'dida', col: '#fff', text: 'I numeri davanti: MCD e mcm come fra interi, senza segno' });
+    const nums = pezzo(s, { x: 640, y: 200, size: 50, col: '#fff', tex: k.join(' \\quad\\text{e}\\quad ') });
+    const a = pezzo(s, { x: 640, y: 290, size: 42, col: G_, tex: `\\text{MCD}(${k.join(', ')}) = ${kMcd(E)}` });
+    const b = pezzo(s, { x: 640, y: 360, size: 42, col: K, tex: `\\text{mcm}(${k.join(', ')}) = ${kMcm(E)}` });
+    const m = pezzo(s, { x: 640, y: 490, size: 44, cls: 'riq', col: '#fff', style: { '--c': G_ }, tex: `\\text{MCD} = ${E.mcd.tex}` });
+    const n = pezzo(s, { x: 640, y: 610, size: 44, cls: 'riq', col: '#fff', style: { '--c': K }, tex: `\\text{mcm} = ${E.mcm.tex}` });
+    return (u) => { vedi(tit, prog(u, 0, .5)); vedi(nums, prog(u, .6, 1.1)); vedi(a, prog(u, 1.8, 2.3)); vedi(b, prog(u, 2.8, 3.3)); vedi(m, prog(u, 4.4, 5)); vedi(n, prog(u, 5.6, 6.2)); };
+  },
+  completo(s, E) {
+    const c = E.comp, ps = c.passaggi.slice(0, -1);
+    const tit = pezzo(s, { x: 640, y: 90, size: 30, cls: 'dida', col: '#fff', html: `${c.consegna.replace(/<[^>]+>/g, '')}` });
+    const testi = pezzo(s, { x: 640, y: 170, size: 44, col: '#fff', tex: c.testi.join('\\qquad ') });
+    const prima = pezzo(s, { x: 640, y: 250, size: 28, cls: 'dida', col: Y, text: 'Prima si scompone ogni polinomio' });
+    const righe = ps.map((p, i) => [
+      pezzo(s, { x: 330, y: 330 + i * 80, size: 24, al: 'r', cls: 'chipz', style: { '--c': [B, O, P][i % 3], '--d': '#150f45' }, text: TEC[p.tecnica] || p.nota }),
+      pezzo(s, { x: 360, y: 330 + i * 80, size: 40, al: 'l', col: '#fff', tex: p.tex }),
+    ]);
+    const yF = 360 + ps.length * 80;
+    const poi = pezzo(s, { x: 640, y: yF, size: 26, cls: 'dida', text: c.soluzione.quale === 'mcm' ? 'poi: tutti i fattori, esponente massimo' : 'poi: solo i fattori comuni, esponente minimo' });
+    const ris = pezzo(s, { x: 640, y: yF + 80, size: 46, cls: 'riq', col: '#fff', style: { '--c': c.soluzione.quale === 'mcm' ? K : G_ }, tex: `\\text{${c.soluzione.quale}} = ${c.soluzione.tex}` });
+    return (u) => {
+      vedi(tit, prog(u, 0, .5)); vedi(testi, prog(u, .6, 1.2)); vedi(prima, prog(u, 1.8, 2.3));
+      righe.forEach(([a, b], i) => { vedi(a, prog(u, 2.8 + i * 2.2, 3.2 + i * 2.2)); vedi(b, prog(u, 3.4 + i * 2.2, 3.9 + i * 2.2)); });
+      const t1 = 3.4 + ps.length * 2.2;
+      vedi(poi, prog(u, t1, t1 + .5)); vedi(ris, prog(u, t1 + 1.2, t1 + 1.8));
+    };
+  },
+  end(s) {
+    const cards = [
+      ['Scomponi', '\\text{fattori irriducibili}', 'prima di tutto', B],
+      ['MCD', '\\text{comuni},\\ \\min', 'esponente minimo', G_],
+      ['mcm', '\\text{tutti},\\ \\max', 'esponente massimo', K],
+    ].map(([h, f, sub, c], i) => [
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 280, w: 330, h: 250, cls: 'riq', style: { '--c': c } }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 210, size: 34, cls: 'titolo', col: c, text: h }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 290, size: 34, col: '#fff', tex: f }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 360, size: 26, cls: 'dida', text: sub }),
+    ]);
+    const opp = pezzo(s, { x: 640, y: 490, size: 30, cls: 'dida', col: O, html: 'fattori opposti: uno solo, il segno $-$ va al numero' });
+    const fine = pezzo(s, { x: 640, y: 590, size: 50, cls: 'titolo', text: 'Ora tocca a te!' });
+    return (u) => { cards.forEach((els, i) => els.forEach((el) => vedi(el, prog(u, .2 + i * .4, .8 + i * .4)))); vedi(opp, prog(u, 1.6, 2.1)); vedi(fine, prog(u, 2.4, 3)); };
+  },
+};
+
+avvia({ SC, costruttori, esempio: esempioMcd, semeIniziale: '142', titolo: 'MCD e mcm' });
+</script>
+</body>
+</html>

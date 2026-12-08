@@ -1,6 +1,6 @@
 import { poly, gcd } from '../../js/engine/helpers.js';
 import { factoredForm } from '../../js/engine/check.js';
-import { nuovaStoria, ruffiniGuidato, riconosci, scomponi, ARCADE } from './polygen-passi.js';
+import { nuovaStoria, ruffiniGuidato, riconosci, scomponi, ARCADE, SPIEGA_RUFFINI } from './polygen-passi.js';
 
 function common(rng) {
   // k·x^m (a x^n + b) con k>1
@@ -203,7 +203,7 @@ export default {
   mat: ['MAT_K1', 'MAT_A3'],
   ambito: 'Numeri',
   title: 'Scomposizioni',
-  vedi: [ARCADE],
+  vedi: [ARCADE, SPIEGA_RUFFINI],
   summary: 'Da somma a prodotto: il contrario dei prodotti notevoli.',
   glyph: '( )( )',
   levels: [

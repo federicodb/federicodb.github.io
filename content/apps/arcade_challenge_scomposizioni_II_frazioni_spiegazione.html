@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0722">
+<title>Frazioni algebriche: semplificare e denominatore comune in un minuto</title>
+<meta name="description" content="Animazione di circa un minuto: perché nelle frazioni algebriche si semplificano solo i fattori, le condizioni di esistenza dal denominatore di partenza, la semplificazione per il MCD e il denominatore comune come mcm. Esempi sempre nuovi dallo stesso generatore di Arcade Challenge: Scomposizioni II.">
+<link rel="stylesheet" href="/content/assets/fonts/fredoka-lilitaone-jetbrainsmono-1b93fc.css">
+<link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<link rel="stylesheet" href="shared/spiega_kit.css">
+<script defer src="/content/assets/vendor/katex/katex.min.js"></script>
+<script defer src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="https://federicodb.github.io/index.html">← Orfini Math Lab</a> · Algebra · Seconda e terza</div>
+    <h1>Frazioni algebriche</h1>
+    <p class="lead">Si semplificano solo i fattori, mai gli addendi; le condizioni di esistenza si leggono sul denominatore di partenza; il denominatore comune è il mcm. Ogni «Nuovo esempio» è un esercizio diverso, dallo stesso generatore dell'Arcade e della Quest.</p>
+  </header>
+
+  <div class="screen">
+    <div class="palco" id="palco" tabindex="0" role="img" aria-label="Animazione: errore tipico della semplificazione, condizioni di esistenza, semplificazione per il MCD, denominatore comune"><div class="tela" id="tela"></div></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button" title="Velocità di riproduzione">1×</button>
+    <button class="btn nuovo" id="nuovo" type="button">🎲 Nuovo esempio</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="57" step="0.1" value="4" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:04 / 0:57</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare e spiegare.</p>
+
+  <a class="btn cta" href="arcade_challenge_scomposizioni_II.html">🎮 Gioca ad Arcade Challenge: Scomposizioni II</a>
+  <a class="btn cta" href="../../allenamento/#/lezione/mcd-mcm-frazioni/1" style="--c:var(--p);--d:var(--pd);--t:#fff">Allenati nella Quest</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script type="module">
+import { avvia, pezzo, vedi, prog } from './shared/spiega_kit.js';
+import { pronto, esempioFrazioni } from './shared/spiega_esempi.js';
+await pronto;
+
+const Y = '#ffd23f', B = '#4cc9f0', G_ = '#3ddc84', R = '#ff4d6d', P = '#9b5de5', K = '#f15bb5', O = '#ff8c42', MUT = '#bdb6ee';
+const fr = (n, d) => `\\dfrac{${n}}{${d}}`;
+/** Valore di una frazione n/d ridotto, per il confronto numerico */
+const mcdN = (a, b) => (b ? mcdN(b, a % b) : Math.abs(a));
+function valore([n, d]) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = mcdN(n, d) || 1; n /= g; d /= g;
+  return d === 1 ? String(n) : n < 0 ? `-\\dfrac{${-n}}{${d}}` : `\\dfrac{${n}}{${d}}`;
+}
+const ceTex = (E) => E.ce.map((v) => `${E.l} \\neq ${v}`).join(',\\ ');
+
+const SC = [
+  { id: 'intro', label: 'Intro', a: 0, b: 5, c: Y,
+    cap: (E) => `Una frazione algebrica: $${fr(E.Ntesto, E.Dtesto)}$. Come si semplifica? E per quali valori di $${E.l}$ esiste?` },
+  { id: 'fattori', label: 'Solo i fattori', a: 5, b: 17, c: R,
+    cap: (E) => `Togliere $${E.falso.mono}$ sopra e sotto è sbagliato: è un <b>addendo</b>, non un fattore. La prova con $${E.l} = ${E.falso.v}$: la frazione vale $${valore(E.falso.giusto)}$, quella «semplificata» $${valore(E.falso.sbagliato)}$. Prima si scompone: $${fr(E.N, E.D)}$.` },
+  { id: 'ce', label: 'Condizioni di esistenza', a: 17, b: 28, c: O,
+    cap: (E) => `Il denominatore non può valere zero. Si guarda quello <b>di partenza</b>, scomposto: $${E.D}$. Ogni fattore con la lettera deve essere diverso da zero: $${ceTex(E)}$. Valgono anche per i fattori che poi si semplificano.` },
+  { id: 'semplifica', label: 'Semplificare', a: 28, b: 39, c: G_,
+    cap: (E) => `Si divide sopra e sotto per il MCD, $${E.mcd}$: si cancellano solo fattori interi. Risultato: $${fr(E.N2, E.D2)}$ con $${ceTex(E)}$.` },
+  { id: 'denominatore', label: 'Denominatore comune', a: 39, b: 52, c: B,
+    cap: (E) => `Per sommare o sottrarre serve un denominatore comune: il più semplice è il <b>mcm</b> dei denominatori scomposti. ${E.den.passaggi.map((p) => `$${p.tex}$`).join('; ')}: gli ultimi sono i fattori complementari, per cui si moltiplica ogni numeratore.` },
+  { id: 'end', label: 'Riepilogo', a: 52, b: 57, c: P,
+    cap: () => 'Scomponi sopra e sotto. C.E. dal denominatore di partenza. Semplifica solo i fattori. Denominatore comune: il mcm. Ora tocca a te!' },
+];
+
+/* ---------- scene ---------- */
+const costruttori = {
+  intro(s, E) {
+    const a = pezzo(s, { x: 640, y: 150, size: 46, cls: 'titolo', col: '#fff', text: 'ARCADE CHALLENGE · SCOMPOSIZIONI II' });
+    const b = pezzo(s, { x: 640, y: 250, size: 84, cls: 'titolo', text: 'FRAZIONI ALGEBRICHE' });
+    const d = pezzo(s, { x: 640, y: 430, size: 52, col: '#fff', tex: fr(E.Ntesto, E.Dtesto) });
+    const e = pezzo(s, { x: 640, y: 590, size: 28, cls: 'dida', text: 'Semplificare, condizioni di esistenza, denominatore comune' });
+    return (u) => { vedi(a, prog(u, 0, .6)); vedi(b, prog(u, .3, .9)); vedi(d, prog(u, 1.3, 1.9)); vedi(e, prog(u, 2.4, 2.9)); };
+  },
+  fattori(s, E) {
+    const f = E.falso, l = E.l;
+    const tit = pezzo(s, { x: 640, y: 80, size: 30, cls: 'dida', col: '#fff', html: `L'errore più comune: «semplificare» $${f.mono}$` });
+    const prima = pezzo(s, { x: 380, y: 230, size: 46, col: '#fff', tex: fr(E.Ntesto, E.Dtesto) });
+    const freccia = pezzo(s, { x: 640, y: 230, size: 40, col: R, tex: '\\overset{?}{=}' });
+    const dopo = pezzo(s, { x: 900, y: 230, size: 46, col: R, tex: fr(f.rN, f.rD) });
+    const prova = pezzo(s, { x: 640, y: 370, size: 30, cls: 'dida', col: '#fff', html: `prova con $${l} = ${f.v}$:` });
+    const v1 = pezzo(s, { x: 380, y: 440, size: 40, col: '#fff', tex: valore(f.giusto) });
+    const neq = pezzo(s, { x: 640, y: 440, size: 40, col: R, tex: '\\neq' });
+    const v2 = pezzo(s, { x: 900, y: 440, size: 40, col: R, tex: valore(f.sbagliato) });
+    const no = pezzo(s, { x: 640, y: 530, size: 28, cls: 'riq', col: '#fff', style: { '--c': R }, html: `✗ $${f.mono}$ è un <b>addendo</b>: si semplificano solo i <b>fattori</b>` });
+    const si = pezzo(s, { x: 640, y: 640, size: 42, col: G_, tex: `\\text{prima si scompone:}\\quad ${fr(E.N, E.D)}` });
+    return (u) => {
+      vedi(tit, prog(u, 0, .5)); vedi(prima, prog(u, .6, 1.1)); vedi(freccia, prog(u, 1.8, 2.2)); vedi(dopo, prog(u, 2.2, 2.7));
+      vedi(prova, prog(u, 3.6, 4.1)); vedi(v1, prog(u, 4.6, 5.1)); vedi(v2, prog(u, 5.4, 5.9)); vedi(neq, prog(u, 6.2, 6.6));
+      vedi(no, prog(u, 7.2, 7.8)); vedi(si, prog(u, 9, 9.6));
+    };
+  },
+  ce(s, E) {
+    const tit = pezzo(s, { x: 640, y: 80, size: 30, cls: 'dida', col: '#fff', text: 'Il denominatore non può valere zero' });
+    const par = pezzo(s, { x: 640, y: 205, size: 44, col: '#fff', tex: fr(E.N, `\\boxed{${E.D}}`) });
+    const qui = pezzo(s, { x: 640, y: 315, size: 26, cls: 'dida', col: O, text: 'si guarda il denominatore di partenza, scomposto' });
+    const n = E.fattoriD.length;
+    const righe = E.fattoriD.map((x, i) => pezzo(s, { x: 640, y: 390 + i * 60, size: 38, col: '#fff', tex: x.radice == null ? `${x.tex} \\neq 0` : `${x.tex} \\neq 0 \\ \\Rightarrow\\ ${E.l} \\neq ${x.radice}` }));
+    const yF = 400 + n * 60;
+    const ris = pezzo(s, { x: 640, y: yF + 15, size: 40, cls: 'riq', col: '#fff', style: { '--c': O }, tex: `\\text{C.E.}:\\ ${ceTex(E)}` });
+    const nota = pezzo(s, { x: 640, y: yF + 95, size: 24, cls: 'dida', text: 'valgono anche per i fattori che poi si semplificano' });
+    return (u) => {
+      vedi(tit, prog(u, 0, .5)); vedi(par, prog(u, .6, 1.2)); vedi(qui, prog(u, 1.8, 2.3));
+      righe.forEach((el, i) => vedi(el, prog(u, 3 + i * 1.4, 3.5 + i * 1.4)));
+      vedi(ris, prog(u, 3.4 + n * 1.4, 4 + n * 1.4)); vedi(nota, prog(u, 4.8 + n * 1.4, 5.3 + n * 1.4));
+    };
+  },
+  semplifica(s, E) {
+    const tit = pezzo(s, { x: 640, y: 80, size: 30, cls: 'dida', col: '#fff', html: `Si divide sopra e sotto per il MCD: $${E.mcd}$` });
+    const a = pezzo(s, { x: 640, y: 210, size: 52, col: '#fff', tex: fr(E.N, E.D) });
+    const b = pezzo(s, { x: 640, y: 210, size: 52, col: '#fff', tex: fr(E.Nbar, E.Dbar) });
+    const fin = pezzo(s, { x: 640, y: 400, size: 56, col: G_, tex: `= ${fr(E.N2, E.D2)}` });
+    const ce = pezzo(s, { x: 640, y: 520, size: 38, col: O, tex: `\\text{C.E.}:\\ ${ceTex(E)}` });
+    const nota = pezzo(s, { x: 640, y: 620, size: 26, cls: 'dida', text: 'si cancella un fattore intero, sopra e sotto: mai un pezzo di somma' });
+    return (u) => {
+      vedi(tit, prog(u, 0, .5));
+      vedi(a, Math.min(prog(u, .6, 1.2), 1 - prog(u, 2.6, 3)), { sale: 0 }); vedi(b, prog(u, 2.6, 3), { sale: 0 });
+      vedi(fin, prog(u, 5, 5.6)); vedi(ce, prog(u, 6.6, 7.2)); vedi(nota, prog(u, 8, 8.5));
+    };
+  },
+  denominatore(s, E) {
+    const d = E.den, ps = d.passaggi;
+    const tit = pezzo(s, { x: 640, y: 70, size: 28, cls: 'dida', col: '#fff', text: 'Per sommare o sottrarre serve un denominatore comune' });
+    const op = pezzo(s, { x: 640, y: 160, size: 46, col: '#fff', tex: d.testo });
+    const nomi = ['scomponi i denominatori', 'mcm: tutti i fattori, esponente massimo', 'fattori complementari'];
+    const colori = [B, Y, P];
+    const righe = ps.map((p, i) => [
+      pezzo(s, { x: 640, y: 280 + i * 130, size: 24, cls: 'dida', col: colori[i % 3], text: nomi[i] || p.nota }),
+      pezzo(s, { x: 640, y: 330 + i * 130, size: 42, col: i === 1 ? Y : '#fff', tex: p.tex }),
+    ]);
+    return (u) => {
+      vedi(tit, prog(u, 0, .5)); vedi(op, prog(u, .6, 1.2));
+      righe.forEach(([a, b], i) => { vedi(a, prog(u, 2.2 + i * 3, 2.7 + i * 3)); vedi(b, prog(u, 2.9 + i * 3, 3.5 + i * 3)); });
+    };
+  },
+  end(s) {
+    const cards = [
+      ['Scomponi', '\\dfrac{A\\cdot B}{A\\cdot C}', 'sopra e sotto', B],
+      ['C.E.', '\\text{den.} \\neq 0', 'dal denominatore di partenza', O],
+      ['Semplifica', '\\dfrac{\\cancel{A}\\,B}{\\cancel{A}\\,C} = \\dfrac{B}{C}', 'solo i fattori', G_],
+    ].map(([h, f, sub, c], i) => [
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 290, w: 330, h: 270, cls: 'riq', style: { '--c': c } }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 205, size: 34, cls: 'titolo', col: c, text: h }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 295, size: 34, col: '#fff', tex: f }),
+      pezzo(s, { x: 640 + (i - 1) * 380, y: 385, size: 22, cls: 'dida', text: sub }),
+    ]);
+    const den = pezzo(s, { x: 640, y: 510, size: 30, cls: 'dida', col: P, text: 'denominatore comune: il mcm dei denominatori' });
+    const fine = pezzo(s, { x: 640, y: 600, size: 50, cls: 'titolo', text: 'Ora tocca a te!' });
+    return (u) => { cards.forEach((els, i) => els.forEach((el) => vedi(el, prog(u, .2 + i * .4, .8 + i * .4)))); vedi(den, prog(u, 1.6, 2.1)); vedi(fine, prog(u, 2.4, 3)); };
+  },
+};
+
+avvia({ SC, costruttori, esempio: esempioFrazioni, semeIniziale: '8', titolo: 'Frazioni algebriche' });
+</script>
+</body>
+</html>

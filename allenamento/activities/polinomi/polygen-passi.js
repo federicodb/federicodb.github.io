@@ -154,3 +154,8 @@ export function semplifica(rng, storia) {
 
 /** Pagine del sito collegate (scheda dell'attività nella Quest) */
 export const ARCADE = { label: 'Arcade Challenge: Scomposizioni II', url: '../content/apps/arcade_challenge_scomposizioni_II.html' };
+/** Spiegazioni animate (esempi dallo stesso generatore) */
+const SPIEGA = '../content/apps/arcade_challenge_scomposizioni_II_';
+export const SPIEGA_RUFFINI = { label: 'Spiegami: Ruffini e teorema del resto', url: `${SPIEGA}ruffini_spiegazione.html`, glyph: '▶' };
+export const SPIEGA_MCD = { label: 'Spiegami: MCD e mcm di polinomi', url: `${SPIEGA}mcd_mcm_spiegazione.html`, glyph: '▶' };
+export const SPIEGA_FRAZIONI = { label: 'Spiegami: frazioni algebriche', url: `${SPIEGA}frazioni_spiegazione.html`, glyph: '▶' };
