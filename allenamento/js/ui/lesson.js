@@ -450,7 +450,8 @@ export function runLesson(root, ctx, opts) {
     },
     expr(box, step, setReady) {
       const letters = step.vars || [...variables(parse(step.answer))].sort();
-      return freeInput(box, step, setReady, (v) => checkExpr(v, step), { list: false, letters });
+      // step.verify: correzione propria dell'attività (es. polygen.js, la stessa dell'Arcade), al posto di checkExpr
+      return freeInput(box, step, setReady, (v) => (step.verify ? step.verify(v) : checkExpr(v, step)), { list: false, letters });
     },
 
     order(box, step, setReady) {

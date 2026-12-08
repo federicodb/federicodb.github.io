@@ -1,5 +1,6 @@
 import { poly, gcd } from '../../js/engine/helpers.js';
 import { factoredForm } from '../../js/engine/check.js';
+import { nuovaStoria, ruffiniGuidato, riconosci, scomponi, ARCADE } from './polygen-passi.js';
 
 function common(rng) {
   // k·x^m (a x^n + b) con k>1
@@ -198,21 +199,36 @@ function whichMethod(rng) {
 export default {
   id: 'scomposizioni',
   area: 'polinomi',
-  years: [2],
+  years: [2, 3],
   mat: ['MAT_K1', 'MAT_A3'],
   ambito: 'Numeri',
   title: 'Scomposizioni',
+  vedi: [ARCADE],
   summary: 'Da somma a prodotto: il contrario dei prodotti notevoli.',
   glyph: '( )( )',
   levels: [
     { name: 'Raccoglimenti', desc: 'Il fattore comune a tutti i termini, poi a gruppi (parziale)' },
     { name: 'Prodotti notevoli al contrario', desc: 'Differenze di quadrati e quadrati di binomio, anche con coefficienti' },
     { name: 'Trinomi e scomposizioni complete', desc: 'Somma e prodotto, raccoglimenti seguiti da prodotti notevoli' },
+    // livello 4: esercizi di polygen.js, gli stessi dell'Arcade «Scomposizioni II»
+    { name: 'Ruffini e scomposizioni a catena', desc: 'La radice fra i divisori del termine noto, la tabella, poi una tecnica dopo l\'altra' },
   ],
   generate(rng, level) {
     const learn = { type: 'learn', title: 'Scomporre è tornare indietro', body: 'Moltiplicare: $3x(x+2) \\to 3x^2 + 6x$. Scomporre è il viaggio opposto: $3x^2 + 6x \\to 3x(x+2)$. La risposta viene controllata: deve valere come il polinomio dato <b>ed</b> essere un prodotto che non si scompone più.' };
     if (level === 1) return [learn, common(rng), common(rng), partialAB(rng), whichMethod(rng), partialX(rng), common(rng)];
     if (level === 2) return [learn, diffSquares(rng), perfectSquare(rng), whichMethod(rng), squareCoeff(rng), diffSquares(rng), squareCoeff(rng)];
-    return [learn, trinomial(rng), trinomial(rng), twoSteps(rng), commonThenSquare(rng), partialThenDiff(rng), whichMethod(rng)];
+    if (level === 3) return [learn, trinomial(rng), trinomial(rng), twoSteps(rng), commonThenSquare(rng), partialThenDiff(rng), whichMethod(rng)];
+    const storia = nuovaStoria();
+    return [
+      {
+        type: 'learn',
+        title: 'Il teorema del resto',
+        body: 'Se $P(a) = 0$, allora $(x - a)$ è un fattore di $P(x)$. Le radici intere si cercano fra i <b>divisori del termine noto</b>, con i due segni, provandoli in ordine: $1,\\ -1,\\ 2,\\ -2,\\ \\dots$ Trovata la radice, la tabella di Ruffini dà l\'altro fattore: il primo coefficiente scende, poi si moltiplica per la radice e si somma in colonna. Il resto deve venire $0$.',
+      },
+      ...ruffiniGuidato(rng, storia),
+      riconosci(rng, storia),
+      scomponi(rng, storia, 'catena', 2),
+      scomponi(rng, storia, 'catena', 2),
+    ];
   },
 };

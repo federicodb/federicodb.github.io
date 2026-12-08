@@ -179,6 +179,7 @@ test.describe('Orfini Math Quest (/allenamento/)', () => {
     expect(c.h).toBe('270');
     expect(c.ratio).toBeGreaterThanOrEqual(4.5);
     await page.reload();
+    await expect(page.locator('.accent-preview .btn')).toBeVisible(); // la pagina si disegna dopo i moduli (fasce di polygen)
     c = await contrastOf();
     expect(c.h).toBe('270');
     // tema chiaro (LIM): stesso colore, più scuro, testo bianco
@@ -282,7 +283,7 @@ test.describe('Orfini Math Quest (/allenamento/)', () => {
 
   test('competenze: attività per codice MAT con link alla lezione', async ({ page }) => {
     await page.goto('/competenze.html');
-    const link = page.locator('#MAT_K1 .skill-training a', { hasText: 'Frazioni' });
+    const link = page.locator('#MAT_K1 .skill-training a', { hasText: /^Frazioni$/ });
     await expect(link).toHaveAttribute('href', 'allenamento/#/lezione/frazioni/1');
     await link.click();
     // al primo accesso si passa dal primo avvio, poi si arriva alla lezione richiesta

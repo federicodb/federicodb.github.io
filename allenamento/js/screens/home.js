@@ -259,6 +259,7 @@ export function openActivity(app, act) {
     </div>
     <p class="muted" style="font-size:.9375rem">${act.mat.map((m) => MAT_LABELS[m]).filter(Boolean).map(esc).join('; ')}.</p>
     ${prereqBlock(app, act.id, 'Serve sapere')}
+    ${act.vedi?.length ? `<div class="prereq"><b>Sul sito</b><div class="prereq-list">${act.vedi.map((v) => `<a class="prereq-chip vedi-chip" href="${esc(v.url)}">${glyph(v.glyph || '↗', ' aria-hidden="true"')}<span>${esc(v.label)}</span></a>`).join('')}</div></div>` : ''}
     ${(app.state.profile.year || 0) > Math.min(...act.years) && !(st?.stars) ? `<p class="for-you">Sei in ${app.state.profile.year}ª: se questo argomento lo sai già, puoi <b>saltare a un livello più alto</b> con una prova d'ingresso.</p>` : ''}
     ${(() => {
       const ind = INDIRIZZI_BY_ID[app.state.profile.indirizzo];
