@@ -971,5 +971,38 @@ def logica_tavola():
     return _svg(600, 206, "".join(out), "Tavola di verità dei connettivi congiunzione, disgiunzione e implicazione")
 
 
+def ruffini_schema():
+    """ Schema di Ruffini di x³ − 2x² − 5x + 6 con la radice 1: prodotti in diagonale, somme in colonna """
+    coeff, a = [1, -2, -5, 6], 1
+    somme = [coeff[0]]
+    for c in coeff[1:]:
+        somme.append(c + a * somme[-1])
+    prod = [None] + [a * s for s in somme[:-1]]
+    x0, y0, cw, rh = 64, 34, 54, 34
+    num = lambda v: "" if v is None else str(v).replace("-", "−")
+    out = [_t(x0 + 2 * cw, y0 - 14, "P(x) = x³ − 2x² − 5x + 6", 13, weight=700)]
+    for i in range(4):
+        cx = x0 + i * cw + cw / 2
+        out.append(_t(cx, y0 + rh * 0.65, num(coeff[i]), 16))
+        out.append(_t(cx, y0 + rh * 1.65, num(prod[i]), 16, color=ACC2))
+        out.append(_t(cx, y0 + rh * 2.7, num(somme[i]), 16, weight=700, color=ACC if i < 3 else ACC2))
+        if 0 < i:
+            out.append(_path([(cx - cw + 10, y0 + rh * 2.45), (cx - 12, y0 + rh * 1.6)], ACC2, 1.2))
+    out += [_t(x0 - 22, y0 + rh * 1.65, "1", 16, weight=700, color=ACC2),
+            _line(x0 - 6, y0 + 2 * rh, x0 + 4 * cw, y0 + 2 * rh, INK, 2),
+            _line(x0 + 3 * cw, y0, x0 + 3 * cw, y0 + 3 * rh, INK, 2),
+            _line(x0, y0 + 4, x0, y0 + 3 * rh, GRID, 1),
+            _rect(x0 + 3 * cw + 8, y0 + 2 * rh + 6, cw - 16, rh - 10, "none", ACC2, 1.4)]
+    tx = 320
+    out += [_t(tx, 50, "P(1) = 1 − 2 − 5 + 6 = 0", 13.5, "start"),
+            _t(tx, 76, "1. il primo coefficiente scende", 13, "start"),
+            _t(tx, 98, "2. per la radice, in diagonale", 13, "start", ACC2),
+            _t(tx, 120, "3. somma in colonna", 13, "start", ACC),
+            _t(tx, 142, "4. resto 0: x − 1 è un fattore", 13, "start"),
+            _t(tx, 176, "x³ − 2x² − 5x + 6 = (x − 1)(x² − x − 6)", 13.5, "start", weight=700),
+            _t(tx, 198, "= (x − 1)(x − 3)(x + 2)", 13.5, "start", ACC)]
+    return _svg(600, 212, "".join(out), "Lo schema di Ruffini con la radice 1: prodotti in diagonale e somme in colonna")
+
+
 FIGURE = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}
