@@ -142,7 +142,7 @@
         .quit { width: 40px; height: 40px; border-radius: 12px; background: var(--card2); font-size: 18px; box-shadow: 0 4px 0 #120c38; flex: none; }
         .prog { flex: 1; display: flex; gap: 5px; }
         .prog i { flex: 1; height: 13px; border-radius: 99px; background: rgba(255, 255, 255, .12); transition: background .3s; }
-        .prog i.ok { background: var(--g); } .prog i.bad { background: var(--r); }
+        .prog i.ok { background: var(--g); } .prog i.bad { background: var(--r); } .prog i.mezzo { background: var(--y); }
         .prog i.cur { background: #fff; animation: blinko 1s ease-in-out infinite; }
         @keyframes blinko { 50% { opacity: .45; } }
         .score-pill { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 80px; background: rgba(0, 0, 0, .4); border: 2px solid var(--line); border-radius: 99px; padding: 2px 12px 2px 10px; font-family: var(--disp); font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -193,6 +193,28 @@
         .aiuto-riga b { color: var(--b); }
         .avviso-passo { border-radius: 10px; padding: 4px 10px; background: rgba(255, 77, 109, .14); border: 1px solid rgba(255, 77, 109, .5); color: #ffe1e7; font-size: 14px; }
         .vuota { color: var(--muted); font-style: italic; margin: auto; text-align: center; }
+        /* la scomposizione in figura: tessere dei termini (somma) e dei fattori (prodotto), un colore per fattore */
+        .fig { display: flex; flex-direction: column; gap: .35em; align-self: center; max-width: 100%; font-size: clamp(14px, 2vw, 24px); }
+        /* con la figura, il contenuto della lavagna sta al centro dello spazio libero (se trabocca, scorre come prima) */
+        .lavagna > .fig:first-child, .lavagna > .testa + .fig { margin-top: auto; }
+        .lavagna:has(> .fig) > :last-child { margin-bottom: auto; }
+        .fig-riga { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+        .fig-eti { font-size: .68em; font-weight: 700; color: var(--muted); white-space: nowrap; }
+        .fig-eti.no { color: #ff8da2; }
+        .fig-eti.ris { color: var(--y); }
+        .tessere { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .tess { --tc: #8a83c9; position: relative; display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 8px; border: 2px solid var(--tc); background: color-mix(in srgb, var(--tc) 22%, transparent); font-size: 1em; color: #fff; line-height: 1.5; white-space: nowrap; }
+        .tess.aperta { border-style: dashed; background: rgba(255, 255, 255, .04); --tc: #bdb6ee; }
+        .tess.num { --tc: #e8e4ff; background: rgba(255, 255, 255, .1); }
+        .tess.termine { --tc: #6f68b0; background: rgba(255, 255, 255, .05); border-radius: 6px; border-width: 1px; }
+        .tess.via { opacity: .5; }
+        .tess.via::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; border-top: 2px solid var(--r); transform: rotate(-14deg); }
+        .fig sup { font-size: .7em; margin-left: -2px; color: #fff; }
+        .fig-griglia { display: grid; gap: 4px 10px; align-items: center; justify-content: start; overflow-x: auto; }
+        .fig-griglia .tessere { flex-wrap: nowrap; }
+        .fig-griglia .vuoto { color: var(--muted); text-align: center; }
+        .fig-griglia .linea { grid-column: 1 / -1; border-top: 1px dashed rgba(255, 210, 63, .55); }
+        .docente-on { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .hint { --c: var(--y); --d: #b8901a; --t: #3a2a00; padding: 6px 12px; font-size: 14px; border-radius: 12px; box-shadow: 0 4px 0 var(--d); }
         .lavagna .testa { display: flex; align-items: center; gap: 8px; position: sticky; top: -8px; z-index: 2; margin: -8px -12px 0; padding: 6px 12px 4px; background: #17173f; border-radius: 12px 12px 0 0; }
         .lavagna .testa .hint { margin-left: auto; }
@@ -237,6 +259,9 @@
         .sheet.ok { background: #0f3a2a; border-color: var(--g); }
         .sheet.ok .sheet-ico { color: #1a8a4e; } .sheet.ok .sheet-title { color: var(--g); }
         .sheet.ok #shBtn { --c: var(--g); --d: #1a8a4e; --t: #063a1f; }
+        .sheet.mezzo { background: #33300e; border-color: var(--y); }
+        .sheet.mezzo .sheet-title { color: var(--y); } .sheet.mezzo .sheet-ico { color: #b8901a; }
+        .sheet.mezzo #shBtn { --c: var(--y); --d: #b8901a; --t: #3a2a00; }
         .sheet.bad { background: #40101f; border-color: var(--r); }
         .sheet.bad .sheet-title { color: #ff8da2; } .sheet.bad .sheet-ico { color: var(--r); }
         .sheet.bad #shBtn { --c: var(--r); --d: #9a1f38; }
@@ -400,6 +425,15 @@
             </div>
             <div class="tipcard"><span>💡</span><p>Fase 1: gli strumenti sono già sul tavolo. Fase 2: restano nascosti, con 💡 Aiuto li apri per 10 🪙. Fase 3, <b>a mente</b>: niente strumenti in vista, e ogni risposta giusta senza aiuto vale il 20% in più. Nessun timer: prenditi il tempo che serve.</p></div>
             <div class="mappa" id="mappa"></div>
+            <details class="teacher" id="docente">
+                <summary>🔓 Docente: apri tutti i livelli</summary>
+                <p>Per usare l'Arcade in classe, alla LIM o sui telefoni: con il codice docente tutti i livelli e tutte le fasi si aprono su questo dispositivo. Le stelle si guadagnano sempre giocando.</p>
+                <div class="tform">
+                    <input id="dCode" placeholder="Codice docente" autocomplete="off" aria-label="Codice docente">
+                    <button class="btn3d" id="dBtn" style="--c:#ffd23f;--d:#b8901a;--t:#3a2a00">Apri tutti i livelli</button>
+                    <div class="tres" id="dRes"></div>
+                </div>
+            </details>
         </section>
 
         <!-- GIOCO -->
@@ -504,7 +538,7 @@
     const fasiDi = (lv) => (LIVELLI[lv].boss ? [3] : [1, 2, 3]);
 
     const ARCH = K.archivio('mi_sc2_');
-    const P = K.profilo(ARCH, { prog: {}, best: {}, sblocco: 0, ripasso: 0 });
+    const P = K.profilo(ARCH, { prog: {}, best: {}, sblocco: 0, ripasso: 0, docente: false });
     const SFX = K.suoni(P);
     const avviso = (t) => K.avviso(t);
 
@@ -517,6 +551,7 @@
     const chiave = (lv, fase) => `${lv}.${fase}`;
     const stelle = (lv, fase) => P.prog[chiave(lv, fase)] || 0;
     function sbloccato(lv, fase) {
+        if (P.docente) return true;   // codice docente: tutto aperto su questo dispositivo
         if (fase > 1 && !LIVELLI[lv].boss) return stelle(lv, fase - 1) > 0;
         if (lv === 0) return true;
         if (lv === 7) return stelle(6, 3) > 0;
@@ -550,7 +585,9 @@
         $('#ripassoRecord').textContent = P.ripasso ? `Record: ${P.ripasso}` : 'Record: —';
     }
     function renderMappa() {
-        $('#mappa').innerHTML = LIVELLI.map((L, lv) => {
+        const banner = P.docente ? '<div class="unlock docente-on">🔓 Modalità docente: tutti i livelli sono aperti. <button class="chip" id="dChiudi">Richiudi</button></div>' : '';
+        $('#docente').hidden = P.docente;
+        $('#mappa').innerHTML = banner + LIVELLI.map((L, lv) => {
             const fasi = fasiDi(lv).map((f) => {
                 const ok = sbloccato(lv, f), st = stelle(lv, f);
                 return `<button class="fase" data-lv="${lv}" data-fase="${f}" ${ok ? '' : 'disabled'} aria-label="Livello ${lv}, fase ${f}: ${NOMI_FASE[f]}${ok ? '' : ' (bloccata)'}">
@@ -583,7 +620,7 @@
             // con un seme dato (classe) gli esercizi devono essere gli stessi per tutti: niente memoria del dispositivo
             storia: new G.Storia(semeFisso != null ? { storage: null } : {}),
             piano: modo === 'R' ? [0, 1, 2, 3, 4, 5].map((l) => ({ lv: l, fase: 2 })) : Array.from({ length: DOMANDE }, () => ({ lv, fase })),
-            i: -1, punti: 0, giuste: 0, serie: 0, aiuti: 0, errori: {}, esiti: [], es: null, stato: 'input',
+            i: -1, punti: 0, giuste: 0, serie: 0, aiuti: 0, errori: {}, esiti: [], puliti: [], es: null, stato: 'input',
         };
         $('#prog').innerHTML = R.piano.map(() => '<i></i>').join('');
         const boss = modo === 'P' && !!LIVELLI[lv].boss;
@@ -605,10 +642,10 @@
         const { lv, fase } = R.piano[R.i];
         R.es = G.generaNuovo(null, lv, fase, R.rng, R.storia);
         R.qLv = lv; R.qFase = fase; R.stato = 'input';
-        R.aiuto = fase === 1; R.usatoAiuto = false; R.sbagliata = false;
+        R.aiuto = fase === 1; R.usatoAiuto = false; R.passiSbagliati = 0;
         R.guidato = fase === 1;   // catene: passi intermedi in fase 1 (e in fase 2 dopo l'Aiuto)
         R.passi = costruisciPassi(); R.k = 0; R.traccia = []; R.avviso = '';
-        $$('#prog i').forEach((el, k) => { el.className = k < R.i ? (R.esiti[k] ? 'ok' : 'bad') : k === R.i ? 'cur' : ''; });
+        $$('#prog i').forEach((el, k) => { el.className = k < R.i ? (R.esiti[k] ? (R.puliti[k] ? 'ok' : 'mezzo') : 'bad') : k === R.i ? 'cur' : ''; });
         disegnaDomanda();
         mostraPasso();
     }
@@ -631,7 +668,8 @@
        Ruffini, in ogni fase: i candidati, P(a) per i candidati in ordine fino alla radice, poi la tabella casella per casella
        (fase 1: ogni prodotto e ogni somma; fasi 2 e 3: il numero in basso di ogni colonna), infine la scomposizione.
        Catene: in fase 1 (e in fase 2 dopo l'Aiuto) la tecnica a ogni passo con il risultato intermedio, poi il risultato.
-       Un passo sbagliato non toglie nulla, ma la domanda non vale punti: si legge il perché e si va avanti. */
+       Un passo sbagliato mostra subito il valore giusto e il perché (niente secondo tentativo, niente tiro a caso) e la domanda
+       continua: se la risposta finale è giusta vale, con il 25% di punti in meno per ogni passo sbagliato (al più la metà). */
     const NOMI_TEC = {
         totale: 'Raccoglimento totale', parziale: 'Raccoglimento parziale', differenza: 'Differenza di quadrati',
         quadrato: 'Quadrato di binomio', trinomio: 'Trinomio speciale', ruffini: 'Regola di Ruffini', cubi: 'Somma o differenza di cubi',
@@ -782,11 +820,8 @@
         else if (es.tipo === 'riconosci') aiuto = REGOLA.riconosci;
         else if (es.tipo === 'catena') aiuto = REGOLA.catena;
         else if (es.tipo === 'mcdmcm-vista') aiuto = REGOLA.mcd;
-        else if (es.tipo === 'mcdmcm') aiuto = `${es.soluzione.scomposizioni.map((s) => m(s.tex)).join(' ; ')}<br>${REGOLA.mcd}`;
-        else {
-            const sc = es.passaggi.find((p) => p.tecnica === 'scomposizione');
-            aiuto = (sc ? m(sc.tex) + '<br>' : '') + REGOLA.frazioni;
-        }
+        else if (es.tipo === 'mcdmcm') aiuto = REGOLA.mcd;   // i polinomi scomposti sono in figura sulla lavagna
+        else aiuto = REGOLA.frazioni;
         if (R.qLv === 7 && es.tipo !== 'ruffini') aiuto += '<br>' + REGOLA.cubi;
         return {
             finale: true, titolo: titoli[es.tipo] || 'Scegli la risposta', aiuto,
@@ -800,6 +835,88 @@
         else if (es.tipo === 'catena' && R.guidato) passi.push(...passiCatena(es));
         passi.push(passoFinale(es));
         return passi;
+    }
+
+    /* ---------------- la scomposizione in figura ----------------
+       Tessere: prima della scomposizione quelle dei termini (una somma), dopo quelle dei fattori (un prodotto).
+       Ogni fattore irriducibile ha il suo colore, uguale in tutti i polinomi dell'esercizio; tratteggiate le tessere
+       ancora da scomporre. MCD, mcm e frazioni: i fattori incolonnati, un'unità di esponente per tessera.
+       La figura non anticipa la risposta: in fase 1 c'è subito, in fase 2 con l'Aiuto, in fase 3 arriva con la soluzione;
+       nelle catene guidate cresce a ogni passo confermato. */
+    const COLORI_F = ['#4cc9f0', '#ff8c42', '#9b5de5', '#f15bb5', '#3ddc84', '#ffd23f', '#ff4d6d'];
+    const canon = (p) => G.canonP(p);
+    function paletta(es) {
+        if (es._pal) return es._pal;
+        const pal = new Map();
+        const tutte = [...(es.fattorizzazioni || []), ...(es.soluzione?.F ? [es.soluzione.F] : [])].map(G.normalizzaF);
+        for (const F of tutte) for (const { p } of F.f) if (!pal.has(canon(p))) pal.set(canon(p), COLORI_F[pal.size % COLORI_F.length]);
+        return (es._pal = pal);
+    }
+    function tessera(p, pal, { e = 1, via = false } = {}) {
+        const col = pal.get(canon(p));
+        return `<span class="tess ${col ? '' : 'aperta'} ${via ? 'via' : ''}"${col ? ` style="--tc:${col}"` : ''}>${m(G.texP(p))}</span>${e > 1 ? `<sup>${e}</sup>` : ''}`;
+    }
+    const tesseraK = (k, via = false) => `<span class="tess num ${via ? 'via' : ''}">${m(String(k))}</span>`;
+    function tessereFattori(F, pal) {
+        F = G.normalizzaF(F);
+        return (F.k !== 1 ? tesseraK(F.k) : '') + F.f.map(({ p, e }) => tessera(p, pal, { e })).join('');
+    }
+    function rigaTermini(F, eti = '') {
+        const Pe = G.espandiF(F), ts = G.termini(Pe);
+        return `<div class="fig-riga"><span class="fig-eti">${eti}${ts.length} termini · grado ${G.grado(Pe)}</span><div class="tessere">${ts.map((t) => `<span class="tess termine">${m(G.texP(G.poli([[t.c, t.m]])))}</span>`).join('')}</div></div>`;
+    }
+    /** catene, richiamo, Ruffini: la somma, poi una riga di fattori per ogni passaggio (righe: quante mostrarne) */
+    function figuraScomposizione(es, righe) {
+        const pal = paletta(es);
+        const lista = es.passaggi.filter((p) => p.F);
+        const passi = lista.length ? lista : [{ tecnica: es.tipo, F: es.soluzione.F }];
+        let html = rigaTermini(es.fattorizzazioni[0], 'somma · ');
+        passi.slice(0, righe).forEach((p, i) => {
+            const no = R.es.tipo === 'catena' && R.traccia[i] && !R.traccia[i].ok;
+            html += `<div class="fig-riga"><span class="fig-eti ${no ? 'no' : ''}">${no ? '✗ ' : ''}${NOMI_TEC[p.tecnica] || 'prodotto'}</span><div class="tessere">${tessereFattori(p.F, pal)}</div></div>`;
+        });
+        return `<div class="fig" aria-label="La scomposizione in figura">${html}</div>`;
+    }
+    const STRETTO = () => matchMedia('(max-width: 699px)').matches;   // telefono: potenze invece di tessere ripetute
+    const NUM_DEN = new Set(['semplifica', 'dominio']);   // numeratore e denominatore; gli altri: due denominatori
+    const mcdInt = (a, b) => (b ? mcdInt(b, a % b) : Math.abs(a));
+    /** MCD, mcm e frazioni: un polinomio per riga, un fattore per colonna; con la soluzione la riga del risultato */
+    function figuraGriglia(es, conSoluzione) {
+        const pal = paletta(es), t = es.tipo;
+        const Ns = es.fattorizzazioni.map(G.normalizzaF);
+        const col = [];
+        for (const F of Ns) for (const { p } of F.f) if (!col.some((q) => canon(q) === canon(p))) col.push(p);
+        const esp = Ns.map((F) => col.map((p) => F.f.find((x) => canon(x.p) === canon(p))?.e || 0));
+        const eti = /^mcdmcm/.test(t) ? Ns.map((_, i) => 'ABC'[i]) : NUM_DEN.has(t) ? ['num', 'den'] : Ns.map((_, i) => `den ${i + 1}`);
+        const cella = (p, e, via = 0) => (e === 0 ? '<span class="vuoto">·</span>'
+            : `<div class="tessere">${e > (STRETTO() ? 1 : 3) ? tessera(p, pal, { e, via: via > 0 }) : Array.from({ length: e }, (_, j) => tessera(p, pal, { via: j < via })).join('')}</div>`);
+        const ks = Ns.map((F) => F.k), gK = ks.reduce((a, b) => mcdInt(a, b));
+        let via = col.map(() => 0), viaK = false, ris = null;
+        if (conSoluzione) {
+            if (t === 'semplifica') { via = col.map((_, j) => Math.min(esp[0][j], esp[1][j])); viaK = gK > 1; }
+            else if (t === 'mcdmcm' || t === 'mcdmcm-vista' || t === 'denominatore' || t === 'disequazione') {
+                const mcd = t.startsWith('mcdmcm') && es.soluzione.quale === 'MCD';
+                const e = col.map((_, j) => (mcd ? Math.min : Math.max)(...esp.map((r) => r[j])));
+                const k = mcd ? gK : ks.map(Math.abs).reduce((a, b) => (a * b) / mcdInt(a, b));
+                ris = { nome: mcd ? 'MCD' : 'mcm', e, k };
+            }
+        }
+        const righe = Ns.map((F, i) => `<span class="fig-eti">${eti[i]}</span>${F.k !== 1 || gK !== 1 ? tesseraK(F.k, viaK) : '<span class="vuoto">·</span>'}`
+            + col.map((p, j) => cella(p, esp[i][j], via[j])).join(''));
+        if (ris) righe.push(`<div class="linea"></div><span class="fig-eti ris">${ris.nome}</span>${ris.k !== 1 ? tesseraK(ris.k) : '<span class="vuoto">·</span>'}` + col.map((p, j) => cella(p, ris.e[j])).join(''));
+        const ce = conSoluzione && es.soluzione.ce?.length && t !== 'disequazione' && t !== 'denominatore'
+            ? `<div class="fig-riga"><span class="fig-eti ris">C.E.</span><div class="tessere">${es.soluzione.ce.map((v) => `<span class="tess num">${m(`${es.soluzione.lettera} \\neq ${v}`)}</span>`).join('')}</div></div>` : '';
+        return `<div class="fig" aria-label="I fattori incolonnati"><div class="fig-griglia" style="grid-template-columns: repeat(${col.length + 2}, auto)">${righe.join('')}</div>${ce}</div>`;
+    }
+    function figura() {
+        const es = R.es, t = es.tipo, fatto = R.stato === 'fatto';
+        if (!es.fattorizzazioni?.length) return '';
+        if (t === 'ruffini') return fatto ? figuraScomposizione(es, 9) : '';   // prima c'è la tabella
+        if (t === 'catena' || t === 'riconosci') return figuraScomposizione(es, fatto ? 9 : t === 'catena' && R.guidato ? R.traccia.length : 0);
+        const strumenti = fatto || R.qFase === 1 || (R.qFase === 2 && R.aiuto) || t === 'mcdmcm-vista';   // a vista: i fattori sono nel testo
+        if (strumenti) return figuraGriglia(es, fatto);
+        const eti = /^mcdmcm/.test(t) ? (i) => `${'ABC'[i]} · ` : NUM_DEN.has(t) ? (i) => (i ? 'den · ' : 'num · ') : (i) => `den ${i + 1} · `;
+        return `<div class="fig">${es.fattorizzazioni.map((F, i) => rigaTermini(F, eti(i))).join('')}</div>`;
     }
 
     /* ---------------- lavagna ---------------- */
@@ -816,8 +933,10 @@
     }
     function disegnaLavagna() {
         const s = R.passi[R.k], parti = [];
+        const fig = figura();
+        if (fig) parti.push(fig);
         if (R.rs) parti.push(lavagnaRuffini(R.rs, s));
-        if (R.traccia.length) parti.push(`<ul class="passi-fatti">${R.traccia.map((x) => `<li class="${x.ok ? '' : 'no'}">${x.html}</li>`).join('')}</ul>`);
+        if (R.traccia.length && R.es.tipo !== 'catena') parti.push(`<ul class="passi-fatti">${R.traccia.map((x) => `<li class="${x.ok ? '' : 'no'}">${x.html}</li>`).join('')}</ul>`);
         if (R.avviso) parti.push(`<div class="avviso-passo">${R.avviso}</div>`);
         if (R.aiuto && s.aiuto) parti.push(`<div class="aiuto-riga">💡 ${s.aiuto}</div>`);
         if (!parti.length) parti.push('<div class="vuota">Ragiona, scegli, poi conferma.</div>');
@@ -869,7 +988,7 @@
         if (s.traccia) R.traccia.push({ html: s.traccia, ok: o.corretta });
         if (o.corretta) { SFX.coin(); R.avviso = ''; R.k++; mostraPasso(); return; }
         $(`[data-o="${R.sel}"]`).classList.add('sbagliata'); SFX.bad();
-        R.sbagliata = true;
+        R.passiSbagliati++;
         if (o.codice) R.errori[o.codice] = (R.errori[o.codice] || 0) + 1;
         R.avviso = o.msg || '';
         R.attesa = true;
@@ -903,39 +1022,43 @@
         const giusta = es.opzioni.findIndex((o) => o.corretta);
         $$('#opzioni .opt-btn').forEach((b, j) => { b.disabled = true; if (j === giusta) b.classList.add('giusta'); });
         $('#conferma').disabled = true;
-        const ok = v.ok && !R.sbagliata;
+        const ok = v.ok, nErr = R.passiSbagliati, pulita = ok && nErr === 0;
+        const quota = Math.max(0.5, 1 - 0.25 * nErr);
         let pti = 0;
         if (!v.ok) {
             $(`[data-o="${k}"]`).classList.add('sbagliata');
             const c = codiceErrore(v, es); if (c) R.errori[c] = (R.errori[c] || 0) + 1;
         }
         if (ok) {
-            R.giuste++; R.serie++;
+            R.giuste++; R.serie = pulita ? R.serie + 1 : 0;
             const base = 100 * (1 + 0.1 * R.qLv) * [1, 1.2, 1.5][R.qFase - 1] * (LIVELLI[R.qLv].boss ? 1.5 : 1);
-            const mente = R.qFase === 3 && !R.usatoAiuto;
-            pti = Math.round((base + 10 * Math.min(R.serie - 1, 5)) * (mente ? 1.2 : 1));
-            R.punti += pti; P.coins += 2; P.salva();
+            const mente = R.qFase === 3 && !R.usatoAiuto && pulita;
+            pti = Math.round((base + 10 * Math.min(Math.max(R.serie - 1, 0), 5)) * (mente ? 1.2 : 1) * quota);
+            R.punti += pti; P.coins += pulita ? 2 : 1; P.salva();
             SFX.ok(); if (R.serie >= 3) SFX.combo(R.serie);
             $('#scoreVal').textContent = R.punti;
             const cb = $('#comboVal'); cb.textContent = R.serie >= 2 ? '×' + R.serie : ''; cb.className = 'combo' + (R.serie >= 2 ? ' on' : '');
             fluttua('+' + pti, $('#scoreVal'));
             if (R.hp !== undefined && R.hp > 0) { R.hp--; aggiornaMostro(); SFX.colpo(); $('#mostro').classList.remove('colpito'); void $('#mostro').offsetWidth; $('#mostro').classList.add('colpito'); }
         } else { R.serie = 0; $('#comboVal').className = 'combo'; SFX.bad(); }
-        R.esiti.push(ok);
+        R.esiti.push(ok); R.puliti.push(pulita);
         renderTop();
-        foglio(ok, pti, v);
+        disegnaLavagna(); $('#lavagna').scrollTop = 0;   // la figura completa, in alto sopra il foglio
+        foglio(ok, pti, v, nErr, quota);
     }
     function tabellaRuffini(ru) {
         const t = ru.tabella, n = t.coeffs.length;
         const riga = (v, primo = '') => `<tr><td>${primo}</td>${v.map((x, i) => `<td class="${i === n - 1 ? 'sep' : ''}">${x ?? ''}</td>`).join('')}</tr>`;
         return `<table class="ru" aria-label="Tabella di Ruffini">${riga(t.coeffs)}${riga(t.prodotti, ru.radice)}${riga(t.somme)}</table>`;
     }
-    function foglio(ok, pti, v) {
+    function foglio(ok, pti, v, nErr = 0, quota = 1) {
         const es = R.es, testo = es.tipo === 'riconosci';
         const sh = $('#sheet');
         $('#shIco').textContent = ok ? '✓' : '✗';
-        $('#shTitle').textContent = ok ? ['Giusto!', 'Esatto!', 'Perfetto!'][R.giuste % 3] : 'Non ancora';
-        $('#shPts').textContent = ok ? `+${pti} punti${R.qFase === 3 && !R.usatoAiuto ? ' · bonus a mente' : ''}` : (R.sbagliata && v.ok ? 'La risposta finale è giusta, ma un passaggio era sbagliato.' : '');
+        const passiNo = nErr === 1 ? 'un passo da rivedere' : `${nErr} passi da rivedere`;
+        $('#shTitle').textContent = !ok ? 'Non ancora' : nErr ? `Giusto, con ${passiNo}` : ['Giusto!', 'Esatto!', 'Perfetto!'][R.giuste % 3];
+        $('#shPts').textContent = !ok ? '' : nErr ? `+${pti} punti · ${nErr === 1 ? 'un passo sbagliato' : nErr + ' passi sbagliati'}: −${Math.round((1 - quota) * 100)}%`
+            : `+${pti} punti${R.qFase === 3 && !R.usatoAiuto ? ' · bonus a mente' : ''}`;
         // essenziale: il perché dell'errore e la soluzione; i passaggi solo dove non erano già sulla lavagna
         const giaSullaLavagna = es.tipo === 'ruffini' || (es.tipo === 'catena' && R.guidato);
         const passi = giaSullaLavagna ? '' : `<ol>${es.passaggi.map((p) => `<li>${p.tex ? m(p.tex) : ''}${p.nota ? (p.tex ? ' — ' : '') + p.nota : ''}</li>`).join('')}</ol>`;
@@ -944,7 +1067,7 @@
             + (es.ruffini && es.tipo === 'catena' && !R.guidato ? tabellaRuffini(es.ruffini) : '')
             + passi;
         $('#shBtn').textContent = R.i + 1 >= R.piano.length ? 'VEDI IL RISULTATO' : 'CONTINUA';
-        sh.className = 'sheet show ' + (ok ? 'ok' : 'bad');
+        sh.className = 'sheet show ' + (ok ? (nErr ? 'mezzo' : 'ok') : 'bad');
         katex($('#shText'));
         setTimeout(() => $('#shBtn').focus(), 50);
     }
@@ -1083,6 +1206,15 @@
         { label: 'Continua a giocare', c: '#3ddc84', d: '#1a8a4e', t: '#063a1f', f: chiudiFinestra },
         { label: 'Esci al percorso', c: '#ff4d6d', d: '#9a1f38', f: () => { chiudiFinestra(); R = null; show('mappa'); } },
     ]));
+    function apriTutto() {
+        const out = $('#dRes');
+        if ($('#dCode').value.trim().toLowerCase() !== 'orfini') { out.textContent = '❌ Codice non valido.'; out.style.color = 'var(--r)'; SFX.miss(); return; }
+        P.docente = true; P.salva(); $('#dCode').value = ''; out.textContent = '';
+        SFX.coin(); avviso('🔓 Tutti i livelli sono aperti su questo dispositivo'); renderMappa();
+    }
+    $('#dBtn').addEventListener('click', apriTutto);
+    $('#dCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') apriTutto(); });
+    $('#mappa').addEventListener('click', (e) => { if (e.target.closest('#dChiudi')) { P.docente = false; P.salva(); SFX.tap(); renderMappa(); } });
     $('#vDate').value = K.oggi();
     $('#vBtn').addEventListener('click', verifica);
     document.addEventListener('click', (e) => { const b = e.target.closest('[data-explain]'); if (b) { SFX.tap(); apriSpiegazione(+b.dataset.explain); } });
@@ -1116,7 +1248,7 @@
         window.__sc2 = {
             G, K, P, LIVELLI, SALE, avvia, seleziona, conferma, risolvi, prossima, chiediAiuto, verifica,
             get R() { return R; },
-            sbloccato, stelleDi, soglia,
+            sbloccato, stelleDi, soglia, figura,
         };
     }
     document.documentElement.dataset.pronto = '1';
