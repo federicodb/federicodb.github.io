@@ -192,10 +192,12 @@ test('riquadro della parabola: vertice, radici, scomposta solo se esatta, domini
   await scrivi('0.5(x-2)(x+4)');
   await expect(meta.locator('dt')).toHaveText(['Vertice', 'Asse y', 'Radici', 'Scomposta']);
   await scrivi('0.25x^2 - 2');
-  await expect(meta.locator('dt')).toHaveText(['Vertice', 'Asse y', 'Radici']);
+  await expect(meta.locator('dt')).toHaveText(['Vertice', 'Asse y', 'Radici', 'Scomposta']);   // righe fisse
   await expect(meta.locator('dd').nth(2).locator('.katex-html .sqrt')).toHaveCount(1);
+  await expect(meta.locator('dd').nth(3).locator('.katex-html .sqrt')).toHaveCount(2);         // (x − 2√2)(x + 2√2)
   await scrivi('x^2 + 1');
   await expect(meta).toContainText('nessuna');
+  await expect(meta.locator('dt')).toHaveText(['Vertice', 'Asse y', 'Radici', 'Scomposta']);
   const dom = card.locator('.dominio-check input');
   if (!(await dom.isChecked())) await dom.check();
   await expect(meta.locator('dt').last()).toHaveText('Dominio');
@@ -260,4 +262,23 @@ test('grafica: cielo in parallasse a strati (fermo con «Riduci effetti»), bigl
   await page.waitForTimeout(1200);
   expect(await spost()).toEqual(c);
   expect(errori).toEqual([]);
+});
+
+test('il riquadro della formula non cambia altezza al variare dei parametri: i cursori restano fermi', async ({ page }) => {
+  for (const vista of [{ width: 1366, height: 900 }, { width: 360, height: 760 }]) {
+    await page.setViewportSize(vista);
+    await apri(page, '?argomento=p5');
+    const card = page.locator('.curva-card').first();
+    await card.locator('.nerd-riga input').fill('0.5x^2 + 2x - 0.5');
+    await card.locator('.nerd-riga button').click();
+    const misura = () => card.evaluate((c) => [c.querySelector('.curva-formula').getBoundingClientRect().height, c.querySelector('.parametri-grid').getBoundingClientRect().top - c.getBoundingClientRect().top]);
+    const prima = await misura();
+    const piu = card.locator('.param').nth(2).locator('button').last();
+    for (let i = 0; i < 6; i++) {          // c da −0,5 a 2,5: radici irrazionali, intere, doppie, nessuna
+      await piu.click();
+      const ora = await misura();
+      expect(Math.abs(ora[0] - prima[0]), `altezza del riquadro a ${vista.width}px`).toBeLessThan(1);
+      expect(Math.abs(ora[1] - prima[1]), `posizione dei cursori a ${vista.width}px`).toBeLessThan(1);
+    }
+  }
 });

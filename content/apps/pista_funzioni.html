@@ -220,22 +220,34 @@
     .curva-azioni { display: flex; gap: 6px; align-items: center; }
     .curva-azioni button { min-height: 32px; padding: 4px 10px; font-size: .8rem; }
 
+    /* riquadro della curva: righe fisse per tipo e altezza fissa per riga, così cursori e pulsanti
+       sotto non si spostano quando cambiano i numeri (voluto dal docente) */
     .curva-formula {
+      --c: var(--accent);
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: var(--raggio-s); padding: 8px 10px;
-      text-align: center; min-width: 0; overflow-wrap: anywhere; min-height: 46px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      border-left: 3px solid var(--c);
+      border-radius: var(--raggio-s); padding: 10px 12px 8px;
+      text-align: center; min-width: 0; min-height: 46px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    }
+    .curva-tex {
+      min-height: 2.4rem; display: flex; align-items: center; justify-content: center;
+      white-space: nowrap; font-size: 1.12rem; color: var(--text);
     }
     .curva-meta {
-      display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px;
-      align-items: baseline; margin: 2px 0 0; width: 100%; max-width: 30em; text-align: left;
+      display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0;
+      grid-auto-rows: minmax(1.85rem, auto); align-items: center;
+      margin: 0; padding-top: 4px; width: 100%; text-align: left;
+      border-top: 1px dashed var(--border);
     }
     .curva-meta:empty { display: none; }
+    .curva-meta dt, .curva-meta dd { padding: 3px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); align-self: stretch; display: flex; align-items: center; }
+    .curva-meta dt:nth-last-of-type(1), .curva-meta dd:last-child { border-bottom: 0; }
     .curva-meta dt {
-      font-size: .78rem; font-weight: 600; color: var(--muted);
+      font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding-right: 14px;
     }
-    .curva-meta dt:empty { visibility: hidden; }
     .curva-meta dd { margin: 0; min-width: 0; font-size: .86rem; color: var(--text-2); overflow-wrap: anywhere; }
+    .curva-meta dd.tex, .curva-card:not([data-tipo="funzione"]) .curva-meta dd { white-space: nowrap; overflow-wrap: normal; }
     .curva-meta dd .katex { font-size: 1.02em; }
 
     .nerd-riga { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
@@ -3118,27 +3130,46 @@
         return Math.abs(Number(diff)) < 1e-6;
       } catch (e) { return true; }
     }
+    // Le righe sono sempre le stesse per tipo di curva (cambiano solo i valori), così il riquadro non cambia altezza.
     function righeParabola(p) {
       const righe = [['Vertice', `V${texP(p.h, p.k)}`], ['Asse y', texP(0, p.c)]];
       const r2 = -p.k / p.a;                                  // (x − h)² = −k/a
-      if (r2 < -1e-9) righe.push(['Radici', 'nessuna: la pista non tocca l’asse x', true]);
-      else if (Math.abs(r2) < 1e-9) righe.push(['Radici', `x = ${fmtNum(p.h)}\\ \\text{(doppia)}`]);
-      else {
+      const a = fmtCoeff(p.a, true);
+      const xh = Math.abs(p.h) < 1e-9 ? 'x' : `x ${p.h > 0 ? '-' : '+'} ${fmtNum(Math.abs(p.h))}`;
+      if (r2 < -1e-9) {
+        righe.push(['Radici', 'nessuna: non tocca l’asse x', true]);
+        righe.push(['Scomposta', 'non si scompone', true]);
+      } else if (Math.abs(r2) < 1e-9) {
+        righe.push(['Radici', `x = ${fmtNum(p.h)}\\ \\text{(doppia)}`]);
+        righe.push(['Scomposta', `y = ${a}${xh === 'x' ? 'x' : `(${xh})`}^2`]);
+      } else {
         const rad = radiceSemplice(r2);
         const hT = Math.abs(p.h) < 1e-9 ? '' : fmtNum(p.h) + ' ';
         if (rad.esatta) {
           const x1 = Math.round((p.h - rad.val) * 100) / 100, x2 = Math.round((p.h + rad.val) * 100) / 100;
           righe.push(['Radici', `x_1 = ${fmtNum(x1)},\\quad x_2 = ${fmtNum(x2)}`]);
-          if (scompostaVerificata(p, x1, x2)) {
-            const fat = (r) => r === 0 ? 'x' : `(x ${r > 0 ? '-' : '+'} ${fmtNum(Math.abs(r))})`;
-            righe.push(['Scomposta', `y = ${fmtCoeff(p.a, true)}${fat(x1)}${fat(x2)}`]);
-          }
+          const fat = (r) => r === 0 ? 'x' : `(x ${r > 0 ? '-' : '+'} ${fmtNum(Math.abs(r))})`;
+          righe.push(scompostaVerificata(p, x1, x2) ? ['Scomposta', `y = ${a}${fat(x1)}${fat(x2)}`] : ['Scomposta', '—', true]);
         } else {
           righe.push(['Radici', `x = ${hT}\\pm ${rad.tex} \\approx ${fmtNum(p.h - rad.val)};\\ ${fmtNum(p.h + rad.val)}`]);
+          righe.push(['Scomposta', `y = ${a}(${xh} - ${rad.tex})(${xh} + ${rad.tex})`]);
         }
       }
       return righe;
     }
+    // un valore troppo largo per la sua colonna si rimpicciolisce invece di andare a capo (l'altezza resta quella)
+    function stringiValori(card) {
+      const testi = card.dataset.tipo === 'funzione' ? [] : card.querySelectorAll('.curva-meta dd:not(.tex)');
+      for (const el of [...card.querySelectorAll('.curva-meta dd.tex .katex, .curva-tex > .katex'), ...testi]) {
+        el.style.fontSize = '';
+        const box = el.matches('dd') ? el : el.parentElement;
+        const w = box.clientWidth, sw = el.matches('dd') ? el.scrollWidth : el.scrollWidth;
+        if (w > 0 && sw > w + 1) el.style.fontSize = el.matches('dd')
+          ? (parseFloat(getComputedStyle(el).fontSize) * Math.max(0.7, (w / sw) * 0.97)).toFixed(1) + 'px'
+          : Math.max(0.62, (w / sw) * 0.97).toFixed(3) + 'em';
+      }
+    }
+    addEventListener('resize', () => document.querySelectorAll('.curva-card').forEach(stringiValori));
     function aggiornaFormulaCard(card, p) {
       const fEl = card.querySelector('.curva-tex');
       const mEl = card.querySelector('.curva-meta');
@@ -3147,20 +3178,24 @@
       if (p.tipo === 'retta') {
         righe = [['Pendenza', `m = ${fmtNum(p.m)}`], ['Asse y', texP(0, p.q)]];
         if (Math.abs(p.m) > 1e-6) righe.push(['Asse x', texP(-p.q / p.m, 0)]);
+        else righe.push(['Asse x', Math.abs(p.q) < 1e-9 ? 'la pista è l’asse x' : 'nessun punto: pista parallela', true]);
       } else if (p.tipo === 'funzione') {
-        const { classe, nota } = classeTesto(analisiDi(p));
+        const an = analisiDi(p);
+        const { classe, nota } = classeTesto(an);
         const y0 = M.evalY(p, 0);
         righe = [['Tipo', classe, true]];
-        if (nota) righe.push(['', nota, true]);
+        if (nota || an.fam) righe.push(['', nota || '', true]);   // per una famiglia la riga della nota c'è sempre
         righe.push(isFinite(y0) ? ['Asse y', texP(0, y0)] : ['Asse y', 'non definita in x = 0', true]);
       } else righe = righeParabola(p);
       if (p.domAttivo) righe.push(['Dominio', texDominio(p)]);
       mEl.replaceChildren(...righe.flatMap(([et, val, testo]) => {
         const e = document.createElement('dt'); e.textContent = et;
         const v = document.createElement('dd');
-        if (testo) v.textContent = val; else window.OK.kt(v, val, false);
+        if (testo) v.textContent = val; else { v.className = 'tex'; window.OK.kt(v, val, false); }
         return [e, v];
       }));
+      card.querySelector('.curva-formula').style.setProperty('--c', coloreCurva(+card.dataset.indice || 0));
+      if (card.isConnected) stringiValori(card); else requestAnimationFrame(() => stringiValori(card));
     }
 
     // testo in x della curva, per passare da un tipo all'altro senza perderla
@@ -3365,6 +3400,7 @@
         const card = document.createElement('section');
         card.className = 'curva-card attiva';
         card.dataset.tipo = tipo;
+        card.dataset.indice = idx;
 
         const head = document.createElement('div');
         head.className = 'curva-head';
