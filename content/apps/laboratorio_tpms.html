@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="it" data-tipo="laboratorio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio TPMS</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Laboratorio TPMS: superfici minime periodiche (giroide, Schwarz P, diamante, Neovius, I-WP, lidinoide, Fischer–Koch) dentro un solido o un pezzo disegnato a elementi, con analisi degli sforzi e ottimizzazione topologica. Si sceglie la stampante Bambu Lab, il materiale e la misura del pezzo, poi si scarica il 3MF o l'STL pronto per il piatto.">
+<meta name="keywords" content="TPMS, Superfici minime, Giroide, Schwarz P, Reticoli, Strutture alleggerite, Solidi platonici, Similitudine, Rapporto di scala, Volume, Elementi finiti, Ottimizzazione topologica, Stampa 3D, 3MF, STL, Bambu Lab, Tinkering, MAT_K3:Geometria euclidea e analitica, MAT_C4:Modelli Geometrici e Spaziali, MAT_C2:Pensiero razionale in contesti reali, IND_C3:Fabbricazione Digitale 3D, CIT_4:Competenza Digitale, 1 EL, 2 EL, 3 EL, 4 EL, 5 EL">
+<meta name="allenamento" content="nessuno">
+<meta name="parole" content="stampa-3d, geometria, modelli">
+<meta name="date" content="2026-12-10">
+<!-- miniatura catturata a mano (serve WebGPU) nei due temi: tools/miniature_fisse.cjs -->
+<meta name="miniatura" content="fissa">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+<script src="../assets/kit/app-kit.js"></script>
+<link rel="stylesheet" href="../assets/kit/app-kit.css">
+<style>
+/* Banco di prova di manifattura additiva: il pezzo al centro su fondo scuro punteggiato, misure sotto.
+   Colori dal kit (accento «laboratorio»); blu per i vincoli, arancio per i carichi, rosso per la sezione. */
+:root{--pan:var(--surface);--ink:var(--text);--mut:var(--muted);--line:var(--border);--chip:var(--surface-2);--acc:var(--accento);--blu:#3a86ff;--ora:#ff9a2e}
+*{min-width:0}
+html,body{height:100%}
+body{font-size:15px;line-height:1.5;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--title);font-weight:700;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="ok-testata">
+  <div class="ok-testata-in">
+    <a class="ok-indietro" href="../../index.html" aria-label="Torna ai laboratori">← <span class="indietro-testo">Laboratori</span></a>
+    <div class="ok-logo"><small>Superfici minime e stampa 3D</small><h1>Laboratorio <span>TPMS</span></h1></div>
+    <div class="ok-azioni"><button data-ok-tema></button></div>
+  </div>
+</header>
+<style>
+@media (max-width:420px){.indietro-testo{display:none}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;flex:1;min-height:0}
+.view{position:relative;background:#0b0c0f;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#cv:active{cursor:grabbing}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 20px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;justify-content:center;color:#e8e9ed;pointer-events:none;background:linear-gradient(transparent,rgba(11,12,15,.85))}
+.big{font:600 clamp(22px,3.4vw,34px)/1 var(--title);white-space:nowrap}
+.big b{color:#58e6ea;font-weight:600;margin-left:.4em}
+.sub{color:#9a9ea8;font-size:13px;text-align:center}
+.top{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:10px;color:#e8e9ed;pointer-events:none}
+.top h2{font-size:18px}.top p{margin:2px 0 0;color:#a5a9b2;font-size:13px}
+.hint{font-size:12px;color:#a5a9b2;text-align:right}
+.legend{display:flex;gap:12px;justify-content:flex-end;margin-top:6px}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.msg{position:absolute;inset:0;display:none;place-items:center;padding:24px;color:#e8e9ed;text-align:center;background:rgba(11,12,15,.6)}
+.msg.on{display:grid}.msg div{max-width:460px}.msg img{width:min(320px,70vw);height:auto;border-radius:12px;margin:0 auto 12px;display:block}.msg h2{font-size:22px;margin-bottom:8px}.msg p{color:#a5a9b2;margin:6px 0}
+.busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(18,19,24,.92);color:#e8e9ed;padding:12px 18px;border-radius:10px;font-size:14px;display:none}
+.busy.on{display:block}
+.cbar{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9ccd3;width:100%;justify-content:center}
+.cbar i{display:block;width:min(220px,40vw);height:8px;border-radius:4px;background:linear-gradient(90deg,#30123b,#4686fb,#1be5b5,#a4fc3c,#fbb938,#e4460a,#7a0403)}
+</style>
+<div class="app">
+<section class="view ok-scena" id="view">
+  <canvas id="cv" aria-label="Anteprima 3D del pezzo: trascinare per ruotare, rotellina o pizzico per lo zoom, doppio clic per ripristinare"></canvas>
+  <div class="top"><div><h2 id="desc">Reticolo dentro il solido</h2><p id="stampaHud"></p></div>
+    <div class="hint">Trascina · pizzica · doppio tocco<div class="legend" id="legend"><span><i style="background:var(--blu)"></i>vincolo</span><span><i style="background:var(--ora)"></i>carico</span></div></div></div>
+  <div class="hud" aria-live="polite"><span class="big" id="vol">—</span><span class="sub" id="frac">calcolo…</span><div class="cbar hide" id="cbar"><span>0</span><i></i><span id="cbMax"></span><span>MPa · von Mises</span></div></div>
+  <div class="busy" id="busy"></div>
+  <div class="msg" id="msg"><div><img src="../assets/thumbnails/laboratorio_tpms.webp" alt="Un giroide dentro un dodecaedro, come appare nel laboratorio" width="320" height="180"><h2 id="msgT">WebGPU non disponibile</h2><p id="msgP"></p><p>Misure, stampante e materiale si possono preparare lo stesso; per vedere il pezzo e scaricarlo serve un browser con WebGPU.</p></div></div>
+</section>
+<style>
+.panel{background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:16px 18px 28px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:9px 10px;text-align:left;font-size:13px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--acc);background:transparent}
+.tab small{display:block;color:var(--mut);font-size:12px}
+.grp{border-top:1px solid var(--line);padding:14px 0 6px}
+.grp h2{font-size:16px;margin-bottom:10px}
+.grp h3{font-size:14px;margin:12px 0 8px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid transparent;background:var(--chip);border-radius:999px;padding:8px 12px;font-size:13.5px;min-height:38px;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-top:8px}
+.row output{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
+select{width:100%;min-height:40px;border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:6px 10px;font-size:15px}
+.btn{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:500;margin-top:10px;display:flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accento);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+.sw{display:flex;align-items:center;gap:10px;font-size:13.5px;min-height:40px}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.hide{display:none!important}
+.stato-stampa{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-size:13.5px;border:1px solid color-mix(in srgb,var(--si) 55%,var(--line));background:color-mix(in srgb,var(--si) 9%,transparent)}
+.stato-stampa.no{border-color:color-mix(in srgb,var(--no) 55%,var(--line));background:color-mix(in srgb,var(--no) 9%,transparent)}
+.consigli{margin:8px 0 4px;padding-left:18px;font-size:12.5px;color:var(--mut)}
+.consigli li{margin:3px 0}
+.consigli li.att{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ops{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.ops li button{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;min-height:40px;text-align:left;cursor:pointer;font-size:13.5px}
+.ops li button[aria-current=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ops .sym{width:22px;text-align:center;color:var(--mut);font-weight:600}
+.ops .tag{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.ed{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--chip) 50%,transparent)}
+.ed h3{margin:0 0 8px;color:var(--ink)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fl{display:grid;gap:2px;font-size:12px;color:var(--mut)}
+.fl input,.fl select{width:100%;min-height:38px;border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:4px 8px;font-size:16px;color:var(--ink)}
+.lab{font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.acts button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:13px}
+.acts .del{color:var(--no)}
+@media (max-width:800px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto;flex:none}
+  .view{height:58vh;height:58svh}
+  .panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  .hint>span:first-child{display:none}
+}
+@media (max-width:699px){.view.ok-scena{position:sticky;height:clamp(260px,46svh,420px)}}
+</style>
+<aside class="panel">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-mode="0" aria-selected="true">A · TPMS da solidi<small>Solidi base e platonici</small></button>
+    <button class="tab" role="tab" data-mode="1" aria-selected="false">B · CAD e sforzi<small>Elementi, STL, vincoli</small></button>
+  </div>
+
+  <div class="grp" id="gA"><h2>Solido base</h2>
+    <div class="chips" data-k="solid">
+      <button data-v="0">Cubo</button><button data-v="1">Sfera</button><button data-v="2">Cilindro</button><button data-v="3">Toro</button>
+      <button data-v="4">Tetraedro</button><button data-v="5">Ottaedro</button><button data-v="6">Dodecaedro</button><button data-v="7">Icosaedro</button>
+    </div>
+    <label class="row" for="R"><span>Raggio circoscritto</span><output id="o-R"></output></label>
+    <input type="range" id="R" data-k="R" min="5" max="60" step="0.1">
+  </div>
+
+  <div class="grp" id="gB"><h2>Modello CAD</h2>
+    <div class="chips" id="presets">
+      <button data-p="staffa">Staffa a L</button><button data-p="gancio">Gancio</button><button data-p="nervata">Piastra nervata</button><button data-p="vuoto">Vuoto</button>
+    </div>
+    <label class="btn" for="stl">Importa STL…</label>
+    <input type="file" id="stl" accept=".stl,model/stl" hidden>
+    <p class="note" id="stlMsg">Il file STL diventa un elemento del modello: si possono aggiungere fori, piastre e vincoli, poi generare il reticolo.</p>
+    <h3>Aggiungi elemento</h3>
+    <div class="chips" id="add"></div>
+    <h3>Elementi, in ordine di costruzione</h3>
+    <ol class="ops" id="opsList"></ol>
+    <div id="ed"></div>
+    <p class="note">Vincoli e carichi definiscono l'ingresso del calcolo a elementi finiti (fase 3). Ora restano pieni attorno alla zona indicata, con il bordo scelto.</p>
+  </div>
+
+  <div class="grp" id="gF"><h2>Analisi strutturale</h2>
+    <div class="two">
+      <label class="fl">Materiale<select id="mat" data-k="mat"></select></label>
+      <label class="fl">Elementi finiti<select id="feN" data-k="feN"><option value="15000">≈ 15.000 · rapida</option><option value="40000">≈ 40.000 · standard</option><option value="90000">≈ 90.000 · fine</option></select></label>
+    </div>
+    <label class="row" for="feVol"><span>Volume da mantenere (SIMP)</span><output id="o-feVol"></output></label>
+    <input type="range" id="feVol" data-k="feVol" min="10" max="80" step="1">
+    <div class="two"><button class="btn" id="feRun">Analizza il pezzo pieno</button><button class="btn pri" id="feOpt">Ottimizza topologia</button></div>
+    <label class="fl" style="margin-top:10px">Risultato mostrato<select id="res" data-k="res"><option value="0">Modello CAD</option><option value="1">Topologia ottimizzata</option><option value="2">Reticolo graduato sulla densità</option></select></label>
+    <label class="sw"><input type="checkbox" id="showS" data-k="showS"> Colora per tensione di von Mises</label>
+    <p class="note" id="feOut">Servono almeno un vincolo e un carico. Il calcolo è lineare elastico, a piccoli spostamenti, con materiale isotropo.</p>
+  </div>
+
+  <div class="grp" id="gI"><h2>Reticolo isostatico</h2>
+    <p class="note" style="margin-top:0">Le aste seguono le traiettorie delle tensioni principali calcolate dall'analisi: σ₁ (trazione massima) e σ₃ (compressione massima).</p>
+    <div class="chips" data-k="isoFam"><button data-v="0">Solo σ₁</button><button data-v="1">Solo σ₃</button><button data-v="2">σ₁ e σ₃</button><button data-v="3">σ₁, σ₂ e σ₃</button></div>
+    <label class="row" for="isoD"><span>Distanza tra le linee</span><output id="o-isoD"></output></label>
+    <input type="range" id="isoD" data-k="isoD" min="3" max="20" step="0.5">
+    <label class="row" for="isoRmin"><span>Raggio minimo delle aste</span><output id="o-isoRmin"></output></label>
+    <input type="range" id="isoRmin" data-k="isoRmin" min="0.4" max="3" step="0.05">
+    <label class="row" for="isoRmax"><span>Raggio massimo delle aste</span><output id="o-isoRmax"></output></label>
+    <input type="range" id="isoRmax" data-k="isoRmax" min="0.6" max="6" step="0.05">
+    <label class="row" for="isoK"><span>Raccordo dei nodi</span><output id="o-isoK"></output></label>
+    <input type="range" id="isoK" data-k="isoK" min="0" max="4" step="0.1">
+    <button class="btn pri" id="isoGen">Genera il reticolo isostatico</button>
+    <label class="row" for="isoSF" style="margin-top:12px"><span>Coefficiente di sicurezza richiesto</span><output id="o-isoSF"></output></label>
+    <input type="range" id="isoSF" data-k="isoSF" min="1" max="5" step="0.1">
+    <button class="btn" id="isoVer">Verifica e dimensiona le aste</button>
+    <p class="note" id="isoOut">Prima serve un'analisi («Analizza il pezzo pieno» oppure «Ottimizza topologia»).</p>
+  </div>
+
+  <div class="grp"><h2>Reticolo TPMS</h2>
+    <div class="chips" data-k="tpms">
+      <button data-v="0">Giroide</button><button data-v="1">Schwarz P</button><button data-v="2">Diamante</button><button data-v="3">Neovius</button>
+      <button data-v="4">I-WP</button><button data-v="5">Lidinoide</button><button data-v="6">Fischer–Koch S</button>
+    </div>
+    <div class="chips" data-k="variant">
+      <button data-v="0">Lamina</button><button data-v="1">Rete</button><button data-v="2">Pieno</button><button data-v="3" id="isoChip">Isostatico</button>
+    </div>
+    <div id="latctl">
+      <label class="row" for="cell"><span>Dimensione cella</span><output id="o-cell"></output></label>
+      <input type="range" id="cell" data-k="cell" min="4" max="30" step="0.5">
+      <div id="thickRow"><label class="row" for="thick"><span>Spessore lamina</span><output id="o-thick"></output></label>
+      <input type="range" id="thick" data-k="thick" min="0.3" max="6" step="0.05"></div>
+      <div id="levelRow"><label class="row" for="level"><span>Livello della rete</span><output id="o-level"></output></label>
+      <input type="range" id="level" data-k="level" min="-0.95" max="0.95" step="0.01"></div>
+    </div>
+  </div>
+
+  <div class="grp"><h2>Pelle e raccordi</h2>
+    <label class="row" for="skin"><span>Pelle esterna</span><output id="o-skin"></output></label>
+    <input type="range" id="skin" data-k="skin" min="0" max="5" step="0.1">
+    <label class="row" for="blend"><span>Raggio di raccordo del reticolo</span><output id="o-blend"></output></label>
+    <input type="range" id="blend" data-k="blend" min="0" max="4" step="0.1">
+  </div>
+
+  <div class="grp"><h2>Gradazione</h2>
+    <select id="grade" data-k="grade" aria-label="Tipo di gradazione">
+      <option value="0">Uniforme</option><option value="1">Lungo l'asse Z (dal basso all'alto)</option><option value="2">Radiale (dal centro all'esterno)</option>
+    </select>
+    <div id="gradeRow"><label class="row" for="gradeEnd"><span>Fattore finale</span><output id="o-gradeEnd"></output></label>
+    <input type="range" id="gradeEnd" data-k="gradeEnd" min="0.3" max="3" step="0.05"></div>
+  </div>
+
+  <div class="grp"><h2>Obiettivo di volume</h2>
+    <label class="row" for="target"><span>Volume pieno desiderato</span><output id="o-target"></output></label>
+    <input type="range" id="target" data-k="target" min="5" max="80" step="1">
+    <button class="btn pri" id="fit">Adatta lo spessore all'obiettivo</button>
+    <p class="note" id="fitMsg">Il calcolo agisce sullo spessore della lamina o sul livello della rete.</p>
+  </div>
+
+  <div class="grp"><h2>Sezione e vista</h2>
+    <label class="sw"><input type="checkbox" id="cut" data-k="cut"> Mostra sezione</label>
+    <div id="cutRow" class="two">
+      <select id="cutAxis" data-k="cutAxis" aria-label="Asse della sezione"><option value="0">Piano X</option><option value="1">Piano Y</option><option value="2">Piano Z</option></select>
+      <input type="range" id="cutPos" data-k="cutPos" min="-1" max="1" step="0.01" aria-label="Posizione del piano">
+    </div>
+    <label class="sw"><input type="checkbox" id="spin" data-k="spin"> Rotazione automatica</label>
+  </div>
+
+  <div class="grp" id="gS"><h2>Stampa 3D</h2>
+    <div class="two">
+      <label class="fl">Stampante<select id="stampante"></select></label>
+      <label class="fl">Materiale<select id="pmat" data-k="pmat"></select></label>
+    </div>
+    <div class="lab">Come cambiare misura</div>
+    <div class="chips" data-k="outMode" role="group" aria-label="Come cambiare misura">
+      <button data-v="0">Rigenera</button><button data-v="1">Scala tutto</button>
+    </div>
+    <p class="note" id="outModeNota" style="margin-top:0"></p>
+    <div class="lab">Misure del pezzo stampato (mm)</div>
+    <div class="f3">
+      <label class="fl">Larghezza X<input type="number" inputmode="decimal" step="1" min="5" id="outX" data-ax="0"></label>
+      <label class="fl">Profondità Y<input type="number" inputmode="decimal" step="1" min="5" id="outY" data-ax="1"></label>
+      <label class="fl">Altezza Z<input type="number" inputmode="decimal" step="1" min="5" id="outZ" data-ax="2"></label>
+    </div>
+    <p class="note">Le tre misure cambiano insieme, nelle stesse proporzioni.</p>
+    <button class="btn" id="adatta">Adatta al piatto</button>
+    <p class="stato-stampa" id="stampaFit" aria-live="polite"></p>
+    <ul class="consigli" id="stampaConsigli"></ul>
+    <label class="row" for="N"><span>Risoluzione della griglia</span><output id="o-N"></output></label>
+    <select id="N" data-k="N" aria-label="Risoluzione della griglia">
+      <option value="64">64³ voxel · rapida</option><option value="96">96³ voxel · telefono</option><option value="128">128³ voxel · standard</option><option value="160">160³ voxel · fine</option><option value="192">192³ voxel · stampa</option><option value="256">256³ voxel · pezzi grandi, solo computer</option>
+    </select>
+    <div class="two"><button class="btn pri" id="exp3mf">Scarica 3MF</button><button class="btn" id="exp">Scarica STL</button></div>
+    <p class="note" id="expMsg">Il 3MF arriva già centrato sul piatto della stampante scelta, appoggiato a quota zero; l'STL ha le stesse misure.</p>
+    <p class="note" id="gpuMsg"></p>
+  </div>
+</aside>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const nf1 = new Intl.NumberFormat('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0 = new Intl.NumberFormat('it-IT');
+const SOLIDS=['Cubo','Sfera','Cilindro','Toro','Tetraedro','Ottaedro','Dodecaedro','Icosaedro'];
+const NEL=['nel cubo','nella sfera','nel cilindro','nel toro','nel tetraedro',"nell'ottaedro",'nel dodecaedro',"nell'icosaedro"];
+const TPMS=['Giroide','Schwarz P','Diamante','Neovius','I-WP','Lidinoide','Fischer–Koch S'];
+const VAR=['lamina','rete','pieno','aste isostatiche'];
+const mobile = matchMedia('(max-width:800px), (pointer:coarse)').matches;
+
+/* tipi di elemento CAD: campi in mm (diametri e lunghezze intere) */
+const TYPES=[
+ {n:'Piastra',f:[['a','Lunghezza X',60],['b','Larghezza Y',40],['c','Spessore Z',6]]},
+ {n:'Cilindro',f:[['d','Diametro',20],['h','Altezza',20]]},
+ {n:'Sfera',f:[['d','Diametro',20]]},
+ {n:'Cono',f:[['d','Diametro base',20],['e','Diametro sommità',8],['h','Altezza',20]]},
+ {n:'Toro',f:[['d','Diametro medio',30],['t','Spessore anello',6]]},
+ {n:'Asola',f:[['l','Interasse',20],['w','Larghezza',8],['h','Altezza',6]]},
+ {n:'Prisma',f:[['d','Diametro circoscritto',20],['h','Altezza',10],['n','Lati',6]]},
+ {n:'Profilo a L',f:[['a','Lato X',30],['b','Lato Y',30],['t','Spessore',5],['h','Altezza',20]]},
+ {n:'Arco / gancio',f:[['d','Diametro medio',30],['t','Spessore',6],['h','Altezza',8],['s','Apertura (°)',270]]},
+ {n:'Costola',f:[['a','Cateto X',25],['b','Cateto Y',25],['t','Spessore',4]]},
+ {n:'Mesh STL',f:[['k','Scala',1]]}
+];
+const ROLES=['Geometria','Non progettabile','Vincolo (incastro)','Carico'];
+const RSH=['','Pieno','Vincolo','Carico'];
+const ROLEC=['transparent','#8a94a6','var(--blu)','var(--ora)'];
+const MODES=['Unisci','Scava','Interseca'], MSYM=['+','−','∩'];
+const mk=(t,o={})=>{const d={};TYPES[t].f.forEach(([k,,v])=>d[k]=v);return {t,mode:0,d,pos:[0,0,0],rot:[0,0,0],r:0,c:0,k:0,kc:0,role:0,w:3,F:[0,0,-100],...o,d:{...d,...(o.d||{})}};};
+const PRESETS={
+ staffa:()=>[
+  mk(0,{d:{a:77,b:50,c:6},pos:[1.5,0,3],r:1.5}),
+  mk(0,{d:{a:6,b:50,c:47},pos:[-37,0,26.5],r:1.5,k:4}),
+  mk(9,{d:{a:30,b:30,t:5},pos:[-34,0,6],rot:[90,0,0],k:2}),
+  mk(1,{d:{d:7,h:20},pos:[20,15,3],mode:1,role:2,w:3}),
+  mk(1,{d:{d:7,h:20},pos:[20,-15,3],mode:1,role:2,w:3}),
+  mk(1,{d:{d:10,h:20},pos:[-37,0,36],rot:[0,90,0],mode:1,role:3,w:4,F:[0,0,-600]})],
+ gancio:()=>[
+  mk(0,{d:{a:50,b:30,c:5},pos:[0,0,2.5],r:1.5}),
+  mk(1,{d:{d:5,h:12},pos:[16,0,2.5],mode:1,role:2,w:3}),
+  mk(1,{d:{d:5,h:12},pos:[-16,0,2.5],mode:1,role:2,w:3}),
+  mk(0,{d:{a:10,b:8,c:46},pos:[0,0,27],r:1,k:4}),
+  mk(8,{d:{d:36,t:7,h:8,s:230},pos:[18,0,50],rot:[90,0,0],k:2}),
+  mk(2,{d:{d:6},pos:[18,0,32.5],role:3,F:[0,0,-200]})],
+ nervata:()=>[
+  mk(0,{d:{a:100,b:60,c:5},pos:[0,0,2.5],r:1}),
+  mk(0,{d:{a:96,b:3,c:12},pos:[0,-18,8.5],r:1,k:2}),
+  mk(0,{d:{a:96,b:3,c:12},pos:[0,18,8.5],r:1,k:2}),
+  mk(0,{d:{a:3,b:56,c:12},pos:[0,0,8.5],r:1,k:2}),
+  mk(1,{d:{d:18,h:13},pos:[0,0,7.5],k:2,r:1}),
+  mk(1,{d:{d:6,h:40},pos:[0,0,7],mode:1,role:3,w:4,F:[0,0,-800]}),
+  ...[[-44,-24],[44,-24],[-44,24],[44,24]].map(([x,y])=>mk(1,{d:{d:5,h:20},pos:[x,y,2.5],mode:1,role:2,w:3}))],
+ vuoto:()=>[mk(0,{d:{a:60,b:40,c:8},pos:[0,0,4],r:1})]
+};
+
+const DEF={mode:0,solid:6,R:40,tpms:0,variant:0,cell:12,thick:1.6,level:-0.4,skin:0,blend:0.8,grade:0,gradeEnd:2,target:33,N:mobile?96:128,cut:false,cutAxis:0,cutPos:0,spin:false,ops:PRESETS.staffa(),sel:0,mat:0,feN:mobile?15000:40000,feVol:35,res:0,showS:true,isoFam:2,isoD:7,isoRmin:0.8,isoRmax:2,isoK:1,isoSF:2,stampante:'a1',pmat:0,outMode:0,outK:1};
+const MATS=[['PLA',3500,0.36,50],['PETG',2100,0.38,50],['ABS',2200,0.35,40],['PA12 (nylon)',1700,0.39,48],['Alluminio 6061-T6',69000,0.33,275],['Acciaio S235',210000,0.30,235]];
+let S={...DEF};
+/* archivio: orfini_tpms_v1; le chiavi della prima versione (tpmsLab.v2, v1) si leggono ancora una volta */
+const CHIAVE='orfini_tpms_v1';
+try{const s=JSON.parse(localStorage.getItem(CHIAVE)||'null')||JSON.parse(localStorage.getItem('tpmsLab.v2')||'null')||JSON.parse(localStorage.getItem('tpmsLab.v1')||'null');if(s)S={...DEF,...s};}catch(e){}
+const save=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(S))}catch(e){}};
+const fmt={R:v=>nf1.format(v)+' mm',cell:v=>nf1.format(v)+' mm',thick:v=>nf2.format(v)+' mm',level:v=>nf2.format(v),skin:v=>v>0?nf1.format(v)+' mm':'assente',blend:v=>v>0?nf1.format(v)+' mm':'nessuno',gradeEnd:v=>'× '+nf2.format(v),target:v=>v+' %',N:v=>v+'³',feVol:v=>v+' %',isoD:v=>nf1.format(v)+' mm',isoRmin:v=>nf2.format(v)+' mm',isoRmax:v=>nf2.format(v)+' mm',isoK:v=>v>0?nf1.format(v)+' mm':'nessuno',isoSF:v=>nf1.format(v)};
+let imp=null; // griglia SDF dell'STL importato
+const FE={grid:null,rho:null,vm:null,vmRef:1,busy:false}; // stato dell'analisi strutturale
+const ISO={lines:null,bins:null,nseg:0,segs:null}; // reticolo isostatico
+$('mat').innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]} · E ${nf0.format(m[1])} MPa</option>`).join('');
+
+/* ---------- interfaccia generale ---------- */
+function syncUI(){
+  $('R').max=String(Math.max(60,Math.ceil(S.R))); $('R').min=String(Math.min(5,Math.floor(S.R)));
+  document.querySelectorAll('[data-k]').forEach(el=>{
+    const k=el.dataset.k;
+    if(el.classList.contains('chips')) el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S[k])));
+    else if(el.type==='checkbox') el.checked=!!S[k];
+    else el.value=S[k];
+    const o=$('o-'+k); if(o&&fmt[k]) o.textContent=fmt[k](S[k]);
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.mode===S.mode)));
+  $('gA').classList.toggle('hide',S.mode!==0); $('gB').classList.toggle('hide',S.mode!==1); $('gF').classList.toggle('hide',S.mode!==1);
+  $('res').querySelectorAll('option').forEach(o=>o.disabled=+o.value>0&&!FE.rho);
+  if(S.res>0&&!FE.rho) {S.res=0; $('res').value='0';}
+  $('gI').classList.toggle('hide',S.mode!==1);
+  $('isoChip').disabled=!ISO.bins; if(S.variant===3&&!ISO.bins) S.variant=2;
+  $('isoGen').disabled=!FE.stress||FE.busy; $('isoVer').disabled=!ISO.bins||FE.busy;
+  $('cbar').classList.toggle('hide',!(S.mode===1&&S.showS&&FE.vm)); if(FE.vm) $('cbMax').textContent=nf1.format(FE.vmRef);
+  $('legend').classList.toggle('hide',S.mode!==1);
+  $('thickRow').classList.toggle('hide',S.variant!==0);
+  $('levelRow').classList.toggle('hide',S.variant!==1);
+  $('latctl').classList.toggle('hide',S.variant>=2);
+  $('gradeRow').classList.toggle('hide',S.grade===0||S.variant===2);
+  $('cutRow').classList.toggle('hide',!S.cut);
+  $('fit').disabled=S.variant>=2;
+  const lat=TPMS[S.tpms]+' ('+VAR[S.variant]+')';
+  aggiornaStampa();
+  $('desc').textContent=S.mode===0?(S.variant===2?SOLIDS[S.solid]+' pieno':lat+' '+NEL[S.solid]):(S.variant===2?'Modello CAD pieno · '+S.ops.length+' elementi':lat+' nel modello CAD');
+}
+document.querySelectorAll('.chips[data-k]').forEach(c=>c.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S[c.dataset.k]=+b.dataset.v; changed(c.dataset.k);
+}));
+document.querySelectorAll('input[data-k],select[data-k]').forEach(el=>{
+  const ev=el.type==='range'?'input':'change';
+  el.addEventListener(ev,()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:parseFloat(el.value);changed(k);});
+});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.mode=+t.dataset.mode;renderOps();changed('mode');resetCam();}));
+function changed(k){
+  if(k==='outMode'&&S.outMode===0&&S.outK!==1){const f=S.outK; S.outK=1; scalaModello(f); syncUI(); save(); schedule(); return;}
+  if(k==='pmat'){const m=MATERIALI[S.pmat]; if(m&&m.fe>=0&&S.mat!==m.fe){S.mat=m.fe; if(FE.vm) $('feOut').textContent='Materiale cambiato: rilanciare l\'analisi per aggiornare tensioni e spostamenti.';}}
+  syncUI(); save();
+  if(k==='pmat'||k==='outMode') return;
+  if(k==='cut'||k==='cutAxis'||k==='cutPos'||k==='spin'){dirty=true;return;}
+  if(k==='mat'&&FE.vm){$('feOut').textContent='Materiale cambiato: rilanciare l\'analisi per aggiornare tensioni e spostamenti.';}
+  if(k==='feN'||k==='feVol'||k==='mat'||k==='isoD'||k==='isoRmin'||k==='isoRmax'||k==='isoSF'||k==='isoFam') return;
+  if(k==='target') return;
+  if(k==='R') resetCam(false);
+  schedule();
+}
+
+/* ---------- editor CAD ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('add').innerHTML=TYPES.slice(0,10).map((t,i)=>`<button data-t="${i}">${t.n}</button>`).join('')+'<button data-t="hole">Foro</button>';
+$('add').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const c=domainBox();
+  const el=b.dataset.t==='hole'?mk(1,{d:{d:6,h:Math.max(20,Math.round(c.size[2]+4))},mode:1}):mk(+b.dataset.t);
+  el.pos=[Math.round(c.center[0]),Math.round(c.center[1]),Math.round(c.center[2])];
+  S.ops.push(el); S.sel=S.ops.length-1; opsChanged(true);
+});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; S.ops=PRESETS[b.dataset.p](); S.sel=0; opsChanged(true); resetCam();});
+function opsChanged(rebuildEditor){ feInvalidate(); if(rebuildEditor) renderOps(); else renderList(); syncUI(); save(); schedule(); }
+function renderList(){
+  $('opsList').innerHTML=S.ops.map((o,i)=>`<li><button data-i="${i}" aria-current="${i===S.sel}"><span class="sym">${MSYM[o.mode]}</span>${esc(TYPES[o.t].n)} ${i+1}<span class="tag">${o.role?'<span class="dot" style="display:inline-block;background:'+ROLEC[o.role]+'"></span> '+RSH[o.role]:''}${o.t===10&&!imp?' · da ricaricare':''}</span></button></li>`).join('')||'<li class="note">Nessun elemento: aggiungine uno o scegli un modello di partenza.</li>';
+}
+$('opsList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]'); if(!b) return; S.sel=+b.dataset.i; renderOps(); save(); dirty=true; schedule();});
+function num(path,label,v,step=0.5){return `<label class="fl">${label}<input type="number" inputmode="decimal" step="${step}" data-p="${path}" value="${v}"></label>`;}
+function renderOps(){
+  renderList();
+  const o=S.ops[S.sel]; if(!o){$('ed').innerHTML='';return;}
+  const T=TYPES[o.t];
+  $('ed').innerHTML=`<div class="ed"><h3>${esc(T.n)} ${S.sel+1}</h3>
+   <div class="chips" id="edMode">${MODES.map((m,i)=>`<button data-m="${i}" aria-pressed="${o.mode===i}">${m}</button>`).join('')}</div>
+   <div class="lab">Dimensioni (mm)</div><div class="f3">${T.f.map(([k,l])=>num('d.'+k,l,o.d[k],k==='n'?1:k==='k'?0.05:0.5)).join('')}</div>
+   <div class="lab">Posizione (mm)</div><div class="f3">${['X','Y','Z'].map((a,i)=>num('pos.'+i,a,o.pos[i])).join('')}</div>
+   <div class="lab">Rotazione (°)</div><div class="f3">${['X','Y','Z'].map((a,i)=>num('rot.'+i,a,o.rot[i],5)).join('')}</div>
+   <div class="lab">Spigoli e giunzione (mm)</div><div class="two">${num('r','Arrotonda spigoli',o.r,0.5)}${num('c','Smussa spigoli',o.c,0.5)}${num('k','Raccordo con il modello',o.k,0.5)}${num('kc','Smusso di giunzione',o.kc,0.5)}</div>
+   <div class="lab">Ruolo nel calcolo</div>
+   <label class="fl"><select data-p="role">${ROLES.map((r,i)=>`<option value="${i}" ${o.role===i?'selected':''}>${r}</option>`).join('')}</select></label>
+   <div class="${o.role?'':'hide'}">${num('w','Bordo pieno attorno (mm)',o.w,0.5)}</div>
+   <div class="${o.role===3?'':'hide'}"><div class="lab">Forza applicata (N)</div><div class="f3">${['Fx','Fy','Fz'].map((a,i)=>num('F.'+i,a,o.F[i],10)).join('')}</div></div>
+   <div class="acts"><button data-a="up" aria-label="Sposta prima">↑ Prima</button><button data-a="down" aria-label="Sposta dopo">↓ Dopo</button><button data-a="dup">Duplica</button><button data-a="del" class="del">Elimina</button></div></div>`;
+}
+$('ed').addEventListener('click',e=>{
+  const m=e.target.closest('[data-m]'), a=e.target.closest('[data-a]'), o=S.ops[S.sel]; if(!o) return;
+  if(m){o.mode=+m.dataset.m; opsChanged(true); return;}
+  if(!a) return; const i=S.sel;
+  if(a.dataset.a==='del'){S.ops.splice(i,1); S.sel=Math.min(i,S.ops.length-1);}
+  else if(a.dataset.a==='dup'){S.ops.splice(i+1,0,JSON.parse(JSON.stringify(o))); S.sel=i+1;}
+  else if(a.dataset.a==='up'&&i>0){[S.ops[i-1],S.ops[i]]=[S.ops[i],S.ops[i-1]]; S.sel=i-1;}
+  else if(a.dataset.a==='down'&&i<S.ops.length-1){[S.ops[i+1],S.ops[i]]=[S.ops[i],S.ops[i+1]]; S.sel=i+1;}
+  opsChanged(true);
+});
+$('ed').addEventListener('input',e=>{
+  const el=e.target.closest('[data-p]'), o=S.ops[S.sel]; if(!el||!o) return;
+  const v=parseFloat(el.value); if(!isFinite(v)) return;
+  const p=el.dataset.p.split('.');
+  if(p.length===2){o[p[0]][isNaN(+p[1])?p[1]:+p[1]]=v;} else o[p[0]]=v;
+  opsChanged(p[0]==='role');
+});
+
+/* ---------- geometria lato JS: trasformazioni e ingombri ---------- */
+const D2R=Math.PI/180;
+function rotM(r){ // R = Rz*Ry*Rx
+  const [a,b,c]=r.map(x=>x*D2R), ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
+  return [[cc*cb, cc*sb*sa-sc*ca, cc*sb*ca+sc*sa],[sc*cb, sc*sb*sa+cc*ca, sc*sb*ca-cc*sa],[-sb, cb*sa, cb*ca]];
+}
+function localBox(o){
+  const d=o.d; let h;
+  switch(o.t){
+    case 0: h=[d.a/2,d.b/2,d.c/2]; return [h.map(x=>-x),h];
+    case 1: return [[-d.d/2,-d.d/2,-d.h/2],[d.d/2,d.d/2,d.h/2]];
+    case 2: return [[-d.d/2,-d.d/2,-d.d/2],[d.d/2,d.d/2,d.d/2]];
+    case 3: {const r=Math.max(d.d,d.e)/2; return [[-r,-r,-d.h/2],[r,r,d.h/2]];}
+    case 4: {const r=(d.d+d.t)/2; return [[-r,-r,-d.t/2],[r,r,d.t/2]];}
+    case 5: return [[-(d.l+d.w)/2,-d.w/2,-d.h/2],[(d.l+d.w)/2,d.w/2,d.h/2]];
+    case 6: return [[-d.d/2,-d.d/2,-d.h/2],[d.d/2,d.d/2,d.h/2]];
+    case 7: return [[0,0,-d.h/2],[d.a,d.b,d.h/2]];
+    case 8: {const r=(d.d+d.t)/2; return [[-r,-r,-d.h/2],[r,r,d.h/2]];}
+    case 9: return [[0,0,-d.t/2],[d.a,d.b,d.t/2]];
+    default: if(!imp) return null; return [imp.bmin.map(x=>x*d.k),imp.bmax.map(x=>x*d.k)];
+  }
+}
+function domainBox(){
+  let mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9], any=false;
+  for(const o of S.ops){
+    if(o.mode!==0) continue; const lb=localBox(o); if(!lb) continue;
+    const R=rotM(o.rot);
+    for(let c=0;c<8;c++){const q=[lb[c&1][0],lb[(c>>1)&1][1],lb[(c>>2)&1][2]];
+      for(let i=0;i<3;i++){const w=R[i][0]*q[0]+R[i][1]*q[1]+R[i][2]*q[2]+o.pos[i]; mn[i]=Math.min(mn[i],w); mx[i]=Math.max(mx[i],w);} any=true;}
+  }
+  if(!any){mn=[-20,-20,-20];mx=[20,20,20];}
+  const size=mx.map((v,i)=>v-mn[i]), center=mx.map((v,i)=>(v+mn[i])/2);
+  return {mn,mx,size,center,rad:0.5*Math.hypot(...size)};
+}
+function packOp(o,F){
+  const d=o.d; let s;
+  switch(o.t){
+    case 0:s=[d.a/2,d.b/2,d.c/2,0];break; case 1:s=[d.d/2,0,d.h/2,0];break; case 2:s=[d.d/2,0,0,0];break;
+    case 3:s=[d.d/2,d.e/2,d.h/2,0];break; case 4:s=[d.d/2,d.t/2,0,0];break; case 5:s=[d.l/2,d.w/2,d.h/2,0];break;
+    case 6:s=[d.d/2,0,d.h/2,Math.max(3,Math.round(d.n))];break; case 7:s=[d.a,d.b,d.h/2,d.t];break;
+    case 8:s=[d.d/2,d.t/2,d.h/2,Math.min(359,Math.max(10,d.s))*D2R];break; case 9:s=[d.a,d.b,d.t/2,0];break;
+    default:s=[d.k,0,0,0];
+  }
+  const R=rotM(o.rot), rows=[0,1,2].map(i=>{const c=[R[0][i],R[1][i],R[2][i]];return [...c,-(c[0]*o.pos[0]+c[1]*o.pos[1]+c[2]*o.pos[2])];});
+  const fl=Math.hypot(...o.F)||1;
+  return [o.t,o.mode,Math.max(0,o.r),Math.max(0,o.c), ...s, ...rows[0],...rows[1],...rows[2], o.role,Math.max(0,o.k),Math.max(0,o.kc),Math.max(0,o.w), ...(o.role===3?o.F.map(x=>x/fl):[0,0,0]),o.role===3?fl:0, ...o.pos,0];
+}
+
+/* ---------- WebGPU ---------- */
+let device,ctx,format,bakePipe,packPipe,rendPipe,sampler,paramBuf,cntBuf,cntRead,rendBuf,opsBuf,impBuf,feBuf,classEPipe,classNPipe,fracPipe,segBuf,binBuf;
+let fieldBuf,packBuf,tex,bgBake,bgPack,bgRend,dims=[0,0,0],rowBytes=0,strideU=0,capField=0,capPack=0,grid=null;
+let dirty=true,counts={inside:0,solid:0},ready=false;
+const MAXOPS=48, OPW=8;
+
+const WGSL_COMMON=`
+struct Prm{dim:vec4u,org:vec4f,sel:vec4u,g:vec4u,a:vec4f,b:vec4f,idim:vec4u,iorg:vec4f,bb0:vec4f,bb1:vec4f,fdim:vec4u,forg:vec4f,fv:vec4f,ldim:vec4u,lorg:vec4f,lv:vec4f};
+@group(0) @binding(11) var<storage,read> segs:array<vec4f>;
+@group(0) @binding(12) var<storage,read> bins:array<u32>;
+@group(0) @binding(8) var<storage,read> fe:array<f32>;
+@group(0) @binding(6) var<storage,read> ops:array<vec4f>;
+@group(0) @binding(7) var<storage,read> imp:array<f32>;
+const PHI=1.6180340;
+const OPW=${OPW}u;
+fn solidA(p:vec3f)->f32{
+  let R=P.a.x; let a=abs(p); var d=0.0;
+  switch P.sel.y{
+    case 0u:{let q=a-vec3f(R*0.5773503); d=length(max(q,vec3f(0.0)))+min(max(q.x,max(q.y,q.z)),0.0);}
+    case 1u:{d=length(p)-R;}
+    case 2u:{let w=vec2f(length(p.xy)-0.7*R,a.z-0.7*R); d=min(max(w.x,w.y),0.0)+length(max(w,vec2f(0.0)));}
+    case 3u:{let q=vec2f(length(p.xy)-0.64*R,p.z); d=length(q)-0.3*R;}
+    case 4u:{d=max(max(dot(p,vec3f(1.0,1.0,1.0)),dot(p,vec3f(1.0,-1.0,-1.0))),max(dot(p,vec3f(-1.0,1.0,-1.0)),dot(p,vec3f(-1.0,-1.0,1.0))))*0.5773503-R/3.0;}
+    case 5u:{d=(a.x+a.y+a.z)*0.5773503-R*0.5773503;}
+    case 6u:{let k=1.0/sqrt(1.0+PHI*PHI); d=max(dot(a,vec3f(0.0,1.0,PHI)),max(dot(a,vec3f(1.0,PHI,0.0)),dot(a,vec3f(PHI,0.0,1.0))))*k-R*0.7946545;}
+    default:{let ip=1.0/PHI; d=max(max(dot(a,vec3f(1.0,1.0,1.0)),dot(a,vec3f(0.0,ip,PHI))),max(dot(a,vec3f(ip,PHI,0.0)),dot(a,vec3f(PHI,0.0,ip))))*0.5773503-R*0.7946545;}
+  }
+  return d;
+}
+fn box2(p:vec2f,b:vec2f)->f32{let d=abs(p)-b; return length(max(d,vec2f(0.0)))+min(max(d.x,d.y),0.0);}
+fn ext(d2:f32,z:f32,h:f32,r:f32,c:f32)->f32{
+  let rr=min(r,h*0.98);
+  let w=vec2f(d2+rr,abs(z)-h+rr);
+  var d=min(max(w.x,w.y),0.0)+length(max(w,vec2f(0.0)))-rr;
+  if(c>0.0){d=max(d,(d2+abs(z)-h+c)*0.70710678);}
+  return d;
+}
+fn tri2(p:vec2f,p0:vec2f,p1:vec2f,p2:vec2f)->f32{
+  let e0=p1-p0; let e1=p2-p1; let e2=p0-p2; let v0=p-p0; let v1=p-p1; let v2=p-p2;
+  let q0=v0-e0*clamp(dot(v0,e0)/dot(e0,e0),0.0,1.0);
+  let q1=v1-e1*clamp(dot(v1,e1)/dot(e1,e1),0.0,1.0);
+  let q2=v2-e2*clamp(dot(v2,e2)/dot(e2,e2),0.0,1.0);
+  let s=sign(e0.x*e2.y-e0.y*e2.x);
+  let d=min(min(vec2f(dot(q0,q0),s*(v0.x*e0.y-v0.y*e0.x)),vec2f(dot(q1,q1),s*(v1.x*e1.y-v1.y*e1.x))),vec2f(dot(q2,q2),s*(v2.x*e2.y-v2.y*e2.x)));
+  return -sqrt(d.x)*sign(d.y);
+}
+fn poly2(p:vec2f,R:f32,n:f32)->f32{
+  let an=3.14159265/n; let bn=2.0*an;
+  let a=atan2(p.y,p.x); let a2=a-bn*floor((a+an)/bn);
+  let r=length(p); let q=vec2f(r*cos(a2),abs(r*sin(a2)));
+  let he=R*cos(an); let hs=R*sin(an);
+  return length(q-vec2f(he,clamp(q.y,0.0,hs)))*sign(q.x-he);
+}
+fn arc2(p0:vec2f,ra:f32,rb:f32,sw:f32)->f32{
+  let hh=0.5*sw; let sc=vec2f(sin(hh),cos(hh)); let p=vec2f(abs(p0.x),-p0.y);
+  if(sc.y*p.x>sc.x*p.y){return length(p-sc*ra)-rb;}
+  return abs(length(p)-ra)-rb;
+}
+fn cone(p:vec3f,h:f32,r1:f32,r2:f32)->f32{
+  let q=vec2f(length(p.xy),p.z); let k1=vec2f(r2,h); let k2=vec2f(r2-r1,2.0*h);
+  let ca=vec2f(q.x-min(q.x,select(r2,r1,q.y<0.0)),abs(q.y)-h);
+  let cb=q-k1+k2*clamp(dot(k1-q,k2)/dot(k2,k2),0.0,1.0);
+  let s=select(1.0,-1.0,cb.x<0.0&&ca.y<0.0);
+  return s*sqrt(min(dot(ca,ca),dot(cb,cb)));
+}
+fn impS(q:vec3f)->f32{
+  let h=P.iorg.w; let dm=vec3f(P.idim.xyz)-vec3f(1.0);
+  let g=(q-P.iorg.xyz)/h; let gc=clamp(g,vec3f(0.0),dm);
+  let o=length(g-gc)*h;
+  let i0=vec3u(min(floor(gc),dm-vec3f(1.0)));
+  let f=gc-vec3f(i0);
+  let sy=P.idim.x; let sz=P.idim.x*P.idim.y; let b=i0.x+sy*i0.y+sz*i0.z;
+  let x00=mix(imp[b],imp[b+1u],f.x); let x10=mix(imp[b+sy],imp[b+sy+1u],f.x);
+  let x01=mix(imp[b+sz],imp[b+sz+1u],f.x); let x11=mix(imp[b+sz+sy],imp[b+sz+sy+1u],f.x);
+  return mix(mix(x00,x10,f.y),mix(x01,x11,f.y),f.z)+o;
+}
+fn feS(p:vec3f,off:u32)->f32{
+  let n=P.fdim.xyz+vec3u(1u); let dm=vec3f(n)-vec3f(1.0);
+  let gc=clamp((p-P.forg.xyz)/P.forg.w,vec3f(0.0),dm);
+  let i0=vec3u(min(floor(gc),dm-vec3f(1.0))); let f=gc-vec3f(i0);
+  let sy=n.x; let sz=n.x*n.y; let b=off+i0.x+sy*i0.y+sz*i0.z;
+  let x00=mix(fe[b],fe[b+1u],f.x); let x10=mix(fe[b+sy],fe[b+sy+1u],f.x);
+  let x01=mix(fe[b+sz],fe[b+sz+1u],f.x); let x11=mix(fe[b+sz+sy],fe[b+sz+sy+1u],f.x);
+  return mix(mix(x00,x10,f.y),mix(x01,x11,f.y),f.z);
+}
+fn strut(p:vec3f)->f32{
+  let bs=P.lorg.w; let bd=P.ldim.xyz; let g=(p-P.lorg.xyz)/bs;
+  if(any(g<vec3f(0.0))||any(g>=vec3f(bd))){return bs;}
+  let c=vec3u(g); let bi=c.x+bd.x*(c.y+bd.y*c.z); let base=bd.x*bd.y*bd.z+1u;
+  var d=bs; let k=P.lv.x;
+  for(var i=bins[bi];i<bins[bi+1u];i++){
+    let si=bins[base+i]; let a=segs[2u*si]; let b=segs[2u*si+1u];
+    let pa=p-a.xyz; let ba=b.xyz-a.xyz; let t=clamp(dot(pa,ba)/max(dot(ba,ba),1e-9),0.0,1.0);
+    d=smin(d,length(pa-ba*t)-mix(a.w,b.w,t),k);
+  }
+  return d;
+}
+fn prim(t:u32,q:vec3f,s:vec4f,r:f32,c:f32)->f32{
+  var d=1e5;
+  switch t{
+    case 0u:{var d2=box2(q.xy,s.xy); if(c>0.0){d2=max(d2,(abs(q.x)+abs(q.y)-s.x-s.y+c)*0.70710678);} d=ext(d2,q.z,s.z,r,c);}
+    case 1u:{d=ext(length(q.xy)-s.x,q.z,s.z,r,c);}
+    case 2u:{d=length(q)-s.x;}
+    case 3u:{let rr=min(r,0.9*min(s.z,min(s.x,s.y))); d=cone(q,s.z-rr,s.x-rr,max(s.y-rr,0.0))-rr;}
+    case 4u:{d=length(vec2f(length(q.xy)-s.x,q.z))-s.y;}
+    case 5u:{d=ext(length(vec2f(max(abs(q.x)-s.x,0.0),q.y))-s.y,q.z,s.z,r,c);}
+    case 6u:{d=ext(poly2(q.xy,s.x,max(s.w,3.0)),q.z,s.z,r,c);}
+    case 7u:{let t2=s.w; let d2=min(box2(q.xy-vec2f(s.x*0.5,t2*0.5),vec2f(s.x*0.5,t2*0.5)),box2(q.xy-vec2f(t2*0.5,s.y*0.5),vec2f(t2*0.5,s.y*0.5))); d=ext(d2,q.z,s.z,r,c);}
+    case 8u:{d=ext(arc2(q.xy,s.x,s.y,s.w),q.z,s.z,r,c);}
+    case 9u:{d=ext(tri2(q.xy,vec2f(0.0),vec2f(s.x,0.0),vec2f(0.0,s.y)),q.z,s.z,r,c);}
+    default:{if(P.g.z!=0u){let k=max(s.x,1e-3); d=impS(q/k)*k;}}
+  }
+  return d;
+}
+fn smin(a:f32,b:f32,k:f32)->f32{
+  if(k<=0.0){return min(a,b);}
+  let h=max(k-abs(a-b),0.0)/k; return min(a,b)-h*h*k*0.25;
+}
+fn uni(a:f32,b:f32,k:f32,c:f32)->f32{
+  if(k>0.0){return smin(a,b,k);}
+  if(c>0.0){return min(min(a,b),(a+b-c)*0.70710678);}
+  return min(a,b);
+}
+fn inter(a:f32,b:f32,k:f32,c:f32)->f32{
+  if(k>0.0){return -smin(-a,-b,k);}
+  if(c>0.0){return max(max(a,b),(a+b+c)*0.70710678);}
+  return max(a,b);
+}
+fn opDist(i:u32,p:vec3f)->f32{
+  let b=i*OPW; let h0=ops[b]; let r0=ops[b+2u]; let r1=ops[b+3u]; let r2=ops[b+4u];
+  let q=vec3f(dot(r0.xyz,p)+r0.w,dot(r1.xyz,p)+r1.w,dot(r2.xyz,p)+r2.w);
+  return prim(u32(h0.x),q,ops[b+1u],h0.z,h0.w);
+}
+fn scene(p:vec3f)->vec2f{
+  var d=1e5; var keep=1e5;
+  for(var i=0u;i<P.g.y;i++){
+    let b=i*OPW; let h0=ops[b]; let h5=ops[b+5u];
+    let de=opDist(i,p); let m=u32(h0.y);
+    if(m==0u){d=uni(d,de,h5.y,h5.z);}
+    else if(m==1u){d=inter(d,-de,h5.y,h5.z);}
+    else{d=inter(d,de,h5.y,h5.z);}
+    if(h5.x>0.5){ if(m==1u){keep=min(keep,abs(de)-h5.w);} else{keep=min(keep,de);} }
+  }
+  return vec2f(d,keep);
+}
+fn tp(q:vec3f)->f32{
+  let s=sin(q); let c=cos(q); var r=0.0;
+  switch P.sel.z{
+    case 0u:{r=s.x*c.y+s.y*c.z+s.z*c.x;}
+    case 1u:{r=c.x+c.y+c.z;}
+    case 2u:{r=s.x*s.y*s.z+s.x*c.y*c.z+c.x*s.y*c.z+c.x*c.y*s.z;}
+    case 3u:{r=3.0*(c.x+c.y+c.z)+4.0*c.x*c.y*c.z;}
+    case 4u:{let c2=cos(2.0*q); r=2.0*(c.x*c.y+c.y*c.z+c.z*c.x)-(c2.x+c2.y+c2.z);}
+    case 5u:{let s2=sin(2.0*q); let c2=cos(2.0*q); r=0.5*(s2.x*c.y*s.z+s2.y*c.z*s.x+s2.z*c.x*s.y)-0.5*(c2.x*c2.y+c2.y*c2.z+c2.z*c2.x)+0.15;}
+    default:{let c2=cos(2.0*q); r=c2.x*s.y*c.z+c.x*c2.y*s.z+s.x*c.y*c2.z;}
+  }
+  return r;
+}
+fn amp()->f32{
+  var a=1.5;
+  switch P.sel.z{case 1u:{a=3.0;} case 2u:{a=1.42;} case 3u:{a=13.0;} case 4u:{a=3.0;} case 5u:{a=1.1;} default:{}}
+  return a;
+}
+fn gradeM(p:vec3f)->f32{
+  var u=0.0;
+  if(P.g.x==1u){u=clamp((p.z-P.bb0.z)/max(P.bb1.z-P.bb0.z,1e-3),0.0,1.0);}
+  else if(P.g.x==2u){u=clamp(length(p-0.5*(P.bb0.xyz+P.bb1.xyz))/max(P.bb0.w,1e-3),0.0,1.0);}
+  return mix(1.0,P.b.z,u);
+}
+fn field(p:vec3f)->vec2f{
+  var s=0.0; var keep=1e5;
+  if(P.sel.x==0u){s=solidA(p);} else {let sc=scene(p); s=sc.x; keep=sc.y;}
+  let rhoOn=P.sel.x==1u&&P.fv.z>0.5;
+  if(rhoOn&&P.fdim.w==1u){s=max(s,(0.5-feS(p,0u))*2.0*P.forg.w);}
+  var lat=-1000.0;
+  if(P.sel.w==3u){ if(P.lv.z>0.5){lat=strut(p);} }
+  else if(P.sel.w!=2u){
+    let cell=P.a.y; let k=6.2831853/cell; let e=cell*0.01;
+    let f=tp(p*k);
+    let gr=vec3f(tp((p+vec3f(e,0.0,0.0))*k),tp((p+vec3f(0.0,e,0.0))*k),tp((p+vec3f(0.0,0.0,e))*k))-vec3f(f);
+    let g=max(length(gr)/e,0.25*k);
+    var m=gradeM(p);
+    if(rhoOn&&P.fdim.w==2u){m*=mix(0.35,1.6,clamp(feS(p,0u),0.0,1.0));}
+    if(P.sel.w==0u){lat=abs(f)/g-0.5*P.a.z*m;}
+    else{let l=clamp(P.a.w+(m-1.0)*0.35,-0.98,0.98); lat=(f-l*amp())/g;}
+  }
+  var core=-smin(-lat,-s,P.b.y*0.75);
+  if(P.b.x>0.0){core=smin(max(s,-(s+P.b.x)),core,P.b.y);}
+  if(keep<1e4){core=smin(core,max(keep,s),P.b.y);}
+  return vec2f(core,s);
+}
+`;
+
+const WGSL_BAKE=WGSL_COMMON+`
+@group(0) @binding(0) var<uniform> P:Prm;
+@group(0) @binding(1) var<storage,read_write> fout:array<f32>;
+@group(0) @binding(2) var<storage,read_write> cnt:array<atomic<u32>,2>;
+@group(0) @binding(3) var<storage,read> fin:array<f32>;
+@group(0) @binding(4) var<storage,read_write> packed:array<u32>;
+var<workgroup> wc:array<atomic<u32>,2>;
+@group(0) @binding(9) var<storage,read_write> eflag:array<u32>;
+@group(0) @binding(10) var<storage,read_write> nflag:array<u32>;
+@compute @workgroup_size(4,4,4)
+fn classE(@builtin(global_invocation_id) gid:vec3u){
+  let n=P.fdim.xyz; if(any(gid>=n)){return;}
+  let p=P.forg.xyz+(vec3f(gid)+vec3f(0.5))*P.forg.w;
+  let sc=scene(p); var f=0u;
+  if(sc.x<0.0){f=1u; if(sc.y<0.0){f=3u;}}
+  eflag[gid.x+n.x*(gid.y+n.y*gid.z)]=f;
+}
+@compute @workgroup_size(4,4,4)
+fn fracE(@builtin(global_invocation_id) gid:vec3u){
+  let n=P.fdim.xyz; if(any(gid>=n)){return;}
+  let h=P.forg.w; let c=P.forg.xyz+(vec3f(gid)+vec3f(0.5))*h; var k=0u;
+  for(var q=0u;q<8u;q++){let o=(vec3f(f32(q&1u),f32((q>>1u)&1u),f32(q>>2u))-vec3f(0.5))*0.5*h; if(field(c+o).x<0.0){k++;}}
+  eflag[gid.x+n.x*(gid.y+n.y*gid.z)]=k;
+}
+@compute @workgroup_size(4,4,4)
+fn classN(@builtin(global_invocation_id) gid:vec3u){
+  let n=P.fdim.xyz+vec3u(1u); if(any(gid>=n)){return;}
+  let h=P.forg.w; let p=P.forg.xyz+vec3f(gid)*h; var f=0u;
+  for(var i=0u;i<P.g.y;i++){
+    let b=i*OPW; let role=u32(ops[b+5u].x+0.5); if(role<2u){continue;}
+    let de=opDist(i,p); let m=u32(ops[b].y);
+    var near=de<0.5*h; if(m==1u){near=abs(de)<0.8*h;}
+    if(near){ if(role==2u){f=f|1u;} else if((f>>8u)==0u){f=f|((i+1u)<<8u);} }
+  }
+  nflag[gid.x+n.x*(gid.y+n.y*gid.z)]=f;
+}
+@compute @workgroup_size(4,4,4)
+fn bake(@builtin(global_invocation_id) gid:vec3u,@builtin(local_invocation_index) li:u32){
+  let n=P.dim.xyz;
+  if(all(gid<n)){
+    let p=P.org.xyz+vec3f(gid)*P.org.w;
+    let r=field(p);
+    fout[gid.x+n.x*(gid.y+n.y*gid.z)]=r.x;
+    if(r.x<0.0){atomicAdd(&wc[0],1u);}
+    if(r.y<0.0){atomicAdd(&wc[1],1u);}
+  }
+  workgroupBarrier();
+  if(li==0u){atomicAdd(&cnt[0],atomicLoad(&wc[0])); atomicAdd(&cnt[1],atomicLoad(&wc[1]));}
+}
+@compute @workgroup_size(64,1,1)
+fn pack(@builtin(global_invocation_id) gid:vec3u){
+  let nx=P.dim.x; let ny=P.dim.y; let nz=P.dim.z; let sw=P.dim.w;
+  if(gid.x>=sw||gid.y>=ny||gid.z>=nz){return;}
+  let row=gid.y+ny*gid.z; let x0=gid.x*2u;
+  var a=1.0; var b=1.0;
+  if(x0<nx){a=fin[x0+nx*row];}
+  if(x0+1u<nx){b=fin[x0+1u+nx*row];}
+  packed[gid.x+sw*row]=pack2x16float(vec2f(a,b));
+}`;
+
+const WGSL_REND=WGSL_COMMON+`
+struct U{cam:vec4f,fw:vec4f,rt:vec4f,up:vec4f,cut:vec4f,misc:vec4f};
+@group(0) @binding(0) var<uniform> u:U;
+@group(0) @binding(1) var tex:texture_3d<f32>;
+@group(0) @binding(2) var smp:sampler;
+@group(0) @binding(3) var<uniform> P:Prm;
+@vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{
+  var p=array<vec2f,3>(vec2f(-1.0,-1.0),vec2f(3.0,-1.0),vec2f(-1.0,3.0));
+  return vec4f(p[i],0.0,1.0);
+}
+fn raw(p:vec3f)->f32{
+  let q=((p-P.org.xyz)/P.org.w+vec3f(0.5))/vec3f(P.dim.xyz);
+  return textureSampleLevel(tex,smp,q,0.0).r;
+}
+fn turbo(x:f32)->vec3f{
+  let t=clamp(x,0.0,1.0);
+  let r=0.13572138+t*(4.61539260+t*(-42.66032258+t*(132.13108234+t*(-152.94239396+t*59.28637943))));
+  let g=0.09140261+t*(2.19418839+t*(4.84296658+t*(-14.18503333+t*(4.27729857+t*2.82956604))));
+  let b=0.10667330+t*(12.64194608+t*(-60.58204836+t*(110.36276771+t*(-89.90310912+t*27.34824973))));
+  return pow(clamp(vec3f(r,g,b),vec3f(0.0),vec3f(1.0)),vec3f(2.2));
+}
+fn capsule(p:vec3f,a:vec3f,b:vec3f,r:f32)->f32{let pa=p-a; let ba=b-a; let h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0); return length(pa-ba*h)-r;}
+fn arrows(p:vec3f)->f32{
+  var d=1e5;
+  if(P.sel.x==0u){return d;}
+  let L=P.bb1.w;
+  for(var i=0u;i<P.g.y;i++){
+    let b=i*OPW; let fd=ops[b+6u];
+    if(fd.w<=0.0){continue;}
+    let tip=ops[b+7u].xyz; let dir=fd.xyz; let tail=tip-dir*L; let neck=tip-dir*L*0.3;
+    d=min(d,capsule(p,tail,neck,L*0.035));
+    let t=clamp(dot(p-neck,dir)/(L*0.3),0.0,1.0);
+    d=min(d,max(length((p-neck)-dir*dot(p-neck,dir))-L*0.1*(1.0-t),abs(dot(p-neck,dir)-L*0.15)-L*0.15)*0.8);
+  }
+  return d;
+}
+fn sd(p:vec3f)->f32{
+  var d=raw(p);
+  if(u.misc.x>0.5){d=max(d,dot(p,u.cut.xyz)-u.cut.w);}
+  return d;
+}
+fn sa(p:vec3f)->f32{
+  var d=field(p).x;
+  if(u.misc.x>0.5){d=max(d,dot(p,u.cut.xyz)-u.cut.w);}
+  return d;
+}
+fn tint(p:vec3f,base:vec3f)->vec3f{
+  var col=base; let h=P.org.w;
+  if(P.sel.x==0u){return col;}
+  for(var i=0u;i<P.g.y;i++){
+    let b=i*OPW; let h0=ops[b]; let h5=ops[b+5u]; let role=u32(h5.x+0.5); let isSel=(P.g.w==i+1u);
+    if(role==0u&&!isSel){continue;}
+    let de=opDist(i,p); let m=u32(h0.y);
+    var band=de; if(m==1u){band=abs(de)-h5.w;}
+    if(role==1u&&band<h){col=mix(col,vec3f(0.55,0.62,0.72),0.35);}
+    if(role==2u&&band<h){col=mix(col,vec3f(0.23,0.53,1.0),0.8);}
+    if(role==3u&&band<h){col=mix(col,vec3f(1.0,0.60,0.18),0.8);}
+    if(isSel&&abs(de)<h*1.2){col=mix(col,vec3f(1.0,0.30,0.24),0.22);}
+  }
+  return col;
+}
+@fragment fn fs(@builtin(position) fc:vec4f)->@location(0) vec4f{
+  let res=u.misc.yz;
+  let sx=(2.0*fc.x/res.x-1.0)*u.cam.w*u.fw.w;
+  let sy=(1.0-2.0*fc.y/res.y)*u.cam.w;
+  let ro=u.cam.xyz; let rd=normalize(u.fw.xyz+u.rt.xyz*sx+u.up.xyz*sy);
+  let pix=fc.xy/max(u.misc.w,0.5);
+  let gp=(pix%vec2f(22.0))-vec2f(11.0);
+  let vig=1.0-0.35*length(fc.xy/res-vec2f(0.5));
+  var col=vec3f(0.043,0.047,0.058)*vig+select(0.0,0.035,length(gp)<1.1);
+  let vox=P.org.w;
+  let lo=P.org.xyz; let hi=lo+vec3f(P.dim.xyz-vec3u(1u))*vox;
+  let inv=1.0/rd;
+  let ta=(lo-ro)*inv; let tb=(hi-ro)*inv;
+  let t0=max(max(min(ta.x,tb.x),min(ta.y,tb.y)),min(ta.z,tb.z));
+  let t1=min(min(max(ta.x,tb.x),max(ta.y,tb.y)),max(ta.z,tb.z));
+  var t=1e9; var hit=false; var exact=false;
+  if(t1>max(t0,0.0)){
+    t=max(t0,0.0)+vox*0.01; var d=sd(ro+rd*t); hit=d<0.0;
+    if(!hit){
+      for(var i=0;i<600;i++){
+        let tn=t+clamp(d*0.8,vox*0.3,vox*2.0);
+        if(tn>t1){break;}
+        let dn=sd(ro+rd*tn);
+        if(dn<0.0){
+          var a=t; var b=tn;
+          for(var j=0;j<7;j++){let m=0.5*(a+b); if(sd(ro+rd*m)<0.0){b=m;}else{a=m;}}
+          t=b; hit=true; break;
+        }
+        t=tn; d=dn;
+      }
+    }
+    if(hit){
+      let a0=max(t-vox,max(t0,0.0)); let b0=t+0.6*vox;
+      if(sa(ro+rd*a0)>0.0&&sa(ro+rd*b0)<0.0){
+        var a=a0; var b=b0;
+        for(var j=0;j<7;j++){let m=0.5*(a+b); if(sa(ro+rd*m)<0.0){b=m;}else{a=m;}}
+        t=b; exact=true;
+      }
+    }
+  }
+  /* frecce dei carichi: sfera-tracing analitico */
+  var ta3=1e9; var arrowHit=false;
+  if(P.sel.x!=0u){
+    let La=P.bb1.w;
+    for(var i=0u;i<P.g.y;i++){
+      let fd=ops[i*OPW+6u]; if(fd.w<=0.0){continue;}
+      let oc=ro-(ops[i*OPW+7u].xyz-fd.xyz*La*0.5); let bq=dot(oc,rd); let disc=bq*bq-(dot(oc,oc)-La*La*0.36);
+      if(disc>0.0){ta3=min(ta3,max(-bq-sqrt(disc),0.0));}
+    }
+  }
+  if(ta3<min(t,1e8)){
+    for(var i=0;i<64;i++){
+      let da=arrows(ro+rd*ta3);
+      if(da<0.01){arrowHit=ta3<t; break;}
+      ta3+=da; if(ta3>min(t,1e8)){break;}
+    }
+  }
+  if(!hit&&!arrowHit){return vec4f(pow(col,vec3f(1.0/2.2)),1.0);}
+  var alb=vec3f(0.70,0.70,0.69); var p:vec3f; var n:vec3f;
+  if(arrowHit){
+    p=ro+rd*ta3; let e=0.02;
+    n=normalize(vec3f(arrows(p+vec3f(e,0.0,0.0))-arrows(p-vec3f(e,0.0,0.0)),arrows(p+vec3f(0.0,e,0.0))-arrows(p-vec3f(0.0,e,0.0)),arrows(p+vec3f(0.0,0.0,e))-arrows(p-vec3f(0.0,0.0,e))));
+    alb=vec3f(1.0,0.55,0.12);
+  } else {
+    p=ro+rd*t; let kk=vec2f(1.0,-1.0);
+    if(exact){let e=max(vox*0.15,0.02); n=normalize(kk.xyy*sa(p+kk.xyy*e)+kk.yyx*sa(p+kk.yyx*e)+kk.yxy*sa(p+kk.yxy*e)+kk.xxx*sa(p+kk.xxx*e));}
+    else{let e=vox; n=normalize(kk.xyy*sd(p+kk.xyy*e)+kk.yyx*sd(p+kk.yyx*e)+kk.yxy*sd(p+kk.yxy*e)+kk.xxx*sd(p+kk.xxx*e));}
+    let fc0=select(raw(p),field(p).x,exact);
+    let stressOn=P.sel.x==1u&&P.fv.y>0.5;
+    if(u.misc.x>0.5 && dot(p,u.cut.xyz)-u.cut.w>fc0-max(vox*0.1,0.02)){alb=vec3f(0.93,0.30,0.24); n=u.cut.xyz; if(stressOn){alb=turbo(feS(p,u32(P.fv.w))*P.fv.x);}}
+    else if(stressOn){alb=turbo(feS(p,u32(P.fv.w))*P.fv.x);}
+    else {alb=tint(p,alb);}
+  }
+  if(dot(n,rd)>0.0){n=-n;}
+  let L=normalize(-u.fw.xyz*0.35-u.rt.xyz*0.55+vec3f(0.0,0.0,0.9));
+  let diff=clamp(dot(n,L),0.0,1.0);
+  let hemi=0.5+0.5*n.z;
+  var ao=1.0;
+  if(!arrowHit){
+    var occ=0.0; var w=1.0;
+    for(var k=1;k<=5;k++){let h=vox*1.3*f32(k); occ+=max(h-sd(p+n*h),0.0)/h*w; w*=0.6;}
+    ao=clamp(1.0-occ*0.55,0.12,1.0);
+  }
+  let hv=normalize(L-rd);
+  let spec=pow(max(dot(n,hv),0.0),40.0)*0.22;
+  let fres=pow(1.0-max(dot(n,-rd),0.0),3.0);
+  col=alb*(0.20*hemi+0.72*diff)*ao+vec3f(spec)*ao+fres*0.10*vec3f(0.80,0.85,1.0)*ao;
+  return vec4f(pow(col,vec3f(1.0/2.2)),1.0);
+}`;
+
+async function shader(code,label){
+  const m=device.createShaderModule({code,label});
+  const info=await m.getCompilationInfo();
+  const errs=info.messages.filter(x=>x.type==='error');
+  if(errs.length) throw new Error(label+': '+errs.map(x=>'riga '+x.lineNum+': '+x.message).join(' | '));
+  return m;
+}
+function fail(t,p){$('msgT').textContent=t;$('msgP').textContent=p;$('msg').classList.add('on');$('frac').textContent='';$('vol').textContent='';}
+const busy=t=>{$('busy').textContent=t||'';$('busy').classList.toggle('on',!!t);};
+
+async function init(){
+  if(!navigator.gpu){fail('WebGPU non disponibile in questo browser','Serve Chrome o Edge recenti su computer, Chrome 121+ su Android 12+, oppure Safari su iOS/iPadOS 26. Su Linux, in Chrome, attivare chrome://flags/#enable-unsafe-webgpu e la flag Vulkan.');return;}
+  const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+  if(!adapter){fail('Nessuna GPU utilizzabile','Il browser espone WebGPU ma non ha trovato un adattatore grafico compatibile. Provare ad aggiornare i driver o il browser.');return;}
+  device=await adapter.requestDevice();
+  device.lost.then(i=>fail('La GPU si è disconnessa','Ricaricare la pagina. Dettaglio: '+(i.message||i.reason)));
+  device.addEventListener('uncapturederror',e=>{console.error('GPU',e.error.message);$('gpuMsg').textContent='Errore GPU: '+e.error.message;});
+  ctx=$('cv').getContext('webgpu'); format=navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device,format,alphaMode:'opaque'});
+  const mb=await shader(WGSL_BAKE,'campo'), mr=await shader(WGSL_REND,'vista');
+  bakePipe=device.createComputePipeline({layout:'auto',compute:{module:mb,entryPoint:'bake'}});
+  classEPipe=device.createComputePipeline({layout:'auto',compute:{module:mb,entryPoint:'classE'}});
+  classNPipe=device.createComputePipeline({layout:'auto',compute:{module:mb,entryPoint:'classN'}});
+  fracPipe=device.createComputePipeline({layout:'auto',compute:{module:mb,entryPoint:'fracE'}});
+  await feInit();
+  packPipe=device.createComputePipeline({layout:'auto',compute:{module:mb,entryPoint:'pack'}});
+  rendPipe=device.createRenderPipeline({layout:'auto',vertex:{module:mr,entryPoint:'vs'},fragment:{module:mr,entryPoint:'fs',targets:[{format}]},primitive:{topology:'triangle-list'}});
+  sampler=device.createSampler({magFilter:'linear',minFilter:'linear',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge',addressModeW:'clamp-to-edge'});
+  paramBuf=device.createBuffer({size:256,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  rendBuf=device.createBuffer({size:96,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  opsBuf=device.createBuffer({size:MAXOPS*OPW*16,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  cntBuf=device.createBuffer({size:8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+  cntRead=device.createBuffer({size:8,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  setImpBuffer(new Float32Array(8).fill(1e5)); setFeBuffer(new Float32Array(8)); setLatBuffers(new Float32Array(8),new Uint32Array(8));
+  const ai=adapter.info||{}; $('gpuMsg').textContent='GPU: '+([ai.vendor,ai.architecture].filter(Boolean).join(' ')||'adattatore WebGPU attivo');
+  ready=true; schedule(); loop();
+}
+/* attesa di una lettura dalla GPU: alcuni browser elaborano le mappature solo quando la coda riceve lavoro */
+async function mapRead(b){const t=setInterval(()=>device.queue.submit([]),40); try{await b.mapAsync(GPUMapMode.READ);}finally{clearInterval(t);}}
+function setLatBuffers(sg,bn){
+  segBuf&&segBuf.destroy(); binBuf&&binBuf.destroy();
+  segBuf=device.createBuffer({size:Math.max(32,sg.byteLength),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}); device.queue.writeBuffer(segBuf,0,sg);
+  binBuf=device.createBuffer({size:Math.max(32,bn.byteLength),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST}); device.queue.writeBuffer(binBuf,0,bn);
+  bgBake=null; bgRend=null;
+}
+function setFeBuffer(data){
+  if(feBuf) feBuf.destroy();
+  feBuf=device.createBuffer({size:Math.max(32,data.byteLength),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  device.queue.writeBuffer(feBuf,0,data); bgBake=null; bgRend=null;
+}
+function setImpBuffer(data){
+  if(impBuf) impBuf.destroy();
+  impBuf=device.createBuffer({size:Math.max(32,data.byteLength),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  device.queue.writeBuffer(impBuf,0,data);
+  bgBake=null; bgRend=null;
+}
+
+/* griglia di calcolo: cubica in A, adattata all'ingombro in B */
+function gridFor(p){
+  if(p.mode===0){const H=p.R*1.1,n=p.N; return {org:[-H,-H,-H],h:2*H/(n-1),dims:[n,n,n],bb0:[-p.R,-p.R,-p.R],bb1:[p.R,p.R,p.R],rad:p.R,center:[0,0,0],crad:p.R};}
+  const b=domainBox(), m=Math.max(0.06*Math.max(...b.size),3);
+  const mn=b.mn.map(v=>v-m), ext=b.size.map(v=>v+2*m);
+  let h=Math.cbrt(ext[0]*ext[1]*ext[2]/(p.N**3));
+  h=Math.max(h,Math.max(...ext)/400);
+  const dims=ext.map(e=>Math.max(8,Math.ceil(e/h)+1));
+  return {org:mn,h,dims,bb0:b.mn,bb1:b.mx,rad:b.rad,center:b.center,crad:Math.max(b.rad,5)};
+}
+function ensureBuffers(g){
+  const [nx,ny,nz]=g.dims, same=nx===dims[0]&&ny===dims[1]&&nz===dims[2];
+  if(same&&bgBake&&bgRend) return;
+  if(!same){
+    dims=[nx,ny,nz]; rowBytes=Math.ceil(nx*2/256)*256; strideU=rowBytes/4;
+    const fs=nx*ny*nz*4, ps=rowBytes*ny*nz;
+    if(fs>capField){fieldBuf&&fieldBuf.destroy(); capField=Math.ceil(fs*1.25/16)*16; fieldBuf=device.createBuffer({size:capField,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});}
+    if(ps>capPack){packBuf&&packBuf.destroy(); capPack=Math.ceil(ps*1.25/256)*256; packBuf=device.createBuffer({size:capPack,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});}
+    tex&&tex.destroy();
+    tex=device.createTexture({size:[nx,ny,nz],dimension:'3d',format:'r16float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
+  }
+  const B=x=>({buffer:x});
+  bgBake=device.createBindGroup({layout:bakePipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(paramBuf)},{binding:1,resource:B(fieldBuf)},{binding:2,resource:B(cntBuf)},{binding:6,resource:B(opsBuf)},{binding:7,resource:B(impBuf)},{binding:8,resource:B(feBuf)},{binding:11,resource:B(segBuf)},{binding:12,resource:B(binBuf)}]});
+  bgPack=device.createBindGroup({layout:packPipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(paramBuf)},{binding:3,resource:B(fieldBuf)},{binding:4,resource:B(packBuf)}]});
+  bgRend=device.createBindGroup({layout:rendPipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(rendBuf)},{binding:1,resource:tex.createView({dimension:'3d'})},{binding:2,resource:sampler},{binding:3,resource:B(paramBuf)},{binding:6,resource:B(opsBuf)},{binding:7,resource:B(impBuf)},{binding:8,resource:B(feBuf)},{binding:11,resource:B(segBuf)},{binding:12,resource:B(binBuf)}]});
+}
+
+let bakeLock=Promise.resolve();
+async function runBake(p){
+  const prev=bakeLock; let rel; bakeLock=new Promise(r=>rel=r); await prev;
+  try{ return await runBakeInner(p); } finally { rel(); }
+}
+async function runBakeInner(p){
+  const g=gridFor(p); ensureBuffers(g); grid=g;
+  const ab=new ArrayBuffer(256), dv=new DataView(ab), U=(o,a)=>a.forEach((v,i)=>dv.setUint32(o+i*4,v,true)), F=(o,a)=>a.forEach((v,i)=>dv.setFloat32(o+i*4,v,true));
+  const nops=p.mode===1?Math.min(p.ops.length,MAXOPS):0;
+  U(0,[...g.dims,strideU]); F(16,[...g.org,g.h]);
+  U(32,[p.mode,p.solid,p.tpms,p.variant]); U(48,[p.grade,nops,imp?1:0,p.mode===1&&p.sel<nops?p.sel+1:0]);
+  F(64,[p.R,p.cell,p.thick,p.level]); F(80,[p.skin,p.blend,p.grade?p.gradeEnd:1,0]);
+  U(96,imp?[...imp.dims,0]:[2,2,2,0]); F(112,imp?[...imp.org,imp.h]:[0,0,0,1]);
+  F(128,[...g.bb0,g.rad]); F(144,[...g.bb1,g.crad*0.55]);
+  const fg=FE.grid, nn=fg?(fg.ne[0]+1)*(fg.ne[1]+1)*(fg.ne[2]+1):0;
+  U(160,fg?[...fg.ne,FE.rho?(p.res|0):0]:[1,1,1,0]); F(176,fg?[...fg.org,fg.h]:[0,0,0,1]);
+  F(192,[1/Math.max(FE.vmRef,1e-9),(p.mode===1&&p.showS&&FE.vm)?1:0,FE.rho?1:0,nn]);
+  const L=ISO.bins; U(208,L?[...L.dims,ISO.nseg]:[1,1,1,0]); F(224,L?[...L.org,L.bs]:[0,0,0,1]); F(240,[Math.max(0,p.isoK),0,L&&p.mode===1?1:0,0]);
+  device.queue.writeBuffer(paramBuf,0,ab);
+  if(nops){const a=new Float32Array(nops*OPW*4); p.ops.slice(0,nops).forEach((o,i)=>a.set(packOp(o),i*OPW*4)); device.queue.writeBuffer(opsBuf,0,a);}
+  device.queue.writeBuffer(cntBuf,0,new Uint32Array(2));
+  const enc=device.createCommandEncoder(), [nx,ny,nz]=g.dims;
+  let cp=enc.beginComputePass(); cp.setPipeline(bakePipe); cp.setBindGroup(0,bgBake); cp.dispatchWorkgroups(Math.ceil(nx/4),Math.ceil(ny/4),Math.ceil(nz/4)); cp.end();
+  cp=enc.beginComputePass(); cp.setPipeline(packPipe); cp.setBindGroup(0,bgPack); cp.dispatchWorkgroups(Math.ceil(strideU/64),ny,nz); cp.end();
+  enc.copyBufferToTexture({buffer:packBuf,bytesPerRow:rowBytes,rowsPerImage:ny},{texture:tex},[nx,ny,nz]);
+  enc.copyBufferToBuffer(cntBuf,0,cntRead,0,8);
+  device.queue.submit([enc.finish()]);
+  await mapRead(cntRead);
+  const c=new Uint32Array(cntRead.getMappedRange().slice(0)); cntRead.unmap();
+  return {inside:c[0],solid:c[1]};
+}
+
+/* coda: un lavoro GPU alla volta */
+let chain=Promise.resolve(), queued=false;
+const enqueue=fn=>(chain=chain.then(fn).catch(e=>{$('gpuMsg').textContent='Errore: '+e.message;busy();}));
+function schedule(){
+  if(!ready||queued) return; queued=true;
+  enqueue(async()=>{queued=false; counts=await runBake(S); showStats(); dirty=true;});
+}
+function showStats(){
+  const v3=grid.h**3/1000, vs=counts.solid*v3, vi=counts.inside*v3;
+  const fr=counts.solid?counts.inside/counts.solid:0;
+  $('vol').textContent=nf1.format(vs)+' → '+nf1.format(vi)+' cm³';
+  const b=document.createElement('b'); b.textContent=(fr<=1?'−'+Math.round((1-fr)*100):'+'+Math.round((fr-1)*100))+'%'; $('vol').append(b);
+  aggiornaStampa();
+  $('frac').textContent='Pieno '+nf1.format(fr*100)+' % · griglia '+grid.dims.join('×')+' · voxel '+nf2.format(grid.h)+' mm';
+}
+
+/* adattamento al volume obiettivo (bisezione) */
+$('fit').addEventListener('click',()=>{
+  if(!ready||S.variant===2) return;
+  const btn=$('fit'); btn.disabled=true; $('fitMsg').textContent='Ricerca in corso…';
+  enqueue(async()=>{
+    const goal=S.target/100, key=S.variant===0?'thick':'level';
+    let lo=S.variant===0?0.05:-0.98, hi=S.variant===0?Math.min(S.cell*0.95,12):0.98, r;
+    const frac=async v=>{r=await runBake({...S,[key]:v}); return r.solid?r.inside/r.solid:0;};
+    const fLo=await frac(lo), fHi=await frac(hi);
+    let msg;
+    if(goal<=fLo){S[key]=lo; msg='Obiettivo non raggiungibile: con pelle, zone piene e raccordi il minimo è '+nf1.format(fLo*100)+' %.';}
+    else if(goal>=fHi){S[key]=hi; msg='Obiettivo oltre il massimo ottenibile ('+nf1.format(fHi*100)+' %) con questa cella.';}
+    else{for(let i=0;i<16;i++){const m=(lo+hi)/2; if(await frac(m)<goal) lo=m; else hi=m;} S[key]=+((lo+hi)/2).toFixed(3); msg=null;}
+    if(key==='thick') S.thick=Math.min(6,Math.max(0.3,S.thick));
+    counts=await runBake(S); showStats(); dirty=true; syncUI(); save();
+    const fr=counts.inside/counts.solid;
+    $('fitMsg').textContent=msg||('Raggiunto '+nf1.format(fr*100)+' % con '+(key==='thick'?'spessore '+nf2.format(S.thick)+' mm':'livello '+nf2.format(S.level))+'.');
+    btn.disabled=false;
+  });
+});
+
+/* ---------- analisi strutturale: FEA a esaedri su WebGPU + SIMP ---------- */
+const WGSL_FE=`
+struct FP{dim:vec4u,edim:vec4u,mat:vec4f};
+@group(0) @binding(0) var<uniform> F:FP;
+@group(0) @binding(1) var<storage,read> Ke:array<f32>;
+@group(0) @binding(2) var<storage,read> Ee:array<f32>;
+@group(0) @binding(3) var<storage,read> FM:array<f32>;
+@group(0) @binding(4) var<storage,read_write> V:array<f32>;
+@group(0) @binding(5) var<storage,read_write> PS:array<f32>;
+@group(0) @binding(6) var<storage,read_write> outE:array<f32>;
+var<workgroup> sh:array<f32,256>;
+var<workgroup> sh2:array<f32,256>;
+fn nid(i:u32,j:u32,k:u32)->u32{return i+F.dim.x*(j+F.dim.y*k);}
+fn ngrp()->u32{return (F.edim.w+255u)/256u;}
+@compute @workgroup_size(64) fn matvec(@builtin(global_invocation_id) gid:vec3u){
+  let n=gid.x; if(n>=F.dim.x*F.dim.y*F.dim.z){return;}
+  let i=n%F.dim.x; let j=(n/F.dim.x)%F.dim.y; let k=n/(F.dim.x*F.dim.y);
+  var acc=vec3f(0.0);
+  for(var dz=0u;dz<2u;dz++){for(var dy=0u;dy<2u;dy++){for(var dx=0u;dx<2u;dx++){
+    if(i+dx<1u||j+dy<1u||k+dz<1u){continue;}
+    let ex=i+dx-1u; let ey=j+dy-1u; let ez=k+dz-1u;
+    if(ex>=F.edim.x||ey>=F.edim.y||ez>=F.edim.z){continue;}
+    let E=Ee[ex+F.edim.x*(ey+F.edim.y*ez)]; if(E==0.0){continue;}
+    let a=(1u-dx)+2u*(1u-dy)+4u*(1u-dz);
+    for(var b=0u;b<8u;b++){
+      let nb=nid(ex+(b&1u),ey+((b>>1u)&1u),ez+(b>>2u));
+      let pb=vec3f(V[2u*F.edim.w+3u*nb],V[2u*F.edim.w+3u*nb+1u],V[2u*F.edim.w+3u*nb+2u]);
+      let r0=(3u*a)*24u+3u*b;
+      acc+=E*vec3f(Ke[r0]*pb.x+Ke[r0+1u]*pb.y+Ke[r0+2u]*pb.z, Ke[r0+24u]*pb.x+Ke[r0+25u]*pb.y+Ke[r0+26u]*pb.z, Ke[r0+48u]*pb.x+Ke[r0+49u]*pb.y+Ke[r0+50u]*pb.z);
+    }
+  }}}
+  V[3u*F.edim.w+3u*n]=select(0.0,acc.x,FM[F.edim.w+3u*n]>0.0); V[3u*F.edim.w+3u*n+1u]=select(0.0,acc.y,FM[F.edim.w+3u*n+1u]>0.0); V[3u*F.edim.w+3u*n+2u]=select(0.0,acc.z,FM[F.edim.w+3u*n+2u]>0.0);
+}
+@compute @workgroup_size(256) fn cpUP(@builtin(global_invocation_id) g:vec3u){let d=g.x; if(d<F.edim.w){V[2u*F.edim.w+d]=V[d];}}
+@compute @workgroup_size(256) fn initR(@builtin(global_invocation_id) g:vec3u){let d=g.x; if(d<F.edim.w){V[F.edim.w+d]=select(0.0,FM[d]-V[3u*F.edim.w+d],FM[F.edim.w+d]>0.0);}}
+@compute @workgroup_size(256) fn initP(@builtin(global_invocation_id) g:vec3u){let d=g.x; if(d<F.edim.w){V[2u*F.edim.w+d]=FM[F.edim.w+d]*V[F.edim.w+d];}}
+@compute @workgroup_size(256) fn update(@builtin(global_invocation_id) g:vec3u){
+  let d=g.x; if(d>=F.edim.w){return;}
+  let a=select(0.0,PS[0]/PS[1],abs(PS[1])>1e-30); V[d]+=a*V[2u*F.edim.w+d]; V[F.edim.w+d]-=a*V[3u*F.edim.w+d];
+}
+@compute @workgroup_size(256) fn updP(@builtin(global_invocation_id) g:vec3u){
+  let d=g.x; if(d>=F.edim.w){return;}
+  let bt=select(0.0,PS[2]/PS[0],abs(PS[0])>1e-30); V[2u*F.edim.w+d]=FM[F.edim.w+d]*V[F.edim.w+d]+bt*V[2u*F.edim.w+d];
+}
+@compute @workgroup_size(1) fn shift(){PS[0]=PS[2];}
+@compute @workgroup_size(256) fn partA(@builtin(global_invocation_id) g:vec3u,@builtin(local_invocation_index) li:u32,@builtin(workgroup_id) w:vec3u){
+  var v=0.0; if(g.x<F.edim.w){v=V[2u*F.edim.w+g.x]*V[3u*F.edim.w+g.x];}
+  sh[li]=v; workgroupBarrier();
+  for(var s=128u;s>0u;s>>=1u){if(li<s){sh[li]+=sh[li+s];} workgroupBarrier();}
+  if(li==0u){PS[4u+w.x]=sh[0];}
+}
+@compute @workgroup_size(256) fn partB(@builtin(global_invocation_id) g:vec3u,@builtin(local_invocation_index) li:u32,@builtin(workgroup_id) w:vec3u){
+  var v=0.0; var v2=0.0; if(g.x<F.edim.w){let r=V[F.edim.w+g.x]; v=r*FM[F.edim.w+g.x]*r; v2=r*r;}
+  sh[li]=v; sh2[li]=v2; workgroupBarrier();
+  for(var s=128u;s>0u;s>>=1u){if(li<s){sh[li]+=sh[li+s]; sh2[li]+=sh2[li+s];} workgroupBarrier();}
+  if(li==0u){PS[4u+w.x]=sh[0]; PS[4u+ngrp()+w.x]=sh2[0];}
+}
+@compute @workgroup_size(256) fn reduceA(@builtin(local_invocation_index) li:u32){
+  let G=ngrp(); var v=0.0; for(var i=li;i<G;i+=256u){v+=PS[4u+i];}
+  sh[li]=v; workgroupBarrier();
+  for(var s=128u;s>0u;s>>=1u){if(li<s){sh[li]+=sh[li+s];} workgroupBarrier();}
+  if(li==0u){PS[1]=sh[0];}
+}
+@compute @workgroup_size(256) fn reduceB(@builtin(local_invocation_index) li:u32){
+  let G=ngrp(); var v=0.0; var v2=0.0; for(var i=li;i<G;i+=256u){v+=PS[4u+i]; v2+=PS[4u+G+i];}
+  sh[li]=v; sh2[li]=v2; workgroupBarrier();
+  for(var s=128u;s>0u;s>>=1u){if(li<s){sh[li]+=sh[li+s]; sh2[li]+=sh2[li+s];} workgroupBarrier();}
+  if(li==0u){PS[2]=sh[0]; PS[3]=sh2[0];}
+}
+@compute @workgroup_size(64) fn elem(@builtin(global_invocation_id) g:vec3u){
+  let e=g.x; if(e>=F.dim.w){return;}
+  let ex=e%F.edim.x; let ey=(e/F.edim.x)%F.edim.y; let ez=e/(F.edim.x*F.edim.y);
+  var ue:array<f32,24>;
+  var exx=0.0; var eyy=0.0; var ezz=0.0; var gxy=0.0; var gyz=0.0; var gzx=0.0;
+  for(var b=0u;b<8u;b++){
+    let nb=nid(ex+(b&1u),ey+((b>>1u)&1u),ez+(b>>2u));
+    let u=vec3f(V[3u*nb],V[3u*nb+1u],V[3u*nb+2u]); ue[3u*b]=u.x; ue[3u*b+1u]=u.y; ue[3u*b+2u]=u.z;
+    let sx=f32(b&1u)*2.0-1.0; let sy=f32((b>>1u)&1u)*2.0-1.0; let sz=f32(b>>2u)*2.0-1.0;
+    exx+=sx*u.x; eyy+=sy*u.y; ezz+=sz*u.z; gxy+=sy*u.x+sx*u.y; gyz+=sz*u.y+sy*u.z; gzx+=sz*u.x+sx*u.z;
+  }
+  var en=0.0;
+  for(var r=0u;r<24u;r++){var s=0.0; for(var c=0u;c<24u;c++){s+=Ke[r*24u+c]*ue[c];} en+=ue[r]*s;}
+  let k=1.0/(4.0*F.mat.x); let E0=F.mat.y; let nu=F.mat.z;
+  let lam=E0*nu/((1.0+nu)*(1.0-2.0*nu)); let mu=E0/(2.0*(1.0+nu));
+  let tr=(exx+eyy+ezz)*k;
+  let sxx=lam*tr+2.0*mu*exx*k; let syy=lam*tr+2.0*mu*eyy*k; let szz=lam*tr+2.0*mu*ezz*k;
+  let txy=mu*gxy*k; let tyz=mu*gyz*k; let tzx=mu*gzx*k;
+  let vm=sqrt(max(0.5*((sxx-syy)*(sxx-syy)+(syy-szz)*(syy-szz)+(szz-sxx)*(szz-sxx))+3.0*(txy*txy+tyz*tyz+tzx*tzx),0.0));
+  let o=e*8u; outE[o]=en; outE[o+1u]=sxx; outE[o+2u]=syy; outE[o+3u]=szz; outE[o+4u]=txy; outE[o+5u]=tyz; outE[o+6u]=tzx; outE[o+7u]=vm;
+}`;
+const FEK=['matvec','cpUP','initR','initP','update','updP','shift','partA','partB','reduceA','reduceB','elem'];
+let feLayout, fePipes={}, feB=null, feParam;
+async function feInit(){
+  const m=await shader(WGSL_FE,'fea');
+  const ent=[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform'}}];
+  for(let b=1;b<=6;b++) ent.push({binding:b,visibility:GPUShaderStage.COMPUTE,buffer:{type:b<=3?'read-only-storage':'storage'}});
+  feLayout=device.createBindGroupLayout({entries:ent});
+  const pl=device.createPipelineLayout({bindGroupLayouts:[feLayout]});
+  for(const k of FEK) fePipes[k]=device.createComputePipeline({layout:pl,compute:{module:m,entryPoint:k}});
+  feParam=device.createBuffer({size:48,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+}
+/* matrice di rigidezza dell'esaedro a 8 nodi, lato 1 e modulo 1 (integrazione di Gauss 2×2×2) */
+function keUnit(nu){
+  const c=1/((1+nu)*(1-2*nu)), D=[[1-nu,nu,nu,0,0,0],[nu,1-nu,nu,0,0,0],[nu,nu,1-nu,0,0,0],[0,0,0,(1-2*nu)/2,0,0],[0,0,0,0,(1-2*nu)/2,0],[0,0,0,0,0,(1-2*nu)/2]].map(r=>r.map(v=>v*c));
+  const K=new Float64Array(576), g=1/Math.sqrt(3);
+  for(const xi of [-g,g])for(const et of [-g,g])for(const ze of [-g,g]){
+    const B=Array.from({length:6},()=>new Float64Array(24));
+    for(let a=0;a<8;a++){
+      const sx=(a&1)*2-1, sy=((a>>1)&1)*2-1, sz=(a>>2)*2-1;
+      const dx=sx/8*(1+sy*et)*(1+sz*ze)*2, dy=sy/8*(1+sx*xi)*(1+sz*ze)*2, dz=sz/8*(1+sx*xi)*(1+sy*et)*2;
+      B[0][3*a]=dx; B[1][3*a+1]=dy; B[2][3*a+2]=dz; B[3][3*a]=dy; B[3][3*a+1]=dx; B[4][3*a+1]=dz; B[4][3*a+2]=dy; B[5][3*a]=dz; B[5][3*a+2]=dx;
+    }
+    for(let i=0;i<24;i++)for(let j=0;j<24;j++){let s=0; for(let p=0;p<6;p++){let t=0; for(let q=0;q<6;q++) t+=D[p][q]*B[q][j]; s+=B[p][i]*t;} K[i*24+j]+=s/8;}
+  }
+  return Float32Array.from(K);
+}
+function feAlloc(nn,ne){
+  const ndof=3*nn, G=Math.ceil(ndof/256), mk=(n,ro)=>device.createBuffer({size:Math.max(16,n*4),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+  if(feB&&feB.nn===nn&&feB.ne===ne) return feB;
+  if(feB) Object.values(feB).forEach(b=>b&&b.destroy&&b.destroy());
+  feB={nn,ne,ndof,G,Ke:mk(576),Ee:mk(ne),FM:mk(2*ndof),V:mk(4*ndof),PS:mk(2*G+8),out:mk(8*ne),
+    read:device.createBuffer({size:16,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST})};
+  const list=[feParam,feB.Ke,feB.Ee,feB.FM,feB.V,feB.PS,feB.out];
+  feB.bg=device.createBindGroup({layout:feLayout,entries:list.map((b,i)=>({binding:i,resource:{buffer:b}}))});
+  return feB;
+}
+async function readBuf(src,bytes){
+  const rb=device.createBuffer({size:bytes,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  const enc=device.createCommandEncoder(); enc.copyBufferToBuffer(src,0,rb,0,bytes); device.queue.submit([enc.finish()]);
+  await mapRead(rb); const a=new Float32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy(); return a;
+}
+function feDisp(cp,k,n,w){cp.setPipeline(fePipes[k]); cp.dispatchWorkgroups(Math.max(1,Math.ceil(n/w)));}
+/* gradiente coniugato precondizionato (Jacobi), tutto su GPU; ritorna iterazioni e residuo relativo */
+async function feSolve(tol,maxIt,fnorm){
+  const b=feB, nn=b.nn, nd=b.ndof;
+  let enc=device.createCommandEncoder(), cp=enc.beginComputePass(); cp.setBindGroup(0,b.bg);
+  feDisp(cp,'cpUP',nd,256); feDisp(cp,'matvec',nn,64); feDisp(cp,'initR',nd,256); feDisp(cp,'partB',nd,256); feDisp(cp,'reduceB',1,1); feDisp(cp,'initP',nd,256); feDisp(cp,'shift',1,1);
+  cp.end(); enc.copyBufferToBuffer(b.PS,0,b.read,0,16); device.queue.submit([enc.finish()]);
+  await mapRead(b.read); let s=new Float32Array(b.read.getMappedRange().slice(0)); b.read.unmap();
+  let it=0, res=Math.sqrt(Math.max(s[3],0))/fnorm;
+  const batch=nd>300000?20:40;
+  while(res>tol&&it<maxIt){
+    enc=device.createCommandEncoder(); cp=enc.beginComputePass(); cp.setBindGroup(0,b.bg);
+    for(let k=0;k<batch;k++){feDisp(cp,'matvec',nn,64); feDisp(cp,'partA',nd,256); feDisp(cp,'reduceA',1,1); feDisp(cp,'update',nd,256); feDisp(cp,'partB',nd,256); feDisp(cp,'reduceB',1,1); feDisp(cp,'updP',nd,256); feDisp(cp,'shift',1,1);}
+    cp.end(); enc.copyBufferToBuffer(b.PS,0,b.read,0,16); device.queue.submit([enc.finish()]);
+    await mapRead(b.read); s=new Float32Array(b.read.getMappedRange().slice(0)); b.read.unmap();
+    it+=batch; res=Math.sqrt(Math.max(s[3],0))/fnorm;
+    if(!isFinite(res)) break;
+  }
+  return {it,res};
+}
+async function feElem(){
+  const enc=device.createCommandEncoder(), cp=enc.beginComputePass(); cp.setBindGroup(0,feB.bg); feDisp(cp,'elem',feB.ne,64); cp.end(); device.queue.submit([enc.finish()]);
+  return readBuf(feB.out,feB.ne*32);
+}
+function feInvalidate(){
+  if(!FE.grid&&!FE.vm&&!FE.rho) return;
+  FE.grid=null; FE.vm=null; FE.rho=null; FE.model=null; FE.stress=null; S.res=0;
+  ISO.lines=null; ISO.links=null; ISO.bins=null; ISO.nseg=0; ISO.segs=null; if(S.variant===3) S.variant=2; setLatBuffers(new Float32Array(8),new Uint32Array(8));
+  setFeBuffer(new Float32Array(8));
+  $('feOut').textContent='Il modello è cambiato: rilanciare l\'analisi o l\'ottimizzazione.';
+}
+/* preparazione: griglia, classificazione su GPU, vincoli e carichi */
+async function feSetup(){
+  const b=domainBox(), budget=S.feN, vol=b.size.reduce((a,v)=>a*Math.max(v,1),1);
+  const solidV=(S.mode===1&&grid&&counts.solid)?counts.solid*grid.h**3:vol*0.3;
+  const h=Math.max(Math.cbrt(Math.max(solidV,vol*0.02)/budget),Math.cbrt(vol/(8*budget))), ne3=b.size.map(v=>Math.max(2,Math.ceil(v/h)+1));
+  const org=b.mn.map((v,i)=>v-(ne3[i]*h-b.size[i])/2);
+  FE.grid={org,h,ne:ne3}; FE.vm=null; FE.rho=null; FE.stress=null;
+  ISO.lines=null; ISO.links=null; ISO.bins=null; ISO.nseg=0; ISO.segs=null; if(S.variant===3) S.variant=2; setLatBuffers(new Float32Array(8),new Uint32Array(8));
+  const [nx,ny,nz]=ne3, ne=nx*ny*nz, NX=nx+1, NY=ny+1, NZ=nz+1, nn=NX*NY*NZ;
+  setFeBuffer(new Float32Array(2*nn));
+  await runBake(S);
+  const eb=device.createBuffer({size:ne*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC}), nb=device.createBuffer({size:nn*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  const B=x=>({buffer:x});
+  const bgE=device.createBindGroup({layout:classEPipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(paramBuf)},{binding:6,resource:B(opsBuf)},{binding:7,resource:B(impBuf)},{binding:9,resource:B(eb)}]});
+  const bgN=device.createBindGroup({layout:classNPipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(paramBuf)},{binding:6,resource:B(opsBuf)},{binding:7,resource:B(impBuf)},{binding:10,resource:B(nb)}]});
+  const enc=device.createCommandEncoder(), cp=enc.beginComputePass();
+  cp.setPipeline(classEPipe); cp.setBindGroup(0,bgE); cp.dispatchWorkgroups(Math.ceil(nx/4),Math.ceil(ny/4),Math.ceil(nz/4));
+  cp.setPipeline(classNPipe); cp.setBindGroup(0,bgN); cp.dispatchWorkgroups(Math.ceil(NX/4),Math.ceil(NY/4),Math.ceil(NZ/4));
+  cp.end(); device.queue.submit([enc.finish()]);
+  const ef=new Uint32Array((await readBuf(eb,ne*4)).buffer), nf=new Uint32Array((await readBuf(nb,nn*4)).buffer);
+  eb.destroy(); nb.destroy();
+  const att=new Uint8Array(nn), act=new Uint8Array(ne), keep=new Uint8Array(ne);
+  let nAct=0;
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=i+nx*(j+ny*k); if(!(ef[e]&1)) continue; act[e]=1; nAct++; if(ef[e]&2) keep[e]=1;
+    for(let c=0;c<8;c++) att[(i+(c&1))+NX*((j+((c>>1)&1))+NY*(k+(c>>2)))]=1;}
+  const fixed=new Uint8Array(nn), Fv=new Float32Array(3*nn), cnt={};
+  let nFix=0;
+  for(let n=0;n<nn;n++){ if(!att[n]) continue; const f=nf[n]; if(f&1){fixed[n]=1;nFix++;} else if(f>>8){const o=(f>>8)-1; (cnt[o]||(cnt[o]=[])).push(n);} }
+  let fn2=0; const loads=[];
+  for(const o in cnt){const op=S.ops[o]; if(!op) continue; const L=cnt[o]; loads.push([+o,L.length]); for(const n of L) for(let c=0;c<3;c++) Fv[3*n+c]+=op.F[c]/L.length;}
+  for(let i=0;i<Fv.length;i++) fn2+=Fv[i]*Fv[i];
+  if(!nAct) throw new Error('nessun elemento solido nella griglia.');
+  if(!nFix) throw new Error('nessun nodo vincolato: assegnare il ruolo «Vincolo» a un foro o a una zona del pezzo.');
+  if(!fn2) throw new Error('nessun carico applicato: assegnare il ruolo «Carico» con una forza diversa da zero.');
+  const m=MATS[S.mat];
+  FE.model={nx,ny,nz,NX,NY,NZ,ne,nn,act,keep,fixed,att,Fv,fnorm:Math.sqrt(fn2),nAct,nFix,loads,E0:m[1],nu:m[2],sy:m[3],name:m[0],Ke:keUnit(m[2])};
+  const fb=feAlloc(nn,ne);
+  device.queue.writeBuffer(fb.Ke,0,FE.model.Ke); device.queue.writeBuffer(fb.FM,0,Fv); device.queue.writeBuffer(fb.V,0,new Float32Array(12*nn));
+  const ab=new ArrayBuffer(48), dv=new DataView(ab);
+  [NX,NY,NZ,ne,nx,ny,nz,3*nn].forEach((v,i)=>dv.setUint32(i*4,v,true)); [h,m[1],m[2],0].forEach((v,i)=>dv.setFloat32(32+i*4,v,true));
+  device.queue.writeBuffer(feParam,0,ab);
+  return FE.model;
+}
+/* rigidezze di elemento e precondizionatore per una distribuzione di densità */
+function feSetStiff(rho,pen){
+  const M=FE.model, Ee=new Float32Array(M.ne), Emin=1e-6, sc=M.E0*FE.grid.h, kd=M.Ke[0];
+  for(let e=0;e<M.ne;e++){ if(!M.act[e]) continue; Ee[e]=sc*(M.keep[e]||!rho?1:Emin+(1-Emin)*Math.pow(rho[e],pen)); }
+  const Mi=new Float32Array(3*M.nn), sum=new Float32Array(M.nn);
+  for(let k=0;k<M.nz;k++)for(let j=0;j<M.ny;j++)for(let i=0;i<M.nx;i++){const e=i+M.nx*(j+M.ny*k), E=Ee[e]; if(!E) continue;
+    for(let c=0;c<8;c++) sum[(i+(c&1))+M.NX*((j+((c>>1)&1))+M.NY*(k+(c>>2)))]+=E;}
+  for(let n=0;n<M.nn;n++){ if(M.fixed[n]||!M.att[n]||!sum[n]) continue; const v=1/(kd*sum[n]); Mi[3*n]=v; Mi[3*n+1]=v; Mi[3*n+2]=v; }
+  device.queue.writeBuffer(feB.Ee,0,Ee); device.queue.writeBuffer(feB.FM,3*M.nn*4,Mi);
+  return Ee;
+}
+/* campi nodali per la vista: densità e von Mises mediati sugli elementi adiacenti */
+function feNodal(rho,vmE,solidMask){
+  const M=FE.model, out=new Float32Array(2*M.nn), w=new Float32Array(M.nn), w2=new Float32Array(M.nn);
+  for(let k=0;k<M.nz;k++)for(let j=0;j<M.ny;j++)for(let i=0;i<M.nx;i++){const e=i+M.nx*(j+M.ny*k); if(!M.act[e]) continue;
+    const r=M.keep[e]?1:(rho?rho[e]:1), sv=solidMask?solidMask[e]:1;
+    for(let c=0;c<8;c++){const n=(i+(c&1))+M.NX*((j+((c>>1)&1))+M.NY*(k+(c>>2))); out[n]+=r; w[n]++; if(vmE&&sv){out[M.nn+n]+=vmE[e]; w2[n]++;}}}
+  for(let n=0;n<M.nn;n++){ if(w[n]) out[n]/=w[n]; if(w2[n]) out[M.nn+n]/=w2[n]; }
+  return out;
+}
+function pct(arr,mask,q){const v=[]; for(let i=0;i<arr.length;i++) if(mask[i]) v.push(arr[i]); if(!v.length) return 0; v.sort((a,b)=>a-b); return v[Math.min(v.length-1,Math.floor(q*(v.length-1)))];}
+async function feMaxDisp(){const u=await readBuf(feB.V,feB.ndof*4); let m=0; for(let n=0;n<feB.nn;n++){if(!FE.model.att[n]) continue; const d=Math.hypot(u[3*n],u[3*n+1],u[3*n+2]); if(d>m) m=d;} return m;}
+async function feVerify(rho){
+  const M=FE.model, solid=new Uint8Array(M.ne);
+  for(let e=0;e<M.ne;e++) solid[e]=M.act[e]&&(M.keep[e]||!rho||rho[e]>0.5)?1:0;
+  feSetStiff(rho?Float32Array.from(rho,(r,e)=>solid[e]?1:0.001):null,3);
+  const sol=await feSolve(1e-4,4000,M.fnorm);
+  const out=await feElem(), vm=new Float32Array(M.ne);
+  let comp=0; for(let e=0;e<M.ne;e++) vm[e]=solid[e]?out[e*8+7]:0;
+  const umax=await feMaxDisp(), peak=pct(vm,solid,1), p98=pct(vm,solid,0.98);
+  FE.vm=vm; FE.vmRef=Math.max(p98,1e-6); FE.stress=out; FE.solid=solid;
+  return {sol,umax,peak,p98,solid};
+}
+function feReport(r,head){
+  const M=FE.model, sf=M.sy/Math.max(r.peak,1e-9);
+  $('feOut').textContent=head+' Spostamento massimo '+nf2.format(r.umax)+' mm. Tensione di von Mises: picco '+nf1.format(r.peak)+' MPa, 98° percentile '+nf1.format(r.p98)+' MPa. Coefficiente di sicurezza rispetto allo snervamento di '+M.name+' ('+M.sy+' MPa) sul picco: '+nf1.format(sf)+'. Solutore: '+r.sol.it+' iterazioni, residuo '+r.sol.res.toExponential(1)+(r.sol.res>1e-3?' (convergenza incompleta: ridurre gli elementi o verificare che ogni parte sia vincolata)':'')+'. Griglia '+M.nx+'×'+M.ny+'×'+M.nz+', '+nf0.format(M.nAct)+' elementi attivi, '+nf0.format(M.nFix)+' nodi vincolati.';
+}
+function feButtons(on){$('feRun').disabled=!on;$('feOpt').disabled=!on;}
+$('feRun').addEventListener('click',async()=>{
+  if(!ready||FE.busy) return; FE.busy=true; feButtons(false); const t0=performance.now();
+  try{
+    busy('Analisi: preparazione della griglia…'); await feSetup();
+    busy('Analisi: soluzione del sistema…');
+    const r=await feVerify(null);
+    setFeBuffer(feNodal(null,FE.vm,r.solid)); S.res=0; S.showS=true;
+    feReport(r,'Pezzo pieno, '+nf1.format((performance.now()-t0)/1000)+' s.');
+  }catch(e){$('feOut').textContent='Analisi non riuscita: '+e.message;}
+  FE.busy=false; feButtons(true); busy(); syncUI(); save(); dims=[0,0,0]; schedule();
+});
+$('feOpt').addEventListener('click',async()=>{
+  if(!ready||FE.busy) return; FE.busy=true; feButtons(false); const t0=performance.now();
+  try{
+    busy('Ottimizzazione: preparazione della griglia…'); const M=await feSetup();
+    const vf=S.feVol/100, rho=new Float32Array(M.ne), des=[];
+    for(let e=0;e<M.ne;e++) if(M.act[e]){ if(M.keep[e]) rho[e]=1; else {rho[e]=vf; des.push(e);} }
+    if(!des.length) throw new Error('tutto il pezzo è marcato come non progettabile.');
+    const pen=3, move=0.2, maxIt=mobile?25:40, dc=new Float32Array(M.ne), dcf=new Float32Array(M.ne);
+    let c0=0, c=0, it=0, change=1, sol={it:0,res:0};
+    const nxy=M.nx*M.ny;
+    while(it<maxIt&&(change>0.01||it<8)){
+      it++;
+      feSetStiff(rho,pen);
+      sol=await feSolve(1e-3,1500,M.fnorm);
+      const out=await feElem(); c=0;
+      for(const e of des){ const en=out[e*8]; c+=(1e-6+(1-1e-6)*Math.pow(rho[e],pen))*en; dc[e]=-pen*Math.pow(rho[e],pen-1)*(1-1e-6)*en; }
+      if(it===1) c0=c;
+      /* filtro di sensibilità (raggio 1,5 elementi) */
+      for(const e of des){ const i=e%M.nx, j=((e/M.nx)|0)%M.ny, k=(e/nxy)|0; let sw=0, sv=0;
+        for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          const ii=i+dx, jj=j+dy, kk=k+dz; if(ii<0||jj<0||kk<0||ii>=M.nx||jj>=M.ny||kk>=M.nz) continue;
+          const f=ii+M.nx*(jj+M.ny*kk); if(!M.act[f]||M.keep[f]) continue;
+          const w=1.5-Math.sqrt(dx*dx+dy*dy+dz*dz); if(w<=0) continue; sw+=w; sv+=w*rho[f]*dc[f]; }
+        dcf[e]=sv/(Math.max(1e-3,rho[e])*sw); }
+      /* aggiornamento a criteri di ottimalità con bisezione sul moltiplicatore */
+      let l1=0,l2=1e9; const target=vf*des.length, nr=new Float32Array(des.length);
+      while((l2-l1)/(l1+l2+1e-30)>1e-4){ const lm=0.5*(l1+l2); let sum=0;
+        for(let q=0;q<des.length;q++){const e=des[q], x=rho[e], v=x*Math.sqrt(Math.max(0,-dcf[e])/lm); nr[q]=Math.min(1,x+move,Math.max(0.001,x-move,v)); sum+=nr[q];}
+        if(sum>target) l1=lm; else l2=lm; }
+      change=0; for(let q=0;q<des.length;q++){const e=des[q]; change=Math.max(change,Math.abs(nr[q]-rho[e])); rho[e]=nr[q];}
+      FE.rho=rho; setFeBuffer(feNodal(rho,null,null)); if(S.res===0) S.res=1;
+      if(it===1&&S.variant!==2){S.variant=2;}
+      busy('Ottimizzazione SIMP: iterazione '+it+', cedevolezza '+nf2.format(c/c0)+' × iniziale, variazione '+nf2.format(change));
+      syncUI(); schedule();
+    }
+    busy('Verifica della topologia ottenuta…');
+    const r=await feVerify(rho);
+    setFeBuffer(feNodal(rho,FE.vm,r.solid));
+    feReport(r,'Ottimizzazione SIMP: '+it+' iterazioni in '+nf1.format((performance.now()-t0)/1000)+' s, volume mantenuto '+S.feVol+' % della zona progettabile, cedevolezza ridotta da 1 a '+nf2.format(c/c0)+' rispetto alla distribuzione uniforme. Verifica sulla forma soglia (densità > 0,5):');
+  }catch(e){$('feOut').textContent='Ottimizzazione non riuscita: '+e.message;}
+  FE.busy=false; feButtons(true); busy(); syncUI(); save(); schedule();
+});
+
+/* ---------- fase 4: reticolo lungo le linee isostatiche ---------- */
+function eig3(a){ // tensore [xx,yy,zz,xy,yz,zx] → autovalori decrescenti e autovettori (Jacobi)
+  const A=[[a[0],a[3],a[5]],[a[3],a[1],a[4]],[a[5],a[4],a[2]]], V=[[1,0,0],[0,1,0],[0,0,1]];
+  for(let sw=0;sw<10;sw++){
+    if(A[0][1]**2+A[0][2]**2+A[1][2]**2<1e-24*(A[0][0]**2+A[1][1]**2+A[2][2]**2+1e-30)) break;
+    for(const [p,q] of [[0,1],[0,2],[1,2]]){
+      if(Math.abs(A[p][q])<1e-30) continue;
+      const th=(A[q][q]-A[p][p])/(2*A[p][q]), t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1)), c=1/Math.sqrt(t*t+1), s=t*c;
+      for(let k=0;k<3;k++){const x=A[k][p],y=A[k][q]; A[k][p]=c*x-s*y; A[k][q]=s*x+c*y;}
+      for(let k=0;k<3;k++){const x=A[p][k],y=A[q][k]; A[p][k]=c*x-s*y; A[q][k]=s*x+c*y;}
+      for(let k=0;k<3;k++){const x=V[k][p],y=V[k][q]; V[k][p]=c*x-s*y; V[k][q]=s*x+c*y;}
+    }
+  }
+  const id=[0,1,2].sort((i,j)=>A[j][j]-A[i][i]);
+  return {l:id.map(i=>A[i][i]),v:id.map(i=>[V[0][i],V[1][i],V[2][i]])};
+}
+function isoField(){ // tensore nodale mediato sugli elementi pieni
+  const M=FE.model, T=new Float32Array(6*M.nn), w=new Float32Array(M.nn), st=FE.stress, sol=FE.solid;
+  for(let k=0;k<M.nz;k++)for(let j=0;j<M.ny;j++)for(let i=0;i<M.nx;i++){const e=i+M.nx*(j+M.ny*k); if(!sol[e]) continue;
+    for(let c=0;c<8;c++){const n=(i+(c&1))+M.NX*((j+((c>>1)&1))+M.NY*(k+(c>>2))); for(let q=0;q<6;q++) T[6*n+q]+=st[e*8+1+q]; w[n]++;}}
+  for(let n=0;n<M.nn;n++) if(w[n]) for(let q=0;q<6;q++) T[6*n+q]/=w[n];
+  return T;
+}
+function isoTrace(){
+  const M=FE.model, G=FE.grid, h=G.h, T=isoField(), sol=FE.solid;
+  const d=S.isoD, ds=Math.min(d/4,h*0.7), fams=[[0],[2],[0,2],[0,1,2]][S.isoFam]||[0,2];
+  const inside=p=>{const i=Math.floor((p[0]-G.org[0])/h), j=Math.floor((p[1]-G.org[1])/h), k=Math.floor((p[2]-G.org[2])/h);
+    return i>=0&&j>=0&&k>=0&&i<M.nx&&j<M.ny&&k<M.nz&&sol[i+M.nx*(j+M.ny*k)]===1;};
+  const tens=p=>{const g=[0,1,2].map(a=>Math.min(Math.max((p[a]-G.org[a])/h,0),[M.nx,M.ny,M.nz][a]-1e-4));
+    const i=Math.floor(g[0]),j=Math.floor(g[1]),k=Math.floor(g[2]),fx=g[0]-i,fy=g[1]-j,fz=g[2]-k, out=[0,0,0,0,0,0];
+    for(let c=0;c<8;c++){const wx=c&1?fx:1-fx, wy=(c>>1)&1?fy:1-fy, wz=c>>2?fz:1-fz, n=(i+(c&1))+M.NX*((j+((c>>1)&1))+M.NY*(k+(c>>2))), w=wx*wy*wz; for(let q=0;q<6;q++) out[q]+=w*T[6*n+q];}
+    return out;};
+  /* riferimento di tensione: 95° percentile del modulo principale */
+  const mags=[]; for(let e=0;e<M.ne;e++) if(sol[e]){const s=FE.stress; const r=eig3([s[e*8+1],s[e*8+2],s[e*8+3],s[e*8+4],s[e*8+5],s[e*8+6]]); mags.push(Math.max(Math.abs(r.l[0]),Math.abs(r.l[2])));}
+  mags.sort((a,b)=>a-b); const ref=mags[Math.floor(0.95*(mags.length-1))]||1;
+  const dirAt=(p,f,prev)=>{const r=eig3(tens(p)), sc=Math.max(Math.abs(r.l[0]),Math.abs(r.l[2]),1e-12);
+    const g01=r.l[0]-r.l[1], g12=r.l[1]-r.l[2], deg=(f===0?g01:f===2?g12:Math.min(g01,g12))<0.01*sc; if(deg) return null;
+    let v=r.v[f]; if(prev&&v[0]*prev[0]+v[1]*prev[1]+v[2]*prev[2]<0) v=v.map(x=>-x);
+    return {v,m:Math.abs(r.l[f])};};
+  /* hash spaziale delle linee già tracciate, per famiglia */
+  const cs=d*0.5, key=p=>Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs)+','+Math.floor(p[2]/cs), H=fams.map(()=>new Map());
+  const near=(hm,p,r)=>{const i0=Math.floor(p[0]/cs),j0=Math.floor(p[1]/cs),k0=Math.floor(p[2]/cs), R=Math.ceil(r/cs), r2=r*r;
+    for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++)for(let c=-R;c<=R;c++){const L=hm.get((i0+a)+','+(j0+b)+','+(k0+c)); if(!L) continue; for(const q of L){const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2]; if(dx*dx+dy*dy+dz*dz<r2) return true;}}
+    return false;};
+  /* semi: griglia con scarto pseudo-casuale, ordinati per tensione decrescente */
+  let seed=12345; const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const seeds=[], b=domainBox();
+  for(let z=b.mn[2];z<=b.mx[2];z+=d*0.5)for(let y=b.mn[1];y<=b.mx[1];y+=d*0.5)for(let x=b.mn[0];x<=b.mx[0];x+=d*0.5){
+    const p=[x+(rnd()-0.5)*d*0.4,y+(rnd()-0.5)*d*0.4,z+(rnd()-0.5)*d*0.4]; if(!inside(p)) continue;
+    const r=eig3(tens(p)); const m=Math.max(Math.abs(r.l[0]),Math.abs(r.l[2])); if(m>0.03*ref) seeds.push([p,m]);}
+  seeds.sort((a,b)=>b[1]-a[1]);
+  const lines=[], maxSteps=Math.ceil(4*Math.hypot(...b.size)/ds);
+  const go=(p0,f,sign,hm)=>{const pts=[]; let p=p0, prev=null;
+    for(let s=0;s<maxSteps;s++){
+      const a=dirAt(p,f,prev); if(!a) break; let v=a.v; if(!prev) v=v.map(x=>x*sign);
+      const mid=[p[0]+v[0]*ds*0.5,p[1]+v[1]*ds*0.5,p[2]+v[2]*ds*0.5]; const b2=dirAt(mid,f,v); if(!b2) break;
+      const q=[p[0]+b2.v[0]*ds,p[1]+b2.v[1]*ds,p[2]+b2.v[2]*ds];
+      if(!inside(q)) break;
+      if(s>2&&near(hm,q,d*0.4)) break;
+      pts.push([q[0],q[1],q[2],b2.m]); prev=b2.v; p=q;
+    }
+    return pts;};
+  for(const [p0] of seeds){
+    fams.forEach((f,fi)=>{
+      const hm=H[fi]; if(near(hm,p0,d*0.75)) return;
+      const r0=dirAt(p0,f,null); if(!r0) return;
+      const fw=go(p0,f,1,hm), bw=go(p0,f,-1,hm);
+      const line=[...bw.reverse(),[...p0,r0.m],...fw];
+      let len=0; for(let i=1;i<line.length;i++) len+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1],line[i][2]-line[i-1][2]);
+      if(len<1.5*d) return;
+      for(const q of line){const k=key(q); (hm.get(k)||hm.set(k,[]).get(k)).push(q);}
+      lines.push({f,pts:line});
+    });
+  }
+  /* raccordi: ogni estremo di linea si collega alla linea vicina più prossima, così il reticolo resta connesso */
+  const cg=new Map(), ck=p=>Math.floor(p[0]/d)+','+Math.floor(p[1]/d)+','+Math.floor(p[2]/d);
+  lines.forEach((L,li)=>L.pts.forEach(q=>{const k=ck(q); (cg.get(k)||cg.set(k,[]).get(k)).push([q,li]);}));
+  const links=[];
+  lines.forEach((L,li)=>{for(const e of [L.pts[0],L.pts[L.pts.length-1]]){
+    let best=null, bd=(1.25*d)**2; const i0=Math.floor(e[0]/d),j0=Math.floor(e[1]/d),k0=Math.floor(e[2]/d);
+    for(let a=-1;a<=1;a++)for(let b2=-1;b2<=1;b2++)for(let c=-1;c<=1;c++){const C=cg.get((i0+a)+','+(j0+b2)+','+(k0+c)); if(!C) continue;
+      for(const [q,lj] of C){ if(lj===li) continue; const dd=(q[0]-e[0])**2+(q[1]-e[1])**2+(q[2]-e[2])**2; if(dd<bd&&dd>1e-6){bd=dd;best=q;} }}
+    if(best){ const mid=[(e[0]+best[0])/2,(e[1]+best[1])/2,(e[2]+best[2])/2]; if(inside(mid)) links.push([e,best]); }
+  }});
+  return {lines,ref,links};
+}
+/* aste: polilinee semplificate → segmenti con raggio legato alla tensione principale */
+function isoBuild(lines,ref,scale){
+  const seg=[], step=Math.max(S.isoD/3,1);
+  const rad=q=>Math.min(S.isoRmax,S.isoRmin+(S.isoRmax-S.isoRmin)*Math.min(1,Math.sqrt((q[3]||0)/ref)));
+  for(const L of lines){
+    let last=L.pts[0], acc=0;
+    for(let i=1;i<L.pts.length;i++){
+      const q=L.pts[i]; acc+=Math.hypot(q[0]-L.pts[i-1][0],q[1]-L.pts[i-1][1],q[2]-L.pts[i-1][2]);
+      if(acc>=step||i===L.pts.length-1){seg.push([last[0],last[1],last[2],rad(last),q[0],q[1],q[2],rad(q)]); last=q; acc=0;}
+    }
+  }
+  for(const [a,b] of (ISO.links||[])){const r=Math.max(S.isoRmin,Math.min(rad(a),rad(b))); seg.push([a[0],a[1],a[2],r,b[0],b[1],b[2],r]);}
+  if(scale) seg.forEach((s,i)=>{if(scale[i]){s[3]*=scale[i]; s[7]*=scale[i];}});
+  return seg;
+}
+function isoUpload(seg){
+  let rmax=0; for(const s of seg) rmax=Math.max(rmax,s[3],s[7]);
+  const K=Math.max(0,S.isoK), pad=rmax+K*0.5+0.2, bs=Math.max(2*pad,S.isoD*0.5,1);
+  const mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9];
+  for(const s of seg) for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],s[a],s[4+a]); mx[a]=Math.max(mx[a],s[a],s[4+a]);}
+  const org=mn.map(v=>v-pad-bs*0.5), dims=mx.map((v,a)=>Math.max(1,Math.ceil((v+pad+bs*0.5-org[a])/bs)));
+  const nb=dims[0]*dims[1]*dims[2], lists=Array.from({length:nb},()=>[]);
+  seg.forEach((s,si)=>{
+    const lo=[0,1,2].map(a=>Math.max(0,Math.floor((Math.min(s[a],s[4+a])-pad-org[a])/bs))), hi=[0,1,2].map(a=>Math.min(dims[a]-1,Math.floor((Math.max(s[a],s[4+a])+pad-org[a])/bs)));
+    for(let k=lo[2];k<=hi[2];k++)for(let j=lo[1];j<=hi[1];j++)for(let i=lo[0];i<=hi[0];i++) lists[i+dims[0]*(j+dims[1]*k)].push(si);});
+  let tot=0; lists.forEach(l=>tot+=l.length);
+  const bins=new Uint32Array(nb+1+tot); let o=0;
+  for(let i=0;i<nb;i++){bins[i]=o; for(const v of lists[i]) bins[nb+1+(o++)]=v;} bins[nb]=o;
+  const sg=new Float32Array(8*seg.length); seg.forEach((s,i)=>sg.set(s,8*i));
+  setLatBuffers(sg,bins); ISO.bins={org,dims,bs}; ISO.nseg=seg.length; ISO.segs=seg;
+}
+$('isoGen').addEventListener('click',async()=>{
+  if(!FE.stress||FE.busy) return; FE.busy=true; syncUI(); busy('Tracciamento delle linee isostatiche…');
+  await new Promise(r=>setTimeout(r,30));
+  try{
+    const t0=performance.now(), {lines,ref,links}=isoTrace(); ISO.links=links;
+    if(!lines.length) throw new Error('nessuna linea tracciata: ridurre la distanza tra le linee o ripetere l\'analisi.');
+    ISO.lines=lines; ISO.ref=ref; ISO.scale=null;
+    const seg=isoBuild(lines,ref,null); isoUpload(seg);
+    S.variant=3; if(S.res===2) S.res=FE.rho?1:0;
+    const nf=[0,1,2].map(f=>lines.filter(l=>l.f===f).length);
+    $('isoOut').textContent=lines.length+' linee tracciate (σ₁ '+nf[0]+', σ₂ '+nf[1]+', σ₃ '+nf[2]+') e '+links.length+' raccordi tra le estremità, '+nf0.format(seg.length)+' aste, in '+nf1.format((performance.now()-t0)/1000)+' s. Raggi da '+nf2.format(S.isoRmin)+' a '+nf2.format(S.isoRmax)+' mm secondo la tensione locale (riferimento '+nf1.format(ref)+' MPa).';
+  }catch(e){$('isoOut').textContent='Generazione non riuscita: '+e.message;}
+  FE.busy=false; busy(); syncUI(); save(); schedule();
+});
+
+/* ---------- fase 5: verifica del reticolo e dimensionamento delle aste ---------- */
+async function isoFractions(){
+  const M=FE.model, G=FE.grid, ne=M.ne, eb=device.createBuffer({size:ne*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+  await runBake(S);
+  const B=x=>({buffer:x});
+  const bg=device.createBindGroup({layout:fracPipe.getBindGroupLayout(0),entries:[{binding:0,resource:B(paramBuf)},{binding:6,resource:B(opsBuf)},{binding:7,resource:B(impBuf)},{binding:8,resource:B(feBuf)},{binding:9,resource:B(eb)},{binding:11,resource:B(segBuf)},{binding:12,resource:B(binBuf)}]});
+  const enc=device.createCommandEncoder(), cp=enc.beginComputePass(); cp.setPipeline(fracPipe); cp.setBindGroup(0,bg); cp.dispatchWorkgroups(Math.ceil(M.nx/4),Math.ceil(M.ny/4),Math.ceil(M.nz/4)); cp.end(); device.queue.submit([enc.finish()]);
+  const f=new Uint32Array((await readBuf(eb,ne*4)).buffer); eb.destroy();
+  const fr=new Float32Array(ne); for(let e=0;e<ne;e++) fr[e]=M.act[e]?(M.keep[e]?1:f[e]/8):0;
+  return fr;
+}
+async function isoCheck(){
+  const M=FE.model, fr=await isoFractions();
+  const rho=Float32Array.from(fr,v=>Math.max(v,0.001));
+  feSetStiff(rho,1);
+  const sol=await feSolve(1e-4,4000,M.fnorm), out=await feElem();
+  const loc=new Float32Array(M.ne), mask=new Uint8Array(M.ne);
+  for(let e=0;e<M.ne;e++) if(fr[e]>=0.125){loc[e]=out[e*8+7]/Math.max(fr[e],0.2); mask[e]=1;}
+  const umax=await feMaxDisp(), peak=pct(loc,mask,1), p98=pct(loc,mask,0.98);
+  return {fr,loc,mask,sol,umax,peak,p98};
+}
+$('isoVer').addEventListener('click',async()=>{
+  if(!ISO.bins||FE.busy) return; FE.busy=true; syncUI(); const t0=performance.now();
+  try{
+    const M=FE.model, G=FE.grid, allow=M.sy/S.isoSF;
+    let r, scale=ISO.scale||ISO.segs.map(()=>1), it=0;
+    const elemAt=p=>{const i=Math.floor((p[0]-G.org[0])/G.h), j=Math.floor((p[1]-G.org[1])/G.h), k=Math.floor((p[2]-G.org[2])/G.h);
+      return (i<0||j<0||k<0||i>=M.nx||j>=M.ny||k>=M.nz)?-1:i+M.nx*(j+M.ny*k);};
+    while(true){
+      it++; busy('Verifica del reticolo: passo '+it+' (soluzione FEA)…');
+      r=await isoCheck();
+      if(r.p98<=allow*1.02||it>=4) break;
+      /* ridimensionamento locale: area dell'asta ∝ tensione → raggio ∝ √(σ/σamm) */
+      const seg=isoBuild(ISO.lines,ISO.ref,null);
+      seg.forEach((s,i)=>{const e=elemAt([(s[0]+s[4])/2,(s[1]+s[5])/2,(s[2]+s[6])/2]); if(e<0||!r.mask[e]) return;
+        const f=Math.min(1.5,Math.max(0.8,Math.sqrt(r.loc[e]/allow))); scale[i]=Math.min(scale[i]*f,3*S.isoRmax/Math.max(s[3],s[7],1e-3));});
+      isoUpload(isoBuild(ISO.lines,ISO.ref,scale));
+    }
+    ISO.scale=scale;
+    FE.vm=r.loc; FE.vmRef=Math.max(r.p98,1e-6); setFeBuffer((()=>{const a=feNodal(FE.rho,r.loc,r.mask); return a;})()); S.showS=true;
+    const sf=M.sy/Math.max(r.p98,1e-9), vol=r.fr.reduce((a,v)=>a+v,0)*G.h**3/1000;
+    $('isoOut').textContent='Verifica in '+it+' passi ('+nf1.format((performance.now()-t0)/1000)+' s): spostamento massimo '+nf2.format(r.umax)+' mm; tensione locale nelle aste: 98° percentile '+nf1.format(r.p98)+' MPa, picco '+nf1.format(r.peak)+' MPa; coefficiente di sicurezza sul 98° percentile '+nf1.format(sf)+(sf>=S.isoSF?' (requisito '+nf1.format(S.isoSF)+' soddisfatto)':' (requisito '+nf1.format(S.isoSF)+' non raggiunto: aumentare il raggio massimo o ridurre la distanza tra le linee)')+'. Volume del reticolo ≈ '+nf1.format(vol)+' cm³. Stima omogeneizzata: tensione dell\'elemento divisa per la frazione piena.';
+  }catch(e){$('isoOut').textContent='Verifica non riuscita: '+e.message;}
+  FE.busy=false; busy(); syncUI(); save(); schedule();
+});
+
+/* ---------- import STL: lettura e voxelizzazione in un worker ---------- */
+function parseSTL(buf){
+  const dv=new DataView(buf);
+  if(buf.byteLength>=84){const n=dv.getUint32(80,true); if(84+n*50===buf.byteLength){
+    const P=new Float32Array(n*9); let o=84;
+    for(let i=0;i<n;i++){o+=12; for(let k=0;k<9;k++){P[i*9+k]=dv.getFloat32(o,true);o+=4;} o+=2;}
+    return P;}}
+  const txt=new TextDecoder().decode(buf), re=/vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g, v=[]; let m;
+  while((m=re.exec(txt))) v.push(+m[1],+m[2],+m[3]);
+  if(v.length<9) throw new Error('nessun triangolo riconosciuto');
+  return new Float32Array(v.slice(0,v.length-v.length%9));
+}
+const WORKER=`
+onmessage=e=>{
+  const P=e.data.pos, budget=e.data.budget, T=P.length/9;
+  const mn=[1e30,1e30,1e30], mx=[-1e30,-1e30,-1e30];
+  for(let i=0;i<P.length;i+=3) for(let k=0;k<3;k++){const v=P[i+k]; if(v<mn[k])mn[k]=v; if(v>mx[k])mx[k]=v;}
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,mn[2]];
+  for(let i=0;i<P.length;i+=3){P[i]-=c[0];P[i+1]-=c[1];P[i+2]-=c[2];}
+  for(let k=0;k<3;k++){mn[k]-=c[k];mx[k]-=c[k];}
+  const ext=[0,1,2].map(k=>mx[k]-mn[k]), diag=Math.hypot(...ext), ee=ext.map(x=>Math.max(x,diag*0.05));
+  let h=Math.cbrt(ee[0]*ee[1]*ee[2]/budget); const BAND=3, mg=(BAND+2)*h;
+  const org=mn.map(v=>v-mg), dims=ext.map(x=>Math.ceil((x+2*mg)/h)+1), [nx,ny,nz]=dims, N=nx*ny*nz;
+  /* segno: parità lungo Z per colonne */
+  const cols=new Array(nx*ny);
+  const ex=h*1.234e-4, ey=h*2.345e-4;
+  for(let t=0;t<T;t++){
+    const b=t*9, ax=P[b],ay=P[b+1],az=P[b+2],bx=P[b+3],by=P[b+4],bz=P[b+5],cx=P[b+6],cy=P[b+7],cz=P[b+8];
+    const den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy); if(Math.abs(den)<1e-20) continue;
+    const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-org[0])/h)), i1=Math.min(nx-1,Math.ceil((Math.max(ax,bx,cx)-org[0])/h));
+    const j0=Math.max(0,Math.floor((Math.min(ay,by,cy)-org[1])/h)), j1=Math.min(ny-1,Math.ceil((Math.max(ay,by,cy)-org[1])/h));
+    for(let j=j0;j<=j1;j++){const y=org[1]+j*h+ey;
+      for(let i=i0;i<=i1;i++){const x=org[0]+i*h+ex;
+        const l1=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/den, l2=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/den, l3=1-l1-l2;
+        if(l1<0||l2<0||l3<0) continue;
+        const z=l1*az+l2*bz+l3*cz, id=j*nx+i; (cols[id]||(cols[id]=[])).push(z);
+      }}
+    if(t%20000===0) postMessage({prog:0.3*t/T});
+  }
+  const inside=new Uint8Array(N);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){const zs=cols[j*nx+i]; if(!zs) continue; zs.sort((a,b)=>a-b);
+    let q=0; for(let k=0;k<nz;k++){const z=org[2]+k*h; while(q<zs.length&&zs[q]<z) q++; if(q&1) inside[i+nx*(j+ny*k)]=1;}}
+  /* distanza esatta nella fascia vicina alla superficie */
+  const d2=new Float32Array(N).fill(Infinity);
+  const cp=(px,py,pz,ax,ay,az,bx,by,bz,cx,cy,cz)=>{
+    const abx=bx-ax,aby=by-ay,abz=bz-az,acx=cx-ax,acy=cy-ay,acz=cz-az,apx=px-ax,apy=py-ay,apz=pz-az;
+    const d1=abx*apx+aby*apy+abz*apz, d2_=acx*apx+acy*apy+acz*apz; if(d1<=0&&d2_<=0) return apx*apx+apy*apy+apz*apz;
+    const bpx=px-bx,bpy=py-by,bpz=pz-bz, d3=abx*bpx+aby*bpy+abz*bpz, d4=acx*bpx+acy*bpy+acz*bpz; if(d3>=0&&d4<=d3) return bpx*bpx+bpy*bpy+bpz*bpz;
+    const vc=d1*d4-d3*d2_; if(vc<=0&&d1>=0&&d3<=0){const v=d1/(d1-d3),x=apx-v*abx,y=apy-v*aby,z=apz-v*abz; return x*x+y*y+z*z;}
+    const cpx=px-cx,cpy=py-cy,cpz=pz-cz, d5=abx*cpx+aby*cpy+abz*cpz, d6=acx*cpx+acy*cpy+acz*cpz; if(d6>=0&&d5<=d6) return cpx*cpx+cpy*cpy+cpz*cpz;
+    const vb=d5*d2_-d1*d6; if(vb<=0&&d2_>=0&&d6<=0){const w=d2_/(d2_-d6),x=apx-w*acx,y=apy-w*acy,z=apz-w*acz; return x*x+y*y+z*z;}
+    const va=d3*d6-d5*d4; if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){const w=(d4-d3)/((d4-d3)+(d5-d6)),x=bpx-w*(cx-bx),y=bpy-w*(cy-by),z=bpz-w*(cz-bz); return x*x+y*y+z*z;}
+    const dn=1/(va+vb+vc), v=vb*dn, w=vc*dn, x=apx-abx*v-acx*w, y=apy-aby*v-acy*w, z=apz-abz*v-acz*w; return x*x+y*y+z*z;
+  };
+  for(let t=0;t<T;t++){
+    const b=t*9;
+    const lo=[0,1,2].map(k=>Math.max(0,Math.floor((Math.min(P[b+k],P[b+3+k],P[b+6+k])-org[k])/h)-BAND));
+    const hi=[0,1,2].map(k=>Math.min(dims[k]-1,Math.ceil((Math.max(P[b+k],P[b+3+k],P[b+6+k])-org[k])/h)+BAND));
+    for(let k=lo[2];k<=hi[2];k++){const z=org[2]+k*h;
+      for(let j=lo[1];j<=hi[1];j++){const y=org[1]+j*h, base=nx*(j+ny*k);
+        for(let i=lo[0];i<=hi[0];i++){const x=org[0]+i*h, d=cp(x,y,z,P[b],P[b+1],P[b+2],P[b+3],P[b+4],P[b+5],P[b+6],P[b+7],P[b+8]); if(d<d2[base+i]) d2[base+i]=d;}}}
+    if(t%5000===0) postMessage({prog:0.3+0.5*t/T});
+  }
+  /* lontano dalla superficie: trasformata di distanza euclidea (Felzenszwalb) */
+  const lim=(BAND*h)**2, INF=1e20, g=new Float64Array(N);
+  for(let i=0;i<N;i++) g[i]=d2[i]<=lim?0:INF;
+  const L=Math.max(nx,ny,nz), f=new Float64Array(L), dd=new Float64Array(L), v=new Int32Array(L), zz=new Float64Array(L+1);
+  const dt=n=>{let k=0; v[0]=0; zz[0]=-INF; zz[1]=INF;
+    for(let q=1;q<n;q++){
+      let s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);
+      while(s<=zz[k]){k--; s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);}
+      k++; v[k]=q; zz[k]=s; zz[k+1]=INF;}
+    k=0; for(let q=0;q<n;q++){while(zz[k+1]<q)k++; const r=v[k]; dd[q]=(q-r)*(q-r)+f[r];}};
+  const pass=(n,stride,outer)=>{for(const base of outer){for(let q=0;q<n;q++) f[q]=g[base+q*stride]; dt(n); for(let q=0;q<n;q++) g[base+q*stride]=dd[q];}};
+  const it=function*(a,b,sa,sb){for(let j=0;j<b;j++)for(let i=0;i<a;i++) yield i*sa+j*sb;};
+  pass(nx,1,it(ny,nz,nx,nx*ny)); pass(ny,nx,it(nx,nz,1,nx*ny)); pass(nz,nx*ny,it(nx,ny,1,nx));
+  postMessage({prog:0.95});
+  const sdf=new Float32Array(N);
+  for(let i=0;i<N;i++){const dv=d2[i]<=lim?Math.sqrt(d2[i]):BAND*h+Math.sqrt(g[i])*h; sdf[i]=inside[i]?-dv:dv;}
+  postMessage({done:true,sdf,dims,org,h,bmin:mn,bmax:mx,T},[sdf.buffer]);
+};`;
+$('stl').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file||!ready) return;
+  try{
+    busy('Lettura di '+file.name+'…');
+    const pos=parseSTL(await file.arrayBuffer()), T=pos.length/9;
+    const budget=Math.min(160,Math.max(112,S.N))**3;
+    const w=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})));
+    const res=await new Promise((ok,ko)=>{w.onmessage=m=>{if(m.data.done)ok(m.data); else busy('Voxelizzazione di '+nf0.format(T)+' triangoli… '+Math.round(m.data.prog*100)+'%');}; w.onerror=ko; w.postMessage({pos,budget},[pos.buffer]);});
+    w.terminate();
+    imp={dims:res.dims,org:res.org,h:res.h,bmin:res.bmin,bmax:res.bmax};
+    setImpBuffer(res.sdf);
+    S.ops=[mk(10)]; S.sel=0;
+    if(S.mode!==1) S.mode=1;
+    const sz=res.bmax.map((v,k)=>v-res.bmin[k]);
+    $('stlMsg').textContent=file.name+': '+nf0.format(res.T)+' triangoli, ingombro '+sz.map(v=>nf1.format(v)).join(' × ')+' mm (base appoggiata su Z = 0). Unità assunte: millimetri; la scala si regola nell\'elemento.';
+    busy(); renderOps(); syncUI(); save(); dims=[0,0,0]; schedule(); resetCam();
+  }catch(err){busy(); $('stlMsg').textContent='Import non riuscito: '+err.message;}
+});
+
+/* ---------- camera e vista ---------- */
+const cam={az:-0.9,el:0.42,zoom:1};
+function resetCam(all=true){if(all){cam.az=S.mode===1?-1.1:-0.9;cam.el=S.mode===1?0.5:0.42;cam.zoom=1;}dirty=true;}
+const cv=$('cv'), ptr=new Map(); let pinch=0, lastMove=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+cv.addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId)) return;
+  const pr=ptr.get(e.pointerId), dx=e.clientX-pr.x, dy=e.clientY-pr.y;
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1){cam.az-=dx*0.008;cam.el=Math.max(-1.45,Math.min(1.45,cam.el+dy*0.008));}
+  else if(ptr.size===2){const [a,b]=[...ptr.values()], d=Math.hypot(a.x-b.x,a.y-b.y); if(pinch) cam.zoom=Math.max(0.3,Math.min(3,cam.zoom*pinch/d)); pinch=d;}
+  lastMove=performance.now(); dirty=true;
+});
+const up=e=>{ptr.delete(e.pointerId); if(ptr.size<2) pinch=0; dirty=true;};
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.max(0.3,Math.min(3,cam.zoom*Math.exp(e.deltaY*0.001)));lastMove=performance.now();dirty=true;},{passive:false});
+cv.addEventListener('dblclick',()=>resetCam());
+new ResizeObserver(()=>{dirty=true;}).observe($('view'));
+
+let lastT=performance.now(), lowRes=false;
+function loop(){
+  requestAnimationFrame(loop);
+  const now=performance.now(), dt=(now-lastT)/1000; lastT=now;
+  if(S.spin){cam.az+=dt*0.35; dirty=true;}
+  const moving=now-lastMove<160||S.spin;
+  if(!moving&&lowRes){lowRes=false;dirty=true;}
+  if(!dirty||!tex||!grid||!bgRend) return;
+  dirty=false; lowRes=moving;
+  const dpr=Math.min(devicePixelRatio||1,2), q=(mobile?0.6:0.85)*(moving?0.6:1)*dpr;
+  const W=Math.max(2,Math.round(cv.clientWidth*q)), Hh=Math.max(2,Math.round(cv.clientHeight*q));
+  if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh;}
+  const c=grid.center, rad=grid.crad;
+  const tanH=Math.tan(17.5*Math.PI/180), dist=rad/Math.sin(17.5*Math.PI/180)*1.08*cam.zoom;
+  const ce=Math.cos(cam.el), off=[dist*ce*Math.cos(cam.az),dist*ce*Math.sin(cam.az),dist*Math.sin(cam.el)];
+  const pos=off.map((v,i)=>v+c[i]);
+  const len=v=>Math.hypot(...v), nor=v=>v.map(x=>x/len(v));
+  const fw=nor(off.map(x=>-x)), rt=nor([fw[1],-fw[0],0]), upv=[rt[1]*fw[2]-rt[2]*fw[1],rt[2]*fw[0]-rt[0]*fw[2],rt[0]*fw[1]-rt[1]*fw[0]];
+  const cn=[[1,0,0],[0,1,0],[0,0,1]][S.cutAxis];
+  const d=new Float32Array([...pos,tanH, ...fw,W/Hh, ...rt,0, ...upv,0, ...cn,S.cutPos*rad+c[S.cutAxis], S.cut?1:0,W,Hh,q]);
+  device.queue.writeBuffer(rendBuf,0,d);
+  draw(ctx.getCurrentTexture().createView());
+}
+function draw(view,extra){
+  const enc=device.createCommandEncoder();
+  const rp=enc.beginRenderPass({colorAttachments:[{view,loadOp:'clear',storeOp:'store',clearValue:{r:0.04,g:0.045,b:0.055,a:1}}]});
+  rp.setPipeline(rendPipe); rp.setBindGroup(0,bgRend); rp.draw(3); rp.end();
+  if(extra) extra(enc);
+  device.queue.submit([enc.finish()]);
+}
+/* istantanea per i test automatici: rende l'ultima inquadratura in una texture e la rilegge */
+window.__tpmsSnap=async()=>{
+  const W=cv.width,H=cv.height,bpr=Math.ceil(W*4/256)*256;
+  const t=device.createTexture({size:[W,H],format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+  const b=device.createBuffer({size:bpr*H,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+  draw(t.createView(),enc=>enc.copyTextureToBuffer({texture:t},{buffer:b,bytesPerRow:bpr},[W,H]));
+  await mapRead(b); const src=new Uint8Array(b.getMappedRange()), out=new Uint8ClampedArray(W*H*4);
+  const bgr=format.startsWith('bgra');
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*bpr+x*4,o=(y*W+x)*4; out[o]=src[i+(bgr?2:0)];out[o+1]=src[i+1];out[o+2]=src[i+(bgr?0:2)];out[o+3]=255;}
+  b.unmap(); b.destroy(); t.destroy();
+  const c=document.createElement('canvas'); c.width=W; c.height=H; c.getContext('2d').putImageData(new ImageData(out,W,H),0,0); return c.toDataURL('image/png');
+};
+
+/* ---------- stampa 3D: stampanti, materiali, misure del pezzo stampato ---------- */
+// Stampanti della scuola: stessi limiti della Tavola pitagorica 3D, di Tartaglia 3D, di Tetracubi 3D e di FullControl Studio.
+// P2S: zona esclusa di 18 × 28 mm in un angolo del piatto, quindi un quadrato entra fino a 238 mm. centro = centro del piatto nel 3MF.
+const STAMPANTI={
+  mini:{nome:'Bambu Lab A1 mini',corto:'A1 mini',piatto:180,z:180,centro:90,chiusa:false},
+  a1:{nome:'Bambu Lab A1',corto:'A1',piatto:256,z:256,centro:128,chiusa:false},
+  p2s:{nome:'Bambu Lab P2S',corto:'P2S',piatto:238,z:256,centro:128,chiusa:true}
+};
+// densità in g/cm³; parete = parete minima consigliata con l'ugello da 0,4 mm (due passate; il TPU ne vuole tre);
+// fe = materiale corrispondente nell'analisi strutturale (-1: non c'è)
+const MATERIALI=[
+  {nome:'PLA',corto:'pla',rho:1.24,parete:0.8,fe:0},
+  {nome:'PETG',corto:'petg',rho:1.27,parete:0.8,fe:1},
+  {nome:'TPU 95A (flessibile)',corto:'tpu',rho:1.21,parete:1.2,fe:-1,tpu:true},
+  {nome:'ABS',corto:'abs',rho:1.04,parete:0.8,fe:2,caldo:true},
+  {nome:'ASA',corto:'asa',rho:1.07,parete:0.8,fe:-1,caldo:true}
+];
+const stampante=()=>STAMPANTI[S.stampante]||STAMPANTI.a1;
+const materiale=()=>MATERIALI[S.pmat]||MATERIALI[0];
+$('stampante').innerHTML=Object.entries(STAMPANTI).map(([k,v])=>`<option value="${k}">${v.nome} · ${v.piatto} mm</option>`).join('');
+$('pmat').innerHTML=MATERIALI.map((m,i)=>`<option value="${i}">${m.nome}</option>`).join('');
+$('stampante').addEventListener('change',e=>{S.stampante=e.target.value; syncUI(); save();});
+
+/* ingombro dei solidi della modalità A in multipli di R (raggio circoscritto), dalle loro equazioni nello shader:
+   cubo e tetraedro 2R/√3, sfera e ottaedro 2R, cilindro 1,4R, toro 1,88R × 0,6R,
+   dodecaedro 2φR/√3, icosaedro 2φR/√(1+φ²) */
+const PHI_=(1+Math.sqrt(5))/2, BOX_A=[2/Math.sqrt(3),2,1.4,[1.88,1.88,0.6],2/Math.sqrt(3),2,2*PHI_/Math.sqrt(3),2*PHI_/Math.sqrt(1+PHI_*PHI_)].map(v=>Array.isArray(v)?v:[v,v,v]);
+function misureProgetto(){ return S.mode===0?BOX_A[S.solid].map(f=>f*S.R):domainBox().size; }
+const fattoreUscita=()=>S.outMode===1?S.outK:1;
+const misureUscita=()=>misureProgetto().map(v=>v*fattoreUscita());
+const entra=(m,st=stampante())=>m[0]<=st.piatto+1e-6&&m[1]<=st.piatto+1e-6&&m[2]<=st.z+1e-6;
+
+/* «Rigenera»: cambia la grandezza del modello (R in A, ogni elemento in B); cella e pareti restano in mm */
+function scalaModello(f){
+  if(!(f>0)||Math.abs(f-1)<1e-9) return;
+  if(S.mode===0){S.R=Math.round(S.R*f*1000)/1000; return;}
+  const r3=v=>Math.round(v*f*1000)/1000;
+  for(const o of S.ops){
+    for(const key in o.d){ if(key==='n'||(o.t===8&&key==='s')) continue; o.d[key]=r3(o.d[key]); }
+    o.pos=o.pos.map(r3); o.r=r3(o.r); o.c=r3(o.c); o.k=r3(o.k); o.kc=r3(o.kc); o.w=r3(o.w);
+  }
+  feInvalidate(); renderOps();
+}
+/* una misura scritta a mano: le altre seguono nelle stesse proporzioni */
+function impostaMisura(ax,v){
+  const cur=misureUscita()[ax]; v=+v;
+  if(!(v>=5&&v<=2000)||!(cur>0)) return false;
+  const f=v/cur;
+  if(S.outMode===1) S.outK=Math.round(S.outK*f*1e5)/1e5; else scalaModello(f);
+  return true;
+}
+function adattaPiatto(){
+  const st=stampante(), m=misureUscita();
+  const f=Math.min((st.piatto-10)/m[0],(st.piatto-10)/m[1],(st.z-5)/m[2]);
+  const ax=m.indexOf(Math.max(...m));
+  return impostaMisura(ax,Math.floor(m[ax]*f));
+}
+function dopoMisura(){ syncUI(); save(); if(S.outMode===0){schedule(); resetCam(false);} }
+document.querySelectorAll('#gS input[data-ax]').forEach(el=>el.addEventListener('change',()=>{
+  if(!impostaMisura(+el.dataset.ax,parseFloat(el.value))) OK.avviso('Scrivi una misura fra 5 e 2000 mm.','no');
+  dopoMisura();
+}));
+$('adatta').addEventListener('click',()=>{adattaPiatto(); dopoMisura(); OK.avviso('Pezzo adattato al piatto della '+stampante().corto+' (5 mm di margine per lato).','si');});
+
+const mm=v=>nf0.format(Math.round(v));
+function consigliStampa(){
+  const out=[], k=fattoreUscita(), st=stampante(), mt=materiale();
+  if(S.variant===0){
+    const gmin=S.grade?Math.min(1,S.gradeEnd):1, w=S.thick*gmin*k;
+    if(w<mt.parete) out.push([true,`Pareti del reticolo di ${nf2.format(w)} mm: con ${mt.nome.split(' ')[0]} e l'ugello da 0,4 mm ne servono almeno ${nf1.format(mt.parete)}. Alza lo spessore della lamina${S.outMode===1?' o ingrandisci il pezzo':''}.`]);
+    // una parete deve coprire almeno 1,5 voxel della griglia (meglio 2), altrimenti la superficie estratta si buca
+    const w0=S.thick*gmin, h=gridFor(S).h;
+    if(h>w0/1.5){
+      const N2=[64,96,128,160,192,256].find(n=>n>S.N&&gridFor({...S,N:n}).h<=w0/2);
+      out.push([true,`La griglia ha voxel da ${nf2.format(h)} mm, troppo grossi per pareti da ${nf2.format(w0)} mm: la lamina può uscire bucherellata. `+(N2?`Scegli la risoluzione ${N2}³.`:'Alza lo spessore della lamina o allarga la cella.')]);
+    }
+  }
+  if(S.variant===3&&2*S.isoRmin*k<mt.parete) out.push([true,`Le aste più sottili hanno diametro ${nf2.format(2*S.isoRmin*k)} mm: sotto ${nf1.format(mt.parete)} mm non si stampano bene.`]);
+  if(S.variant!==2&&S.outMode===1) out.push([false,`In stampa ogni misura è moltiplicata per ${nf2.format(k)}: cella di ${nf1.format(S.cell*k)} mm${S.variant===0?', lamina di '+nf2.format(S.thick*k)+' mm':''}; il volume per ${nf2.format(k**3)}.`]);
+  if(mt.caldo&&!st.chiusa) out.push([true,`${mt.nome} sulla ${st.corto}, che è aperta: il pezzo si raffredda male e si imbarca. Meglio PLA o PETG, oppure la P2S.`]);
+  if(mt.tpu) out.push([false,'Il TPU si carica dalla bobina esterna, non dall\'AMS. Un giroide in TPU si schiaccia e torna come una spugna.']);
+  if(S.mode===0&&[1,3].includes(S.solid)) out.push([false,'Sotto non c\'è una faccia piana: in Bambu Studio attiva i supporti, oppure aggiungi una pelle esterna e taglia la base.']);
+  else if(S.mode===0&&S.solid>=4) out.push([false,'Il solido non appoggia su una faccia: in Bambu Studio usa «Appoggia sulla faccia» (tasto F) e scegline una.']);
+  if(counts&&counts.inside&&grid&&ready){
+    const cm3=counts.inside*grid.h**3/1000*k**3, g=cm3*mt.rho, metri=cm3/(Math.PI*0.0875**2)/100;
+    out.push([false,`Materiale: circa ${nf0.format(Math.round(g))} g di ${mt.nome.split(' ')[0]} (${nf1.format(metri)} m di filo da 1,75 mm), se le pareti escono piene.`]);
+  }
+  return out;
+}
+function aggiornaStampa(){
+  const m=misureUscita(), st=stampante(), ok=entra(m,st);
+  ['outX','outY','outZ'].forEach((id,i)=>{ if(document.activeElement!==$(id)) $(id).value=Math.round(m[i]*10)/10; });
+  $('stampante').value=S.stampante;
+  $('outModeNota').textContent=S.outMode===0
+    ?'Cambiando misura il solido cresce o cala, ma celle e pareti restano in mm: un pezzo più grande ha più celle.'
+    :'Il pezzo si ingrandisce come in una fotocopia: anche celle e pareti cambiano, nella stessa proporzione.';
+  const fit=$('stampaFit');
+  fit.textContent=`${mm(m[0])} × ${mm(m[1])} × ${mm(m[2])} mm · ${ok?'entra':'non entra'} nella ${st.corto} (piatto ${st.piatto} × ${st.piatto}, altezza ${st.z} mm)`;
+  fit.classList.toggle('no',!ok);
+  $('stampaConsigli').innerHTML=consigliStampa().map(([att,t])=>`<li${att?' class="att"':''}>${esc(t)}</li>`).join('');
+  $('stampaHud').textContent=`In stampa ${mm(m[0])} × ${mm(m[1])} × ${mm(m[2])} mm · ${st.corto} · ${materiale().nome.split(' ')[0]}`;
+  const blocca=!ready||!ok;
+  $('exp').disabled=blocca; $('exp3mf').disabled=blocca;
+  $('adatta').disabled=false;
+}
+
+/* ---------- esportazione: surface nets → STL ---------- */
+function surfaceNets(f,dm,org,h){
+  const [nx,ny,nz]=dm, at=(x,y,z)=>x+nx*(y+ny*z);
+  for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++) if(x===0||y===0||z===0||x===nx-1||y===ny-1||z===nz-1){const i=at(x,y,z); if(f[i]<1e-3) f[i]=1e-3;}
+  const vid=new Int32Array(nx*ny*nz).fill(-1);
+  let V=new Float32Array(1<<20), nv=0;
+  const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  const C=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+  const v=new Float32Array(8);
+  for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+    let m=0; for(let k=0;k<8;k++){const c=C[k]; v[k]=f[at(x+c[0],y+c[1],z+c[2])]; if(v[k]<0) m|=1<<k;}
+    if(m===0||m===255) continue;
+    let sx=0,sy=0,sz=0,ce=0;
+    for(const [a,b] of E){ if((v[a]<0)===(v[b]<0)) continue; const t=v[a]/(v[a]-v[b]), A=C[a], B=C[b];
+      sx+=A[0]+(B[0]-A[0])*t; sy+=A[1]+(B[1]-A[1])*t; sz+=A[2]+(B[2]-A[2])*t; ce++; }
+    if(nv*3+3>V.length){const W=new Float32Array(V.length*2); W.set(V); V=W;}
+    V[nv*3]=org[0]+(x+sx/ce)*h; V[nv*3+1]=org[1]+(y+sy/ce)*h; V[nv*3+2]=org[2]+(z+sz/ce)*h;
+    vid[at(x,y,z)]=nv++;
+  }
+  let T=new Uint32Array(1<<21), nt=0;
+  const push=(a,b,c)=>{if(nt*3+3>T.length){const W=new Uint32Array(T.length*2);W.set(T);T=W;} T[nt*3]=a;T[nt*3+1]=b;T[nt*3+2]=c;nt++;};
+  const ax=[[1,0,0],[0,1,0],[0,0,1]];
+  for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){
+    const f0=f[at(x,y,z)];
+    for(let a=0;a<3;a++){
+      const ea=ax[a], eb=ax[(a+1)%3], ec=ax[(a+2)%3];
+      const f1=f[at(x+ea[0],y+ea[1],z+ea[2])];
+      if((f0<0)===(f1<0)) continue;
+      const cell=(db,dc)=>vid[at(x-db*eb[0]-dc*ec[0],y-db*eb[1]-dc*ec[1],z-db*eb[2]-dc*ec[2])];
+      const c00=cell(1,1), c10=cell(0,1), c11=cell(0,0), c01=cell(1,0);
+      if(f0<0){push(c00,c10,c11);push(c00,c11,c01);} else {push(c00,c11,c10);push(c00,c01,c11);}
+    }
+  }
+  return {V,T,nv,nt};
+}
+function toSTL({V,T,nt}){
+  const buf=new ArrayBuffer(84+nt*50), dv=new DataView(buf);
+  const head='Laboratorio TPMS, Orfini Math Lab - mm'; for(let i=0;i<head.length;i++) dv.setUint8(i,head.charCodeAt(i));
+  dv.setUint32(80,nt,true);
+  let o=84;
+  for(let t=0;t<nt;t++){
+    const a=T[t*3]*3,b=T[t*3+1]*3,c=T[t*3+2]*3;
+    const ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],wx=V[c]-V[a],wy=V[c+1]-V[a+1],wz=V[c+2]-V[a+2];
+    let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx; const l=Math.hypot(nx,ny,nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true); o+=12;
+    for(const i of [a,b,c]){dv.setFloat32(o,V[i],true);dv.setFloat32(o+4,V[i+1],true);dv.setFloat32(o+8,V[i+2],true);o+=12;}
+    o+=2;
+  }
+  return new Uint8Array(buf);
+}
+/* il pezzo per la stampa: «Scala tutto» moltiplica per k, poi centro in X e Y nell'origine e base a Z = 0 */
+function preparaMesh(mesh,k=1){
+  const {V,nv}=mesh, mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<nv;i++) for(let a=0;a<3;a++){const v=V[3*i+a]; if(v<mn[a]) mn[a]=v; if(v>mx[a]) mx[a]=v;}
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,mn[2]];
+  for(let i=0;i<nv;i++) for(let a=0;a<3;a++) V[3*i+a]=(V[3*i+a]-c[a])*k;
+  return mx.map((v,a)=>(v-mn[a])*k);
+}
+
+/* 3MF: XML scritto a pezzi (le mesh arrivano a milioni di triangoli) e ZIP minimo come nella Tavola pitagorica 3D */
+const enc=s=>new TextEncoder().encode(s);
+function xmlMesh(mesh){
+  const parti=[], {V,T,nv,nt}=mesh, P=50000;
+  for(let i=0;i<nv;i+=P){let t=''; for(let j=i;j<Math.min(nv,i+P);j++) t+=`<vertex x="${V[3*j].toFixed(3)}" y="${V[3*j+1].toFixed(3)}" z="${V[3*j+2].toFixed(3)}"/>`; parti.push(enc(t));}
+  parti.push(enc('</vertices><triangles>'));
+  for(let i=0;i<nt;i+=P){let t=''; for(let j=i;j<Math.min(nt,i+P);j++) t+=`<triangle v1="${T[3*j]}" v2="${T[3*j+1]}" v3="${T[3*j+2]}"/>`; parti.push(enc(t));}
+  return parti;
+}
+function unisci(parti){const out=new Uint8Array(parti.reduce((s,p)=>s+p.length,0)); let o=0; for(const p of parti){out.set(p,o); o+=p.length;} return out;}
+const xmlEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function modello3MF(mesh,titolo,st){
+  const testa=`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Laboratorio TPMS, Orfini Math Lab</metadata><metadata name="Title">${xmlEsc(titolo)}</metadata><resources><object id="1" type="model"><metadata name="name">${xmlEsc(titolo)}</metadata><mesh><vertices>`;
+  const coda=`</triangles></mesh></object></resources><build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${st.centro} ${st.centro} 0" printable="1"/></build></model>`;
+  return unisci([enc(testa),...xmlMesh(mesh),enc(coda)]);
+}
+function crc32(u8){
+  const t=crc32.t||(crc32.t=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})());
+  let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=t[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0;
+}
+async function deflateRaw(u8){
+  if(typeof CompressionStream==='undefined') return null;
+  try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());}catch(e){return null;}
+}
+async function zip(files){
+  const parts=[], central=[]; let offset=0;
+  const d=new Date(), dosTime=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), dosDate=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const nameB=enc(f.name), crc=crc32(f.data), usize=f.data.length;
+    let data=f.data, method=0; const def=await deflateRaw(f.data); if(def&&def.length<usize){data=def; method=8;}
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(8,method,true); lh.setUint16(10,dosTime,true); lh.setUint16(12,dosDate,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,data.length,true); lh.setUint32(22,usize,true); lh.setUint16(26,nameB.length,true);
+    parts.push(new Uint8Array(lh.buffer),nameB,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(10,method,true); ch.setUint16(12,dosTime,true); ch.setUint16(14,dosDate,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,data.length,true); ch.setUint32(24,usize,true); ch.setUint16(28,nameB.length,true); ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),nameB);
+    offset+=30+nameB.length+data.length;
+  }
+  const cdSize=central.reduce((s,p)=>s+p.length,0), eo=new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true); eo.setUint16(8,files.length,true); eo.setUint16(10,files.length,true); eo.setUint32(12,cdSize,true); eo.setUint32(16,offset,true);
+  return unisci([...parts,...central,new Uint8Array(eo.buffer)]);
+}
+async function crea3MF(mesh,titolo,st){
+  const ct=`<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
+  return zip([{name:'[Content_Types].xml',data:enc(ct)},{name:'_rels/.rels',data:enc(rels)},{name:'3D/3dmodel.model',data:modello3MF(mesh,titolo,st)}]);
+}
+function scarica(blob,nome){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function nomeBase(m){
+  const lat=S.variant===2?'pieno':TPMS[S.tpms].toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  return [lat,S.mode===0?SOLIDS[S.solid].toLowerCase():'cad',m.map(v=>Math.round(v)).join('x')+'mm',S.stampante,materiale().corto].join('_');
+}
+function titoloPezzo(){
+  return (S.variant===2?(S.mode===0?SOLIDS[S.solid]+' pieno':'Modello CAD pieno'):TPMS[S.tpms]+' ('+VAR[S.variant]+') '+(S.mode===0?NEL[S.solid]:'nel modello CAD'));
+}
+function esporta(formato){
+  if(!ready) return;
+  const st=stampante(), k=fattoreUscita();
+  if(!entra(misureUscita(),st)) return;
+  $('exp').disabled=true; $('exp3mf').disabled=true; $('expMsg').textContent='Lettura della griglia dalla GPU…';
+  enqueue(async()=>{
+    try{
+      counts=await runBake(S); showStats();
+      const g=grid, n=g.dims[0]*g.dims[1]*g.dims[2], rb=device.createBuffer({size:n*4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+      const enc2=device.createCommandEncoder(); enc2.copyBufferToBuffer(fieldBuf,0,rb,0,n*4); device.queue.submit([enc2.finish()]);
+      await mapRead(rb); const f=new Float32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy();
+      $('expMsg').textContent='Estrazione della superficie…'; await new Promise(r=>setTimeout(r,30));
+      const mesh=surfaceNets(f,g.dims,g.org,g.h); let mis=preparaMesh(mesh,k);
+      // la superficie estratta sta circa mezzo voxel dentro il bordo: entro il 3 % si riporta alla misura scritta
+      const voluta=misureUscita(), c=Math.max(...voluta)/Math.max(...mis);
+      if(c>0.97&&c<1.03){ for(let i=0;i<mesh.nv*3;i++) mesh.V[i]*=c; mis=mis.map(v=>v*c); }
+      const nome=nomeBase(mis)+'.'+formato;
+      const info=`${mm(mis[0])} × ${mm(mis[1])} × ${mm(mis[2])} mm, ${nf0.format(mesh.nt)} triangoli`;
+      if(formato==='stl') scarica(new Blob([toSTL(mesh)],{type:'model/stl'}),nome);
+      else{ $('expMsg').textContent='Compressione del 3MF…'; await new Promise(r=>setTimeout(r,30)); scarica(new Blob([await crea3MF(mesh,titoloPezzo(),st)],{type:'model/3mf'}),nome); }
+      $('expMsg').textContent=`Scaricato ${nome}: ${info}.${entra(mis,st)?'':' Attenzione: la superficie estratta supera di poco il piatto.'}`;
+      OK.avviso(`Scaricato <b>${esc(nome)}</b>: aprilo in Bambu Studio${formato==='3mf'?', è già sul piatto della '+st.corto:''}.`,'si');
+    }catch(e){ $('expMsg').textContent='Esportazione non riuscita: '+((e&&e.message)||'errore')+'. Con una risoluzione più bassa la mesh pesa meno.'; }
+    aggiornaStampa();
+  });
+}
+$('exp').addEventListener('click',()=>esporta('stl'));
+$('exp3mf').addEventListener('click',()=>esporta('3mf'));
+
+if(new URLSearchParams(location.search).has('test')) window.__tpms={get S(){return S;},STAMPANTI,MATERIALI,BOX_A,misureProgetto,misureUscita,entra,
+  impostaMisura:(ax,v)=>{const r=impostaMisura(ax,v); dopoMisura(); return r;},adattaPiatto:()=>{const r=adattaPiatto(); dopoMisura(); return r;},
+  scegli:(k,v)=>{S[k]=v; changed(k);},consigliStampa,preparaMesh,modello3MF,crea3MF,toSTL,nomeBase,pronta:()=>ready};
+
+if(S.ops.some(o=>o.t===10)) $('stlMsg').textContent='Il modello contiene una mesh STL non più in memoria: reimportare il file per vederla.';
+renderOps(); syncUI();
+init().catch(e=>fail('Avvio non riuscito',e.message));
+}
+</script>
+</body>
+</html>

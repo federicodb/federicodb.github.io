@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="it" data-tipo="laboratorio">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Esponenziali e scale logaritmiche</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Cinque tappe per le lezioni su esponenziali e logaritmi: che cosa vuol dire 2 elevato a π, perché sull'asse logaritmico tratti uguali sono rapporti uguali, perché le tacche si stringono dentro una decade, quale carta (Lin-Lin, Lin-Log, Log-Log) raddrizza rette, esponenziali e potenze, e una sfida per leggere la legge da una retta.">
+  <meta name="keywords" content="Esponenziale, Esponente reale, Numeri irrazionali, Logaritmi, Scale logaritmiche, Carta semilogaritmica, Carta logaritmica, Decade, Regolo calcolatore, Leggi di potenza, Linearizzazione, 4 EL, 5 EL, Laboratorio, MAT_K2:Funzioni elementari, MAT_A2:Rappresentare dati e funzioni, MAT_K1:Insiemi numerici e calcolo letterale">
+  <meta name="allenamento" content="esponenziali, logaritmi, potenze">
+  <meta name="parole" content="logaritmo, potenze, numeri-irrazionali, funzione">
+  <meta name="date" content="2026-12-10">
+  <meta name="miniatura" content="fissa">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js?sw2" integrity="sha384-xQSEWC9U3TkEcP2wa+TfVlioD35y0B9w5UDICbHR1VbBRt/Sta9vVtiI7OipX2YP" crossorigin="anonymous"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .pagina { max-width: 1500px; margin: 0 auto; padding: 14px 16px 28px; display: grid; grid-template-columns: minmax(300px, 410px) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .lato { display: grid; gap: 12px; }
+    .lato .ok-pannello { margin: 0; }
+    .tappe { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+    .tappe button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+    .tappe button b { width: 26px; height: 26px; flex: none; border-radius: 999px; display: grid; place-items: center; background: var(--surface-3); font-size: .9rem; }
+    .tappe button[aria-current="step"] { border-color: var(--accento); background: var(--accento-soft); }
+    .tappe button[aria-current="step"] b { background: var(--accento); color: var(--on-accento); }
+    .tappe small { display: block; color: var(--muted); font-size: .8rem; }
+    h2 { font-family: var(--title); font-size: 1.15rem; margin: 0 0 6px; }
+    .testo { color: var(--text-2); margin: 6px 0; }
+    .nota { color: var(--muted); font-size: .88rem; margin: 6px 0 0; }
+    .scelte { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+    .scelte .ok-btn { min-height: 40px; padding: 6px 12px; }
+    .campo { display: grid; gap: 2px; margin: 8px 0; }
+    .campo .riga { display: flex; justify-content: space-between; gap: 8px; }
+    .campo output { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 700; }
+    input[type=range] { width: 100%; height: 32px; margin: 0; }
+    input[type=text] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--border-forte); background: var(--surface-2); padding: 0 12px; font: 600 1rem ui-monospace, monospace; }
+    .azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .azioni .ok-btn { flex: 1 1 auto; }
+    details.ok-piega { margin-top: 4px; }
+    details.ok-piega .testo { margin: 0 0 8px; }
+    details.ok-piega ul { margin: 0 0 6px; padding-left: 20px; color: var(--text-2); }
+    details.ok-piega li { margin: 4px 0; }
+    .collegamenti { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .collegamenti a { color: var(--accento); font-weight: 700; text-decoration: none; }
+    .collegamenti a:hover { text-decoration: underline; }
+
+    /* scena */
+    .scena { padding: 12px; display: grid; gap: 10px; }
+    .scena-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .scena-testa .titolo { font-family: var(--title); font-size: 1.15rem; font-weight: 700; }
+    .scena-testa .sotto { color: var(--muted); font-size: .9rem; }
+    .grafico { width: 100%; height: auto; display: block; touch-action: none; user-select: none; }
+    .carte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .carta { border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: grid; gap: 4px; background: var(--surface); }
+    .carta.dritta { border-color: var(--si); box-shadow: inset 0 0 0 1px var(--si); }
+    .carta .nome { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; }
+    .carta .bollino { font-size: .78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .carta.dritta .bollino { border-color: var(--si); color: var(--si); }
+    .carta .lettura { font-size: .88rem; color: var(--text-2); min-height: 2.6em; }
+    .schede-carte { display: none; }
+    .carta .g-curva { stroke-width: 3.5; }
+    .didascalia { color: var(--text-2); font-size: .95rem; margin: 0; min-height: 2.8em; }
+
+    /* svg */
+    .g-griglia { stroke: var(--border); stroke-width: 1; }
+    .g-griglia.fine { stroke-dasharray: 2 4; opacity: .7; }
+    .g-asse { stroke: var(--muted); stroke-width: 1.4; }
+    .g-etichetta { fill: var(--muted); font: calc(13px * var(--k, 1)) var(--sans); }
+    .g-titolo-asse { fill: var(--text-2); font: 700 calc(13px * var(--k, 1)) var(--sans); }
+    .g-curva { fill: none; stroke: var(--t1); stroke-width: 3; stroke-linejoin: round; }
+    .g-curva.c2 { stroke: var(--t2); }
+    .g-curva.c3 { stroke: var(--t3); }
+    .g-curva.ret { stroke: var(--muted); stroke-dasharray: 6 5; stroke-width: 2; }
+    .g-punto { fill: var(--surface); stroke: var(--t2); stroke-width: 3; }
+    .g-punto.pieno { fill: var(--t2); }
+    .g-punto.vecchio { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+    .g-punto.meta { fill: none; stroke: var(--t3); stroke-width: 3; stroke-dasharray: 4 3; }
+    .g-testo { fill: var(--text); font: 700 calc(14px * var(--k, 1)) var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+    .g-testo.piccolo { font-size: calc(12px * var(--k, 1)); font-weight: 400; fill: var(--text-2); }
+    .g-testo.acc { fill: var(--accento); }
+    .g-testo.t2 { fill: var(--t2); }
+    .g-guida { stroke: var(--t2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .g-righello { cursor: grab; }
+    .g-righello:active { cursor: grabbing; }
+    .g-righello rect { fill: var(--accento-soft); stroke: var(--accento); stroke-width: 2; }
+    .g-righello line { stroke: var(--accento); stroke-width: 3; }
+    .g-segnato rect { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .g-passo { stroke: var(--surface); stroke-width: 2; }
+    .g-passo.p0 { fill: var(--t1); } .g-passo.p1 { fill: var(--t5); }
+    .g-passo.su { fill: var(--t2); }
+    .g-barra { stroke: var(--surface); stroke-width: 2; }
+    .g-barra.a { fill: var(--t1); } .g-barra.b { fill: var(--t2); } .g-barra.ab { fill: var(--t4); }
+
+    /* tabella delle approssimazioni */
+    table.appr { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 6px; }
+    table.appr th { text-align: left; font-size: .78rem; color: var(--muted); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+    table.appr td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.appr tr.ultima td { background: var(--accento-soft); }
+    .cifre { font: 600 1rem ui-monospace, monospace; white-space: nowrap; }
+    .cifre .ferme { color: var(--accento); font-weight: 800; }
+    .cifre .mobili { color: var(--muted); }
+
+    /* sfida */
+    .risposte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .risposte .ok-btn { min-height: 52px; font-size: 1.05rem; }
+    .risposte .ok-btn.giusta { border-color: var(--si); background: color-mix(in srgb, var(--si) 14%, var(--surface-2)); }
+    .risposte .ok-btn.sbagliata { border-color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--surface-2)); }
+    .esito { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); }
+    .esito.si { border-color: color-mix(in srgb, var(--si) 60%, var(--border)); }
+    .esito.no { border-color: color-mix(in srgb, var(--no) 60%, var(--border)); }
+    .punteggio { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 900px) {
+      .pagina { grid-template-columns: minmax(0, 1fr); }
+      .scena { order: -1; }
+      .tappe { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .tappe button { flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; font-size: .78rem; }
+      .tappe small { display: none; }
+      .carte { grid-template-columns: minmax(0, 1fr); }
+      .carte .carta:not(.attiva) { display: none; }
+      .schede-carte { display: flex; }
+      .schede-carte button { flex: 1; }
+    }
+    @media (max-width: 699px) {
+      html, body { height: auto; }
+      .scena.ok-scena { padding: 8px; }
+      .didascalia { font-size: .88rem; min-height: 0; }
+      .tappe .nome-tappa { display: none; }
+      .tappe button { min-height: 44px; }
+      /* tre grafici con le letture: troppo alti per restare fermi sotto la testata */
+      .scena.ok-scena[data-tappa="carte"], .scena.ok-scena[data-tappa="sfida"] { position: static; }
+      .scena-testa .sotto { display: none; }
+    }
+    @media (max-width: 420px) { .indietro-testo { display: none; } }
+    /* Spiegami: la spiegazione animata in una finestra sopra l'app */
+    #explain { width: min(1000px, 96vw); height: min(88vh, 820px); padding: 0; overflow: hidden; border-radius: 20px; background: #000; border: 1px solid var(--border); }
+    #explain::backdrop { background: var(--velo); }
+    #explain iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #explainClose { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: #1f1f24; color: #fff; font-size: 1.1rem; cursor: pointer; }
+    #explainClose:hover { background: #33333a; }
+    .spiega-tappa { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html" aria-label="Torna ai laboratori">← <span class="indietro-testo">Laboratori</span></a>
+      <div class="ok-logo"><small>Cinque tappe per le lezioni</small><h1>Esponenziali e scale <span>log</span></h1></div>
+      <div class="ok-azioni"><button type="button" class="ok-btn" data-explain="">▶ Spiegami</button><button data-ok-tema></button></div>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="lato">
+      <nav class="ok-pannello" aria-label="Tappe">
+        <ol class="tappe" id="tappe"></ol>
+      </nav>
+      <section class="ok-pannello" id="comandi" aria-live="polite"></section>
+      <section class="ok-pannello">
+        <details class="ok-piega" open>
+          <summary>Perché</summary>
+          <div id="perche"></div>
+        </details>
+        <button type="button" class="ok-btn spiega-tappa" id="spiega-tappa" data-explain="" hidden>▶ Perché cambia forma</button>
+        <div class="collegamenti">
+          <a href="scale_logaritmiche.html">Con dati veri: Esploratore di scale logaritmiche →</a>
+          <a href="tavola_pitagorica_3d.html?scala=log">La tavola pitagorica in scala log →</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="ok-pannello scena ok-scena" id="scena" aria-label="Scena della tappa">
+      <div class="scena-testa"><span class="titolo" id="scena-titolo"></span><span class="sotto" id="scena-sotto"></span></div>
+      <div id="scena-corpo"></div>
+      <p class="didascalia" id="didascalia"></p>
+    </section>
+  </main>
+
+  <dialog id="explain" aria-label="Spiegazione animata">
+    <button type="button" id="explainClose" aria-label="Chiudi spiegazione">✕</button>
+    <iframe id="explainFrame" title="Spiegazione animata: perché una funzione cambia forma su carta logaritmica" allow="fullscreen"></iframe>
+  </dialog>
+
+  <script>
+  (function () {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const NS = 'http://www.w3.org/2000/svg';
+    const nf = (max = 3) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: max });
+    const fmt = (v, max = 3) => nf(max).format(v);
+    const log10 = Math.log10;
+    const params = new URLSearchParams(location.search);
+    const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+    const potenza10 = (k) => '10' + String(k).split('').map((c) => SUP[c]).join('');
+    const tex = (n, dec = 3) => fmt(n, dec).replace(/\./g, '\\,').replace(',', '{,}');
+    const conFormule = (el, html) => OK.conFormule(el, html);
+
+    /* ================= PIANO CARTESIANO IN SVG (assi lineari o logaritmici) ================= */
+    function svgEl(tag, attr, padre) {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attr) e.setAttribute(k, attr[k]);
+      if (padre) padre.appendChild(e);
+      return e;
+    }
+    function passoBello(ampiezza, n) {
+      const grezzo = ampiezza / n, p = Math.pow(10, Math.floor(log10(grezzo))), r = grezzo / p;
+      return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p;
+    }
+    function etichetta(v, isLog) {
+      if (v === 0) return '0';
+      const k = Math.round(log10(Math.abs(v)));
+      if (isLog && Math.abs(v - Math.pow(10, k)) < 1e-9 * Math.abs(v) && (k >= 4 || k <= -3)) return potenza10(k);
+      if (!isLog && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3)) {
+        const e = Math.floor(log10(Math.abs(v))), m = v / Math.pow(10, e);
+        return fmt(m, 2) + '·' + potenza10(e);
+      }
+      return fmt(v, 4);
+    }
+    // o: { W, H, x: [min, max], y: [min, max], xlog, ylog, etX, etY, m: margini }
+    function piano(svg, o) {
+      // il disegno si fa alla larghezza vera: le scritte restano leggibili sul telefono come sulla LIM
+      const W0 = o.W || 640, H0 = o.H || 420, largo = svg.getBoundingClientRect().width;
+      const W = largo > 0 ? Math.round(Math.min(W0, Math.max(300, largo))) : W0, H = Math.round(W * H0 / W0);
+      const m = Object.assign({ l: 62, r: 16, t: 14, b: 44 }, o.m || {});
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = '';
+      scalaTesto(svg, W);
+      const tx = (v) => o.xlog ? log10(v) : v, ty = (v) => o.ylog ? log10(v) : v;
+      const [x0, x1] = o.x.map(tx), [y0, y1] = o.y.map(ty);
+      const X = (v) => m.l + (tx(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+      const Y = (v) => H - m.b - (ty(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+      const Xi = (px) => { const u = x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0); return o.xlog ? Math.pow(10, u) : u; };
+      const id = 'clip' + Math.random().toString(36).slice(2, 8);
+      const defs = svgEl('defs', {}, svg), cp = svgEl('clipPath', { id }, defs);
+      svgEl('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, cp);
+      const griglia = svgEl('g', {}, svg);
+      const tacche = (asse) => {
+        const isLog = asse === 'x' ? o.xlog : o.ylog, [a, b] = asse === 'x' ? o.x : o.y, out = [];
+        if (isLog) {
+          const k0 = Math.floor(log10(a) + 1e-9), k1 = Math.ceil(log10(b) - 1e-9), poche = k1 - k0 <= 2;
+          for (let k = k0; k <= k1; k++) for (let j = 1; j <= 9; j++) {
+            const v = j * Math.pow(10, k);
+            if (v < a * (1 - 1e-9) || v > b * (1 + 1e-9)) continue;
+            out.push({ v, forte: j === 1, testo: j === 1 || (poche && (j === 2 || j === 5)) });
+          }
+        } else {
+          const p = passoBello(b - a, asse === 'x' ? Math.max(4, Math.round(W / 85)) : 6);
+          for (let v = Math.ceil(a / p - 1e-9) * p; v <= b + p * 1e-6; v += p) out.push({ v: Math.abs(v) < p * 1e-9 ? 0 : v, forte: true, testo: true });
+        }
+        return out;
+      };
+      for (const t of tacche('x')) {
+        const px = X(t.v);
+        svgEl('line', { x1: px, x2: px, y1: m.t, y2: H - m.b, class: 'g-griglia' + (t.forte ? '' : ' fine') }, griglia);
+        if (t.testo) svgEl('text', { x: px, y: H - m.b + 18, 'text-anchor': 'middle', class: 'g-etichetta' }, griglia).textContent = etichetta(t.v, o.xlog);
+      }
+      for (const t of tacche('y')) {
+        const py = Y(t.v);
+        svgEl('line', { x1: m.l, x2: W - m.r, y1: py, y2: py, class: 'g-griglia' + (t.forte ? '' : ' fine') }, griglia);
+        if (t.testo) svgEl('text', { x: m.l - 8, y: py + 4, 'text-anchor': 'end', class: 'g-etichetta' }, griglia).textContent = etichetta(t.v, o.ylog);
+      }
+      svgEl('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'g-asse' }, griglia);
+      svgEl('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, class: 'g-asse' }, griglia);
+      if (o.etX) svgEl('text', { x: W - m.r, y: H - 6, 'text-anchor': 'end', class: 'g-titolo-asse' }, griglia).textContent = o.etX;
+      if (o.etY) svgEl('text', { x: m.l + 6, y: m.t + 14, class: 'g-titolo-asse' }, griglia).textContent = o.etY;
+      const dentro = svgEl('g', { 'clip-path': `url(#${id})` }, svg);
+      const sopra = svgEl('g', {}, svg);
+      const ok = (x, y) => Number.isFinite(x) && Number.isFinite(y) && (!o.xlog || x > 0) && (!o.ylog || y > 0);
+      return {
+        X, Y, Xi, W, H, m, svg,
+        curva(f, cls = '', n = 320) {
+          let d = '', su = false;
+          for (let i = 0; i <= n; i++) {
+            const u = x0 + (x1 - x0) * i / n, x = o.xlog ? Math.pow(10, u) : u, y = f(x);
+            if (!ok(x, y)) { su = false; continue; }
+            const py = Math.max(-5000, Math.min(5000, Y(y)));
+            d += (su ? 'L' : 'M') + X(x).toFixed(2) + ' ' + py.toFixed(2); su = true;
+          }
+          return svgEl('path', { d, class: 'g-curva ' + cls }, dentro);
+        },
+        punto(x, y, cls = '', r = 7) { if (ok(x, y)) return svgEl('circle', { cx: X(x), cy: Y(y), r, class: 'g-punto ' + cls }, sopra); },
+        guida(x, y) {
+          if (!ok(x, y)) return;
+          svgEl('line', { x1: X(x), x2: X(x), y1: Y(y), y2: H - m.b, class: 'g-guida' }, dentro);
+          svgEl('line', { x1: m.l, x2: X(x), y1: Y(y), y2: Y(y), class: 'g-guida' }, dentro);
+        },
+        testo(px, py, t, cls = '', anchor = 'start') { const e = svgEl('text', { x: px, y: py, 'text-anchor': anchor, class: 'g-testo ' + cls }, sopra); e.textContent = t; return e; },
+        sopra, dentro
+      };
+    }
+    // svg a misura fissa (righello, decade): se lo schermo lo rimpicciolisce, i testi crescono in proporzione
+    function scalaTesto(svg, Wvista) {
+      const w = svg.getBoundingClientRect().width;
+      const k = w > 0 ? Math.min(2.2, Math.max(1, Wvista / w)) : 1;
+      svg.style.setProperty('--k', k.toFixed(3));
+      return k;
+    }
+    // intervallo dei valori di y da mostrare, lineare o in decadi intere (al più 8)
+    function rangeY(vals, isLog) {
+      const v = vals.filter((y) => Number.isFinite(y) && (!isLog || y > 0));
+      if (!v.length) return null;
+      let a = Math.min(...v), b = Math.max(...v);
+      if (isLog) {
+        let k0 = Math.floor(log10(a) + 1e-9), k1 = Math.ceil(log10(b) - 1e-9);
+        if (k1 === k0) k1++;
+        if (k1 - k0 > 8) k0 = k1 - 8;
+        return [Math.pow(10, k0), Math.pow(10, k1)];
+      }
+      if (a === b) { a -= 1; b += 1; }
+      const pad = (b - a) * 0.06;
+      return [Math.min(0, a - (a > 0 ? 0 : pad)), b + pad];
+    }
+
+    /* ================= STATO ================= */
+    const TAPPE = [
+      { id: 'reale', nome: 'Esponente reale', sotto: 'Che cosa vuol dire 2^π' },
+      { id: 'righello', nome: 'Il righello', sotto: 'Tratti uguali: +Δ oppure ×k' },
+      { id: 'decade', nome: 'Una decade', sotto: 'Perché le tacche si stringono' },
+      { id: 'carte', nome: 'Tre carte', sotto: 'Quale carta raddrizza la curva' },
+      { id: 'sfida', nome: 'Che legge è?', sotto: 'Leggere la legge da una retta' }
+    ];
+    const S = {
+      tappa: TAPPE.some((t) => t.id === params.get('tappa')) ? params.get('tappa') : 'reale',
+      // tappa 1
+      a: 2, meta: 'pi', cifre: 0, lente: true,
+      // tappa 2
+      rapporto: 2, posLin: 0.08, posLog: 0, segnatiLin: [], segnatiLog: [],
+      // tappa 3
+      fa: 2, fb: 3, scelto: null,
+      // tappa 4
+      famiglia: 'esp', k: 1, ea: 2, p: 2, mm: 2, qq: 1, formula: '', fTua: null, cartaAttiva: 'linlog',
+      // tappa 5
+      seme: parseInt(params.get('seme'), 10) || Math.floor(Math.random() * 1e9), sf: null, giuste: 0, fatte: 0
+    };
+
+    /* ================= TAPPA 1 · ESPONENTE REALE ================= */
+    const METE = {
+      radice2: { tex: '\\sqrt{2}', nome: '√2', v: Math.SQRT2 },
+      pi: { tex: '\\pi', nome: 'π', v: Math.PI },
+      e: { tex: 'e', nome: 'e', v: Math.E },
+      phi: { tex: '\\varphi', nome: 'φ', v: (1 + Math.sqrt(5)) / 2 }
+    };
+    const BASI = [{ v: 0.5, tex: '\\tfrac{1}{2}', nome: '½' }, { v: 2, tex: '2', nome: '2' }, { v: 3, tex: '3', nome: '3' }, { v: 10, tex: '10', nome: '10' }];
+    const MAX_CIFRE = 7;
+    const mcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+    // troncamenti con 0, 1, 2… decimali: q = N / 10^d, sempre sotto il numero
+    function approssimazioni(t, d) {
+      const out = [];
+      for (let i = 0; i <= d; i++) { const den = Math.pow(10, i), N = Math.floor(t * den + 1e-12); out.push({ d: i, N, den, q: N / den }); }
+      return out;
+    }
+    function baseTex() { const b = BASI.find((x) => Math.abs(x.v - S.a) < 1e-9); return b ? b.tex : tex(S.a, 2); }
+    function baseNome() { const b = BASI.find((x) => Math.abs(x.v - S.a) < 1e-9); return b ? b.nome : fmt(S.a, 2); }
+    function potenzaTex(ap) {
+      const b = baseTex(), par = /frac|\{,\}/.test(b) ? `\\left(${b}\\right)` : b;
+      if (ap.den === 1) return `${par}^{${ap.N}} `;
+      const g = mcd(ap.N, ap.den), n = ap.N / g, dd = ap.den / g;
+      if (dd === 1) return `${par}^{${n}}`;
+      return `${par}^{${tex(ap.q, 8)}} = \\sqrt[${dd}]{${par}^{${n}}}`;
+    }
+    // cifre di w che coincidono con quelle di v (10 cifre significative)
+    function cifreFerme(w, v) {
+      const sw = fmt(Number(w.toPrecision(10)), 12), sv = fmt(Number(v.toPrecision(10)), 12);
+      let i = 0; while (i < sw.length && sw[i] === sv[i]) i++;
+      return [sw.slice(0, i), sw.slice(i)];
+    }
+
+    function comandiReale() {
+      const c = $('comandi'), m = METE[S.meta];
+      c.innerHTML = `<h2>Potenze con esponente reale</h2>
+        <div class="ok-etichetta">Base a</div>
+        <div class="scelte" id="basi">${BASI.map((b) => `<button type="button" class="ok-btn" data-v="${b.v}" aria-pressed="${Math.abs(b.v - S.a) < 1e-9}">a = ${b.nome}</button>`).join('')}</div>
+        <div class="ok-etichetta">Esponente irrazionale</div>
+        <div class="scelte" id="mete">${Object.entries(METE).map(([k, x]) => `<button type="button" class="ok-btn" data-k="${k}" aria-pressed="${k === S.meta}">x = ${x.nome}</button>`).join('')}</div>
+        <div class="azioni">
+          <button type="button" class="ok-btn ok-btn--primario" id="cifra" ${S.cifre >= MAX_CIFRE ? 'disabled' : ''}>Una cifra in più</button>
+          <button type="button" class="ok-btn" id="daccapo">Da capo</button>
+          <button type="button" class="ok-btn" id="lente" aria-pressed="${S.lente}">Lente</button>
+        </div>
+        <table class="appr" aria-label="Approssimazioni dell'esponente e potenze"><thead><tr><th>x razionale</th><th>la potenza</th><th>valore</th></tr></thead><tbody id="righe"></tbody></table>
+        <p class="nota" id="nota-meta"></p>`;
+      const vero = Math.pow(S.a, m.v), righe = $('righe');
+      approssimazioni(m.v, S.cifre).forEach((ap, i, arr) => {
+        const tr = document.createElement('tr'); if (i === arr.length - 1) tr.className = 'ultima';
+        const [f, mob] = cifreFerme(Math.pow(S.a, ap.q), vero);
+        tr.innerHTML = `<td class="cifre">${fmt(ap.q, 8)}</td><td class="tx"></td><td class="cifre"><span class="ferme">${f}</span><span class="mobili">${mob}</span></td>`;
+        OK.kt(tr.querySelector('.tx'), potenzaTex(ap));
+        righe.appendChild(tr);
+      });
+      conFormule($('nota-meta'), `Le cifre colorate non cambiano più: sono già quelle di $${baseTex()}^{${m.tex}} \\approx ${tex(vero, 6)}$.`);
+      $('basi').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.a = +b.dataset.v; disegna(); };
+      $('mete').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.meta = b.dataset.k; S.cifre = 0; disegna(); };
+      $('cifra').onclick = () => { if (S.cifre < MAX_CIFRE) { S.cifre++; disegna(); } };
+      $('daccapo').onclick = () => { S.cifre = 0; disegna(); };
+      $('lente').onclick = () => { S.lente = !S.lente; disegna(); };
+    }
+    function scenaReale() {
+      const m = METE[S.meta], f = (x) => Math.pow(S.a, x), aps = approssimazioni(m.v, S.cifre), ult = aps[aps.length - 1];
+      const corpo = $('scena-corpo'); corpo.innerHTML = '<svg class="grafico" id="g1" role="img"></svg>';
+      let xr, yr;
+      const zoom = S.lente && S.cifre >= 1;
+      if (zoom) {
+        const hw = 2 * Math.pow(10, -S.cifre), a = m.v - hw, b = m.v + hw, ya = f(a), yb = f(b), lo = Math.min(ya, yb), hi = Math.max(ya, yb), pad = (hi - lo) * 0.15 || 1;
+        xr = [a, b]; yr = [lo - pad, hi + pad];
+      } else {
+        xr = [0, 4]; const ys = [f(0), f(4)]; yr = rangeY(ys, false); yr[0] = 0;
+      }
+      const P = piano($('g1'), { x: xr, y: yr, etX: 'x', etY: `y = ${baseNome()}ˣ`, m: { l: zoom ? 92 : 62 } });
+      $('g1').setAttribute('aria-label', `Grafico di y = ${baseNome()} alla x con le potenze di esponente ${aps.map((x) => fmt(x.q, 8)).join(', ')}`);
+      P.curva(f);
+      aps.forEach((ap, i) => { if (i < aps.length - 1) P.punto(ap.q, f(ap.q), 'vecchio', 5); });
+      P.punto(m.v, f(m.v), 'meta', 11);
+      P.guida(ult.q, f(ult.q));
+      P.punto(ult.q, f(ult.q), 'pieno', 7);
+      const px = P.X(ult.q), py = P.Y(f(ult.q)), destra = px < P.W * 0.62;
+      P.testo(px + (destra ? 14 : -14), py - 12, `x = ${fmt(ult.q, 8)} → y ≈ ${fmt(f(ult.q), 6)}`, 't2', destra ? 'start' : 'end');
+      $('scena-titolo').textContent = zoom ? `Lente: x fra ${fmt(xr[0], 8)} e ${fmt(xr[1], 8)}` : `y = ${baseNome()}ˣ`;
+      $('scena-sotto').textContent = `meta: x = ${m.nome} (cerchio tratteggiato)`;
+      conFormule($('didascalia'), S.cifre === 0
+        ? `Si parte da $x = ${ult.N}$, un intero: $${baseTex()}^{${ult.N}}$ si calcola con le moltiplicazioni. Premi «Una cifra in più» per avvicinarti a $${m.tex}$.`
+        : `Con ${S.cifre} ${S.cifre === 1 ? 'decimale' : 'decimali'} l'esponente dista da $${m.tex}$ meno di $${potenzaTexDieci(S.cifre)}$, e la potenza dista ancora meno dal suo valore. ${zoom ? 'Con la lente la curva sembra dritta: da vicino lo sembra ogni curva liscia.' : ''}`);
+    }
+    const potenzaTexDieci = (d) => `10^{-${d}}`;
+    function percheReale() {
+      conFormule($('perche'), `<p class="testo">Con un esponente intero è una moltiplicazione ripetuta: $2^3 = 2\\cdot 2\\cdot 2$. Con una frazione si passa dalle radici: $2^{31/10} = \\sqrt[10]{2^{31}}$; con un esponente negativo si capovolge: $2^{-3} = \\frac{1}{8}$.</p>
+        <p class="testo">Ma $\\pi$ non è una frazione: non c'è nessuna radice da calcolare. Si prendono allora le frazioni sempre più vicine, $3$, $3{,}1$, $3{,}14$, $3{,}141$, e si guardano le loro potenze: le cifre si fermano una dopo l'altra. Il numero a cui si avvicinano è, per definizione, $2^{\\pi}$.</p>
+        <p class="testo">Sul grafico tutti questi punti stanno sulla stessa curva, senza buchi fra razionali e irrazionali. $a^x$ è sempre positivo; con $0 &lt; a &lt; 1$ la curva scende.</p>`);
+    }
+
+    /* ================= TAPPA 2 · IL RIGHELLO ================= */
+    // asse lineare 0 → 1000, asse logaritmico 1 → 1000 (tre decadi), stessa lunghezza in pixel
+    const RAPPORTI = [{ k: 2, nome: '×2' }, { k: Math.sqrt(10), nome: '×√10' }, { k: 10, nome: '×10' }];
+    let W2 = 680, L2 = 40, R2 = 640, LUNGA = R2 - L2; // ricalcolati a ogni disegno sulla larghezza vera
+    const linV = (u) => u * 1000, logV = (u) => Math.pow(10, 3 * u); // u ∈ [0, 1]: frazione dell'asse
+    function comandiRighello() {
+      $('comandi').innerHTML = `<h2>Il righello</h2>
+        <p class="testo">Trascina i due righelli lungo gli assi. Sono lunghi uguali: guarda che cosa misurano.</p>
+        <div class="ok-etichetta">Lunghezza del righello</div>
+        <div class="scelte" id="rapporti">${RAPPORTI.map((r) => `<button type="button" class="ok-btn" data-k="${r.k}" aria-pressed="${Math.abs(r.k - S.rapporto) < 1e-9}">${r.nome} sull'asse log</button>`).join('')}</div>
+        <div class="azioni"><button type="button" class="ok-btn ok-btn--primario" id="segna">Segna le posizioni</button><button type="button" class="ok-btn" id="pulisci">Cancella i segni</button></div>
+        <p class="nota" id="letture"></p>`;
+      $('rapporti').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.rapporto = +b.dataset.k; S.segnatiLin = []; S.segnatiLog = []; disegna(); };
+      $('segna').onclick = () => { S.segnatiLin.push(S.posLin); S.segnatiLog.push(S.posLog); disegna(); };
+      $('pulisci').onclick = () => { S.segnatiLin = []; S.segnatiLog = []; disegna(); };
+      const lu = log10(S.rapporto) / 3, letture = [];
+      S.segnatiLog.forEach((u, i) => letture.push(`${fmt(linV(S.segnatiLin[i]), 0)} → ${fmt(linV(S.segnatiLin[i] + lu), 0)} e ${fmt(logV(u), 2)} → ${fmt(logV(u + lu), 2)}`));
+      $('letture').textContent = letture.length ? 'Segnati: ' + letture.join(' · ') : 'Con «Segna» il righello lascia la sua impronta: provalo in tre punti diversi.';
+    }
+    function scenaRighello() {
+      const lu = log10(S.rapporto) / 3;
+      S.posLin = Math.min(Math.max(S.posLin, 0), 1 - lu); S.posLog = Math.min(Math.max(S.posLog, 0), 1 - lu);
+      const corpo = $('scena-corpo'); corpo.innerHTML = '<svg class="grafico" id="g2" role="img" aria-label="Due assi, lineare e logaritmico, con un righello trascinabile su ciascuno"></svg>';
+      const svg = $('g2'), largo = svg.getBoundingClientRect().width;
+      W2 = largo > 0 ? Math.round(Math.min(680, Math.max(300, largo))) : 680; L2 = W2 < 500 ? 22 : 40; R2 = W2 - L2; LUNGA = R2 - L2;
+      svg.setAttribute('viewBox', `0 0 ${W2} 290`); const kt = 680 / W2;
+      const px = (u) => L2 + u * LUNGA;
+      const asse = (y, nome, tacche) => {
+        svgEl('text', { x: L2, y: y - 50, class: 'g-titolo-asse' }, svg).textContent = nome;
+        svgEl('line', { x1: L2, x2: R2, y1: y, y2: y, class: 'g-asse' }, svg);
+        for (const t of tacche) {
+          svgEl('line', { x1: px(t.u), x2: px(t.u), y1: y - (t.forte ? 9 : 5), y2: y + (t.forte ? 9 : 5), class: 'g-asse' }, svg);
+          if (t.testo) svgEl('text', { x: px(t.u), y: y + 27, 'text-anchor': 'middle', class: 'g-etichetta' }, svg).textContent = t.testo;
+        }
+      };
+      const tLin = []; for (let v = 0; v <= 1000; v += 50) tLin.push({ u: v / 1000, forte: v % 100 === 0, testo: v % (kt > 1.4 ? 500 : 200) === 0 ? fmt(v) : '' });
+      const tLog = []; for (let k = 0; k < 3; k++) for (let j = 1; j <= 9; j++) { const v = j * Math.pow(10, k); tLog.push({ u: log10(v) / 3, forte: j === 1, testo: j === 1 || (kt < 1.4 && (j === 2 || j === 5)) ? fmt(v) : '' }); }
+      tLog.push({ u: 1, forte: true, testo: '1000' });
+      asse(90, 'Asse lineare', tLin);
+      asse(225, 'Asse logaritmico', tLog);
+      const righello = (y, u, segnati, valore, misura, chiave) => {
+        segnati.forEach((s) => { const g = svgEl('g', { class: 'g-segnato' }, svg); svgEl('rect', { x: px(s), y: y - 22, width: lu * LUNGA, height: 44, rx: 6 }, g); });
+        const g = svgEl('g', { class: 'g-righello', tabindex: 0, role: 'slider', 'aria-label': 'Righello sull\'' + (chiave === 'posLin' ? 'asse lineare' : 'asse logaritmico'), 'aria-valuetext': `da ${fmt(valore(u), 2)} a ${fmt(valore(u + lu), 2)}` }, svg);
+        svgEl('rect', { x: px(u), y: y - 22, width: lu * LUNGA, height: 44, rx: 6 }, g);
+        svgEl('line', { x1: px(u), x2: px(u), y1: y - 28, y2: y + 20 }, g);
+        svgEl('line', { x1: px(u + lu), x2: px(u + lu), y1: y - 28, y2: y + 20 }, g);
+        const t = svgEl('text', { x: px(u + lu / 2), y: y - 32, 'text-anchor': 'middle', class: 'g-testo acc' }, g); t.textContent = misura;
+        const e1 = svgEl('text', { x: px(u), y: y + 46, 'text-anchor': 'middle', class: 'g-testo piccolo' }, g); e1.textContent = fmt(valore(u), valore(u) < 10 ? 2 : 0); e1.setAttribute('y', y + 50); e1.classList.add('acc');
+        const e2 = svgEl('text', { x: px(u + lu), y: y + 46, 'text-anchor': 'middle', class: 'g-testo piccolo' }, g); e2.textContent = fmt(valore(u + lu), valore(u + lu) < 10 ? 2 : 0); e2.setAttribute('y', y + 50); e2.classList.add('acc');
+        let presa = null;
+        g.addEventListener('pointerdown', (ev) => { g.setPointerCapture(ev.pointerId); presa = puntoSvg(svg, ev).x - px(S[chiave]); });
+        g.addEventListener('pointermove', (ev) => { if (presa === null) return; S[chiave] = (puntoSvg(svg, ev).x - presa - L2) / LUNGA; scenaRighello(); });
+        g.addEventListener('pointerup', () => { presa = null; comandiRighello(); });
+        g.addEventListener('keydown', (ev) => {
+          const d = ev.key === 'ArrowRight' ? 0.01 : ev.key === 'ArrowLeft' ? -0.01 : 0; if (!d) return;
+          ev.preventDefault(); S[chiave] += d; scenaRighello(); svg.querySelectorAll('.g-righello')[chiave === 'posLin' ? 0 : 1].focus();
+        });
+      };
+      righello(90, S.posLin, S.segnatiLin, linV, '+' + fmt(lu * 1000, 0), 'posLin');
+      righello(225, S.posLog, S.segnatiLog, logV, '×' + (S.rapporto === 2 ? '2' : S.rapporto === 10 ? '10' : fmt(S.rapporto, 2)), 'posLog');
+      $('scena-titolo').textContent = 'Lo stesso tratto, due assi';
+      $('scena-sotto').textContent = 'trascina i righelli (o usa le frecce)';
+      conFormule($('didascalia'), `Sopra il righello vale sempre $+${fmt(lu * 1000, 0)}$, ovunque lo metti; sotto vale sempre $\\times ${S.rapporto === 10 ? '10' : S.rapporto === 2 ? '2' : '\\sqrt{10}'}$: da $${tex(logV(S.posLog), 2)}$ a $${tex(logV(S.posLog + lu), 2)}$.`);
+    }
+    function puntoSvg(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    function percheRighello() {
+      conFormule($('perche'), `<p class="testo">Sull'asse lineare la posizione di un numero è il numero stesso: la distanza fra due tacche misura la <b>differenza</b>. Lo stesso tratto vale $+100$ sia da $0$ a $100$ sia da $800$ a $900$.</p>
+        <p class="testo">Sull'asse logaritmico la posizione di un numero è il suo logaritmo. La distanza fra due numeri è $\\log b - \\log a = \\log\\frac{b}{a}$: dipende solo dal <b>rapporto</b>. Lo stesso tratto vale $\\times 2$ da $1$ a $2$, da $50$ a $100$, da $400$ a $800$.</p>
+        <p class="testo">Per questo sull'asse logaritmico non c'è lo zero: per arrivarci servirebbe dividere per $10$ infinite volte.</p>`);
+    }
+
+    /* ================= TAPPA 3 · UNA DECADE ================= */
+    const FATTORI = [2, 3, 4, 5];
+    function comandiDecade() {
+      $('comandi').innerHTML = `<h2>Dentro una decade</h2>
+        <p class="testo">Tocca un passo sulla striscia: si accende anche il suo gemello nella decade dopo.</p>
+        <p class="nota" id="passo-letto"></p>
+        <div class="ok-etichetta" style="margin-top:12px">Il regolo: due tratti in fila</div>
+        <div class="scelte" id="fa">${FATTORI.map((v) => `<button type="button" class="ok-btn" data-v="${v}" aria-pressed="${v === S.fa}">a = ${v}</button>`).join('')}</div>
+        <div class="scelte" id="fb">${FATTORI.map((v) => `<button type="button" class="ok-btn" data-v="${v}" aria-pressed="${v === S.fb}">b = ${v}</button>`).join('')}</div>`;
+      const n = S.scelto;
+      conFormule($('passo-letto'), n ? `Da $${n}$ a $${n + 1}$ il numero cresce del $${tex(100 / n, 1)}\\,\\%$ e il tratto è lungo $\\log\\frac{${n + 1}}{${n}} \\approx ${tex(100 * log10((n + 1) / n), 1)}\\,\\%$ della decade. Da $${n * 10}$ a $${(n + 1) * 10}$: lo stesso.` : 'Nessun passo scelto.');
+      $('fa').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.fa = +b.dataset.v; disegna(); };
+      $('fb').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.fb = +b.dataset.v; disegna(); };
+    }
+    function scenaDecade() {
+      const corpo = $('scena-corpo'); corpo.innerHTML = '<svg class="grafico" id="g3" role="img" aria-label="Due decadi su un asse logaritmico, divise nei passi da un numero al successivo, e il regolo"></svg>';
+      const svg = $('g3'), largo = svg.getBoundingClientRect().width, W = largo > 0 ? Math.round(Math.min(700, Math.max(300, largo))) : 700;
+      const L = W < 500 ? 16 : 30, R = W - L, Lg = R - L, kt = 700 / W; svg.setAttribute('viewBox', `0 0 ${W} 400`);
+      const X = (v) => L + log10(v) / 2 * Lg; // da 1 a 100
+      svgEl('text', { x: L, y: 20, class: 'g-titolo-asse' }, svg).textContent = 'Due decadi: da 1 a 10 e da 10 a 100';
+      for (let dec = 0; dec < 2; dec++) for (let n = 1; n <= 9; n++) {
+        const a = n * Math.pow(10, dec), b = (n + 1) * Math.pow(10, dec), su = S.scelto === n;
+        const r = svgEl('rect', { x: X(a), y: 56, width: X(b) - X(a), height: 54, class: 'g-passo ' + (su ? 'su' : 'p' + (n % 2)), tabindex: 0, role: 'button', 'aria-label': `passo da ${a} a ${b}` }, svg);
+        r.style.cursor = 'pointer';
+        const scegli = () => { S.scelto = S.scelto === n ? null : n; disegna(); };
+        r.addEventListener('click', scegli);
+        r.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); scegli(); } });
+        if (X(b) - X(a) > 44) svgEl('text', { x: (X(a) + X(b)) / 2, y: 136, 'text-anchor': 'middle', class: 'g-testo piccolo' }, svg).textContent = fmt(100 * log10((n + 1) / n), 1) + ' %';
+      }
+      for (const v of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) {
+        svgEl('line', { x1: X(v), x2: X(v), y1: 50, y2: 116, class: 'g-asse' }, svg);
+        if ((kt < 1.4 ? v <= 10 || v % 10 === 0 && (v <= 50 || v === 100) : [1, 2, 3, 5, 10, 20, 30, 50, 100].includes(v))) svgEl('text', { x: X(v), y: 44, 'text-anchor': 'middle', class: 'g-etichetta' }, svg).textContent = v;
+      }
+      // regolo: [1 → a] poi [a → a·b], lungo come [1 → b]
+      const a = S.fa, b = S.fb, y0 = 210;
+      svgEl('text', { x: L, y: y0 - 18, class: 'g-titolo-asse' }, svg).textContent = kt > 1.4 ? 'Il regolo: tratti in fila, numeri moltiplicati' : 'Il regolo: le lunghezze si sommano, i numeri si moltiplicano';
+      svgEl('rect', { x: X(1), y: y0, width: X(a) - X(1), height: 34, class: 'g-barra a' }, svg);
+      svgEl('rect', { x: X(a), y: y0, width: X(a * b) - X(a), height: 34, class: 'g-barra b' }, svg);
+      svgEl('text', { x: (X(1) + X(a)) / 2, y: y0 + 23, 'text-anchor': 'middle', class: 'g-testo' }, svg).textContent = `log ${a}`;
+      svgEl('text', { x: (X(a) + X(a * b)) / 2, y: y0 + 23, 'text-anchor': 'middle', class: 'g-testo' }, svg).textContent = `log ${b}`;
+      svgEl('rect', { x: X(1), y: y0 + 46, width: X(a * b) - X(1), height: 34, class: 'g-barra ab' }, svg);
+      svgEl('text', { x: (X(1) + X(a * b)) / 2, y: y0 + 69, 'text-anchor': 'middle', class: 'g-testo' }, svg).textContent = `log ${a * b}`;
+      svgEl('line', { x1: X(1), x2: R, y1: y0 + 100, y2: y0 + 100, class: 'g-asse' }, svg);
+      for (let v = 1; v <= 100; v += v < 10 ? 1 : 10) {
+        svgEl('line', { x1: X(v), x2: X(v), y1: y0 + 94, y2: y0 + 106, class: 'g-asse' }, svg);
+        if ([1, 2, 3, 4, 5, 10, 20, 50, 100].includes(v) && Math.abs(X(v) - X(a * b)) > 22 * kt) svgEl('text', { x: X(v), y: y0 + 124, 'text-anchor': 'middle', class: 'g-etichetta' }, svg).textContent = v;
+      }
+      svgEl('text', { x: X(a * b), y: y0 + 124, 'text-anchor': 'middle', class: 'g-testo t2' }, svg).textContent = a * b;
+      svgEl('line', { x1: X(a * b), x2: X(a * b), y1: y0 - 4, y2: y0 + 106, class: 'g-guida' }, svg);
+      svgEl('text', { x: X(a * b), y: y0 + 152, 'text-anchor': 'middle', class: 'g-testo t2' }, svg).textContent = `${a} · ${b} = ${a * b}`;
+      $('scena-titolo').textContent = 'Perché le tacche si stringono';
+      $('scena-sotto').textContent = 'percentuali della decade';
+      conFormule($('didascalia'), `Il passo da $1$ a $2$ prende il $30{,}1\\,\\%$ della decade, quello da $9$ a $10$ solo il $4{,}6\\,\\%$. Sotto: $\\log ${a} + \\log ${b} = \\log ${a * b}$.`);
+    }
+    function percheDecade() {
+      conFormule($('perche'), `<p class="testo">Da $1$ a $10$ c'è una <b>decade</b>, lunga $\\log 10 - \\log 1 = 1$. Il passo da $1$ a $2$ raddoppia il numero e prende $\\log 2 \\approx 0{,}301$, cioè il $30{,}1\\,\\%$ della decade. Il passo da $9$ a $10$ aumenta il numero solo dell'$11\\,\\%$ e prende $\\log\\frac{10}{9} \\approx 4{,}6\\,\\%$.</p>
+        <p class="testo">Per questo le tacche si stringono verso il $10$; poi tutto ricomincia uguale da $10$ a $100$, perché $\\frac{20}{10} = \\frac{2}{1}$.</p>
+        <p class="testo">E poiché $\\log(a\\cdot b) = \\log a + \\log b$, mettere in fila due tratti moltiplica i numeri: è il regolo calcolatore, che si usava prima delle calcolatrici.</p>`);
+    }
+
+    /* ================= TAPPA 4 · TRE CARTE ================= */
+    const CARTE = [
+      { id: 'linlin', nome: 'Lin-Lin', xlog: false, ylog: false },
+      { id: 'linlog', nome: 'Lin-Log', xlog: false, ylog: true },
+      { id: 'loglog', nome: 'Log-Log', xlog: true, ylog: true }
+    ];
+    const FAMIGLIE = { esp: 'Esponenziale', pot: 'Potenza', ret: 'Retta', tua: 'Formula tua' };
+    function funzioneCarte() {
+      const kt = S.k === 1 ? '' : `${tex(S.k, 2)}\\cdot `;
+      if (S.famiglia === 'esp') return { f: (x) => S.k * Math.pow(S.ea, x), tex: `y = ${kt}${tex(S.ea, 2)}^{x}` };
+      if (S.famiglia === 'pot') return { f: (x) => S.k * Math.pow(x, S.p), tex: `y = ${kt}x^{${tex(S.p, 2)}}` };
+      if (S.famiglia === 'ret') return { f: (x) => S.mm * x + S.qq, tex: `y = ${tex(S.mm, 2)}\\,x ${S.qq < 0 ? '-' : '+'} ${tex(Math.abs(S.qq), 2)}` };
+      return { f: S.fTua || (() => NaN), tex: S.fTua ? 'y = ' + S.formulaTex : '' };
+    }
+    // in quale carta i punti stanno in fila: scarto massimo dalla corda, in proporzione all'altezza del riquadro
+    function dritta(f, carta, dom) {
+      const pts = [];
+      for (let i = 0; i <= 60; i++) {
+        const u = carta.xlog ? log10(dom[0]) + (log10(dom[1]) - log10(dom[0])) * i / 60 : dom[0] + (dom[1] - dom[0]) * i / 60;
+        const x = carta.xlog ? Math.pow(10, u) : u, y = f(x);
+        if (!Number.isFinite(y) || (carta.ylog && y <= 0) || (carta.xlog && x <= 0)) return false;
+        pts.push([carta.xlog ? log10(x) : x, carta.ylog ? log10(y) : y]);
+      }
+      const [a, b] = [pts[0], pts[pts.length - 1]], vs = pts.map((p) => p[1]), alt = Math.max(...vs) - Math.min(...vs);
+      if (alt < 1e-12) return true;
+      return pts.every((p) => Math.abs(a[1] + (b[1] - a[1]) * (p[0] - a[0]) / (b[0] - a[0]) - p[1]) <= 0.006 * alt);
+    }
+    function disegnaCarta(svg, carta, f, dom, punti) {
+      const x = carta.xlog ? dom.log : dom.lin, campioni = [];
+      const da = carta.xlog ? x[0] : Math.max(x[0], (x[1] - x[0]) * 0.04);
+      for (let i = 0; i <= 200; i++) { const xx = carta.xlog ? Math.pow(10, log10(da) + (log10(x[1]) - log10(da)) * i / 200) : da + (x[1] - da) * i / 200; campioni.push(f(xx)); }
+      (punti || []).forEach((p) => campioni.push(p[1]));
+      const y = rangeY(campioni, carta.ylog);
+      if (!y) { svg.setAttribute('viewBox', '0 0 400 330'); svg.innerHTML = '<text x="200" y="165" text-anchor="middle" class="g-etichetta">y ≤ 0: su un asse logaritmico non si vede</text>'; return null; }
+      const P = piano(svg, { W: 400, H: 330, x, y, xlog: carta.xlog, ylog: carta.ylog, etX: 'x', etY: 'y', m: { l: 54, b: 40 } });
+      P.curva(f);
+      (punti || []).forEach((p) => { P.guida(p[0], p[1]); P.punto(p[0], p[1], 'pieno', 6); P.testo(P.X(p[0]) + 10, P.Y(p[1]) - 10, `(${fmt(p[0], 2)}; ${fmt(p[1], 3)})`, 't2'); });
+      return P;
+    }
+    function lettura(carta) {
+      if (S.famiglia === 'tua') return 'I punti stanno in fila: la formula è di questo tipo.';
+      if (carta.id === 'linlin') return `A ogni +1 di x, y aumenta di ${fmt(S.mm, 2)}: la pendenza è m.`;
+      if (carta.id === 'linlog') return `A ogni +1 di x, y si moltiplica per ${fmt(S.ea, 2)}: la pendenza è log ${fmt(S.ea, 2)} ≈ ${fmt(log10(S.ea), 3)}.`;
+      return `A ogni ×10 di x, y si moltiplica per 10^${fmt(S.p, 2)}: la pendenza è l'esponente p = ${fmt(S.p, 2)}.`;
+    }
+    function scenaCarte(cfg) {
+      const { f, dom, punti, nascondiDritta, titoli } = cfg;
+      const corpo = $('scena-corpo');
+      corpo.innerHTML = `<div class="ok-segmenti schede-carte" role="group" aria-label="Carta mostrata">${CARTE.map((c) => `<button type="button" data-c="${c.id}" aria-pressed="${c.id === S.cartaAttiva}">${c.nome}</button>`).join('')}</div>
+        <div class="carte">${CARTE.map((c) => `<figure class="carta${c.id === S.cartaAttiva ? ' attiva' : ''}" id="carta-${c.id}" style="margin:0"><figcaption class="nome"><span>${c.nome}</span><span class="bollino"></span></figcaption><svg class="grafico" role="img" aria-label="${c.nome}: x ${c.xlog ? 'logaritmico' : 'lineare'}, y ${c.ylog ? 'logaritmico' : 'lineare'}"></svg><div class="lettura"></div></figure>`).join('')}</div>`;
+      corpo.querySelector('.schede-carte').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.cartaAttiva = b.dataset.c; disegna(); };
+      const esiti = {};
+      CARTE.forEach((c) => {
+        const fig = $('carta-' + c.id);
+        disegnaCarta(fig.querySelector('svg'), c, f, dom, punti && punti.carta === c.id ? punti.lista : null);
+        const ok = dritta(f, c, c.xlog ? dom.log : dom.lin); esiti[c.id] = ok;
+        if (!nascondiDritta) {
+          fig.classList.toggle('dritta', ok);
+          fig.querySelector('.bollino').textContent = ok ? 'dritta' : 'curva';
+          fig.querySelector('.lettura').textContent = ok ? (titoli ? titoli(c) : lettura(c)) : '';
+        } else fig.querySelector('.bollino').textContent = c.xlog ? 'x e y log' : c.ylog ? 'y log' : 'assi lineari';
+      });
+      return esiti;
+    }
+    function comandiCarte() {
+      const c = $('comandi'), fam = S.famiglia;
+      const cursore = (id, nome, min, max, passo, v) => `<label class="campo"><span class="riga"><span>${nome}</span><output id="o-${id}">${fmt(v, 2)}</output></span><input type="range" id="${id}" min="${min}" max="${max}" step="${passo}" value="${v}"></label>`;
+      c.innerHTML = `<h2>La stessa funzione su tre carte</h2>
+        <div class="ok-segmenti" id="famiglie" role="group" aria-label="Famiglia" style="display:flex;flex-wrap:wrap">${Object.entries(FAMIGLIE).map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === fam}" style="flex:1">${n}</button>`).join('')}</div>
+        <div class="formula" id="formula-carte" style="margin:10px 0;font-size:1.15rem;min-height:1.6em"></div>
+        ${fam === 'esp' ? cursore('ea', 'Base a', 0.2, 4, 0.05, S.ea) + cursore('k', 'Fattore k', 0.5, 5, 0.1, S.k) : ''}
+        ${fam === 'pot' ? cursore('p', 'Esponente p', -2, 3, 0.25, S.p) + cursore('k', 'Fattore k', 0.5, 5, 0.1, S.k) : ''}
+        ${fam === 'ret' ? cursore('mm', 'Pendenza m', -3, 5, 0.5, S.mm) + cursore('qq', 'Quota q', -5, 10, 0.5, S.qq) : ''}
+        ${fam === 'tua' ? `<label class="campo"><span>Scrivi f(x)</span><input type="text" id="formula" value="${S.formula.replace(/"/g, '&quot;')}" placeholder="es. 3*2^x, x^2, sqrt(x), 10/x" autocomplete="off" spellcheck="false"></label><div class="scelte" id="esempi">${['3*2^x', 'x^2', 'sqrt(x)', '10/x', 'x^2+1', 'exp(-x)'].map((e) => `<button type="button" class="ok-btn" data-e="${e}">${e}</button>`).join('')}</div><p class="nota" id="formula-stato"></p>` : ''}`;
+      $('famiglie').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.famiglia = b.dataset.f; S.cartaAttiva = { esp: 'linlog', pot: 'loglog', ret: 'linlin', tua: S.cartaAttiva }[S.famiglia]; disegna(); };
+      ['ea', 'k', 'p', 'mm', 'qq'].forEach((id) => { const el = $(id); if (el) el.oninput = () => { S[id] = +el.value; $('o-' + id).textContent = fmt(S[id], 2); aggiornaFormula(); scenaCarteTappa(); }; });
+      if (fam === 'tua') {
+        const inp = $('formula');
+        inp.oninput = () => { S.formula = inp.value; compilaFormula(); aggiornaFormula(); scenaCarteTappa(); };
+        $('esempi').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; inp.value = S.formula = b.dataset.e; compilaFormula(); aggiornaFormula(); scenaCarteTappa(); };
+        compilaFormula();
+      }
+      aggiornaFormula();
+    }
+    function aggiornaFormula() {
+      const t = funzioneCarte().tex, el = $('formula-carte');
+      if (t) OK.kt(el, t); else el.textContent = '';
+    }
+    function compilaFormula() {
+      const st = $('formula-stato'), s = S.formula.trim();
+      S.fTua = null; S.formulaTex = '';
+      if (!s) { if (st) st.textContent = 'Usa x come variabile, ^ per le potenze, sqrt, exp, ln.'; return; }
+      try {
+        if (typeof window.nerdamer !== 'function') throw new Error('nerdamer non caricato');
+        const e = window.nerdamer(s.replace(/\bln\(/g, 'log(').replace(/,/g, '.'));
+        if (e.variables().some((v) => v !== 'x')) throw new Error('solo la variabile x');
+        const fn = e.buildFunction(['x']);
+        if (!Number.isFinite(fn(2)) && !Number.isFinite(fn(0.5))) throw new Error('non dà numeri');
+        S.fTua = (x) => { try { const y = fn(x); return typeof y === 'number' ? y : NaN; } catch (er) { return NaN; } };
+        S.formulaTex = e.toTeX();
+        if (st) st.textContent = 'Formula letta da nerdamer.';
+      } catch (er) { if (st) st.textContent = 'Non riesco a leggerla: prova con 3*2^x, x^2, 10/x.'; }
+    }
+    function scenaCarteTappa() {
+      const { f } = funzioneCarte();
+      const esiti = scenaCarte({ f, dom: { lin: [0, 10], log: [0.1, 10] } });
+      const quante = Object.values(esiti).filter(Boolean).length;
+      $('scena-titolo').textContent = FAMIGLIE[S.famiglia];
+      $('scena-sotto').textContent = 'x da 0 a 10 (da 0,1 a 10 sull\'asse log)';
+      const testi = {
+        esp: 'L\'esponenziale si raddrizza sulla carta Lin-Log: lì $\\log y = \\log k + x\\log a$ è una retta in $x$.',
+        pot: 'La potenza si raddrizza sulla carta Log-Log: $\\log y = \\log k + p\\log x$, con pendenza $p$.',
+        ret: 'La retta è dritta solo in Lin-Lin; su carta logaritmica si piega (a meno che $q = 0$: allora è anche una potenza con $p = 1$).',
+        tua: quante ? 'La carta dritta dice di che famiglia è la tua formula.' : 'Nessuna carta la raddrizza: non è né una retta, né un esponenziale, né una potenza.'
+      };
+      conFormule($('didascalia'), S.fTua || S.famiglia !== 'tua' ? testi[S.famiglia] : 'Scrivi una formula, oppure scegli un esempio.');
+    }
+    function percheCarte() {
+      conFormule($('perche'), `<ul>
+        <li><b>Lin-Lin</b>: retta se $y = m\\,x + q$. A ogni $+1$ di $x$, $y$ <b>aumenta</b> di $m$.</li>
+        <li><b>Lin-Log</b>: retta se $y = k\\cdot a^x$, perché $\\log y = \\log k + x\\,\\log a$. A ogni $+1$ di $x$, $y$ <b>si moltiplica</b> per $a$: interessi composti, batteri, decadimento radioattivo.</li>
+        <li><b>Log-Log</b>: retta se $y = k\\cdot x^p$, perché $\\log y = \\log k + p\\,\\log x$. A ogni $\\times 10$ di $x$, $y$ si moltiplica per $10^p$; la pendenza è proprio $p$, anche negativa ($\\frac{1}{x} = x^{-1}$) o frazionaria ($\\sqrt{x} = x^{1/2}$).</li></ul>
+        <p class="testo">Il nome della carta dice prima l'asse $x$, poi l'asse $y$: <b>Lin-Log</b> vuol dire $x$ lineare e $y$ logaritmico.</p>
+        <p class="testo">Gli scienziati fanno al contrario: mettono i dati sulle tre carte e guardano dove stanno in fila.</p>`);
+    }
+
+    /* ================= TAPPA 5 · CHE LEGGE È? ================= */
+    // leggi con numeri da fare a mente; due punti a x intera sulla carta che le raddrizza
+    function nuovaLegge(seme) {
+      const r = OK.mulberry32(seme), pesca = (a) => a[Math.floor(r() * a.length)];
+      const tipo = pesca(['esp', 'pot', 'ret']);
+      const mescola = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      let L;
+      if (tipo === 'esp') {
+        const a = pesca([2, 3, 10]), k = pesca([1, 2, 3, 5].filter((x) => x !== a));
+        const ks = k === 1 ? '' : k + '\\cdot ', x2 = a === 10 ? 2 : 3, n = x2 - 1, altraBase = a === 2 ? 3 : 2;
+        L = { tipo, carta: 'linlog', f: (x) => k * Math.pow(a, x), tex: `y = ${ks}${a}^{x}`, dom: { lin: [0, x2 + 1], log: [0.25, x2 + 1] }, punti: [[1, k * a], [x2, k * Math.pow(a, x2)]],
+          altre: [`y = ${ks}x^{${a === 10 ? 2 : a}}`, `y = ${k * a}\\,x`, `y = ${ks}${altraBase}^{x}`, `y = ${a}\\cdot ${k + 1}^{x}`],
+          spiega: `Sulla carta Lin-Log i punti stanno in fila: è un esponenziale. Da $x = 1$ a $x = ${x2}$, $y$ passa da $${k * a}$ a $${k * Math.pow(a, x2)}$: ${n === 1 ? `$\\times ${a}$ in un passo` : `$\\times ${a * a}$ in due passi, cioè $\\times ${a}$ a ogni passo`}, quindi $a = ${a}$. Tornando indietro di un passo da $${k * a}$ si trova $k = ${k}$.` };
+      } else if (tipo === 'pot') {
+        const scelta = pesca([{ p: 2, x2: 2, tx: '2' }, { p: 3, x2: 2, tx: '3' }, { p: 0.5, x2: 4, tx: '\\frac{1}{2}' }, { p: -1, x2: 2, tx: '-1' }]);
+        const k = pesca([1, 2, 4]), ks = k === 1 ? '' : k + '\\cdot ', y2 = k * Math.pow(scelta.x2, scelta.p);
+        const pt = (kk, p) => { const s = kk === 1 ? '' : kk + '\\cdot '; return p === 0.5 ? `${s}\\sqrt{x}` : p === -1 ? `\\frac{${kk}}{x}` : `${s}x^{${p}}`; };
+        const base = pt(k, scelta.p);
+        L = { tipo, carta: 'loglog', f: (x) => k * Math.pow(x, scelta.p), tex: `y = ${base}`, dom: { lin: [0, 8], log: [0.25, 8] }, punti: [[1, k], [scelta.x2, y2]],
+          altre: [`y = ${ks}${scelta.p === 0.5 ? 2 : scelta.p === -1 ? '\\left(\\tfrac{1}{2}\\right)' : scelta.p}^{x}`, `y = ${pt(k * 2, scelta.p)}`, `y = ${pt(k, scelta.p === 2 ? 3 : 2)}`, `y = ${k}\\,x`],
+          spiega: `Sulla carta Log-Log i punti stanno in fila: è una potenza. A $x = 1$ vale $${k}$, quindi $k = ${k}$. Da $x = 1$ a $x = ${scelta.x2}$ la $x$ si moltiplica per $${scelta.x2}$ e la $y$ per $${tex(y2 / k, 3)}$: ${scelta.p === 0.5 ? `$\\sqrt{4} = 2$, quindi $p = \\frac{1}{2}$` : scelta.p === -1 ? `$\\frac{1}{2}$, cioè $2^{-1}$: $p = -1$` : `$${scelta.x2}^{${scelta.p}} = ${Math.pow(scelta.x2, scelta.p)}$, quindi $p = ${scelta.p}$`}.` };
+      } else {
+        const m = pesca([2, 3, 5]), q = pesca([1, 2, 4].filter((x) => x !== m));
+        L = { tipo, carta: 'linlin', f: (x) => m * x + q, tex: `y = ${m}x + ${q}`, dom: { lin: [0, 5], log: [0.25, 5] }, punti: [[1, m + q], [3, 3 * m + q]],
+          altre: [`y = ${q}x + ${m}`, `y = ${q}\\cdot ${m}^{x}`, `y = ${m + q}x`, `y = ${m}x^{2} + ${q}`],
+          spiega: `Sulla carta Lin-Lin i punti stanno in fila: è una retta. Da $x = 1$ a $x = 3$, $y$ passa da $${m + q}$ a $${3 * m + q}$: $+${2 * m}$ in due passi, cioè $m = ${m}$. Un passo indietro da $${m + q}$: $q = ${q}$.` };
+      }
+      const opzioni = mescola([L.tex, ...[...new Set(L.altre)].filter((t) => t !== L.tex).slice(0, 3)]);
+      return Object.assign(L, { opzioni, giusta: opzioni.indexOf(L.tex), fase: 1, scelte: {} });
+    }
+    function comandiSfida() {
+      const L = S.sf, c = $('comandi');
+      c.innerHTML = `<h2>Che legge è?</h2>
+        <p class="punteggio" id="punti">Leggi giuste: ${S.giuste} su ${S.fatte}</p>
+        <div id="fase"></div>
+        <div class="esito" id="esito" hidden></div>
+        <div class="azioni"><button type="button" class="ok-btn" id="nuova">Nuova legge</button></div>`;
+      const fase = $('fase');
+      if (L.fase === 1) {
+        fase.innerHTML = `<p class="testo">1. Su quale carta i punti della curva stanno in fila?</p><div class="risposte" style="grid-template-columns:repeat(3,1fr)">${CARTE.map((ca) => `<button type="button" class="ok-btn" data-c="${ca.id}">${ca.nome}</button>`).join('')}</div>`;
+        fase.querySelector('.risposte').onclick = (e) => {
+          const b = e.target.closest('button'); if (!b) return;
+          L.cartaScelta = b.dataset.c; L.cartaGiusta = b.dataset.c === L.carta; L.fase = 2; S.cartaAttiva = L.carta;
+          disegna();
+          OK.suono(L.cartaGiusta ? 'si' : 'no');
+        };
+      } else {
+        const nomeCarta = CARTE.find((x) => x.id === L.carta).nome;
+        fase.innerHTML = `<p class="testo">${L.cartaGiusta ? `Sì: sulla carta ${nomeCarta}.` : `È la carta ${nomeCarta}: lì è dritta (avevi scelto ${CARTE.find((x) => x.id === L.cartaScelta).nome}).`}</p><p class="testo">2. Leggi i due punti segnati: qual è la legge?</p><div class="risposte" id="opzioni"></div>`;
+        const box = $('opzioni');
+        L.opzioni.forEach((t, i) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'ok-btn'; b.dataset.i = i;
+          OK.kt(b, t); box.appendChild(b);
+          if (L.risposta !== undefined) { b.disabled = true; if (i === L.giusta) b.classList.add('giusta'); else if (i === L.risposta) b.classList.add('sbagliata'); }
+        });
+        box.onclick = (e) => {
+          const b = e.target.closest('button'); if (!b || L.risposta !== undefined) return;
+          L.risposta = +b.dataset.i; S.fatte++; if (L.risposta === L.giusta) S.giuste++;
+          OK.suono(L.risposta === L.giusta ? 'si' : 'no');
+          comandiSfida();
+        };
+        if (L.risposta !== undefined) {
+          const es = $('esito'), giusta = L.risposta === L.giusta; es.hidden = false; es.className = 'esito ' + (giusta ? 'si' : 'no');
+          conFormule(es, `<b>${giusta ? 'Giusto.' : 'Era un\'altra.'}</b> ${L.spiega}`);
+          $('nuova').classList.add('ok-btn--primario');
+        }
+      }
+      $('nuova').onclick = () => { S.seme = (S.seme * 1103515245 + 12345) >>> 0; S.sf = nuovaLegge(S.seme); disegna(); };
+    }
+    function scenaSfida() {
+      const L = S.sf;
+      scenaCarte({ f: L.f, dom: L.dom, nascondiDritta: L.fase === 1, punti: L.fase === 2 ? { carta: L.carta, lista: L.punti } : null, titoli: () => 'Qui i punti stanno in fila.' });
+      $('scena-titolo').textContent = L.fase === 1 ? 'Una legge misteriosa' : 'Leggi la retta';
+      $('scena-sotto').textContent = L.fase === 1 ? 'dove si raddrizza?' : 'due punti segnati';
+      $('didascalia').textContent = L.fase === 1 ? 'La stessa curva disegnata sulle tre carte. Una sola la raddrizza.' : 'Sulla carta dritta ci sono due punti con x intera: bastano per trovare la legge.';
+    }
+    function percheSfida() {
+      conFormule($('perche'), `<p class="testo">Prima si cerca la carta in cui i punti stanno in fila: dice la famiglia. Poi si leggono due punti.</p>
+        <ul><li>In Lin-Lin si guarda di quanto <b>cresce</b> $y$ a ogni passo di $x$: è $m$.</li>
+        <li>In Lin-Log si guarda per quanto si <b>moltiplica</b> $y$ a ogni passo di $x$: è $a$.</li>
+        <li>In Log-Log si guarda per quanto si moltiplica $y$ quando $x$ si moltiplica: se $x$ raddoppia e $y$ diventa $8$ volte, $p = 3$ perché $2^3 = 8$.</li></ul>
+        <p class="testo"><a href="scale_logaritmiche.html">Con dati rumorosi e $R^2$: la sfida dei dati veri →</a></p>`);
+    }
+
+    /* ================= NAVIGAZIONE ================= */
+    function navigazione() {
+      $('tappe').innerHTML = TAPPE.map((t, i) => `<li><button type="button" data-t="${t.id}" ${t.id === S.tappa ? 'aria-current="step"' : ''}><b>${i + 1}</b><span><span class="nome-tappa">${t.nome}</span><small>${t.sotto}</small></span></button></li>`).join('');
+    }
+    $('tappe').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      S.tappa = b.dataset.t;
+      const u = new URL(location.href); u.searchParams.set('tappa', S.tappa); history.replaceState(null, '', u);
+      disegna();
+    });
+    // Spiegami: scena che corrisponde alla tappa (e alla famiglia scelta nelle tre carte)
+    function spiegaTappa() {
+      const b = $('spiega-tappa');
+      const scena = S.tappa === 'righello' || S.tappa === 'decade' ? 'righello'
+        : S.tappa === 'carte' ? ({ esp: 'esponenziale', pot: 'potenza', ret: 'retta' }[S.famiglia] || 'intro')
+        : S.tappa === 'sfida' ? 'end' : null;
+      b.hidden = !scena;
+      if (scena) b.dataset.explain = scena;
+    }
+    let apertoDa = null;
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-explain]');
+      if (!b) return;
+      apertoDa = b;
+      $('explainFrame').src = 'esponenziali_scale_log_spiegazione.html?embed=1' + (b.dataset.explain ? '#' + b.dataset.explain : '');
+      $('explain').showModal();
+      $('explainClose').focus();
+    });
+    $('explain').addEventListener('close', () => { $('explainFrame').src = 'about:blank'; if (apertoDa) apertoDa.focus(); });
+    $('explainClose').addEventListener('click', () => $('explain').close());
+    addEventListener('message', (e) => {
+      if (e.origin === location.origin && e.data && e.data.type === 'spiegazione-chiudi' && e.source === $('explainFrame').contentWindow) $('explain').close();
+    });
+
+    function disegna() {
+      navigazione();
+      spiegaTappa();
+      $('scena').dataset.tappa = S.tappa;
+      if (S.tappa === 'reale') { comandiReale(); scenaReale(); percheReale(); }
+      else if (S.tappa === 'righello') { comandiRighello(); scenaRighello(); percheRighello(); }
+      else if (S.tappa === 'decade') { comandiDecade(); scenaDecade(); percheDecade(); }
+      else if (S.tappa === 'carte') { comandiCarte(); scenaCarteTappa(); percheCarte(); }
+      else { if (!S.sf) S.sf = nuovaLegge(S.seme); comandiSfida(); scenaSfida(); percheSfida(); }
+    }
+    disegna();
+    let largPrima = innerWidth, attesa = null;
+    addEventListener('resize', () => { if (innerWidth === largPrima) return; largPrima = innerWidth; clearTimeout(attesa); attesa = setTimeout(disegna, 150); });
+
+    if (params.has('test')) window.__esp = { S, TAPPE, approssimazioni, cifreFerme, dritta, CARTE, nuovaLegge, rangeY, disegna,
+      vai: (t) => { S.tappa = t; disegna(); } };
+  })();
+  </script>
+</body>
+
+</html>
