@@ -386,3 +386,11 @@ Prompt del docente in sette fasi (Arcade «Scomposizioni II — Ruffini, MCD & m
 - **Spiegazione «Perché cambia forma»** (richiesta del docente): la funzione resta la stessa, cambia il righello degli assi. Nell'animazione l'asse passa in modo continuo da lineare a logaritmico e i salti fra punti vicini (×2, ×4, +2) diventano uguali o si accorciano: l'esponenziale si raddrizza in Lin-Log, la potenza solo quando anche x è logaritmico, la retta si piega. Pulsante in testata e, nelle tappe, la scena adatta (righello e decade → righello; tre carte → la famiglia scelta; sfida → riepilogo).
 - Test: `npx playwright test tests/esponenziali_scale_log.spec.js tests/spiegazioni_nuove.spec.js`.
 
+## 2026-12-10 — Colab e GPU T4: ricette in `tools/colab/`, ciclo automatizzato da `invia.sh`
+
+- **Origine**: la CLI di Colab era già documentata in `CLAUDE.md` per le «missioni difficili», ma l'uso era ad hoc. La disponibilità di GPU T4 (o superiore) diventa una risorsa di progetto: ricette riutilizzabili, ciclo automatico, regole scritte. Solo strato docente/agent: il sito resta statico e local-first, nessun notebook studentesco (eventuale eccezione da decidere in una nuova voce).
+- **Ciclo**: `bash tools/colab/invia.sh --gpu T4 RICETTA [ARG...]` fa new → upload → exec → download → stop, con `trap EXIT` che ferma la sessione anche in caso di errore. I risultati tornano in `colab_uscita/` (ignorata da Git) e entrano nel sito solo dopo i consueti test.
+- **Fatto verificato**: `colab run` non scarica i file di output (solo stdout/stderr, provato su VM reale il 2026-12-10); per questo le ricette passano da `upload`/`download` espliciti e `exec --env` per argomenti e percorsi.
+- **Ricette**: `fumo.py` (verifica catena su CPU, nessun consumo), `render_manim.py`, `mesh_risoluzione.py` (TPMS → STL), `addestra_modello.py` (PyTorch, semi fissi), `simulazione_gpu.py` (CuPy + kernel CUDA). `comune.py` porta le convenzioni (argomenti in `ORFINI_ARGS`, output in `/content/uscita/`, zip finale).
+- **Vincoli**: niente repository intero sulla VM, mai `.env`/chiavi/esiti della Quest; acceleratori a pagamento solo con permesso del docente; semi deterministici in ogni simulazione.
+- Guida: `docs/COLAB_GPU.md`. Comandi: `npm run colab:stato|stop|fumo|manim|mesh|addestra|simulazione`.
