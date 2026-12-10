@@ -4,6 +4,112 @@
 
 const db = [
     {
+        "title": "Esponenziali e scale logaritmiche",
+        "excerpt": "Cinque tappe per le lezioni su esponenziali e logaritmi: che cosa vuol dire 2 elevato a π, perché sull'asse logaritmico tratti uguali sono rapporti uguali, perché le tacche si stringono dentro una decade, quale carta (Lin-Lin, Lin-Log, Log-Log) raddrizza rette, esponenziali e potenze, e una sfida per leggere la legge da una retta.",
+        "tags": [
+            "4 EL",
+            "5 EL",
+            "CARTA LOGARITMICA",
+            "CARTA SEMILOGARITMICA",
+            "DECADE",
+            "ESPONENTE REALE",
+            "ESPONENZIALE",
+            "LABORATORIO",
+            "LEGGI DI POTENZA",
+            "LINEARIZZAZIONE",
+            "LOGARITMI",
+            "MAT_A2:RAPPRESENTARE DATI E FUNZIONI",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K2:FUNZIONI ELEMENTARI",
+            "NUMERI IRRAZIONALI",
+            "REGOLO CALCOLATORE",
+            "SCALE LOGARITMICHE"
+        ],
+        "date": "2026-12-10",
+        "url": "content/apps/esponenziali_scale_log.html",
+        "type": "app",
+        "icon": "🧩",
+        "game_type": "arcade",
+        "thumbnail": "content/assets/thumbnails/esponenziali_scale_log.webp",
+        "allenamento": [
+            {
+                "id": "esponenziali",
+                "titolo": "Esponenziali",
+                "url": "allenamento/#/lezione/esponenziali/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_C2"
+                ]
+            },
+            {
+                "id": "logaritmi",
+                "titolo": "Logaritmi",
+                "url": "allenamento/#/lezione/logaritmi/1",
+                "mat": [
+                    "MAT_K2",
+                    "MAT_A3"
+                ]
+            },
+            {
+                "id": "potenze",
+                "titolo": "Proprietà delle potenze",
+                "url": "allenamento/#/lezione/potenze/1",
+                "mat": [
+                    "MAT_K1",
+                    "MAT_A1"
+                ]
+            }
+        ],
+        "scheda": "schede/esponenziali_scale_log.html",
+        "journal": [
+            {
+                "titolo": "Esponenziali e scale logaritmiche: perché la curva cambia forma",
+                "url": "journal/2026-12-10-esponenziali-e-scale-logaritmiche-perche-la-curva-cambia-forma/",
+                "data": "2026-12-10"
+            }
+        ]
+    },
+    {
+        "title": "Laboratorio TPMS",
+        "excerpt": "Laboratorio TPMS: superfici minime periodiche (giroide, Schwarz P, diamante, Neovius, I-WP, lidinoide, Fischer–Koch) dentro un solido o un pezzo disegnato a elementi, con analisi degli sforzi e ottimizzazione topologica. Si sceglie la stampante Bambu Lab, il materiale e la misura del pezzo, poi si scarica il 3MF o l'STL pronto per il piatto.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "3 EL",
+            "3 MF",
+            "4 EL",
+            "5 EL",
+            "BAMBU LAB",
+            "CIT_4:COMPETENZA DIGITALE",
+            "ELEMENTI FINITI",
+            "GIROIDE",
+            "IND_C3:FABBRICAZIONE DIGITALE 3D",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_C4:MODELLI GEOMETRICI E SPAZIALI",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "OTTIMIZZAZIONE TOPOLOGICA",
+            "RAPPORTO DI SCALA",
+            "RETICOLI",
+            "SCHWARZ P",
+            "SIMILITUDINE",
+            "SOLIDI PLATONICI",
+            "STAMPA 3D",
+            "STL",
+            "STRUTTURE ALLEGGERITE",
+            "SUPERFICI MINIME",
+            "TINKERING",
+            "TPMS",
+            "VOLUME"
+        ],
+        "date": "2026-12-10",
+        "url": "content/apps/laboratorio_tpms.html",
+        "type": "app",
+        "icon": "🧩",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/laboratorio_tpms.webp",
+        "scheda": "schede/laboratorio_tpms.html"
+    },
+    {
         "title": "Arcade Challenge: Scomposizioni II, Ruffini, MCD e mcm",
         "excerpt": "Arcade Challenge: gioco arcade a sfida sulle scomposizioni del secondo anno. Regola di Ruffini e teorema del resto, scomposizioni a catena, MCD e mcm di polinomi, frazioni algebriche con condizioni di esistenza. Otto livelli in tre fasi (con gli strumenti, aiuto a richiesta, a mente), esercizi sempre nuovi, nessun timer.",
         "tags": [
@@ -2255,6 +2361,11 @@ const db = [
         ],
         "scheda": "schede/scale_logaritmiche.html",
         "journal": [
+            {
+                "titolo": "Esponenziali e scale logaritmiche: perché la curva cambia forma",
+                "url": "journal/2026-12-10-esponenziali-e-scale-logaritmiche-perche-la-curva-cambia-forma/",
+                "data": "2026-12-10"
+            },
             {
                 "titolo": "Tavola Pitagorica 3D: scala lineare e scala logaritmica",
                 "url": "journal/2026-12-05-tavola-pitagorica-3d-scala-lineare-e-logaritmica/",

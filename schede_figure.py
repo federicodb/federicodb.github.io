@@ -1021,5 +1021,27 @@ def tpms_scala():
            _t(310, 234, "In tutti e due i casi il volume del pezzo diventa 2³ = 8 volte quello di partenza", 12, color="#333")]
     return _svg(620, 246, "".join(out), "Lo stesso pezzo portato al doppio del lato: con Rigenera le celle restano uguali e diventano 64, con Scala tutto restano 8 ma grandi il doppio")
 
+def tre_carte():
+    """ Esponenziali e scale log: y = 2^x per x = 0…4 su carta Lin-Lin (curva) e Lin-Log (retta).
+        Stessi punti, cambia solo il righello dell'asse y. """
+    import math
+    pts = [(x, 2 ** x) for x in range(5)]
+    out = []
+    for i, (nome, log) in enumerate((("Lin-Lin: curva", False), ("Lin-Log: retta", True))):
+        x0, y0, w, h = 50 + i * 300, 30, 220, 150
+        qy = (lambda v: math.log2(v) / 4) if log else (lambda v: v / 16)
+        px = lambda x: x0 + x / 4 * w
+        py = lambda v: y0 + h - qy(v) * h
+        out += [_line(x0, y0 + h, x0 + w, y0 + h), _line(x0, y0, x0, y0 + h), _t(x0 + w / 2, y0 - 10, nome, 13, weight=700)]
+        for v in (1, 2, 4, 8, 16):
+            out += [_line(x0, py(v), x0 + w, py(v), color="#ccc", w=0.8), _t(x0 - 8, py(v) + 4, str(v), 11, "end")]
+        for x in range(5):
+            out.append(_t(px(x), y0 + h + 16, str(x), 11))
+        curva = [(px(k / 20), py(2 ** (k / 20))) for k in range(81)]
+        out.append(_path(curva))
+        out += [_dot(px(x), py(v), 3.5) for x, v in pts]
+    out.append(_t(300, 222, "a ogni +1 di x, y raddoppia: sull'asse log ogni ×2 prende lo stesso tratto", 12, color=ACC))
+    return _svg(600, 232, "".join(out), "La funzione y = 2 alla x disegnata su carta Lin-Lin, dove è una curva, e su carta Lin-Log, dove i punti stanno in fila")
+
 FIGURE = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}

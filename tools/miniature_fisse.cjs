@@ -77,6 +77,8 @@ const APPS = {
   'parabola e disequazioni di secondo grado maggio 2026': { passi: async (p) => { await attesa(p, 1500); } },
   curva_di_accelerazione_tecnologica: { v: [1600, 1000] },
   // la vista 3D è scura nei due temi: le due miniature mostrano lo stesso pezzo
+  // Esponenziali e scale log: le tre carte con y = 2^x, dritta su Lin-Log
+  esponenziali_scale_log: { q: '?test&tappa=carte', v: [1400, 900], el: '#scena', rapporto: 0.625, dallAlto: true, passi: async (p) => { await p.waitForFunction(() => window.__esp); await attesa(p, 600); } },
   laboratorio_tpms: { q: '?test', v: [1280, 800], el: '#view', rapporto: 0.625, gpu: true, passi: async (p) => {
     await p.waitForFunction(() => /Pieno/.test(document.getElementById('frac').textContent), null, { timeout: 30000 });
     await p.addStyleTag({ content: '.top .hint { display: none !important; }' });

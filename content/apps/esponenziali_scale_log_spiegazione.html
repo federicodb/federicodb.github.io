@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Perché una funzione cambia forma su carta logaritmica</title>
+<meta name="description" content="Animazione di un minuto: la stessa funzione su carta Lin-Lin, Lin-Log e Log-Log. La carta non cambia la funzione, cambia il righello degli assi: l'esponenziale si raddrizza in Lin-Log, la potenza in Log-Log, la retta si piega.">
+<link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<style>
+:root{
+  --bg:#000000; --panel:#0b0b0e; --panel2:#131318; --line:rgba(255,255,255,.12);
+  --fg:#f5f5f4; --muted:#a8a29e; --accent:#38bdf8; --on-accent:#04121d;
+  --title:'Inter',system-ui,-apple-system,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-inline:16px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.back{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+h1 span{color:var(--accent)}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.screen{border-radius:20px;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--bg);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font-family:var(--body);font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;background:var(--panel2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.play{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:118px}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px}
+.chap{font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chap::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chap[aria-current="true"]{border-color:var(--c);background:rgba(255,255,255,.06)}
+.caption{margin:0;min-height:3.2em;font-size:clamp(17px,2.2vw,20px);line-height:1.45;font-weight:500;max-width:72ch}
+.caption b{color:var(--accent);font-weight:700}
+section.tx{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
+.txlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px}
+.txlist li{display:flex;flex-direction:column;gap:4px}
+.ts{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--on-accent);background:var(--c);border:0;border-radius:8px;padding:2px 8px;cursor:pointer}
+.txlist strong{font-family:var(--title);font-size:18px}
+.txlist p{margin:0;color:var(--muted)}
+.cta{display:inline-block;align-self:flex-start;text-decoration:none;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.embed header,.embed section.tx,.embed .hint,.embed .cta{display:none}
+.embed .wrap{padding-block:12px;gap:12px}
+.embed .caption{min-height:0;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
+    <h1>Perché la curva <span>cambia forma</span></h1>
+    <p class="lead">La stessa funzione su tre carte: Lin-Lin, Lin-Log, Log-Log. La funzione resta quella; cambia il righello con cui si misurano le distanze sugli assi.</p>
+  </header>
+
+  <div class="screen">
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: gli assi passano da lineari a logaritmici e le curve si raddrizzano o si piegano"></canvas>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button">1×</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="66" step="0.1" value="5" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:05 / 1:06</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare.</p>
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/esponenziali_scale_log.html">Apri Esponenziali e scale log</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DUR = 66;
+  const SC = [
+    { id: 'intro', label: '1. Tre carte', t0: 0, t1: 7, c: '#38bdf8', cap: 'La stessa funzione <b>y = 2<sup>x</sup></b> disegnata su tre carte sembra tre curve diverse. La funzione non cambia: <b>cambia il righello</b> degli assi.' },
+    { id: 'righello', label: '2. Il righello', t0: 7, t1: 20, c: '#34d399', cap: 'Sul righello <b>lineare</b> tratti uguali vogliono dire <b>+ uguale</b>; sul righello <b>logaritmico</b> vogliono dire <b>× uguale</b>. Per questo fra 1 e 10 le tacche si stringono.' },
+    { id: 'esponenziale', label: '3. Esponenziale', t0: 20, t1: 34, c: '#f59e0b', cap: 'In <b>y = 2<sup>x</sup></b> a ogni passo di x il valore <b>raddoppia</b>. Con l\'asse y logaritmico ogni ×2 prende lo stesso tratto e i punti vanno in fila: carta <b>Lin-Log</b>, perché log y = x · log 2.' },
+    { id: 'potenza', label: '4. Potenza', t0: 34, t1: 48, c: '#a78bfa', cap: 'In <b>y = x<sup>2</sup></b>, se x raddoppia y diventa 4 volte. Il solo asse y logaritmico non basta: serve anche l\'asse x. Sulla carta <b>Log-Log</b> è una retta di pendenza 2.' },
+    { id: 'retta', label: '5. Retta', t0: 48, t1: 58, c: '#f87171', cap: '<b>y = 2x + 1</b> cresce di 2 a ogni passo: è dritta in Lin-Lin. Sull\'asse logaritmico i tratti +2 si accorciano sempre di più e la retta <b>si piega</b>.' },
+    { id: 'end', label: '6. Quale carta', t0: 58, t1: DUR, c: '#38bdf8', cap: 'Ogni carta raddrizza una famiglia: <b>Lin-Lin</b> le rette, <b>Lin-Log</b> gli esponenziali, <b>Log-Log</b> le potenze. Nella tappa «Tre carte» provalo con le tue formule.' }
+  ];
+
+  const qs = new URLSearchParams(location.search);
+  const embed = qs.has('embed');
+  if (embed) document.documentElement.classList.add('embed');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const playBtn = document.getElementById('play');
+  const speedBtn = document.getElementById('speed');
+  const seek = document.getElementById('seek');
+  const timeEl = document.getElementById('time');
+  const chapsEl = document.getElementById('chaps');
+  const capEl = document.getElementById('cap');
+  const txEl = document.getElementById('tx');
+
+  let t = 5, playing = false, rate = 1, lastTs = 0, stopAt = null;
+
+  const vai = (s) => { t = s.t0 + 0.2; stopAt = null; draw(); };
+  SC.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chap'; b.textContent = s.label;
+    b.style.setProperty('--c', s.c);
+    b.addEventListener('click', () => vai(s));
+    chapsEl.appendChild(b);
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" class="ts" style="--c:${s.c}">${fmtTime(s.t0)}</button><strong>${s.label}</strong><p>${s.cap}</p>`;
+    li.querySelector('.ts').addEventListener('click', () => vai(s));
+    txEl.appendChild(li);
+  });
+
+  function fmtTime(s) { const m = Math.floor(s / 60), sec = Math.floor(s % 60); return `${m}:${String(sec).padStart(2, '0')}`; }
+  const currentScene = () => SC.find((s) => t >= s.t0 && t < s.t1) || SC[SC.length - 1];
+
+  /* ---------- aiuti di disegno ---------- */
+  const FG = '#eef1f6', MUTED = '#9aa3b2', GRID = 'rgba(255,255,255,0.10)';
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const fase = (p, a, b) => ease((p - a) / (b - a));
+  const L10 = Math.log10;
+  const testo = (s, x, y, o = {}) => {
+    ctx.save();
+    ctx.fillStyle = o.col || FG; ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    ctx.font = `${o.w || 600} ${o.size || 24}px ${o.mono ? '"JetBrains Mono", monospace' : 'Inter, sans-serif'}`;
+    ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
+    ctx.fillText(s, x, y); ctx.restore();
+  };
+  // posizione (0..1) di v su un asse che passa da lineare (s = 0) a logaritmico (s = 1)
+  const quota = (v, A) => {
+    const lin = (v - A.lo) / (A.hi - A.lo);
+    if (!A.s) return lin;
+    const log = v > 0 ? (L10(v) - L10(A.llo)) / (L10(A.lhi) - L10(A.llo)) : -2;
+    return lin + (log - lin) * A.s;
+  };
+  const nomeAsse = (s) => (s < 0.02 ? 'Lin' : s > 0.98 ? 'Log' : '…');
+
+  // piano: P = {x, y, w, h}, X e Y assi, f funzione, xs dominio, punti, col
+  function piano(P, X, Y, o) {
+    const px = (v) => P.x + quota(v, X) * P.w, py = (v) => P.y + P.h - quota(v, Y) * P.h;
+    ctx.save();
+    ctx.fillStyle = '#0b0b0e'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(P.x - 6, P.y - 6, P.w + 12, P.h + 12, 12); ctx.fill(); ctx.stroke();
+    // griglia e tacche (le etichette troppo vicine alla precedente si saltano)
+    const fs = o.fs || 20;
+    ctx.lineWidth = 1.5; ctx.strokeStyle = GRID;
+    let ultima = -1e9;
+    for (const v of X.ticks) {
+      const x = px(v); if (x < P.x - 1 || x > P.x + P.w + 1) continue;
+      ctx.beginPath(); ctx.moveTo(x, P.y); ctx.lineTo(x, P.y + P.h); ctx.stroke();
+      if (x - ultima > fs * 1.6) { testo(String(v), x, P.y + P.h + fs + 10, { size: fs, col: MUTED, align: 'center', mono: true }); ultima = x; }
+    }
+    ultima = 1e9;
+    for (const v of Y.ticks) {
+      const y = py(v); if (y < P.y - 1 || y > P.y + P.h + 1) continue;
+      ctx.beginPath(); ctx.moveTo(P.x, y); ctx.lineTo(P.x + P.w, y); ctx.stroke();
+      if (ultima - y > fs * 1.15) { testo(String(v), P.x - 14, y, { size: fs, col: MUTED, align: 'right', base: 'middle', mono: true }); ultima = y; }
+    }
+    // curva
+    ctx.beginPath(); ctx.rect(P.x - 2, P.y - 2, P.w + 4, P.h + 4); ctx.clip();
+    ctx.strokeStyle = o.col; ctx.lineWidth = o.lw || 4; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    const N = 240; let su = false;
+    for (let i = 0; i <= N; i++) {
+      const xv = o.xs[0] + (o.xs[1] - o.xs[0]) * i / N, yv = o.f(xv);
+      const x = px(xv), y = py(yv);
+      if (!isFinite(x) || !isFinite(y)) { su = false; continue; }
+      if (su) ctx.lineTo(x, y); else { ctx.moveTo(x, y); su = true; }
+    }
+    ctx.stroke();
+    ctx.restore();
+    // punti
+    for (const [xv, yv] of o.punti || []) {
+      ctx.beginPath(); ctx.arc(px(xv), py(yv), o.r || 9, 0, Math.PI * 2);
+      ctx.fillStyle = FG; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = o.col; ctx.stroke();
+    }
+    // nome della carta
+    if (o.nome !== false) {
+      const nome = `${nomeAsse(X.s)}-${nomeAsse(Y.s)}`;
+      ctx.save(); ctx.font = `800 ${fs + 2}px "JetBrains Mono", monospace`;
+      const w = ctx.measureText(nome).width + 24;
+      ctx.fillStyle = o.col; ctx.beginPath(); ctx.roundRect(P.x + 12, P.y + 12, w, fs + 18, 10); ctx.fill(); ctx.restore();
+      testo(nome, P.x + 24, P.y + 12 + (fs + 18) / 2 + 1, { size: fs + 2, w: 800, col: '#04121d', base: 'middle', mono: true });
+    }
+    return { px, py };
+  }
+
+  // tratto verticale tra due quote con etichetta a destra
+  function salto(x, y1, y2, col, lab, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.moveTo(x - 7, y1); ctx.lineTo(x + 7, y1); ctx.moveTo(x - 7, y2); ctx.lineTo(x + 7, y2); ctx.stroke();
+    ctx.restore();
+    if (lab && Math.abs(y2 - y1) > 18) testo(lab, x + 12, (y1 + y2) / 2, { size: 20, w: 800, col, base: 'middle', mono: true, alpha });
+  }
+  function colonna(righe, x, y, col, p0, p) {
+    righe.forEach((r, i) => {
+      const a = fase(p, p0 + i * 0.07, p0 + i * 0.07 + 0.08);
+      if (a > 0) testo(r.t, x, y + i * 44, { size: r.size || 24, w: r.w || 600, col: r.col || (r.acc ? col : FG), alpha: a, mono: r.mono });
+    });
+  }
+
+  /* ---------- scene ---------- */
+  const PG = { x: 150, y: 120, w: 640, h: 470 };   // piano grande
+  const X0 = 880;                                   // colonna dei commenti
+
+  function sIntro(p) {
+    testo('y = 2ˣ   la stessa funzione su tre carte', 640, 82, { size: 34, w: 800, align: 'center' });
+    const nomi = [[0, 0, 'curva'], [0, 1, 'retta'], [1, 1, 'curva']];
+    nomi.forEach(([sx, sy, esito], i) => {
+      const a = fase(p, 0.05 + i * 0.15, 0.2 + i * 0.15);
+      if (a <= 0) return;
+      ctx.save(); ctx.globalAlpha = a;
+      const P = { x: 90 + i * 400, y: 170, w: 300, h: 330 };
+      piano(P, { lo: 0, hi: 4, llo: 0.25, lhi: 4, s: sx, ticks: sx ? [0.25, 1, 4] : [0, 2, 4] },
+        { lo: 0, hi: 16, llo: 1, lhi: 16, s: sy, ticks: sy ? [1, 2, 4, 8, 16] : [0, 8, 16] },
+        { f: (x) => Math.pow(2, x), xs: [sx ? 0.25 : 0, 4], col: '#38bdf8', lw: 4, fs: 20 });
+      ctx.restore();
+      testo(esito, P.x + P.w / 2, 590, { size: 28, w: 800, align: 'center', col: esito === 'retta' ? '#38bdf8' : MUTED, alpha: a });
+    });
+    testo('Perché cambia forma?', 640, 668, { size: 28, w: 700, align: 'center', col: FG, alpha: fase(p, 0.7, 0.85) });
+  }
+
+  function sRighello(p) {
+    const col = '#34d399', x0 = 140, x1 = 1140;
+    // righello lineare: 0..10, un tratto = +1
+    testo('Righello lineare: tratti uguali = stesso +', x0, 150, { size: 26, w: 700 });
+    const yA = 240, uA = (x1 - x0) / 10;
+    ctx.strokeStyle = FG; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, yA); ctx.lineTo(x1, yA); ctx.stroke();
+    for (let k = 0; k <= 10; k++) {
+      const x = x0 + k * uA; ctx.beginPath(); ctx.moveTo(x, yA - 14); ctx.lineTo(x, yA + 14); ctx.stroke();
+      testo(String(k), x, yA + 44, { size: 22, mono: true, align: 'center', col: MUTED });
+    }
+    const nA = Math.floor(fase(p, 0.04, 0.4) * 10);
+    for (let k = 0; k < nA; k++) arco(x0 + k * uA, x0 + (k + 1) * uA, yA - 18, '+1', col);
+
+    // righello logaritmico: 1..10000, un tratto = ×10
+    testo('Righello logaritmico: tratti uguali = stesso ×', x0, 380, { size: 26, w: 700 });
+    const yB = 470, uB = (x1 - x0) / 4;
+    ctx.strokeStyle = FG; ctx.beginPath(); ctx.moveTo(x0, yB); ctx.lineTo(x1, yB); ctx.stroke();
+    [1, 10, 100, 1000, 10000].forEach((v, k) => {
+      const x = x0 + k * uB; ctx.beginPath(); ctx.moveTo(x, yB - 16); ctx.lineTo(x, yB + 16); ctx.stroke();
+      testo(String(v), x, yB + 46, { size: 22, mono: true, align: 'center', col: MUTED });
+    });
+    const nB = Math.floor(fase(p, 0.1, 0.45) * 4);
+    for (let k = 0; k < nB; k++) arco(x0 + k * uB, x0 + (k + 1) * uB, yB - 20, '×10', col);
+    // le tacche intermedie della prima decade
+    const a = fase(p, 0.55, 0.7);
+    if (a > 0) {
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      for (let v = 2; v <= 9; v++) { const x = x0 + L10(v) * uB; ctx.beginPath(); ctx.moveTo(x, yB - 10); ctx.lineTo(x, yB + 10); ctx.stroke(); }
+      ctx.restore();
+      [2, 3, 5].forEach((v) => testo(String(v), x0 + L10(v) * uB, yB + 46, { size: 20, mono: true, align: 'center', col, alpha: a }));
+      // 1 → 2 prende il 30 % della decade
+      const a2 = fase(p, 0.72, 0.84);
+      if (a2 > 0) {
+        ctx.save(); ctx.globalAlpha = a2; ctx.fillStyle = 'rgba(52,211,153,0.22)';
+        ctx.fillRect(x0, yB + 66, L10(2) * uB, 16); ctx.restore();
+        testo('da 1 a 2 (×2) prende già il 30 % della decade: log 2 ≈ 0,301', x0, yB + 120, { size: 24, w: 600, col: FG, alpha: a2 });
+      }
+    }
+    testo('La carta non cambia i numeri: cambia dove li mette.', 640, 680, { size: 26, w: 700, align: 'center', col, alpha: fase(p, 0.86, 0.96) });
+  }
+  function arco(xa, xb, y, lab, col) {
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xa + 4, y); ctx.quadraticCurveTo((xa + xb) / 2, y - 34, xb - 4, y); ctx.stroke(); ctx.restore();
+    testo(lab, (xa + xb) / 2, y - 30, { size: 20, w: 800, col, align: 'center', mono: true });
+  }
+
+  function sEsponenziale(p) {
+    const col = '#f59e0b', sy = fase(p, 0.28, 0.6);
+    testo('y = 2ˣ', PG.x, 82, { size: 34, w: 800 });
+    const pts = [[0, 1], [1, 2], [2, 4], [3, 8], [4, 16]];
+    const { px, py } = piano(PG, { lo: 0, hi: 4, s: 0, ticks: [0, 1, 2, 3, 4] },
+      { lo: 0, hi: 16, llo: 1, lhi: 16, s: sy, ticks: [1, 2, 4, 8, 16] },
+      { f: (x) => Math.pow(2, x), xs: [0, 4], punti: pts, col });
+    // ogni passo di x: un salto ×2 in verticale
+    const aS = fase(p, 0.08, 0.2);
+    for (let i = 0; i < 4; i++) salto(px(pts[i + 1][0]) + 22, py(pts[i][1]), py(pts[i + 1][1]), col, '×2', aS);
+    colonna([
+      { t: 'x +1  →  y ×2', w: 800, acc: true, mono: true },
+      { t: '1 → 2 → 4 → 8 → 16', mono: true },
+      { t: sy < 0.5 ? 'salti sempre più lunghi' : 'salti tutti uguali', col: MUTED }
+    ], X0, 170, col, 0.1, p);
+    const a = fase(p, 0.66, 0.78);
+    if (a > 0) {
+      testo('asse y logaritmico:', X0, 380, { size: 24, col: MUTED, alpha: a });
+      testo('log y = x · log 2', X0, 424, { size: 28, w: 800, col, alpha: a, mono: true });
+      testo('una retta in x', X0, 466, { size: 24, w: 700, alpha: a });
+      testo('carta Lin-Log', X0, 540, { size: 28, w: 800, col, alpha: fase(p, 0.8, 0.9) });
+    }
+  }
+
+  function sPotenza(p) {
+    const col = '#a78bfa', sy = fase(p, 0.2, 0.42), sx = fase(p, 0.58, 0.8);
+    testo('y = x²', PG.x, 82, { size: 34, w: 800 });
+    const pts = [[1, 1], [2, 4], [4, 16], [8, 64]];
+    const { px, py } = piano(PG, { lo: 0, hi: 8, llo: 1, lhi: 8, s: sx, ticks: [1, 2, 4, 8] },
+      { lo: 0, hi: 64, llo: 1, lhi: 64, s: sy, ticks: [1, 4, 16, 64] },
+      { f: (x) => x * x, xs: [sx > 0 ? 0.5 : 0, 8], punti: pts, col });
+    const aS = fase(p, 0.05, 0.15);
+    for (let i = 0; i < 3; i++) salto(px(pts[i + 1][0]) + 22, py(pts[i][1]), py(pts[i + 1][1]), col, '×4', aS);
+    colonna([{ t: 'x ×2  →  y ×4', w: 800, acc: true, mono: true }, { t: '1, 2, 4, 8  →  1, 4, 16, 64', mono: true, size: 22 }], X0, 170, col, 0.05, p);
+    const a1 = fase(p, 0.44, 0.52);
+    if (a1 > 0) testo(sx < 0.5 ? 'solo y log: ancora curva' : 'anche x log: retta!', X0, 320, { size: 26, w: 800, col: sx < 0.5 ? MUTED : col, alpha: a1 });
+    const a2 = fase(p, 0.82, 0.92);
+    if (a2 > 0) {
+      testo('log y = 2 · log x', X0, 400, { size: 28, w: 800, col, alpha: a2, mono: true });
+      testo('pendenza 2 = esponente', X0, 444, { size: 24, w: 700, alpha: a2 });
+      testo('carta Log-Log', X0, 520, { size: 28, w: 800, col, alpha: a2 });
+    }
+  }
+
+  function sRetta(p) {
+    const col = '#f87171', sy = fase(p, 0.3, 0.7);
+    testo('y = 2x + 1', PG.x, 82, { size: 34, w: 800 });
+    const pts = [[0, 1], [1, 3], [2, 5], [3, 7], [4, 9]];
+    const { px, py } = piano(PG, { lo: 0, hi: 4, s: 0, ticks: [0, 1, 2, 3, 4] },
+      { lo: 0, hi: 10, llo: 1, lhi: 10, s: sy, ticks: [1, 3, 5, 7, 9] },
+      { f: (x) => 2 * x + 1, xs: [0, 4], punti: pts, col });
+    const aS = fase(p, 0.06, 0.18);
+    for (let i = 0; i < 4; i++) salto(px(pts[i + 1][0]) + 22, py(pts[i][1]), py(pts[i + 1][1]), col, '+2', aS);
+    colonna([{ t: 'x +1  →  y +2', w: 800, acc: true, mono: true }, { t: sy < 0.5 ? 'salti uguali: dritta' : 'salti più corti: si piega', col: MUTED }], X0, 170, col, 0.08, p);
+    const a = fase(p, 0.74, 0.86);
+    if (a > 0) {
+      testo('la funzione è la stessa:', X0, 380, { size: 24, alpha: a, col: MUTED });
+      testo('si è piegato il righello', X0, 424, { size: 28, w: 800, alpha: a, col });
+    }
+  }
+
+  function sEnd(p) {
+    testo('Quale carta raddrizza quale famiglia', 640, 92, { size: 34, w: 800, align: 'center' });
+    const righe = [
+      ['Lin-Lin', 'retta', 'y = m·x + q', 'x +1  →  y + m', '#f87171'],
+      ['Lin-Log', 'esponenziale', 'y = k·aˣ', 'x +1  →  y × a', '#f59e0b'],
+      ['Log-Log', 'potenza', 'y = k·xᵖ', 'x ×2  →  y × 2ᵖ', '#a78bfa']
+    ];
+    righe.forEach(([carta, fam, f, regola, col], i) => {
+      const a = fase(p, 0.05 + i * 0.18, 0.2 + i * 0.18);
+      if (a <= 0) return;
+      const y = 160 + i * 150;
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.fillStyle = '#0b0b0e'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(110, y, 1060, 120, 18); ctx.fill(); ctx.stroke(); ctx.restore();
+      testo(carta, 150, y + 72, { size: 32, w: 800, col, alpha: a, mono: true });
+      testo(fam, 400, y + 52, { size: 28, w: 800, alpha: a });
+      testo(f, 400, y + 94, { size: 24, col: MUTED, alpha: a, mono: true });
+      testo(regola, 760, y + 72, { size: 26, w: 700, alpha: a, mono: true });
+    });
+    testo('Gli scienziati fanno al contrario: guardano su quale carta i dati stanno in fila.', 640, 680, { size: 24, w: 600, align: 'center', col: MUTED, alpha: fase(p, 0.7, 0.85) });
+  }
+
+  const FN = { intro: sIntro, righello: sRighello, esponenziale: sEsponenziale, potenza: sPotenza, retta: sRetta, end: sEnd };
+
+  function draw() {
+    const sc = currentScene();
+    const p = Math.max(0, Math.min(1, (t - sc.t0) / (sc.t1 - sc.t0)));
+    ctx.clearRect(0, 0, 1280, 720);
+    testo(sc.label.toUpperCase(), 64, 44, { size: 20, w: 800, col: sc.c, mono: true });
+    FN[sc.id](p);
+    capEl.innerHTML = sc.cap;
+    seek.value = t.toFixed(1);
+    timeEl.textContent = `${fmtTime(t)} / ${fmtTime(DUR)}`;
+    chapsEl.querySelectorAll('.chap').forEach((el, i) => el.setAttribute('aria-current', String(SC[i].id === sc.id)));
+  }
+
+  const finito = () => { if (embed && window.parent !== window) window.parent.postMessage({ type: 'spiegazione-finita' }, location.origin); };
+  const ferma = () => { playing = false; playBtn.textContent = '▶ Play'; };
+  function step(ts) {
+    if (playing) {
+      if (lastTs) t += ((ts - lastTs) / 1000) * rate;
+      if (stopAt != null && t >= stopAt) { t = stopAt - 0.05; stopAt = null; ferma(); finito(); }
+      else if (t >= DUR) { t = DUR; ferma(); finito(); }
+      draw();
+    }
+    lastTs = ts;
+    requestAnimationFrame(step);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (t >= DUR) t = 0;
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Pausa' : '▶ Play';
+  });
+  speedBtn.addEventListener('click', () => {
+    rate = rate === 1 ? 0.75 : (rate === 0.75 ? 0.5 : 1);
+    speedBtn.textContent = `${String(rate).replace('.', ',')}×`;
+  });
+  seek.addEventListener('input', () => { t = Number(seek.value); stopAt = null; draw(); });
+  canvas.addEventListener('click', () => playBtn.click());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && embed) parent.postMessage({ type: 'spiegazione-chiudi' }, location.origin);
+    if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
+    if (e.key === 'ArrowRight') { t = Math.min(DUR, t + 5); draw(); }
+    if (e.key === 'ArrowLeft') { t = Math.max(0, t - 5); draw(); }
+  });
+
+  const daHash = SC.find((s) => s.id === location.hash.slice(1));
+  if (daHash) { t = daHash.t0 + 0.2; if (embed) stopAt = daHash.t1; }
+  else if (embed) t = 0;
+  if (embed && !reduce) { playing = true; playBtn.textContent = '⏸ Pausa'; }
+  if (qs.has('test')) window.__spiegazione = { SC, vai: (x) => { t = x; draw(); } };
+
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>

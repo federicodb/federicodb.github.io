@@ -377,3 +377,12 @@ Prompt del docente in sette fasi (Arcade «Scomposizioni II — Ruffini, MCD & m
 - **3MF** con l'oggetto al centro del piatto della stampante scelta (trasformazione dell'elemento di `build`), base a quota zero, XML scritto a pezzi per le mesh da milioni di triangoli, stesso ZIP della Tavola. Nome del file: reticolo, solido, misure, stampante, materiale.
 - WebGPU in headless arriva con Vulkan (`--enable-unsafe-webgpu --enable-features=Vulkan --use-angle=vulkan`): così girano il test con l'esportazione vera e la miniatura fissa (`gpu: true` in `tools/miniature_fisse.cjs`). Scheda A4 con la figura `tpms_scala` (Rigenera contro Scala tutto, volumi per k³).
 - Test: `npx playwright test tests/laboratorio_tpms.spec.js`.
+
+## 2026-12-10 — Esponenziali e scale logaritmiche: un'app per le lezioni, accanto all'Esploratore
+
+- **Origine**: bozza Gemini consegnata dal docente per una serie di lezioni («così mi fa schifo»). Rifatta da capo sul kit (tipo laboratorio), con lo stesso argomento: cinque tappe (esponente reale, righello, decade, tre carte, sfida «che legge è?»), indirizzo `?tappa=` e `?seme=` per la classe.
+- **Strada A, scelta del docente**: l'app nuova non si fonde con `scale_logaritmiche.html`. L'Esploratore lavora su dati veri e rumorosi con R²; le tappe spiegano il perché con punti esatti e numeri da fare a mente. Le due si rimandano a vicenda (in fondo alla sfida verso i dati veri; dall'Esploratore alle tappe, da Moore al righello e da Kleiber alle tre carte); nell'app vecchia solo collegamenti, nessun calcolo toccato.
+- **Nomi delle carte**: prima l'asse x, poi l'asse y (Lin-Log = x lineare, y logaritmico), come nell'Esploratore; la convenzione è scritta nel «Perché» delle tre carte.
+- **Spiegazione «Perché cambia forma»** (richiesta del docente): la funzione resta la stessa, cambia il righello degli assi. Nell'animazione l'asse passa in modo continuo da lineare a logaritmico e i salti fra punti vicini (×2, ×4, +2) diventano uguali o si accorciano: l'esponenziale si raddrizza in Lin-Log, la potenza solo quando anche x è logaritmico, la retta si piega. Pulsante in testata e, nelle tappe, la scena adatta (righello e decade → righello; tre carte → la famiglia scelta; sfida → riepilogo).
+- Test: `npx playwright test tests/esponenziali_scale_log.spec.js tests/spiegazioni_nuove.spec.js`.
+
