@@ -61,13 +61,30 @@ test('righello: sull\'asse log lo stesso tratto vale sempre ×2, su quello linea
     letture.push(await page.evaluate(() => [...document.querySelectorAll('#g2 .g-righello')].map((g) => g.querySelector('text').textContent)));
   }
   for (const l of letture) expect(l).toEqual(['+100', '×2']);
-  // trascinamento vero
+  // trascinamento vero, lungo: il righello deve seguire il puntatore fino alla fine (prima si fermava al primo passo)
+  await page.evaluate(() => { const E = window.__esp; E.S.posLin = 0; E.S.posLog = 0; E.disegna(); });
   const r = page.locator('#g2 .g-righello').nth(1).locator('rect');
   const b = await r.boundingBox();
+  const asse = await page.locator('#g2 .g-fascia').nth(1).boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2 + 200, b.y + b.height / 2, { steps: 5 }); await page.mouse.up();
-  expect(await page.evaluate(() => window.__esp.S.posLog)).toBeGreaterThan(0.2);
+  await page.mouse.move(asse.x + asse.width * 0.55, b.y + b.height / 2, { steps: 12 });
+  const aMeta = await page.evaluate(() => window.__esp.S.posLog);
+  await page.mouse.move(asse.x + asse.width * 0.85, b.y + b.height / 2, { steps: 12 }); await page.mouse.up();
+  const quasiInFondo = await page.evaluate(() => window.__esp.S.posLog);
+  expect(aMeta).toBeGreaterThan(0.35);
+  expect(quasiInFondo).toBeGreaterThan(aMeta + 0.2);
   await expect(page.locator('#g2 .g-righello').nth(1).locator('text').first()).toHaveText('×2');
+  // le letture sono tonde: il capo sinistro è 1, 1,25, 1,5, 2, 2,5, 3 … per una potenza di 10
+  const sx = await page.locator('#g2 .g-righello').nth(1).locator('text.valore').first().textContent();
+  expect(sx).toMatch(/^(1|1,25|1,5|2|2,5|3|4|5|6|7|8|9)(0{0,2})$/);
+  // un tocco sull'asse lineare porta lì il righello
+  const fl = await page.locator('#g2 .g-fascia').first().boundingBox();
+  await page.mouse.click(fl.x + fl.width * 0.75, fl.y + fl.height / 2);
+  expect(await page.evaluate(() => window.__esp.S.posLin)).toBeGreaterThan(0.6);
+  // tastiera: freccia a destra = +10 sull'asse lineare
+  const prima = await page.evaluate(() => window.__esp.S.posLin);
+  await page.locator('#g2 .g-righello').first().focus(); await page.keyboard.press('ArrowLeft');
+  expect(await page.evaluate(() => window.__esp.S.posLin)).toBeCloseTo(prima - 0.01, 6);
   await page.click('#segna');
   await expect(page.locator('#g2 .g-segnato')).toHaveCount(2);
 });
