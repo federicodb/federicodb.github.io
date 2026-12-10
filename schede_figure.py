@@ -1004,5 +1004,22 @@ def ruffini_schema():
     return _svg(600, 212, "".join(out), "Lo schema di Ruffini con la radice 1: prodotti in diagonale e somme in colonna")
 
 
+def tpms_scala():
+    """ Laboratorio TPMS: un pezzo di 2 × 2 × 2 celle portato al doppio del lato in due modi.
+        Rigenera: celle uguali, 4 × 4 × 4 = 64 celle. Scala tutto: 8 celle grandi il doppio, pareti doppie. """
+    blu, arancio = (11, 114, 133), (194, 65, 12)
+    cubo = lambda n: [(x, y, z) for x in range(n) for y in range(n) for z in range(n)]
+    out = [_t(95, 22, "pezzo di partenza", 14, weight=700),
+           _iso_cubetti(cubo(2), 95, 128, 22, lambda c: blu),
+           _t(95, 206, "lato 2 · 8 celle", 13, color=ACC, weight=700),
+           _t(305, 22, "Rigenera: lato × 2", 14, weight=700),
+           _iso_cubetti(cubo(4), 305, 102, 22, lambda c: blu),
+           _t(305, 206, "64 celle uguali, pareti uguali", 13, color=ACC, weight=700),
+           _t(520, 22, "Scala tutto: k = 2", 14, weight=700),
+           _iso_cubetti(cubo(2), 520, 106, 44, lambda c: arancio),
+           _t(520, 206, "8 celle grandi, pareti × 2", 13, color=ACC, weight=700),
+           _t(310, 234, "In tutti e due i casi il volume del pezzo diventa 2³ = 8 volte quello di partenza", 12, color="#333")]
+    return _svg(620, 246, "".join(out), "Lo stesso pezzo portato al doppio del lato: con Rigenera le celle restano uguali e diventano 64, con Scala tutto restano 8 ma grandi il doppio")
+
 FIGURE = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}

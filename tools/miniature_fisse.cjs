@@ -29,7 +29,7 @@ const CARTE = (n) => async (p) => {
   for (let i = 0; i < n; i++) { await p.$eval(`#tavolo .carta:nth-child(${i + 1})`, (e) => e.click()); await attesa(p, 150); await p.$eval(`#tavolo .carta:nth-child(${i + 3})`, (e) => e.click()); await attesa(p, 1300); }
 };
 
-// app: { q: query, v: [larghezza, altezza], passi, el: selettore da fotografare (assente = schermata), gl: WebGL vero, rapporto: ritaglio }
+// app: { q: query, v: [larghezza, altezza], passi, el: selettore da fotografare (assente = schermata), gl: WebGL vero, gpu: WebGPU (Vulkan), rapporto: ritaglio }
 const APPS = {
   cards_polinomi_memory004: { q: '?test&seme=9', passi: COPPIE('__memory', 'g', 2) },
   card_frazioni_algebriche_005: { q: '?test&seme=9', passi: COPPIE('__ce', 'coppia', 3) },
@@ -76,6 +76,11 @@ const APPS = {
   attrattori_001_dec25: { el: '#scena', passi: async (p) => { await attesa(p, 5000); } },
   'parabola e disequazioni di secondo grado maggio 2026': { passi: async (p) => { await attesa(p, 1500); } },
   curva_di_accelerazione_tecnologica: { v: [1600, 1000] },
+  // la vista 3D è scura nei due temi: le due miniature mostrano lo stesso pezzo
+  laboratorio_tpms: { q: '?test', v: [1280, 800], el: '#view', rapporto: 0.625, gpu: true, passi: async (p) => {
+    await p.waitForFunction(() => /Pieno/.test(document.getElementById('frac').textContent), null, { timeout: 30000 });
+    await p.addStyleTag({ content: '.top .hint { display: none !important; }' });
+    await p.mouse.move(445, 400); await p.mouse.wheel(0, 260); await attesa(p, 1500); } },
   fullcontrol_studio: { v: [1280, 800], el: 'canvas', gl: true, passi: async (p) => { await attesa(p, 25000); } },
   // FuncLab vive su AI Studio, nell'iframe: esempio già pronto (non chiama Gemini), somme di Darboux di x² su [0; 3]
   functions_lab_008: { v: [1280, 853], passi: async (p) => {
@@ -98,10 +103,12 @@ APPS['voto_cosapevole.2.5'] = { q: '?seme=3', v: [1440, 900], el: '.centro', rap
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'miniature-'));
   const browser = await chromium.launch();
   const browserGl = await chromium.launch({ args: ['--use-angle=gl'] });
+  let browserGpu = null; // WebGPU solo se serve (Laboratorio TPMS)
   for (const [app, r] of Object.entries(APPS)) {
     if (solo.length && !solo.includes(app)) continue;
     const [w, h] = r.v || [1280, 800];
-    const ctx = await (r.gl ? browserGl : browser).newContext({ viewport: { width: w, height: h }, colorScheme: chiave });
+    if (r.gpu && !browserGpu) browserGpu = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=vulkan'] });
+    const ctx = await (r.gpu ? browserGpu : r.gl ? browserGl : browser).newContext({ viewport: { width: w, height: h }, colorScheme: chiave });
     await ctx.addInitScript((k) => { try { localStorage.setItem('orfini_theme', k); localStorage.setItem('orfini_cookie_consent', 'rejected'); } catch (e) {} }, chiave);
     const p = await ctx.newPage();
     try {
@@ -129,6 +136,6 @@ APPS['voto_cosapevole.2.5'] = { q: '?seme=3', v: [1440, 900], el: '.centro', rap
     }
     await ctx.close();
   }
-  await browser.close(); await browserGl.close();
+  await browser.close(); await browserGl.close(); if (browserGpu) await browserGpu.close();
   fs.rmSync(tmp, { recursive: true, force: true });
 })();
