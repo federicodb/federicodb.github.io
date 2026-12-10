@@ -394,3 +394,13 @@ Prompt del docente in sette fasi (Arcade «Scomposizioni II — Ruffini, MCD & m
 - **Ricette**: `fumo.py` (verifica catena su CPU, nessun consumo), `render_manim.py`, `mesh_risoluzione.py` (TPMS → STL), `addestra_modello.py` (PyTorch, semi fissi), `simulazione_gpu.py` (CuPy + kernel CUDA). `comune.py` porta le convenzioni (argomenti in `ORFINI_ARGS`, output in `/content/uscita/`, zip finale).
 - **Vincoli**: niente repository intero sulla VM, mai `.env`/chiavi/esiti della Quest; acceleratori a pagamento solo con permesso del docente; semi deterministici in ogni simulazione.
 - Guida: `docs/COLAB_GPU.md`. Comandi: `npm run colab:stato|stop|fumo|manim|mesh|addestra|simulazione`.
+
+## 2026-12-10 — Colab ottimizzato: CPU dove la GPU non serve, mesh stampabili, freni ai costi
+
+- **Richiesta del docente**: «ottimizzala». Rivista l'integrazione Colab del giorno stesso, misurando in locale.
+- **Costi**: `invia.sh` parte su CPU se non si chiede altro; L4, G4, H100 e A100 solo con `--si-paga` (il permesso del docente); `exec` ha un limite di inattività (1800 s) e il lavoro un tetto (120 min), così una ricetta bloccata non consuma unità all'infinito. Rifiuta di caricare `.env`, chiavi e esiti della Quest.
+- **Prova locale**: `--locale` (`npm run colab:prova`) esegue la ricetta sul portatile in una cartella temporanea, al più 4 processi: si paga la VM solo per una ricetta che funziona.
+- **Manim su CPU**: il renderer Cairo e ffmpeg non usano la GPU. La ricetta installa i pacchetti di sistema (TeX solo se la scena usa `MathTex`/`Tex`), i font caricati, rende più scene in parallelo, scarica solo i video finali e un provino a 12 fotogrammi per scena.
+- **Mesh TPMS stampabile**: prima usciva una cella sola, in unità astratte, come superficie aperta di spessore zero. Ora gyroid, diamond, Schwarz P e Neovius in foglio (parete in mm, il campo diviso per il gradiente approssima la distanza) o rete, dentro un cubo di lato e celle scelti, chiusa (ogni spigolo in due facce, controllato in numpy), con volume e massa in PLA. Marching cubes a strati in parallelo (memoria limitata, cuciture esatte in indici di griglia); STL binario scritto da numpy. Su CPU: il lavoro vero non è della GPU.
+- **Senza reinstallazioni**: `pip()` installa solo ciò che manca (su Colab torch e cupy ci sono già, con la CUDA giusta). Addestramento con i dati in GPU, senza `.item()` a ogni passo; tempi della simulazione con la sincronizzazione della GPU. Zip senza ricomprimere video e immagini.
+

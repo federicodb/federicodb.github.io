@@ -25,7 +25,7 @@ def main() -> None:
     generazioni = int(a[1]) if len(a) > 1 else 1000
     seme = 20261210
 
-    pip(["cupy-cuda12x"])
+    pip({"cupy-cuda12x": "cupy"})   # su Colab c'e' gia'
 
     import cupy as cp
 
@@ -34,7 +34,7 @@ def main() -> None:
     print(f"[ricetta] GPU: {gpu_info()}", flush=True)
     print(f"[ricetta] griglia {lato}x{lato}, {generazioni} generazioni, seme {seme}", flush=True)
 
-    # stato iniziale deterministico: xorshift32 per pixel, soglia 0.30
+    # stato iniziale deterministico: generatore di CuPy con seme fisso, soglia 0.30
     rng = cp.random.RandomState(seme)
     stato = (rng.random_sample((lato, lato), dtype=cp.float32) < 0.30).astype(cp.int8)
 
@@ -63,19 +63,22 @@ def main() -> None:
         kernel_passo(griglia, (blocchi,), (stato, buffer, cp.int64(lato)))
         stato, buffer = buffer, stato
         if g % 100 == 0 or g == generazioni - 1:
+            cp.cuda.Stream.null.synchronize()   # i kernel sono asincroni: senza, il tempo e' falso
             print(f"[ricetta] generazione {g}/{generazioni} "
                   f"({(time.time() - t0):.1f} s)", flush=True)
 
-    import numpy as np
+    cp.cuda.Stream.null.synchronize()
+    secondi = time.time() - t0
     finale = cp.asnumpy(stato)
     os.makedirs(USCITA, exist_ok=True)
     with open(os.path.join(USCITA, "stats.json"), "w") as f:
         json.dump({"lato": lato, "generazioni": generazioni, "seme": seme,
-                   "secondi": round(time.time() - t0, 2),
+                   "secondi": round(secondi, 2),
+                   "celle_al_secondo": round(lato * lato * generazioni / secondi),
                    "densita": round(float(finale.mean()), 5),
                    "hash_stato": hashlib.sha256(finale.tobytes()).hexdigest()[:16]}, f, indent=2)
 
-    # PNG: downsample del quarto centrale (per la LIM basta l'anteprima)
+    # PNG: media a blocchi fino a circa 2048 px di lato (per la LIM basta l'anteprima)
     q = lato // 2048 if lato > 2048 else 1
     if q > 1:
         finale = finale[: lato // q * q, : lato // q * q].reshape(
