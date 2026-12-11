@@ -174,3 +174,92 @@ test('al tocco il browser non fa lampeggiare la tela né i pulsanti (sicurezza p
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('stage')).webkitTapHighlightColor)).toBe('rgba(0, 0, 0, 0)');
   await ctx.close();
 });
+
+test('le piattaforme mobili non attraversano i blocchi fermi né gli altri meccanismi, in tutto il giro e in tutta la corsa', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto(`${URL}?test&seme=1`);
+  await page.waitForFunction(() => window.__prospettiva);
+  const r = await page.evaluate(() => {
+    const G = window.__prospettiva, EPS = 0.04, N = 24;
+    const rotM = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+    const mv = (M, v) => M.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+    const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const liftPos = (m, s, off) => add(add(m.base, (m.ax || [0, 1, 0]).map((v) => v * s)), off);
+    // separazione con gli assi (SAT) fra il quadrato in pianta del cubo mobile, ruotato, e quello fermo
+    const quad = (c, a) => { const h = (1 - EPS) / 2, co = Math.cos(a), si = Math.sin(a);
+      return [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => [c[0] + co * x + si * z, c[1] - si * x + co * z]); };
+    const sat = (P, Q) => { for (const poly of [P, Q]) for (let i = 0; i < 4; i++) { const a = poly[i], b = poly[(i + 1) % 4], n = [b[1] - a[1], a[0] - b[0]];
+      const p1 = P.map((p) => p[0] * n[0] + p[1] * n[1]), p2 = Q.map((p) => p[0] * n[0] + p[1] * n[1]);
+      if (Math.max(...p1) <= Math.min(...p2) || Math.max(...p2) <= Math.min(...p1)) return false; } return true; };
+    const urta = (c, a, s) => Math.abs(c[1] - s[1]) < 1 - EPS && sat(quad([c[0], c[2]], a), quad([s[0], s[2]], 0));
+    let livelli = 0; const urti = [];
+    for (let si = 0; si < G.SETS.length; si++) for (let li = 0; li < (G.SETS[si].endless ? 3 : G.SETS[si].n); li++) {
+      const w = G.makeWorld(G.levelData(si, li)); livelli++;
+      const fermi = w.blocks.filter((b) => !b.mech).map((b) => b.p);
+      for (const m of w.mechs) {
+        const altri = fermi.slice();
+        for (const o of w.mechs) if (o !== m) for (const off of o.members) {
+          if (o.type === 'rot') for (let k = 0; k < 4; k++) altri.push(add(o.pivot, mv(rotM(k * Math.PI / 2), off)).map(Math.round));
+          else for (const st of o.stops) altri.push(liftPos(o, st, off));
+        }
+        const pose = [];
+        if (m.type === 'rot') for (let i = 1; i < N * 4; i++) { const a = i / N * Math.PI / 2; for (const off of m.members) if (off.some((v) => v)) pose.push([add(m.pivot, mv(rotM(a), off)), a]); }
+        else { const lo = Math.min(...m.stops), hi = Math.max(...m.stops); for (let i = 0; i <= N * (hi - lo); i++) for (const off of m.members) pose.push([liftPos(m, lo + i / N, off), 0]); }
+        for (const [c, a] of pose) if (altri.some((s) => urta(c, a, s))) { urti.push(`${G.SETS[si].name} ${li + 1}: ${m.type}`); break; }
+      }
+    }
+    return { livelli, urti };
+  });
+  expect(r.livelli).toBeGreaterThan(60);
+  expect(r.urti).toEqual([]);
+});
+
+test('inquadratura: dal telefono alla LIM nessun pezzo esce dalla tela né finisce sotto le scritte o i pulsanti, anche girando la vista', async ({ browser }) => {
+  test.setTimeout(120000);
+  for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1024, 768], [1920, 1080]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('orfini_cookie_consent', 'rejected'); } catch (e) { /* */ } });
+    const page = await ctx.newPage();
+    await page.goto(`${URL}?test&seme=3`);
+    await page.waitForFunction(() => window.__prospettiva && window.__prospettiva.w);
+    const r = await page.evaluate(async () => {
+      const G = window.__prospettiva, male = [], frame = () => new Promise((ok) => requestAnimationFrame(() => ok()));
+      let Smin = 1e9, girate = 0;
+      for (let si = 0; si < G.SETS.length; si++) for (let li = 0; li < (G.SETS[si].endless ? 2 : G.SETS[si].n); li += (si ? 3 : 1)) {
+        G.load(si, li); await frame();
+        const q = G.inquadratura(); Smin = Math.min(Smin, q.S);
+        if (q.fuori > 0.5 || q.sotto) male.push(`${G.SETS[si].name} ${li + 1}: fuori ${q.fuori.toFixed(1)}, sotto ${q.sotto}`);
+        if (si >= 4 && girate < 3) { // vista girata a mano (nel gioco solo come ripiego): a 45° la figura è più larga
+          girate++; G.act({ type: 'v', dir: 1 });
+          for (let k = 0; k < 6; k++) { await new Promise((ok) => setTimeout(ok, 140)); if (!G.busy) break;
+            const m = G.inquadratura(); if (m.fuori > 0.5 || m.sotto) male.push(`${G.SETS[si].name} ${li + 1} girando: fuori ${m.fuori.toFixed(1)}, sotto ${m.sotto}`); }
+          await new Promise((ok) => { const f = () => (G.busy ? requestAnimationFrame(f) : ok()); f(); });
+        }
+      }
+      return { male, Smin, girate };
+    });
+    expect(r.male, `${w}×${h}`).toEqual([]);
+    expect(r.girate, 'livelli con la vista che gira').toBeGreaterThan(0);
+    expect(r.Smin, `${w}×${h}: cubi troppo piccoli`).toBeGreaterThan(w < 500 || h < 500 ? 9 : 18);
+    await ctx.close();
+  }
+});
+
+test('grafica leggera: si sceglie nella guida, si ricorda, disegna senza errori anche mentre i meccanismi si muovono', async ({ page }) => {
+  const errori = sorveglia(page);
+  await page.goto(`${URL}?test&set=meriggio&livello=3`);
+  await page.waitForFunction(() => window.__prospettiva && window.__prospettiva.w);
+  expect(await page.evaluate(() => window.__prospettiva.leggero)).toBe(false);
+  await page.evaluate(() => document.getElementById('guida').showModal());
+  await page.locator('#grafica-leggera').check();
+  expect(await page.evaluate(() => window.__prospettiva.leggero)).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('orfini_prospettiva_v1')).grafica)).toBe('leggera');
+  await page.evaluate(() => document.getElementById('guida').close());
+  // un meccanismo in moto e poi fermo: il disegno a strati non deve rompersi
+  await page.evaluate(async () => { const G = window.__prospettiva; window.__speed = 4; G.act({ type: 'm', i: G.maniglie()[0].i });
+    await new Promise((ok) => { const f = () => (G.busy ? requestAnimationFrame(f) : ok()); f(); }); });
+  await page.reload();
+  await page.waitForFunction(() => window.__prospettiva && window.__prospettiva.w);
+  expect(await page.evaluate(() => window.__prospettiva.leggero)).toBe(true);
+  expect(errori).toEqual([]);
+});
