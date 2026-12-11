@@ -46,3 +46,18 @@ test.describe('Spiegazioni: tema scuro e chiaro', () => {
     });
   }
 });
+
+// Al tocco il browser del telefono non deve far lampeggiare la pagina (sicurezza per chi soffre di epilessia fotosensibile):
+// spiegazioni e giochi della serie Arcade dichiarano -webkit-tap-highlight-color trasparente, che i pulsanti ereditano.
+test('al tocco niente lampo del browser: spiegazioni e serie Arcade', async ({ page }) => {
+  const ARCADE = fs.readdirSync(path.join(__dirname, '..', 'content', 'apps')).filter((f) => /^(MCD_mcm_1el_001|arcade_challenge_[^.]*(?<!_spiegazione))\.html$/.test(f));
+  expect(ARCADE.length).toBeGreaterThanOrEqual(4);
+  const senza = [];
+  for (const f of [...SPIEGAZIONI, ...ARCADE]) {
+    await page.goto('/content/apps/' + encodeURIComponent(f), { waitUntil: 'domcontentloaded' });
+    const c = await page.evaluate(() => { const b = document.querySelector('button') || document.body;
+      return getComputedStyle(b).getPropertyValue('-webkit-tap-highlight-color'); });
+    if (c !== 'rgba(0, 0, 0, 0)') senza.push(`${f}: ${c}`);
+  }
+  expect(senza).toEqual([]);
+});

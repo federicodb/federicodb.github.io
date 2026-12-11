@@ -35,6 +35,8 @@
     .hud-riga b { color: var(--accento); font-variant-numeric: tabular-nums; }
     .barra { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px; padding: 0 10px; pointer-events: none; }
     .barra .ok-btn { pointer-events: auto; min-height: 44px; }
+    .scelta { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+    .scelta input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--accento); }
     .messaggio { position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); width: max-content; max-width: min(560px, 92%);
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; text-align: center; box-shadow: var(--ombra);
       opacity: 0; transition: opacity .3s; pointer-events: none; }
@@ -135,6 +137,8 @@
     </ul>
     <h3>Da tastiera</h3>
     <p>Frecce per camminare (<kbd>↑</kbd> in alto a destra, <kbd>→</kbd> in basso a destra, <kbd>↓</kbd> in basso a sinistra, <kbd>←</kbd> in alto a sinistra), <kbd>1</kbd>…<kbd>9</kbd> per le manovelle, <kbd>Z</kbd> annulla, <kbd>R</kbd> ricomincia, <kbd>S</kbd> suggerimento.</p>
+    <h3>Grafica</h3>
+    <p><label class="scelta"><input type="checkbox" id="grafica-leggera"> Grafica leggera: niente bagliori, cielo fermo, meno lavoro per la scheda grafica. Più fluida su computer, tablet e LIM lenti.</label></p>
     <details class="ok-piega">
       <summary>Perché funziona</summary>
       <p>Lo schermo mostra lo spazio in <strong>proiezione isometrica</strong>: il punto $(x,\,y,\,z)$, con $y$ verso l’alto, finisce nel punto</p>
@@ -222,6 +226,33 @@ function makeWorld(lv){
 }
 const kkOf=w=>w.mechs.map(m=>m.type==='rot'?((m.k%4)+4)%4:m.idx);
 const liftPos=(m,s,off)=>add(add(m.base,scl(m.ax||[0,1,0],s)),off);
+/* Celle tagliate da un ponte girevole mentre gira: un cubo che ruota attorno al perno passa anche dalle celle
+   in diagonale fra due soste (il braccio lungo, a 45°, da tre). Lì non ci devono essere caselle, pilastri o altri
+   meccanismi, altrimenti il ponte li attraversa. Test di sovrapposizione fra quadrati (assi separatori) nel piano xz. */
+function quadratoRuotato(cx,cz,a,h){const co=Math.cos(a),si=Math.sin(a);return[[-h,-h],[h,-h],[h,h],[-h,h]].map(([x,z])=>[cx+co*x+si*z,cz-si*x+co*z]);}
+function separati(P,Q){
+  for(const poly of [P,Q])for(let i=0;i<4;i++){const A=poly[i],B=poly[(i+1)%4],n=[B[1]-A[1],A[0]-B[0]];
+    let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+    for(const q of P){const d=q[0]*n[0]+q[1]*n[1];a0=Math.min(a0,d);a1=Math.max(a1,d);}
+    for(const q of Q){const d=q[0]*n[0]+q[1]*n[1];b0=Math.min(b0,d);b1=Math.max(b1,d);}
+    if(a1<=b0||b1<=a0)return true;}
+  return false;
+}
+// la forma del giro dipende solo dal braccio: si calcola una volta per braccio, attorno al perno (0; 0)
+const GIRI=new Map();
+function giroDi(off){
+  const k=off[0]+','+off[2];if(GIRI.has(k))return GIRI.get(k);
+  const out=new Set();
+  for(let i=0;i<96;i++){const a=i/96*2*Math.PI,c=mv(rotM(a),off),Q=quadratoRuotato(c[0],c[2],a,.48);
+    for(let x=Math.floor(c[0]-1);x<=Math.ceil(c[0]+1);x++)for(let z=Math.floor(c[2]-1);z<=Math.ceil(c[2]+1);z++)
+      if(!separati(Q,quadratoRuotato(x,z,0,.48)))out.add(x+','+z);}
+  const celle=[...out].map(t=>t.split(',').map(Number));GIRI.set(k,celle);return celle;
+}
+function spazzate(pivot,members){
+  const out=new Set();
+  for(const off of members)if(off[0]||off[2])for(const [x,z] of giroDi(off))out.add((pivot[0]+x)+','+pivot[1]+','+(pivot[2]+z));
+  return out;
+}
 function cellInt(b,kk,vk){
   const m=b.mech;let c;
   if(!m)c=b.p;
@@ -296,9 +327,15 @@ function solve(w,kk0,vk0,startT,viewRot,limit){
    ========================================================= */
 function build(r,P,f){
   const tiles=[],mechs=[],occ=[new Set(),new Set(),new Set(),new Set()];
+  // piene: celle 3D occupate; vietate: celle spazzate dai ponti girevoli (niente caselle né ascensori lì)
+  const piene=new Set(),vietate=new Set(),k3=p=>p.join(',');
   const ks=(a,b)=>a+','+b;
   const keyP=(p,v)=>{const c=rotQ(p,v);return[c[0]-c[1],c[2]-c[1]];};
-  const mark=p=>{for(let v=0;v<4;v++)occ[v].add(ks(...keyP(p,v)));};
+  const mark=p=>{for(let v=0;v<4;v++)occ[v].add(ks(...keyP(p,v)));piene.add(k3(p));};
+  // un ponte nuovo: le sue soste non stanno in celle spazzate da altri, e il suo giro non tocca nulla di pieno
+  const giroLibero=(pivot,arms)=>{const mie=new Set([k3(pivot)]);for(const o of arms)for(let k=0;k<4;k++)mie.add(k3(add(pivot,rotQ(o,k))));
+    if([...mie].some(c=>vietate.has(c)))return null;const sw=spazzate(pivot,arms);
+    for(const c of sw)if(!mie.has(c)&&(piene.has(c)||vietate.has(c)))return null;return sw;};
   const fromKey=(a,b,h,v)=>rotQi([a+h,h,b+h],v);
   const free=(a,b,v)=>!occ[v].has(ks(a,b));
   const clear=(a,b,v,allow)=>{
@@ -318,7 +355,7 @@ function build(r,P,f){
         if(!ok)return false;
         if(r()<P.illu){const dh=ri(r,1,3);h=dir<2?Math.min(6,h+dh):Math.max(-3,h-dh);}
       }
-      const p=fromKey(a,b,h,v);last={p};tiles.push(last);mark(p);
+      const p=fromKey(a,b,h,v);if(vietate.has(k3(p)))return false;last={p};tiles.push(last);mark(p);
     }
     return true;};
   const segLen=()=>ri(r,P.seg[0],Math.max(P.seg[0],Math.round(P.seg[0]+(P.seg[1]-P.seg[0])*(.4+.6*f))));
@@ -334,8 +371,9 @@ function build(r,P,f){
       if(!tail&&(arms.some(x=>near(x,N))||near(Pv,N)||!clear(N[0],N[1],v,[])))continue;
       const hp=hstep(d,h),pivot=fromKey(Pv[0],Pv[1],hp,v);
       const offT=rotQi([DIRS[t][0],0,DIRS[t][1]],v),k0=ri(r,f>.5?2:1,3),off0=rotQi(offT,k0);
+      const sw=giroLibero(pivot,[off0]);if(!sw)continue;
       const m=addMech({type:'rot',pivot,members:[[0,0,0],off0]});
-      mark(pivot);for(let k=0;k<4;k++)mark(add(pivot,rotQ(off0,k)));
+      mark(pivot);for(let k=0;k<4;k++)mark(add(pivot,rotQ(off0,k)));sw.forEach(c=>vietate.add(c));
       if(!tail){a=N[0];b=N[1];h=hstep(d2,hp);dir=d2;}
       return m;
     }
@@ -351,8 +389,9 @@ function build(r,P,f){
       if(!clear(G1[0],G1[1],v,[ks(a,b)])||!clear(N[0],N[1],v,[]))continue;
       const hp=hstep(d,h),pivot=fromKey(Pv[0],Pv[1],hp,v);
       const offT=rotQi([DIRS[t][0],0,DIRS[t][1]],v),k0=ri(r,1,3),off0=rotQi(offT,k0);
+      const sw=giroLibero(pivot,[off0,scl(off0,2)]);if(!sw)continue;
       const m=addMech({type:'rot',pivot,members:[[0,0,0],off0,scl(off0,2)]});
-      mark(pivot);for(let k=0;k<4;k++){const o=rotQ(off0,k);mark(add(pivot,o));mark(add(pivot,scl(o,2)));}
+      mark(pivot);for(let k=0;k<4;k++){const o=rotQ(off0,k);mark(add(pivot,o));mark(add(pivot,scl(o,2)));}sw.forEach(c=>vietate.add(c));
       a=N[0];b=N[1];h=hstep(d2,hp);dir=d2;return m;
     }
     return null;};
@@ -368,6 +407,8 @@ function build(r,P,f){
       if(!clear(L0[0],L0[1],v,[ks(a,b),ks(...pos[1])])||!clear(N[0],N[1],v,[]))continue;
       if(near(N,[a,b])||pos.slice(0,-1).some(p=>near(N,p)))continue;
       const hl=hstep(d,h),base=fromKey(L0[0],L0[1],hl,v);
+      let taglia=false;for(let j=0;j<=n;j++)if(vietate.has(k3(add(base,scl(ax,j)))))taglia=true;
+      if(taglia)continue;
       const m=addMech({type:'lift',base,ax,stops:[0,n],members:[[0,0,0]],idx0:r()<P.away+.4*f?1:0});
       for(let j=0;j<=n;j++)mark(add(base,scl(ax,j)));
       a=N[0];b=N[1];h=hstep(d2,hl+ax[1]*n);dir=d2;return m;
@@ -402,7 +443,7 @@ function build(r,P,f){
       const host=tiles[ri(r,0,c.before-1)];if(host.plate!==undefined||host.goal)continue;
       const hk=keyP(host.p,c.vv),d=ri(r,0,3),X=[hk[0]+DIRS[d][0],hk[1]+DIRS[d][1]];
       if(!clear(X[0],X[1],c.vv,[ks(...hk)]))continue;
-      const p=fromKey(X[0],X[1],hstep(d,host.p[1]),c.vv);tiles.push({p,plate:c.m.i});mark(p);c.m.plate=true;break;
+      const p=fromKey(X[0],X[1],hstep(d,host.p[1]),c.vv);if(vietate.has(k3(p)))continue;tiles.push({p,plate:c.m.i});mark(p);c.m.plate=true;break;
     }
   }
   // vicoli ciechi
@@ -431,6 +472,8 @@ function supports(lv){
       for(const off of m.members)for(let s=lo;s<=hi;s++){const c=liftPos(mm2,s,off);cells.push(c);if(m.stops.includes(s))pos.push(c);}}
   }
   const used=new Set([...pos,...cells].map(c=>c.join(',')));
+  // i pilastri non scendono dentro il giro di un ponte girevole
+  for(const m of lv.mechs)if(m.type==='rot')spazzate(m.pivot,m.members).forEach(c=>used.add(c));
   const S=views.map(v=>{const mp=new Map();for(const p of pos){const c=rotQ(p,v),A=c[0]-c[1],B=c[2]-c[1],d=c[0]+c[1]+c[2];
     for(const k of [A+','+B,(A-1)+','+(B-1),(A-1)+','+B,A+','+(B-1)]){const e=mp.get(k);if(e===undefined||d<e)mp.set(k,d);}}return mp;});
   const base=Math.min(...pos.map(p=>p[1]))-2,sup=[];
@@ -514,7 +557,7 @@ function leggiTema(){
   const chiaro=radice.classList.contains('theme-light');
   T=chiaro?{chiaro,tinte,cielo:'#f4f5f7',stella:'18,19,26',tile:'#dfe2ea',sup:'#b4b9c7',luce:.55,lontano:.82,sole:'#c98a00',
       gambe:'#2c2f3a',perno:'#ffffff',centro:'#12131a',ombra:'rgba(15,23,42,.22)',spenta:'rgba(15,23,42,.16)',spigolo:.5,inchiostro:'rgba(18,19,26,.55)',segno:'18,19,26'}
-    :{chiaro,tinte,cielo:'#050507',stella:'255,255,255',tile:'#3d404e',sup:'#17181f',luce:.38,lontano:.6,sole:'#ffd652',
+    :{chiaro,tinte,cielo:'#050507',stella:'255,255,255',tile:'#3d404e',sup:'#2a2c38',luce:.38,lontano:.6,sole:'#ffd652',
       gambe:'#14151d',perno:'#0e0f15',centro:'#ffffff',ombra:'rgba(0,0,0,.55)',spenta:'rgba(0,0,0,.45)',spigolo:.22,inchiostro:null,segno:'255,255,255'};
 }
 leggiTema();
@@ -523,11 +566,17 @@ leggiTema();
    5. Stato di gioco
    ========================================================= */
 const $=id=>document.getElementById(id);
-const campo=$('campo'),cv=$('c'),ctx=cv.getContext('2d');
+const campo=$('campo'),cv=$('c');let ctx=cv.getContext('2d');
 let W=0,H=0,S=40,OX=0,OY=0;
 let cur={si:0,li:0},lv,w,pal,graph,ch,pending=null,moves=0,won=false,marker=null,time=0,hint=null,stars=[],links=[],dRange=[0,1];
 let vk=0,viewAngle=0,viewAnim=null,Rv=I3,C=[0,0,0],hOff=[],storia=[],tastiera=false,avvisoLontano=false;
 const reduced=()=>OK.effettiRidotti();
+/* Fluidità prima di tutto. Modo leggero: tela a densità 1, niente bagliori (shadowBlur è la voce più cara del disegno),
+   cielo fermo disegnato una volta sola, 30 fotogrammi al secondo quando la scena è ferma. Parte leggero con «Riduci
+   effetti» o su dispositivi con 2 core o 2 GB; altrimenti il gioco misura i fotogrammi e, se arrivano lenti, passa
+   da solo al modo leggero e lo ricorda. Nella guida si sceglie a mano; ?leggero=1|0 per provarlo. */
+let LEGGERO=false;
+const densita=()=>LEGGERO?1:Math.min(2,window.devicePixelRatio||1);
 const LN=(()=>{const v=[-.4,1,.45],l=Math.hypot(...v);return v.map(x=>x/l);})();
 
 const toV=p=>add(mv(Rv,sub(p,C)),C);
@@ -550,6 +599,9 @@ const CHIAVE='orfini_prospettiva_v1';
 const store={get(){try{return JSON.parse(localStorage.getItem(CHIAVE)||localStorage.getItem('prospettiva3')||'{}')||{};}catch(e){return{};}},
   set(o){try{localStorage.setItem(CHIAVE,JSON.stringify(o));}catch(e){}}};
 let saved=store.get();if(!saved.series)saved.series=1;if(!saved.done)saved.done={};if(!saved.inf)saved.inf=0;
+{const q=new URLSearchParams(location.search).get('leggero');
+ LEGGERO=q==='1'?true:q==='0'?false:saved.grafica==='leggera'?true:saved.grafica==='piena'?false
+   :(reduced()||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2);}
 const cacheLv=new Map();
 function levelData(si,li){
   const k=saved.series+'-'+si+'-'+li;
@@ -581,7 +633,8 @@ function load(si,li){
   links=[];const bright=stars.filter(s=>s.s>1||s.b>.85).slice(0,16);
   for(let i=0;i<bright.length;i++){let bj=-1,bd=1e9;for(let j=0;j<bright.length;j++)if(j!==i){const d=Math.hypot(bright[i].x-bright[j].x,bright[i].y-bright[j].y);if(d<bd){bd=d;bj=j;}}
     if(bj>=0&&bd<.22)links.push([bright[i],bright[bj]]);}
-  rebuild();fit();placeHandles();hud();
+  cielo=null;chiaveOrdine='';
+  rebuild();placeHandles();hud();fit();
 }
 
 function walkTo(t){
@@ -629,9 +682,9 @@ function annulla(){
   if(won||busy()||ch.step||!storia.length)return;
   const s=storia.pop();
   s.m.forEach((v,i)=>{const m=w.mechs[i];[m.k,m.angle,m.idx,m.y,m.used]=v;m.anim=null;});
-  vk=s.vk;viewAngle=s.viewAngle;Rv=rotQmat(vk);ch.tile=s.tile;ch.path=[];ch.scarf=null;
+  vk=s.vk;viewAngle=s.viewAngle;Rv=rotQmat(vk);placeHandles();fit();ch.tile=s.tile;ch.path=[];ch.scarf=null;
   pending=null;moves=s.moves;hint=null;marker=null;
-  rebuild();placeHandles();hud();
+  rebuild();hud();
 }
 function act(a){
   if(won||busy())return;
@@ -639,7 +692,9 @@ function act(a){
   istantanea(ch.tile);
   moves++;hint=null;
   if(a.type==='m')runMech(a.i);
-  else{vk=((vk+a.dir)%4+4)%4;viewAnim={from:viewAngle,to:viewAngle+a.dir*Math.PI/2,t:0};}
+  else{vk=((vk+a.dir)%4+4)%4;
+    const hDa=hOff.slice(),R0=Rv;Rv=rotQmat(vk);placeHandles();const hA=hOff.slice();Rv=R0;hOff=hDa;
+    viewAnim={from:viewAngle,to:viewAngle+a.dir*Math.PI/2,t:0,hDa,hA};}
   hud();
 }
 
@@ -649,12 +704,14 @@ function update(dt){
     m.anim.t=Math.min(1,m.anim.t+dt/(m.type==='rot'?.75:.9));
     const v=m.anim.from+(m.anim.to-m.anim.from)*ease(m.anim.t);
     if(m.type==='rot')m.angle=v;else m.y=v;
-    if(m.anim.t>=1){m.anim=null;if(!busy()){rebuild();placeHandles();}}
+    if(m.anim.t>=1){m.anim=null;if(!busy())rebuild();}
   }
   if(viewAnim){
     viewAnim.t=Math.min(1,viewAnim.t+dt/1.0);
-    viewAngle=viewAnim.from+(viewAnim.to-viewAnim.from)*ease(viewAnim.t);Rv=rotM(viewAngle);
-    if(viewAnim.t>=1){viewAngle=viewAnim.to;Rv=rotQmat(vk);viewAnim=null;if(!busy()){rebuild();placeHandles();}}
+    const e=ease(viewAnim.t);viewAngle=viewAnim.from+(viewAnim.to-viewAnim.from)*e;Rv=rotM(viewAngle);
+    hOff=viewAnim.hA.map((h,i)=>h&&[viewAnim.hDa[i][0]+(h[0]-viewAnim.hDa[i][0])*e,viewAnim.hDa[i][1]+(h[1]-viewAnim.hDa[i][1])*e]);
+    if(viewAnim.t>=1){viewAngle=viewAnim.to;Rv=rotQmat(vk);hOff=viewAnim.hA;viewAnim=null;if(!busy())rebuild();}
+    fit(true); // a ogni angolo: a 45° la figura è più larga e la camera si allontana un poco
   }
   if(ch.step){
     ch.step.t+=dt*3.3;
@@ -680,7 +737,7 @@ function bobNow(){const mo=!!ch.step,ph=time*(mo?11:2);return reduced()?0:(mo?Ma
 function updScarf(dt){
   const f=projV(feet()),an=[f[0]-ch.dir*S*.03,f[1]-S*.52-bobNow()];
   const L=S*.085,N=8;
-  if(!ch.scarf||ch.scarf.S!==S){ch.scarf={S,p:Array.from({length:N},(_,i)=>[an[0]-ch.dir*L*i,an[1]+L*i*.3]),q:null};ch.scarf.q=ch.scarf.p.map(p=>p.slice());}
+  if(!ch.scarf||Math.abs(ch.scarf.S-S)>S*.04){ch.scarf={S,p:Array.from({length:N},(_,i)=>[an[0]-ch.dir*L*i,an[1]+L*i*.3]),q:null};ch.scarf.q=ch.scarf.p.map(p=>p.slice());}
   const sc=ch.scarf,P=sc.p,Q=sc.q,h=Math.min(dt,1/30);
   const wind=reduced()?0:(-ch.dir*S*(1.6+Math.sin(time*1.7)*1.1)),g=S*5;
   for(let i=1;i<N;i++){const p=P[i],q=Q[i],vx=(p[0]-q[0])*.9,vy=(p[1]-q[1])*.9;Q[i]=[p[0],p[1]];
@@ -691,7 +748,7 @@ function updScarf(dt){
 }
 function drawScarf(){
   const P=ch.scarf&&ch.scarf.p;if(!P)return;
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=SCARF;ctx.shadowBlur=T.chiaro?0:S*.18;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=SCARF;ctx.shadowBlur=LEGGERO?0:T.chiaro?0:S*.18;
   for(let i=1;i<P.length;i++){ctx.strokeStyle=i%2?SCARF:mix(SCARF,'#ffffff',.18);ctx.lineWidth=S*(.075-.006*i);
     ctx.beginPath();ctx.moveTo(P[i-1][0],P[i-1][1]);ctx.lineTo(P[i][0],P[i][1]);ctx.stroke();}
   ctx.restore();
@@ -732,7 +789,7 @@ function drawChar(){
   ctx.fillStyle='#aab2c5';ctx.beginPath();ctx.arc(hx,hy,S*.145,-Math.PI/2+(d>0?0:Math.PI),Math.PI/2+(d>0?0:Math.PI));ctx.fill();
   // volto in ombra e visiera luminosa
   ctx.fillStyle='#07070c';ctx.beginPath();ctx.ellipse(hx+d*S*.055,hy+S*.01,S*.078,S*.09,0,0,7);ctx.fill();
-  if(ch.blink>0){ctx.save();ctx.strokeStyle=pal.acc;ctx.shadowColor=pal.acc;ctx.shadowBlur=S*.15;ctx.lineWidth=S*.028;ctx.lineCap='round';
+  if(ch.blink>0){ctx.save();ctx.strokeStyle=pal.acc;ctx.shadowColor=pal.acc;ctx.shadowBlur=LEGGERO?0:S*.15;ctx.lineWidth=S*.028;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(hx+d*S*.025,hy);ctx.lineTo(hx+d*S*.1,hy-S*.005);ctx.stroke();ctx.restore();}
   if(!o.behind)drawOrb(o);
 }
@@ -763,24 +820,28 @@ function drawWindow(f,lit,col){
   const P=(s,t)=>[c0[0]+hor[0]*s+vert[0]*t,c0[1]+hor[1]*s+vert[1]*t];
   const pts=[P(.4,.18),P(.6,.18)];for(let k=0;k<=8;k++){const an=k/8*Math.PI;pts.push(P(.5+.1*Math.cos(an),.55+.12*Math.sin(an)));}
   path(pts);
-  if(lit){ctx.save();ctx.fillStyle=rgba(col,.7);ctx.shadowColor=col;ctx.shadowBlur=S*.25;ctx.fill();ctx.restore();}
+  if(lit){ctx.save();ctx.fillStyle=rgba(col,.7);ctx.shadowColor=col;ctx.shadowBlur=LEGGERO?0:S*.25;ctx.fill();ctx.restore();}
   else{ctx.fillStyle=T.spenta;ctx.fill();}
 }
 function drawBlock(b){
   const isT=b.kind==='tile',col=hex(b.kind==='sup'?pal.sup:b.mech?mix(b.mech.col,T.chiaro?'#ffffff':'#14141c',.35):pal.tile);
   const dn=(depthOf(b)-dRange[0])/(dRange[1]-dRange[0]||1),fade=T.lontano+(1-T.lontano)*Math.max(0,Math.min(1,dn));
   for(const f of facesOf(b)){
-    const br=(T.luce+(1-T.luce)*Math.max(0,f.n[0]*LN[0]+f.n[1]*LN[1]+f.n[2]*LN[2]))*fade;
+    /* Pilastri nel tema scuro: su uno schermo AMOLED il nero è nero vero, e una faccia sotto il 10% di luce sparisce
+       (restavano solo le finestrelle). Le facce dei pilastri non scendono sotto metà luce, poco sfumate col fondo,
+       e hanno lo spigolo segnato. */
+    const pil=b.kind==='sup'&&!T.chiaro,dif=Math.max(0,f.n[0]*LN[0]+f.n[1]*LN[1]+f.n[2]*LN[2]);
+    const br=pil?(.55+.45*dif)*(.8+.2*Math.max(0,Math.min(1,dn))):(T.luce+(1-T.luce)*dif)*fade;
     path(f.pts);ctx.fillStyle=rgb(col,br);ctx.fill();ctx.strokeStyle=rgb(col,br);ctx.lineWidth=1;ctx.stroke();
     const top=f.n[1]>.95;
-    ctx.strokeStyle=top?`rgba(255,255,255,${isT?T.spigolo*fade:.08})`:'rgba(255,255,255,.05)';ctx.stroke();
+    ctx.strokeStyle=top?`rgba(255,255,255,${isT?T.spigolo*fade:.08})`:`rgba(255,255,255,${pil?.09:.05})`;ctx.stroke();
     if(top&&isT){
       const cx=f.pts.reduce((s,p)=>s+p[0],0)/4,cy=f.pts.reduce((s,p)=>s+p[1],0)/4,inner=f.pts.map(p=>[cx+(p[0]-cx)*.62,cy+(p[1]-cy)*.62]);
       path(inner);
-      if(b.goal){ctx.save();ctx.fillStyle=T.sole;ctx.shadowColor=T.sole;ctx.shadowBlur=S*.4;ctx.fill();ctx.restore();}
+      if(b.goal){ctx.save();ctx.fillStyle=T.sole;ctx.shadowColor=T.sole;ctx.shadowBlur=LEGGERO?0:S*.4;ctx.fill();ctx.restore();}
       else{ctx.strokeStyle=b.mech?'rgba(255,255,255,.3)':rgba(pal.acc,(T.chiaro?.5:.28)*fade);ctx.stroke();}
       if(b.plate!==undefined){const mc=w.mechs[b.plate].col,pu=reduced()?1:.75+.25*Math.sin(time*3);
-        ctx.save();ctx.strokeStyle=mc;ctx.shadowColor=mc;ctx.shadowBlur=S*.3*pu;ctx.lineWidth=S*.04;ctx.beginPath();ctx.ellipse(cx,cy,S*.22,S*.12,0,0,7);ctx.stroke();
+        ctx.save();ctx.strokeStyle=mc;ctx.shadowColor=mc;ctx.shadowBlur=LEGGERO?0:S*.3*pu;ctx.lineWidth=S*.04;ctx.beginPath();ctx.ellipse(cx,cy,S*.22,S*.12,0,0,7);ctx.stroke();
         ctx.fillStyle=rgba(mc,.5*pu);ctx.beginPath();ctx.ellipse(cx,cy,S*.08,S*.045,0,0,7);ctx.fill();ctx.restore();}
       if(b.mech&&b.mech.type==='rot'&&b.off.every(v=>v===0)){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,S*.15,S*.085,0,0,7);ctx.fill();}
     }
@@ -794,7 +855,7 @@ function drawGoal(b){
   g.addColorStop(0,rgba(SUN,0));g.addColorStop(1,rgba(SUN,.3+.2*pu));
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(p[0]-S*.3,p[1]);ctx.lineTo(p[0]-S*.16,p[1]-S*3);ctx.lineTo(p[0]+S*.16,p[1]-S*3);ctx.lineTo(p[0]+S*.3,p[1]);ctx.fill();
   const y=p[1]-S*(1.1+.08*pu);
-  ctx.save();ctx.shadowColor=SUN;ctx.shadowBlur=S*.5;ctx.fillStyle=SUN;
+  ctx.save();ctx.shadowColor=SUN;ctx.shadowBlur=LEGGERO?0:S*.5;ctx.fillStyle=SUN;
   ctx.beginPath();ctx.moveTo(p[0],y-S*.2);ctx.lineTo(p[0]+S*.12,y);ctx.lineTo(p[0],y+S*.2);ctx.lineTo(p[0]-S*.12,y);ctx.fill();ctx.restore();
   ctx.strokeStyle=rgba(SUN,.5);ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p[0],y,S*.3,S*.09,time*.6,0,7);ctx.stroke();
 }
@@ -802,7 +863,9 @@ const anchorW=m=>m.type==='rot'?m.pivot:liftPos(m,Math.min(...m.stops),[0,0,0]);
 function placeHandles(){
   const cands=[[0,1.7],[0,-1.9],[1.6,.9],[-1.6,.9],[1.6,-1],[-1.6,-1],[0,2.6],[2.5,0],[-2.5,0],[0,-2.8]];
   const unit=p=>{const q=toV(p);return[(q[0]-q[2])*.866,(q[0]+q[2])*.5-q[1]];};
-  const pts=[];for(const t of w.tiles){const u=unit(topW(t));pts.push(u,[u[0],u[1]-.7]);}
+  // tutte le posizioni dei blocchi (anche a metà giro e lungo la corsa), non solo quelle di adesso:
+  // la manovella resta ferma per tutto il livello e nessun ponte ci passa sopra
+  const pts=[];for(const c of centriPossibili())if(c.tile){const u=unit([c.c[0],c.c[1]+.5,c.c[2]]);pts.push(u,[u[0],u[1]-.7]);}else pts.push(unit(c.c));
   hOff=[];const taken=[];
   for(const m of w.mechs){
     if(m.plate)continue;
@@ -815,14 +878,14 @@ function placeHandles(){
 // manovelle in ordine: il numero è il tasto che le aziona
 const maniglie=()=>w.mechs.filter(m=>!m.plate);
 function handlePos(m){const p=projV(toV(anchorW(m))),o=hOff[m.i]||[0,1.7];return[p[0]+o[0]*S,p[1]+o[1]*S];}
-const raggioManiglia=()=>Math.max(S*.36,15);
+const raggioManiglia=(s=S)=>Math.max(s*.36,15);
 function drawHandle(m,num){
   const [x,y]=handlePos(m),r=raggioManiglia(),hl=hint&&hint.act.type==='m'&&hint.act.i===m.i;
   if((!m.used||hl)&&!reduced()){const k=(time*.8)%1;ctx.strokeStyle=hl?rgba(T.sole,1-k):rgba(m.col,.7*(1-k));ctx.lineWidth=hl?4:2;ctx.beginPath();ctx.arc(x,y,r*(1+k*.8),0,7);ctx.stroke();}
   else if(hl){ctx.strokeStyle=T.sole;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,r*1.35,0,7);ctx.stroke();}
   const a=projV(toV(anchorW(m)));
   ctx.strokeStyle=rgba(m.col,.4);ctx.lineWidth=Math.max(1,S*.025);ctx.setLineDash([S*.06,S*.06]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
-  ctx.save();ctx.shadowColor=m.col;ctx.shadowBlur=S*.35;ctx.fillStyle=T.perno;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();
+  ctx.save();ctx.shadowColor=m.col;ctx.shadowBlur=LEGGERO?0:S*.35;ctx.fillStyle=T.perno;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();
   ctx.strokeStyle=m.col;ctx.lineWidth=r*.17;ctx.beginPath();ctx.arc(x,y,r*.78,0,7);ctx.stroke();
   if(m.type==='rot'){
     ctx.lineWidth=r*.125;
@@ -840,37 +903,99 @@ function drawHandle(m,num){
     ctx.fillStyle=T.chiaro?'#12131a':'#ffffff';ctx.font='700 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(num),bx,by+.5);
   }
 }
+/* Ordine di disegno: chi sta dietro si disegna prima. Per cubi fermi sulla griglia basta x + y + z; un blocco a metà
+   strada (ascensore, carrello, ponte che gira) può avere la somma più piccola di un vicino che gli sta davanti e
+   sembrerebbe passarci attraverso. Allora si guarda asse per asse: A sta dietro B se su un asse A finisce dove B
+   comincia (gli assi x, y, z puntano tutti verso chi guarda). Si confrontano solo i pezzi che sullo schermo si
+   sovrappongono: in proiezione isometrica una scatola diventa un esagono, fasce x − y, y − z, x − z. */
+function scatola(c,h){return{min:[c[0]-h[0],c[1]-h[1],c[2]-h[2]],max:[c[0]+h[0],c[1]+h[1],c[2]+h[2]],s:c[0]+c[1]+c[2]};}
+const sovrapposti=(a0,a1,b0,b1)=>a1>b0+1e-6&&b1>a0+1e-6;
+function siCoprono(A,B){
+  return sovrapposti(A.min[0]-A.max[1],A.max[0]-A.min[1],B.min[0]-B.max[1],B.max[0]-B.min[1])
+    &&sovrapposti(A.min[1]-A.max[2],A.max[1]-A.min[2],B.min[1]-B.max[2],B.max[1]-B.min[2])
+    &&sovrapposti(A.min[0]-A.max[2],A.max[0]-A.min[2],B.min[0]-B.max[2],B.max[0]-B.min[2]);
+}
+const dietro=(A,B)=>A.max[0]<=B.min[0]+1e-6||A.max[1]<=B.min[1]+1e-6||A.max[2]<=B.min[2]+1e-6;
+function ordina(items){
+  const n=items.length,succ=items.map(()=>[]),grado=new Array(n).fill(0);
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=items[i].b,B=items[j].b;if(!siCoprono(A,B))continue;
+    const ab=dietro(A,B),ba=dietro(B,A),prima=ab&&!ba?true:ba&&!ab?false:A.s<=B.s;
+    if(prima){succ[i].push(j);grado[j]++;}else{succ[j].push(i);grado[i]++;}}
+  const out=[],pronti=[];for(let i=0;i<n;i++)if(!grado[i])pronti.push(i);
+  while(pronti.length){let k=0;for(let t=1;t<pronti.length;t++)if(items[pronti[t]].b.s<items[pronti[k]].b.s)k=t;
+    const i=pronti.splice(k,1)[0];out.push(items[i]);for(const q of succ[i])if(!--grado[q])pronti.push(q);}
+  if(out.length<n)out.push(...items.filter(x=>!out.includes(x)).sort((a,b)=>a.b.s-b.b.s)); // un ciclo: si torna alla somma
+  return out;
+}
+// l'ordine si ricalcola solo quando qualcosa si sposta (meccanismi o viandante), non a ogni fotogramma
+let ordine=[],chiaveOrdine='';
+function ordineDiDisegno(){
+  const fp=feet(),k=w.mechs.map(m=>m.angle.toFixed(3)+':'+m.y.toFixed(3)).join('|')+'#'+fp.map(v=>v.toFixed(3)).join(',')+'#'+viewAngle.toFixed(3);
+  if(k===chiaveOrdine)return ordine;
+  const items=[];let d0=1e9,d1=-1e9;
+  for(const b of w.blocks){const st=poseV(b),R=st.R,h=[0,1,2].map(i=>.5*(Math.abs(R[i][0])+Math.abs(R[i][1])+Math.abs(R[i][2])));
+    const d=st.c[0]+st.c[1]+st.c[2];d0=Math.min(d0,d);d1=Math.max(d1,d);items.push({b:scatola(st.c,h),f:()=>drawBlock(b)});}
+  for(const t of w.tiles)if(t.goal){const c=toV(topW(t));items.push({b:scatola([c[0],c[1]+.8,c[2]],[.2,.8,.2]),f:()=>drawGoal(t)});}
+  items.push({b:scatola([fp[0],fp[1]+.45,fp[2]],[.22,.45,.22]),f:drawChar});
+  dRange=[d0,d1];chiaveOrdine=k;ordine=ordina(items);return ordine;
+}
+let cielo=null; // tela fuori schermo: fondo, sfumature, legami fra le stelle (e le stelle, se non brillano)
+function preparaCielo(){
+  const D=densita();cielo=document.createElement('canvas');cielo.width=Math.max(1,Math.round(W*D));cielo.height=Math.max(1,Math.round(H*D));
+  const g=cielo.getContext('2d');g.setTransform(D,0,0,D,0,0);
+  g.fillStyle=T.cielo;g.fillRect(0,0,W,H);
+  const g1=g.createRadialGradient(W*.78,H*.22,0,W*.78,H*.22,Math.max(W,H)*.65);g1.addColorStop(0,rgba(pal.acc,T.chiaro?.08:.11));g1.addColorStop(1,rgba(pal.acc,0));
+  g.fillStyle=g1;g.fillRect(0,0,W,H);
+  const g2=g.createRadialGradient(W*.15,H*.85,0,W*.15,H*.85,Math.max(W,H)*.55);g2.addColorStop(0,'rgba(191,90,242,.07)');g2.addColorStop(1,'rgba(191,90,242,0)');
+  g.fillStyle=g2;g.fillRect(0,0,W,H);
+  if(!stelleVive()){ // stelle ferme: legami e stelle restano nella tela del cielo
+    g.strokeStyle=rgba(pal.acc,.13);g.lineWidth=1;
+    for(const [a,b] of links){if(Math.abs(a.x-b.x)>.3)continue;g.beginPath();g.moveTo(a.x*W,a.y*H);g.lineTo(b.x*W,b.y*H);g.stroke();}
+    const k=T.chiaro?.55:1;
+    for(const s of stars){g.fillStyle=`rgba(${T.stella},${(.15+.65*.7)*(.4+.6*s.b)*k})`;g.beginPath();g.arc(s.x*W,s.y*H,s.s,0,7);g.fill();}
+  }
+}
+const stelleVive=()=>!LEGGERO&&!reduced();
 function drawSky(){
-  ctx.fillStyle=T.cielo;ctx.fillRect(0,0,W,H);
-  const g1=ctx.createRadialGradient(W*.78,H*.22,0,W*.78,H*.22,Math.max(W,H)*.65);g1.addColorStop(0,rgba(pal.acc,T.chiaro?.08:.11));g1.addColorStop(1,rgba(pal.acc,0));
-  ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
-  const g2=ctx.createRadialGradient(W*.15,H*.85,0,W*.15,H*.85,Math.max(W,H)*.55);g2.addColorStop(0,'rgba(191,90,242,.07)');g2.addColorStop(1,'rgba(191,90,242,0)');
-  ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+  if(!cielo)preparaCielo();
+  ctx.drawImage(cielo,0,0,W,H);
+  if(!stelleVive())return;
+  // girando la vista le stelle vicine scorrono più di quelle lontane
   const sx=s=>(((s.x*W+viewAngle*W*.06*s.z)%W)+W)%W,k=T.chiaro?.55:1;
-  ctx.strokeStyle=rgba(pal.acc,.13);ctx.lineWidth=1;
-  for(const [a,b] of links){const ax=sx(a),bx=sx(b);if(Math.abs(ax-bx)>W*.3)continue;ctx.beginPath();ctx.moveTo(ax,a.y*H);ctx.lineTo(bx,b.y*H);ctx.stroke();}
-  for(const s of stars){const tw=reduced()?.7:.5+.5*Math.sin(time*s.f+s.p);ctx.fillStyle=`rgba(${T.stella},${(.15+.65*tw)*(.4+.6*s.b)*k})`;
+  ctx.strokeStyle=rgba(pal.acc,.13);ctx.lineWidth=1;ctx.beginPath();
+  for(const [a,b] of links){const ax=sx(a),bx=sx(b);if(Math.abs(ax-bx)>W*.3)continue;ctx.moveTo(ax,a.y*H);ctx.lineTo(bx,b.y*H);}
+  ctx.stroke();
+  for(const s of stars){const tw=.5+.5*Math.sin(time*s.f+s.p);ctx.fillStyle=`rgba(${T.stella},${(.15+.65*tw)*(.4+.6*s.b)*k})`;
     ctx.beginPath();ctx.arc(sx(s),s.y*H,s.s,0,7);ctx.fill();}
 }
-function render(){
-  drawSky();
+/* Grafica leggera a scena ferma: i blocchi dietro la viandante e quelli davanti stanno in due tele già pronte;
+   a ogni fotogramma si ridisegnano solo lei, le manovelle e i segni del tocco. */
+let strati=null;
+function inTela(f){const D=densita(),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*D));c.height=Math.max(1,Math.round(H*D));
+  const g=c.getContext('2d');g.setTransform(D,0,0,D,0,0);const vecchio=ctx;ctx=g;try{f();}finally{ctx=vecchio;}return c;}
+function rotaie(){
   for(const m of w.mechs)if(m.type==='lift'){
     const lo=Math.min(...m.stops),hi=Math.max(...m.stops),o=m.ax[1]?[0,-.5,0]:[0,0,0];
     const a=projV(toV(liftPos(m,lo,o))),b=projV(toV(liftPos(m,hi,o)));
     ctx.strokeStyle=rgba(m.col,.45);ctx.lineWidth=Math.max(1,S*.03);ctx.setLineDash([S*.08,S*.08]);
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
   }
-  let d0=1e9,d1=-1e9;const items=[];
-  for(const b of w.blocks){const d=depthOf(b);d0=Math.min(d0,d);d1=Math.max(d1,d);items.push({d,f:()=>drawBlock(b)});}
-  dRange=[d0,d1];
-  for(const t of w.tiles)if(t.goal)items.push({d:depthOf(t)+.55,f:()=>drawGoal(t)});
-  const fp=feet();items.push({d:fp[0]+fp[1]+fp[2]+1,f:drawChar});
-  items.sort((a,b)=>a.d-b.d);for(const it of items)it.f();
-  // legami piastra → meccanismo
+}
+function legami(){ // piastra → meccanismo
   for(const t of w.tiles)if(t.plate!==undefined){const m=w.mechs[t.plate],a=projV(toV(topW(t))),b=projV(toV(anchorW(m)));
     ctx.strokeStyle=rgba(m.col,T.chiaro?.4:.22);ctx.lineWidth=1;ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}
+}
+function render(){
+  drawSky();
+  const ord=ordineDiDisegno();
+  if(LEGGERO&&!busy()&&!ch.step){
+    const k=[chiaveOrdine,S,OX,OY,W,H,T.chiaro].join('|');
+    if(!strati||strati.k!==k){const ic=ord.findIndex(x=>x.f===drawChar);
+      strati={k,A:inTela(()=>{rotaie();for(let i=0;i<ic;i++)ord[i].f();}),B:inTela(()=>{for(let i=ic+1;i<ord.length;i++)ord[i].f();legami();})};}
+    ctx.drawImage(strati.A,0,0,W,H);drawChar();ctx.drawImage(strati.B,0,0,W,H);
+  }else{rotaie();for(const it of ord)it.f();legami();}
   // luce della lucciola (sulla carta non si somma: la si lascia al solo bagliore della sfera)
-  if(!T.chiaro){const o=orbPos();ctx.save();ctx.globalCompositeOperation='lighter';
+  if(!T.chiaro&&!LEGGERO){const o=orbPos();ctx.save();ctx.globalCompositeOperation='lighter';
     const lg=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,S*2.4);lg.addColorStop(0,rgba(pal.acc,.16));lg.addColorStop(1,rgba(pal.acc,0));
     ctx.fillStyle=lg;ctx.fillRect(o.x-S*2.4,o.y-S*2.4,S*4.8,S*4.8);ctx.restore();}
   if(marker){const p=projV(marker.p),k=marker.t/.8;
@@ -883,28 +1008,96 @@ function render(){
   maniglie().forEach((m,i)=>drawHandle(m,i+1));
 }
 
-function fit(){
-  const pts=[];
-  for(const b of w.blocks){
-    const m=b.mech;
-    if(m&&m.type==='rot'){for(let k=0;k<4;k++)pts.push(add(m.pivot,rotQ(b.off,k)));}
-    else if(m){for(const s of m.stops)pts.push(liftPos(m,s,b.off));}
-    else pts.push(b.p);
+// Centri (e orientamento) che ogni blocco può prendere: soste, metà giro dei ponti, corsa di ascensori e carrelli
+function centriPossibili(){
+  const out=[];
+  for(const b of w.blocks){const m=b.mech,tile=b.kind==='tile';
+    if(m&&m.type==='rot'){if(b.off.every(v=>v===0))out.push({c:m.pivot,R:I3,tile});
+      else for(let i=0;i<32;i++){const a=i/32*2*Math.PI,R=rotM(a);out.push({c:add(m.pivot,mv(R,b.off)),R,tile:tile&&i%8===0});}}
+    else if(m){const lo=Math.min(...m.stops),hi=Math.max(...m.stops);for(let st=lo;st<=hi;st++)out.push({c:liftPos(m,st,b.off),R:I3,tile:tile&&m.stops.includes(st)});}
+    else out.push({c:b.p,R:I3,tile});}
+  return out;
+}
+/* Inquadratura: entra tutto ciò che il livello può mostrare (blocchi in ogni posizione, la viandante con la lucciola
+   sopra ogni casella, il fascio del varco, le manovelle con il cerchio che pulsa) e niente finisce sotto le scritte
+   in alto o sotto i pulsanti. Scritte e pulsanti sono rettangoli misurati sulla pagina (sul telefono vanno a capo),
+   la figura è il suo guscio convesso: così la figura può stare accanto alle scritte, non solo fra due fasce. */
+function guscio(P){
+  const q=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(q.length<3)return q;
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],hi=[];
+  for(const p of q){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(let i=q.length-1;i>=0;i--){const p=q[i];while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p);}
+  lo.pop();hi.pop();return lo.concat(hi); // antiorario (in coordinate di schermo: y in giù)
+}
+const dentroPoligono=(P,x,y)=>{if(P.length<3)return false;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+  if((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])<=.5)return false;}return true;}
+const OTTO=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4)/Math.cos(Math.PI/8),Math.sin(i*Math.PI/4)/Math.cos(Math.PI/8)]);
+// punti della figura in unità (centrati sull'origine dello schermo), più i centri delle manovelle
+function puntiFigura(){
+  const pts=[],u=p=>{const q=toV(p);return[(q[0]-q[2])*.8660254,(q[0]+q[2])*.5-q[1]];};
+  const tondo=(x,y,r)=>{for(const o of OTTO)pts.push([x+o[0]*r,y+o[1]*r]);};
+  for(const {c,R,tile} of centriPossibili()){
+    for(const sx of [-.5,.5])for(const sy of [-.5,.5])for(const sz of [-.5,.5])pts.push(u(add(c,mv(R,[sx,sy,sz]))));
+    if(tile){const t=u([c[0],c[1]+.5,c[2]]);tondo(t[0],t[1]-.75,.6);}
   }
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  for(const v of (lv.viewRot?[0,1,2,3]:[0]))for(const p0 of pts){
-    const p=add(rotQ(sub(p0,C),v),C),sx=(p[0]-p[2])*.866,sy=(p[0]+p[2])*.5-p[1];
-    x0=Math.min(x0,sx-1.4);x1=Math.max(x1,sx+1.4);y0=Math.min(y0,sy-2);y1=Math.max(y1,sy+1.6);
+  for(const t of w.tiles)if(t.goal){const c=poseW(t).c,q=u([c[0],c[1]+.5,c[2]]);tondo(q[0],q[1]-3.05,.32);}
+  const man=maniglie().map(m=>{const a=u(anchorW(m)),o=hOff[m.i]||[0,1.7];return[a[0]+o[0],a[1]+o[1]];});
+  return{base:guscio(pts),man};
+}
+// a scala S: guscio in pixel (manovelle comprese, col cerchio che pulsa) relativo a OX, OY
+function guscioPx(F,S){
+  const rr=raggioManiglia(S)*1.8+3,P=F.base.map(p=>[p[0]*S,p[1]*S]);
+  for(const m of F.man)for(const o of OTTO)P.push([m[0]*S+o[0]*rr,m[1]*S+o[1]*rr]);
+  return guscio(P);
+}
+function leggiBordi(){
+  const rc=campo.getBoundingClientRect(),ost=[],m=6;
+  const add=r=>{if(r&&r.width>0&&r.height>0)ost.push([r.left-rc.left-m,r.top-rc.top-m,r.right-rc.left+m,r.bottom-rc.top+m]);};
+  const ti=$('titolo');if(ti.textContent){const g=document.createRange();g.selectNodeContents(ti);add(g.getBoundingClientRect());}
+  for(const id of ['azioni','etichette'])if($(id).textContent)add($(id).getBoundingClientRect());
+  const bt=[...document.querySelectorAll('.barra .ok-btn')].map(b=>b.getBoundingClientRect()).filter(r=>r.width);
+  if(bt.length)add({left:Math.min(...bt.map(r=>r.left)),top:Math.min(...bt.map(r=>r.top)),right:Math.max(...bt.map(r=>r.right)),
+    bottom:Math.max(...bt.map(r=>r.bottom)),width:1,height:1});
+  return{ost};
+}
+// posizione della figura a scala S: dentro la tela, fuori dai rettangoli, il più vicino possibile al centro
+function posiziona(G,pad){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of G){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+  const bx=[pad-x0,W-pad-x1],by=[pad-y0,H-pad-y1];if(bx[0]>bx[1]+.01||by[0]>by[1]+.01)return null;
+  const cl=(v,r)=>Math.max(r[0],Math.min(r[1],v)),c=[cl(W/2-(x0+x1)/2,bx),cl(H/2-(y0+y1)/2,by)];
+  // per ogni rettangolo, gli spostamenti vietati formano un poligono convesso: rettangolo meno figura
+  const vietati=bordi.ost.map(r=>{const P=[];for(const q of [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]])for(const g of G)P.push([q[0]-g[0],q[1]-g[1]]);return guscio(P);});
+  const ok=p=>p[0]>=bx[0]-.01&&p[0]<=bx[1]+.01&&p[1]>=by[0]-.01&&p[1]<=by[1]+.01&&!vietati.some(V=>dentroPoligono(V,p[0],p[1]));
+  if(ok(c))return c;
+  const cand=[[bx[0],by[0]],[bx[1],by[0]],[bx[0],by[1]],[bx[1],by[1]]];
+  for(const V of vietati)for(let i=0;i<V.length;i++){
+    const a=V[i],b=V[(i+1)%V.length],d=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(d[0],d[1])||1,n=[d[1]/L*1.5,-d[0]/L*1.5];
+    const t=Math.max(0,Math.min(1,((c[0]-a[0])*d[0]+(c[1]-a[1])*d[1])/(L*L)));
+    for(const p of [[a[0]+d[0]*t,a[1]+d[1]*t],a])cand.push([cl(p[0]+n[0],bx),cl(p[1]+n[1],by)]);
+    for(const X of bx)if(Math.abs(d[0])>1e-9){const t2=(X-a[0])/d[0];if(t2>=0&&t2<=1)cand.push([X,cl(a[1]+d[1]*t2+n[1],by)]);}
+    for(const Y of by)if(Math.abs(d[1])>1e-9){const t2=(Y-a[1])/d[1];if(t2>=0&&t2<=1)cand.push([cl(a[0]+d[0]*t2+n[0],bx),Y]);}
   }
-  // spazio per le righe in alto (livello, azioni) e per i comandi in basso
-  const top=W<700?70:76,bot=70;
-  S=Math.min((W-20)/(x1-x0),(H-top-bot)/(y1-y0),70);
-  OX=W/2-(x0+x1)/2*S;OY=top+(H-top-bot)/2-(y0+y1)/2*S;
-  if(ch)ch.scarf=null;
+  let best=null,bd=1e18;for(const p of cand)if(ok(p)){const dd=(p[0]-c[0])**2+(p[1]-c[1])**2;if(dd<bd){bd=dd;best=p;}}
+  return best;
+}
+let bordi=null;
+function fit(inMoto){
+  if(!inMoto||!bordi)bordi=leggiBordi();
+  const F=puntiFigura(),pad=10,SMAX=96;
+  let lo=3,hi=SMAX,pos=posiziona(guscioPx(F,SMAX),pad);
+  if(pos)lo=SMAX;
+  else{for(let i=0;i<22&&hi-lo>.05;i++){const m=(lo+hi)/2,p=posiziona(guscioPx(F,m),pad);if(p){lo=m;pos=p;}else hi=m;}}
+  if(!pos){lo=Math.max(3,lo);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of guscioPx(F,lo)){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}
+    pos=[W/2-(x0+x1)/2,H/2-(y0+y1)/2];} // non c'è posto: almeno al centro
+  // al limite la figura sta dove c'è l'unico posto libero, spesso contro un lato: con il 5% in meno torna verso il centro
+  if(lo>3.2&&lo<SMAX){const p=posiziona(guscioPx(F,lo*.95),pad);if(p){lo*=.95;pos=p;}}
+  S=lo;OX=pos[0];OY=pos[1];
+  if(ch&&!inMoto)ch.scarf=null;
+  chiaveOrdine='';
 }
 function resize(){
-  const D=Math.min(2,window.devicePixelRatio||1);W=campo.clientWidth;H=campo.clientHeight;
-  cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);if(w){fit();placeHandles();}
+  const D=densita();W=campo.clientWidth;H=campo.clientHeight;
+  cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);cielo=null;if(w)fit();
 }
 
 /* =========================================================
@@ -1014,7 +1207,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'||k==='R')load(cur.si,cur.li);
   else if(k==='s'||k==='S')suggerisci();
 });
-document.addEventListener('ok:tema',()=>{leggiTema();applicaPalette();});
+document.addEventListener('ok:tema',()=>{leggiTema();applicaPalette();cielo=null;strati=null;});
 // «Spiegami»: la spiegazione animata in una finestra sopra il gioco; data-explain = scena di partenza (vuoto = tutta)
 let apertoDa=null;
 document.addEventListener('click',e=>{
@@ -1029,6 +1222,8 @@ addEventListener('message',e=>{
   if(e.origin===location.origin&&e.data&&e.data.type==='spiegazione-chiudi'&&e.source===$('explainFrame').contentWindow)$('explain').close();
 });
 if(window.ResizeObserver)new ResizeObserver(resize).observe(campo);else addEventListener('resize',resize);
+// le righe in alto possono andare a capo (nome lungo, etichette): l'inquadratura si rifà
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(w&&!viewAnim)fit();});for(const q of ['.hud','.barra']){const e=document.querySelector(q);if(e)ro.observe(e);}}
 
 // formule della guida (KaTeX locale)
 try{renderMathInElement($('guida'),{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
@@ -1045,11 +1240,37 @@ const TEST=/[?&]test\b/.test(location.search);
 if(!saved.guida&&!TEST)$('guida').showModal();
 let lastT=performance.now();
 // un'animazione alla volta: con la spiegazione aperta il gioco si ferma
-function loop(now){const dt=Math.min(.05,(now-lastT)/1000)*(window.__speed||1);lastT=now;if(!$('explain').open){update(dt);render();}requestAnimationFrame(loop);}
+function grafica(v,perche){
+  if(v===LEGGERO)return;LEGGERO=v;$('grafica-leggera').checked=v;cielo=null;resize();
+  if(perche)say(perche);
+}
+$('grafica-leggera').checked=LEGGERO;
+$('grafica-leggera').onchange=e=>{saved.grafica=e.target.checked?'leggera':'piena';store.set(saved);grafica(e.target.checked);};
+/* Se i fotogrammi arrivano lenti (mediana oltre 25 ms su due secondi di gioco) si passa da soli alla grafica
+   leggera, una volta sola: la scelta resta salvata e nella guida si torna indietro. */
+const campioni=[];let dispari=false;
+function misura(ms){
+  if(LEGGERO||saved.grafica||(TEST&&!Q.has('autoleggero'))||document.hidden||ms>250)return;
+  campioni.push(ms);if(campioni.length<120)return;
+  const med=campioni.sort((a,b)=>a-b)[60];campioni.length=0;
+  if(med>25){saved.grafica='leggera';store.set(saved);grafica(true,'Grafica leggera: su questo dispositivo il gioco andava a scatti. Si cambia nella guida.');}
+}
+function loop(now){const ms=now-lastT,dt=Math.min(.05,ms/1000)*(window.__speed||1);lastT=now;
+  if(!$('explain').open){update(dt);
+    // in grafica leggera, a scena ferma, un fotogramma su due: la viandante respira lo stesso
+    dispari=!dispari;if(!(LEGGERO&&dispari&&!busy()&&!ch.step&&!hint))render();
+    if(!finestraAperta())misura(ms);}
+  requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 if(TEST)window.__prospettiva={SETS,genLevel,levelData,makeWorld,solve,kkOf,load,act,walkTo,passo,annulla,pathIn,maniglie,
   get w(){return w},get ch(){return ch},get won(){return won},get lv(){return lv},get graph(){return graph},get vk(){return vk},
-  get busy(){return busy()},get moves(){return moves},get storia(){return storia.length},get tema(){return T}};
+  get busy(){return busy()},get leggero(){return LEGGERO},get S(){return S},get bordi(){return bordi},
+  inquadratura(){const G=guscioPx(puntiFigura(),S).map(p=>[p[0]+OX,p[1]+OY]);let fuori=0;
+    for(const p of G)fuori=Math.max(fuori,-p[0],p[0]-W,-p[1],p[1]-H);
+    const sotto=bordi.ost.filter(r=>{const q=[r[0]+6,r[1]+6,r[2]-6,r[3]-6];
+      return!guscio(G.concat()).length?false:G.some(p=>p[0]>q[0]&&p[0]<q[2]&&p[1]>q[1]&&p[1]<q[3])||[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]].some(c=>dentroPoligono(G,c[0],c[1]));}).length;
+    return{fuori,sotto,S,W,H};},
+  ordine:()=>ordineDiDisegno().length,render,get moves(){return moves},get storia(){return storia.length},get tema(){return T}};
 }
 </script>
 </body>
