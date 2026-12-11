@@ -24,7 +24,8 @@ const SCENE = {
   proporzionalita_diretta_inversa: ['intro', 'd', 'i', 'n', 'prevedi', 'end'],
   polinomio_ignoto: ['intro', 'domande', 'dimezza', 'confessione', 'tessere', 'duello', 'end'],
   tartaglia_3d: ['intro', 'storia', 'regola', 'righe', 'scelte', 'hockey', 'fibonacci', 'multipli', 'end'],
-  esponenziali_scale_log: ['intro', 'righello', 'esponenziale', 'potenza', 'retta', 'end']
+  esponenziali_scale_log: ['intro', 'righello', 'esponenziale', 'potenza', 'retta', 'end'],
+  prospettiva_geometrie_impossibili: ['intro', 'proiezione', 'chiave', 'coperto', 'ponte', 'risolutore', 'end']
 };
 
 test('Polinomio Ignoto: Spiegami in testata e nel banco delle tessere, Esc chiude', async ({ page }) => {

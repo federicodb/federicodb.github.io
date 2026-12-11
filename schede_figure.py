@@ -915,6 +915,30 @@ def tetracubi_cubo():
     return _svg(620, 244, "".join(out), "Due tetracubi uguali formano il cubo 2 per 2 per 2; il cubo 4 per 4 per 4 contiene 16 pezzi")
 
 
+def prospettiva_vista():
+    """ Prospettiva: due coppie di cubi a quote diverse che sullo schermo isometrico sembrano un solo cammino,
+        e la stessa scena vista di fianco, con la linea di vista diagonale (1, 1, 1) """
+    blu, arancio = (11, 114, 133), (194, 65, 12)
+    a, b = [(0, 0, 0), (1, 0, 0)], [(3, 1, 1), (4, 1, 1)]
+    out = [_t(150, 22, "sullo schermo: un solo cammino", 14, weight=700),
+           _iso_cubetti(a + b, 112, 104, 34, lambda c: blu if c in a else arancio),
+           _t(150, 214, "chiavi (x − y, z − y): (1, 0) e (2, 0)", 13, color=ACC, weight=700)]
+    # di fianco: x in orizzontale, y in verticale (z non si vede)
+    k, x0, y0 = 40, 352, 168
+    q = lambda x, y: (x0 + x * k, y0 - y * k)
+    out += [_t(470, 22, "di fianco: quote diverse", 14, weight=700),
+            _line(x0 - 10, y0, x0 + 5.4 * k, y0, INK, 1.2), _t(x0 + 5.4 * k, y0 + 16, "x", 12, "end", italic=True),
+            _line(x0 - 10, y0, x0 - 10, y0 - 2.6 * k, INK, 1.2), _t(x0 - 16, y0 - 2.5 * k, "y", 12, "end", italic=True)]
+    for (x, y, z) in a + b:
+        col = ACC if (x, y, z) in a else ACC2
+        px, py = q(x, y + 1)
+        out.append(_rect(px, py, k, k, "rgba(11,114,133,0.13)" if col == ACC else "rgba(194,65,12,0.13)", col, 1.6))
+    (sx, sy), (ex, ey) = q(1.7, 0.2), q(4.3, 2.8)  # per i centri delle facce di sopra: (2,5; 1) e (3,5; 2)
+    out += [_line(sx, sy, ex, ey, INK, 1.2, "5 4"), _t(ex + 4, ey + 4, "linea di vista", 12, "start", "#333"),
+            _t(470, 214, "blu a quota 0, arancio a quota 1 e più in là", 12, color="#333")]
+    return _svg(620, 228, "".join(out), "Due coppie di cubi a quote diverse sembrano attaccate nella vista isometrica; di fianco si vede che non lo sono")
+
+
 def vaso_polare():
     """ Uno strato del vaso visto dall'alto, r(θ) = R + A·sin(6θ), e il filo a elica visto di lato """
     out = []

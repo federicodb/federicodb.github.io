@@ -50,6 +50,7 @@ Questa tabella è un promemoria rigenerabile, non la fonte.
 | Pista di Funzioni 3D | `pista_funzioni.html` | Funzioni lineari, Pendenza di una retta, Rette parallele e perpendicolari, La parabola, Equazioni di secondo grado, Scomposizioni | `funzioni-lineari, retta-pendenza, rette-parallele, parabola, equazioni-2, scomposizioni` |
 | Prodotti Notevoli: dimostrazioni geometriche 2D e 3D | `dimostrazione_geometrica_prodotti_notevoli.html` | Prodotti notevoli, Solidi e volumi | `prodotti-notevoli, solidi` |
 | Proporzionalità diretta e inversa | `proporzionalita_diretta_inversa.html` | Proporzionalità diretta e inversa, Proporzioni | `proporzionalita, proporzioni` |
+| Prospettiva: geometrie impossibili | `prospettiva_geometrie_impossibili.html` | Solidi e volumi | `solidi` |
 | Random Walk 3D: Hypercaos & Chromatic Memory | `random_walk.html` | Probabilità | `probabilita` |
 | Simulatore di Automi Cellulari e Particelle | `soglie_particelle_automa_cellulare.html` | nessuno | `nessuno` |
 | Simulazione CA: Fasori & Onde | `corrente_4el_sincos.html` | Goniometria, Trigonometria del triangolo rettangolo | `goniometria, trigonometria` |
