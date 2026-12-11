@@ -4,6 +4,63 @@
 
 const db = [
     {
+        "title": "Prospettiva: geometrie impossibili",
+        "excerpt": "Gioco di geometrie impossibili in proiezione isometrica: una viandante attraversa architetture sospese in cui due blocchi che sullo schermo sembrano attaccati sono davvero collegati, e un blocco coperto non si raggiunge. Ponti girevoli, ascensori, carrelli e piastre a pressione; ogni livello è generato da un algoritmo e verificato da un risolutore che conta il numero minimo di azioni. Nove set a difficoltà crescente e una modalità infinita.",
+        "tags": [
+            "1 EL",
+            "2 EL",
+            "ALGORITMI",
+            "ASSONOMETRIA",
+            "COORDINATE NELLO SPAZIO",
+            "ESCHER",
+            "GEOMETRIE IMPOSSIBILI",
+            "GIOCO",
+            "GIOCO MATEMATICO",
+            "GRAFI",
+            "IND_C2:CODING E SIMULAZIONI STEM",
+            "MAT_A4:PROPRIETÀ GEOMETRICHE IN CONTESTI OPERATIVI",
+            "MAT_C1:LINGUAGGIO E METODI DELLA MATEMATICA",
+            "MAT_C2:PENSIERO RAZIONALE IN CONTESTI REALI",
+            "MAT_C4:MODELLI GEOMETRICI E SPAZIALI",
+            "MAT_C4:UTILIZZARE CONCETTI E MODELLI GEOMETRICI PER INTERPRETARE LA REALTÀ E GESTIRE CONFIGURAZIONI SPAZIALI",
+            "MAT_K3:GEOMETRIA EUCLIDEA E ANALITICA",
+            "PROIEZIONE ISOMETRICA",
+            "PROSPETTIVA",
+            "RICERCA IN AMPIEZZA",
+            "ROTAZIONI",
+            "SOFT_2:PROBLEM SOLVING E PENSIERO CRITICO",
+            "SOLIDI",
+            "TRIANGOLO DI PENROSE",
+            "VISIONE SPAZIALE"
+        ],
+        "date": "2026-12-11",
+        "url": "content/apps/prospettiva_geometrie_impossibili.html",
+        "type": "app",
+        "icon": "💻",
+        "game_type": "arcade",
+        "thumbnail": "content/assets/thumbnails/prospettiva_geometrie_impossibili.webp",
+        "allenamento": [
+            {
+                "id": "solidi",
+                "titolo": "Solidi e volumi",
+                "url": "allenamento/#/lezione/solidi/1",
+                "mat": [
+                    "MAT_K3",
+                    "MAT_A4",
+                    "MAT_C4"
+                ]
+            }
+        ],
+        "scheda": "schede/prospettiva_geometrie_impossibili.html",
+        "journal": [
+            {
+                "titolo": "Prospettiva: vale ciò che si vede",
+                "url": "journal/2026-12-11-prospettiva-vale-cio-che-si-vede/",
+                "data": "2026-12-11"
+            }
+        ]
+    },
+    {
         "title": "Esponenziali e scale logaritmiche",
         "excerpt": "Cinque tappe per le lezioni su esponenziali e logaritmi: che cosa vuol dire 2 elevato a π, perché sull'asse logaritmico tratti uguali sono rapporti uguali, perché le tacche si stringono dentro una decade, quale carta (Lin-Lin, Lin-Log, Log-Log) raddrizza rette, esponenziali e potenze, e una sfida per leggere la legge da una retta.",
         "tags": [

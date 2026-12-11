@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="it" data-tipo="gioco">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Prospettiva: geometrie impossibili</title>
+  <link rel="icon" href="data:,">
+  <!-- miniatura catturata a mano (livello in corso) nei due temi: tools/miniature_fisse.cjs -->
+  <meta name="miniatura" content="fissa">
+  <meta name="description" content="Gioco di geometrie impossibili in proiezione isometrica: una viandante attraversa architetture sospese in cui due blocchi che sullo schermo sembrano attaccati sono davvero collegati, e un blocco coperto non si raggiunge. Ponti girevoli, ascensori, carrelli e piastre a pressione; ogni livello è generato da un algoritmo e verificato da un risolutore che conta il numero minimo di azioni. Nove set a difficoltà crescente e una modalità infinita.">
+  <meta name="keywords" content="Prospettiva, Proiezione isometrica, Assonometria, Geometrie impossibili, Escher, Triangolo di Penrose, Visione spaziale, Solidi, Rotazioni, Coordinate nello spazio, Grafi, Ricerca in ampiezza, Algoritmi, Gioco matematico, 1 EL, 2 EL, Gioco, MAT_K3:Geometria euclidea e analitica, MAT_C4:Modelli Geometrici e Spaziali, MAT_A4:Proprietà geometriche in contesti operativi, MAT_C2:Pensiero razionale in contesti reali, MAT_C1:Linguaggio e metodi della matematica, SOFT_2:Problem solving e pensiero critico, IND_C2:Coding e simulazioni STEM">
+  <meta name="allenamento" content="solidi">
+  <meta name="parole" content="geometria, algoritmi">
+  <meta name="date" content="2026-12-11">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; -webkit-user-select: none; user-select: none; }
+    .ok-indietro .corto { display: none; }
+
+    /* campo di gioco: la tela riempie tutto lo spazio sotto la testata */
+    .campo { position: relative; flex: 1; min-height: 0; background: var(--bg); }
+    #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+    .hud { position: absolute; top: 10px; left: 16px; right: 16px; pointer-events: none; }
+    .hud-titolo { font-family: var(--title); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+    .hud-riga { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text-2); font-size: .95rem; margin-top: 2px; }
+    .hud-riga b { color: var(--accento); font-variant-numeric: tabular-nums; }
+    .barra { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px; padding: 0 10px; pointer-events: none; }
+    .barra .ok-btn { pointer-events: auto; min-height: 44px; }
+    .messaggio { position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); transform: translateX(-50%); width: max-content; max-width: min(560px, 92%);
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; text-align: center; box-shadow: var(--ombra);
+      opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .messaggio.on { opacity: 1; }
+    .attesa { position: absolute; inset: 0; display: grid; place-items: center; background: var(--velo); }
+    .attesa p { margin: 0; }
+
+    /* finestre */
+    dialog.ok-finestra { width: min(560px, 94vw); max-height: min(88dvh, 760px); overflow: auto; }
+    dialog.ok-finestra h2 { font-family: var(--title); font-size: 1.5rem; margin: 0 0 10px; }
+    dialog.ok-finestra h3 { font-family: var(--title); font-size: 1.05rem; margin: 14px 0 4px; }
+    dialog.ok-finestra p, dialog.ok-finestra li { color: var(--text-2); }
+    dialog.ok-finestra p { margin: 6px 0; }
+    dialog.ok-finestra ul { margin: 4px 0; padding-left: 20px; }
+    dialog.ok-finestra strong { color: var(--text); }
+    .piedi { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    kbd { font: 700 .85em ui-monospace, monospace; border: 1px solid var(--border-forte); border-radius: 6px; padding: 0 5px; background: var(--surface-2); color: var(--text); }
+    .formula { overflow-x: auto; color: var(--text); }
+
+    /* elenco dei livelli */
+    .serie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 4px; }
+    .serie strong { font-variant-numeric: tabular-nums; }
+    .nota { color: var(--muted); font-size: .88rem; margin: 4px 0 10px; }
+    .set { padding: 12px 0; border-top: 1px solid var(--border); }
+    .set h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+    .set h3 i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+    .set h3 span { margin-left: auto; font: 400 .85rem var(--sans); color: var(--muted); }
+    .set p { font-size: .92rem; margin: 2px 0 8px; }
+    .griglia { display: flex; flex-wrap: wrap; gap: 6px; }
+    .griglia .ok-btn { min-width: 44px; min-height: 44px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+    .griglia .ok-btn.fatto { background: color-mix(in srgb, var(--c) 24%, var(--surface-2)); border-color: var(--c); }
+    .griglia .ok-btn[aria-current="true"] { outline: 2px solid var(--accento); outline-offset: 1px; font-weight: 700; }
+
+    /* spiegazione animata in finestra */
+    #explain { width: min(1000px, 96vw); height: min(88vh, 820px); max-height: none; padding: 0; overflow: hidden; border-radius: 20px; background: #000; border: 1px solid var(--border); }
+    #explain::backdrop { background: var(--velo); }
+    #explain iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #explainClose { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: #1f1f24; color: #fff; font-size: 1.1rem; cursor: pointer; }
+    #explainClose:hover { background: #33333a; }
+    .ok-azioni .ok-btn[data-explain] { white-space: nowrap; }
+
+    @media (max-width: 699px) {
+      .ok-azioni .solo-largo { display: none; }
+      .ok-testata-in { gap: 8px; padding: 8px 10px; }
+      .ok-indietro .lungo { display: none; }
+      .ok-indietro .corto { display: inline; }
+      .ok-logo small { display: none; }
+      .ok-azioni .ok-btn { padding: 6px 10px; }
+      .hud { left: 12px; right: 12px; top: 8px; }
+      .hud-titolo { font-size: 1rem; }
+      .hud-riga { font-size: .88rem; }
+      .barra .ok-btn { padding: 6px 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html" aria-label="Torna a Orfini Math Lab"><span class="lungo">← Orfini Math Lab</span><span class="corto">←</span></a>
+      <div class="ok-logo">
+        <small>Geometrie impossibili</small>
+        <h1>Prospettiva</h1>
+      </div>
+      <div class="ok-azioni">
+        <button class="ok-btn" id="btn-livelli" type="button">Livelli</button>
+        <button class="ok-btn" id="btn-guida" type="button">Guida</button>
+        <button class="ok-btn" type="button" data-explain="" aria-label="Spiegami: animazione di un minuto">▶<span class="solo-largo"> Spiegami</span></button>
+        <button data-ok-tema type="button"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="campo" id="campo">
+    <canvas id="c" role="img" aria-label="Il livello visto in proiezione isometrica. Tocca un blocco per camminare, tocca le manovelle per muovere i meccanismi. Da tastiera: frecce per camminare, numeri per i meccanismi."></canvas>
+    <div class="hud">
+      <div class="hud-titolo" id="titolo"></div>
+      <div class="hud-riga"><span id="azioni"></span><span id="etichette"></span></div>
+    </div>
+    <div class="messaggio" id="messaggio" role="status" aria-live="polite"></div>
+    <div class="barra">
+      <button class="ok-btn" id="btn-annulla" type="button" title="Annulla l'ultima azione (Z)" disabled>↶ Annulla</button>
+      <button class="ok-btn" id="btn-ricomincia" type="button" title="Ricomincia il livello (R)">Ricomincia</button>
+      <button class="ok-btn" id="btn-aiuto" type="button" title="Mostra la prossima azione giusta (S)">Suggerimento</button>
+    </div>
+    <div class="attesa" id="attesa" hidden><p class="ok-pannello">Costruisco il livello e controllo che si possa risolvere…</p></div>
+  </main>
+
+  <dialog class="ok-finestra" id="guida" aria-labelledby="guida-t">
+    <h2 id="guida-t">Come si gioca</h2>
+    <p>Porta la viandante e la sua lucciola fino al <strong>varco di luce</strong>.</p>
+    <p><strong>Vale ciò che si vede.</strong> Due blocchi che sullo schermo sembrano attaccati sono davvero collegati, anche se nello spazio stanno a quote diverse. Se una faccia ne copre un’altra, di lì non si passa.</p>
+    <ul>
+      <li>Tocca un blocco per camminarci sopra.</li>
+      <li>Tocca una <strong>manovella</strong> per girare un ponte o muovere un ascensore o un carrello.</li>
+      <li>Le <strong>piastre</strong> a pressione azionano un meccanismo lontano quando ci sali.</li>
+      <li>Ogni livello ha un numero minimo di azioni (manovelle e piastre): camminare non conta.</li>
+    </ul>
+    <h3>Da tastiera</h3>
+    <p>Frecce per camminare (<kbd>↑</kbd> in alto a destra, <kbd>→</kbd> in basso a destra, <kbd>↓</kbd> in basso a sinistra, <kbd>←</kbd> in alto a sinistra), <kbd>1</kbd>…<kbd>9</kbd> per le manovelle, <kbd>Z</kbd> annulla, <kbd>R</kbd> ricomincia, <kbd>S</kbd> suggerimento.</p>
+    <details class="ok-piega">
+      <summary>Perché funziona</summary>
+      <p>Lo schermo mostra lo spazio in <strong>proiezione isometrica</strong>: il punto $(x,\,y,\,z)$, con $y$ verso l’alto, finisce nel punto</p>
+      <p class="formula">$X = (x - z)\cos 30^\circ \qquad Y = (x + z)\sin 30^\circ - y$</p>
+      <p>Il cubo in $(x+1,\,y+1,\,z+1)$ cade esattamente sopra quello in $(x,\,y,\,z)$: la profondità si perde. Per questo il gioco riconosce una casella dalla sua chiave $(x - y,\; z - y)$, che è la stessa per tutti i cubi allineati con lo sguardo, e collega due caselle quando le chiavi differiscono di 1.</p>
+      <p>Le stesse illusioni stanno nelle stampe di M. C. Escher (<em>Belvedere</em>, <em>Cascata</em>) e nel triangolo di Penrose.</p>
+      <p><button class="ok-btn" type="button" data-explain="proiezione">▶ Guarda l'animazione</button></p>
+      <p>Ogni livello è generato da un algoritmo con un seme e controllato da un risolutore: una ricerca in ampiezza sugli stati del mondo (posizione, meccanismi) trova il numero minimo di azioni. Lo stesso risolutore dà i suggerimenti.</p>
+    </details>
+    <div class="piedi"><button class="ok-btn ok-btn--primario" id="btn-chiudi-guida" type="button" autofocus>Gioca</button></div>
+  </dialog>
+
+  <dialog class="ok-finestra" id="livelli" aria-labelledby="livelli-t">
+    <h2 id="livelli-t">Livelli</h2>
+    <div class="serie"><span>Serie n. <strong id="serie-n"></strong></span><button class="ok-btn" id="btn-nuova-serie" type="button">Livelli nuovi</button></div>
+    <p class="nota" id="serie-nota"></p>
+    <div id="elenco"></div>
+    <div class="piedi"><button class="ok-btn" id="btn-chiudi-livelli" type="button">Chiudi</button></div>
+  </dialog>
+
+  <dialog class="ok-finestra" id="vittoria" aria-labelledby="vittoria-t">
+    <h2 id="vittoria-t">Varco raggiunto</h2>
+    <p id="vittoria-p"></p>
+    <div class="piedi">
+      <button class="ok-btn" id="btn-rigioca" type="button">Rigioca</button>
+      <button class="ok-btn ok-btn--primario" id="btn-avanti" type="button">Livello successivo</button>
+    </div>
+  </dialog>
+
+  <dialog id="explain" aria-label="Spiegazione animata">
+    <button type="button" id="explainClose" aria-label="Chiudi spiegazione">✕</button>
+    <iframe id="explainFrame" title="Spiegazione animata: perché due cubi lontani si toccano sullo schermo" allow="fullscreen"></iframe>
+  </dialog>
+
+<script>
+{
+/* =========================================================
+   1. Matematica di base
+   ========================================================= */
+const I3=[[1,0,0],[0,1,0],[0,0,1]];
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+const rotM=a=>{const c=Math.cos(a),s=Math.sin(a);return[[c,0,s],[0,1,0],[-s,0,c]];};
+const mv=(M,v)=>[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const rq1=v=>[v[2],v[1],-v[0]],rqi=v=>[-v[2],v[1],v[0]];
+const rotQ=(v,k)=>{k=((k%4)+4)%4;for(let i=0;i<k;i++)v=rq1(v);return v;};
+const rotQi=(v,k)=>{k=((k%4)+4)%4;for(let i=0;i<k;i++)v=rqi(v);return v;};
+const rotQmat=k=>{const c=[rotQ([1,0,0],k),rotQ([0,1,0],k),rotQ([0,0,1],k)];return[[c[0][0],c[1][0],c[2][0]],[c[0][1],c[1][1],c[2][1]],[c[0][2],c[1][2],c[2][2]]];};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>toHex(hex(a).map((v,i)=>v+(hex(b)[i]-v)*t));
+const rgb=(c,k)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')})`;
+const rgba=(h,a)=>{const c=hex(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`;};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(r,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* Colori di sezione del sito (attività, allenati, archivio, journal, matematica, blu, sole) */
+const ACC=['#4cd5f0','#37dc8f','#fabd42','#f584c0','#bf5af2','#6495f7','#ffd652'];
+const SUN='#ffd652',SCARF='#ff5d73';
+
+/* =========================================================
+   2. Mondo, grafo "di ciò che si vede", risolutore
+   Chiave visiva (nella vista corrente): (x-y, z-y). Piastrelle con chiavi a distanza 1 sono collegate
+   solo se le loro facce superiori sono interamente visibili, cioè appaiono complanari.
+   ========================================================= */
+function makeWorld(lv){
+  const w={tiles:[],blocks:[],mechs:[]};
+  for(const t of lv.tiles){const b={kind:'tile',p:t.p,goal:!!t.goal,start:!!t.start};if(t.plate!==undefined)b.plate=t.plate;w.tiles.push(b);w.blocks.push(b);}
+  lv.mechs.forEach((md,i)=>{
+    const m=Object.assign({},md,{i,blocks:[]});
+    if(m.type==='lift'&&!m.ax)m.ax=[0,1,0];
+    m.k=0;m.angle=0;m.idx=md.idx0||0;m.y=m.type==='lift'?m.stops[m.idx]:0;m.anim=null;m.used=false;
+    w.mechs.push(m);
+    for(const off of md.members){const b={kind:'tile',mech:m,off};w.tiles.push(b);w.blocks.push(b);m.blocks.push(b);}
+  });
+  for(const p of (lv.sup||[]))w.blocks.push({kind:'sup',p});
+  w.tiles.forEach((t,i)=>t.id=i);
+  return w;
+}
+const kkOf=w=>w.mechs.map(m=>m.type==='rot'?((m.k%4)+4)%4:m.idx);
+const liftPos=(m,s,off)=>add(add(m.base,scl(m.ax||[0,1,0],s)),off);
+function cellInt(b,kk,vk){
+  const m=b.mech;let c;
+  if(!m)c=b.p;
+  else if(m.type==='rot')c=add(m.pivot,rotQ(b.off,kk[m.i]));
+  else c=liftPos(m,m.stops[kk[m.i]],b.off);
+  return rotQ(c,vk);
+}
+function graphFor(w,kk,vk){
+  const vis=new Map();
+  for(const b of w.blocks){const c=cellInt(b,kk,vk),k=(c[0]-c[1])+','+(c[2]-c[1]),d=c[0]+c[1]+c[2],e=vis.get(k);if(e===undefined||d>e)vis.set(k,d);}
+  const g=new Map();
+  for(const t of w.tiles){
+    const c=cellInt(t,kk,vk),A=c[0]-c[1],B=c[2]-c[1],d=c[0]+c[1]+c[2];
+    let hid=false;
+    for(const [dx,dy] of [[0,0],[-1,-1],[-1,0],[0,-1]]){const e=vis.get((A+dx)+','+(B+dy));if(e!==undefined&&e>d){hid=true;break;}}
+    if(hid)continue;
+    const k=A+','+B,pr=g.get(k);if(!pr||pr.d<d)g.set(k,{t,d,A,B});
+  }
+  const keyOf=new Map();for(const e of g.values())keyOf.set(e.t,[e.A,e.B]);
+  return{g,keyOf};
+}
+// Le piastre a pressione si possono raggiungere ma non attraversare: entrarci le aziona.
+function reachOf(gr,t){
+  if(!gr.keyOf.has(t))return[t];
+  const out=[t],seen=new Set([t]),q=[t];
+  while(q.length){const x=q.pop();if(x!==t&&x.plate!==undefined)continue;const k=gr.keyOf.get(x);
+    for(const [dx,dy] of DIRS){const n=gr.g.get((k[0]+dx)+','+(k[1]+dy));if(n&&!seen.has(n.t)){seen.add(n.t);out.push(n.t);q.push(n.t);}}}
+  return out;
+}
+function pathIn(gr,from,to){
+  const a=gr.keyOf.get(from),b=gr.keyOf.get(to);if(!a||!b)return null;
+  const sk=a.join(','),gk=b.join(',');const prev=new Map([[sk,null]]),q=[sk];
+  while(q.length){const k=q.shift();if(k===gk)break;
+    if(k!==sk&&gr.g.get(k).t.plate!==undefined)continue;
+    const [x,y]=k.split(',').map(Number);
+    for(const [dx,dy] of DIRS){const nk=(x+dx)+','+(y+dy);if(gr.g.has(nk)&&!prev.has(nk)){prev.set(nk,k);q.push(nk);}}}
+  if(!prev.has(gk))return null;
+  const p=[];let k=gk;while(k!==sk){p.unshift(gr.g.get(k).t);k=prev.get(k);}return p;
+}
+const stepKK=(w,kk,i)=>{const n=kk.slice(),m=w.mechs[i];n[i]=m.type==='rot'?(n[i]+1)%4:(n[i]+1)%m.stops.length;return n;};
+// Ricerca in ampiezza sugli stati: camminare è gratuito, ogni azione (manovella, piastra, vista) costa 1.
+function solve(w,kk0,vk0,startT,viewRot,limit){
+  limit=limit||40000;
+  const cache=new Map(),G=(kk,vk)=>{const s=kk.join(',')+'|'+vk;let x=cache.get(s);if(!x){x=graphFor(w,kk,vk);cache.set(s,x);}return x;};
+  const goal=w.tiles.find(t=>t.goal),handles=w.mechs.filter(m=>!m.plate).map(m=>m.i);
+  const key=(kk,vk,rs)=>kk.join(',')+'|'+vk+'|'+rs.map(t=>t.id).sort((a,b)=>a-b).join('.');
+  const rs0=reachOf(G(kk0,vk0),startT),seen=new Set([key(kk0,vk0,rs0)]);
+  let q=[{kk:kk0,vk:vk0,t:startT,rs:rs0,prev:null,act:null}],n=0;
+  while(q.length){
+    const nq=[];
+    for(const s of q){
+      if(s.rs.includes(goal)){const out=[];let x=s;while(x.prev){out.unshift(x.act);x=x.prev;}return out;}
+      const push=(kk,vk,u,a)=>{const rs=reachOf(G(kk,vk),u),k=key(kk,vk,rs);if(seen.has(k))return;seen.add(k);nq.push({kk,vk,t:u,rs,prev:s,act:Object.assign({u},a)});n++;};
+      for(const u of s.rs){
+        if(u.plate!==undefined&&(u!==s.t||s.rs.length>1))push(stepKK(w,s.kk,u.plate),s.vk,u,{type:'p',i:u.plate});
+        if(u!==s.t&&u.plate!==undefined)continue;
+        for(const i of handles)push(stepKK(w,s.kk,i),s.vk,u,{type:'m',i});
+        if(viewRot){push(s.kk,(s.vk+1)%4,u,{type:'v',dir:1});push(s.kk,(s.vk+3)%4,u,{type:'v',dir:-1});}
+      }
+      if(n>limit)return null;
+    }
+    q=nq;
+  }
+  return null;
+}
+
+/* =========================================================
+   3. Generatore procedurale
+   Il cammino è tracciato nello spazio delle chiavi visive, a tratti con quote variabili (le illusioni),
+   separati da connettori: ponte girevole, ponte lungo, ascensore, carrello, cambio di vista.
+   Vincolo di complanarità: verso +a/+b la quota non scende, verso -a/-b non sale.
+   ========================================================= */
+function build(r,P,f){
+  const tiles=[],mechs=[],occ=[new Set(),new Set(),new Set(),new Set()];
+  const ks=(a,b)=>a+','+b;
+  const keyP=(p,v)=>{const c=rotQ(p,v);return[c[0]-c[1],c[2]-c[1]];};
+  const mark=p=>{for(let v=0;v<4;v++)occ[v].add(ks(...keyP(p,v)));};
+  const fromKey=(a,b,h,v)=>rotQi([a+h,h,b+h],v);
+  const free=(a,b,v)=>!occ[v].has(ks(a,b));
+  const clear=(a,b,v,allow)=>{
+    if(!free(a,b,v))return false;
+    for(const [dx,dy] of [...DIRS,[1,1],[-1,-1]]){const k=ks(a+dx,b+dy);if(allow&&allow.includes(k))continue;if(occ[v].has(k))return false;}
+    return true;};
+  const hstep=(d,h0)=>d<2?Math.min(6,ri(r,h0,h0+3)):Math.max(-3,ri(r,h0-3,h0));
+  const near=(x,y)=>Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1])<=1;
+  const addMech=m=>{m.i=mechs.length;mechs.push(m);return m;};
+  let v=0,a=0,b=0,h=0,dir=ri(r,0,3),last=null;
+  const grow=len=>{
+    for(let i=0;i<len;i++){
+      if(i>0){
+        const opts=r()<.6?[dir,(dir+1)%4,(dir+3)%4]:shuffle(r,[(dir+1)%4,(dir+3)%4,dir]);
+        let ok=false;
+        for(const d of opts){const na=a+DIRS[d][0],nb=b+DIRS[d][1];if(clear(na,nb,v,[ks(a,b)])){a=na;b=nb;dir=d;ok=true;break;}}
+        if(!ok)return false;
+        if(r()<P.illu){const dh=ri(r,1,3);h=dir<2?Math.min(6,h+dh):Math.max(-3,h-dh);}
+      }
+      const p=fromKey(a,b,h,v);last={p};tiles.push(last);mark(p);
+    }
+    return true;};
+  const segLen=()=>ri(r,P.seg[0],Math.max(P.seg[0],Math.round(P.seg[0]+(P.seg[1]-P.seg[0])*(.4+.6*f))));
+
+  const connRot=tail=>{
+    for(let tr=0;tr<12;tr++){
+      const d=ri(r,0,3),G=[a+DIRS[d][0],b+DIRS[d][1]];
+      const d2=pick(r,[d,(d+1)%4,(d+3)%4]),N=[G[0]+DIRS[d2][0],G[1]+DIRS[d2][1]];
+      const t=pick(r,[0,1,2,3].filter(x=>x!==d)),Pv=[G[0]-DIRS[t][0],G[1]-DIRS[t][1]];
+      const arms=DIRS.map(dd=>[Pv[0]+dd[0],Pv[1]+dd[1]]);
+      if(!free(...Pv,v)||arms.some(x=>!free(...x,v)))continue;
+      if(!clear(G[0],G[1],v,[ks(a,b)]))continue;
+      if(!tail&&(arms.some(x=>near(x,N))||near(Pv,N)||!clear(N[0],N[1],v,[])))continue;
+      const hp=hstep(d,h),pivot=fromKey(Pv[0],Pv[1],hp,v);
+      const offT=rotQi([DIRS[t][0],0,DIRS[t][1]],v),k0=ri(r,f>.5?2:1,3),off0=rotQi(offT,k0);
+      const m=addMech({type:'rot',pivot,members:[[0,0,0],off0]});
+      mark(pivot);for(let k=0;k<4;k++)mark(add(pivot,rotQ(off0,k)));
+      if(!tail){a=N[0];b=N[1];h=hstep(d2,hp);dir=d2;}
+      return m;
+    }
+    return null;};
+  const connRotLong=()=>{
+    for(let tr=0;tr<12;tr++){
+      const d=ri(r,0,3),G1=[a+DIRS[d][0],b+DIRS[d][1]];
+      const t=pick(r,[(d+1)%4,(d+3)%4]),G2=[G1[0]+DIRS[t][0],G1[1]+DIRS[t][1]],Pv=[G1[0]-DIRS[t][0],G1[1]-DIRS[t][1]];
+      const d2=pick(r,[t,d]),N=[G2[0]+DIRS[d2][0],G2[1]+DIRS[d2][1]];
+      const sweep=[];for(const dd of DIRS)for(const k of [1,2])sweep.push([Pv[0]+dd[0]*k,Pv[1]+dd[1]*k]);
+      if(!free(...Pv,v)||sweep.some(x=>!free(...x,v)))continue;
+      if(sweep.some(x=>ks(...x)===ks(...N)||(ks(...x)!==ks(...G2)&&near(x,N)))||near(Pv,N))continue;
+      if(!clear(G1[0],G1[1],v,[ks(a,b)])||!clear(N[0],N[1],v,[]))continue;
+      const hp=hstep(d,h),pivot=fromKey(Pv[0],Pv[1],hp,v);
+      const offT=rotQi([DIRS[t][0],0,DIRS[t][1]],v),k0=ri(r,1,3),off0=rotQi(offT,k0);
+      const m=addMech({type:'rot',pivot,members:[[0,0,0],off0,scl(off0,2)]});
+      mark(pivot);for(let k=0;k<4;k++){const o=rotQ(off0,k);mark(add(pivot,o));mark(add(pivot,scl(o,2)));}
+      a=N[0];b=N[1];h=hstep(d2,hp);dir=d2;return m;
+    }
+    return null;};
+  const connLift=slide=>{
+    for(let tr=0;tr<12;tr++){
+      const d=ri(r,0,3),L0=[a+DIRS[d][0],b+DIRS[d][1]],n=ri(r,2,3);
+      let e,ax;
+      if(slide){const ei=pick(r,[0,1,2,3].filter(x=>x!==(d+2)%4));e=DIRS[ei];ax=rotQi([e[0],0,e[1]],v);}
+      else{const sg=r()<.5?1:-1;e=[-sg,-sg];ax=[0,sg,0];}
+      const pos=[];for(let j=0;j<=n;j++)pos.push([L0[0]+e[0]*j,L0[1]+e[1]*j]);
+      const Ln=pos[n],d2=ri(r,0,3),N=[Ln[0]+DIRS[d2][0],Ln[1]+DIRS[d2][1]];
+      if(pos.some(p=>!free(p[0],p[1],v)||ks(...p)===ks(...N)))continue;
+      if(!clear(L0[0],L0[1],v,[ks(a,b),ks(...pos[1])])||!clear(N[0],N[1],v,[]))continue;
+      if(near(N,[a,b])||pos.slice(0,-1).some(p=>near(N,p)))continue;
+      const hl=hstep(d,h),base=fromKey(L0[0],L0[1],hl,v);
+      const m=addMech({type:'lift',base,ax,stops:[0,n],members:[[0,0,0]],idx0:r()<P.away+.4*f?1:0});
+      for(let j=0;j<=n;j++)mark(add(base,scl(ax,j)));
+      a=N[0];b=N[1];h=hstep(d2,hl+ax[1]*n);dir=d2;return m;
+    }
+    return null;};
+  const connView=()=>{
+    const nv=(v+(r()<.5?1:3))%4,ck=keyP(last.p,nv);
+    for(let tr=0;tr<8;tr++){
+      const d=ri(r,0,3),N=[ck[0]+DIRS[d][0],ck[1]+DIRS[d][1]];
+      if(!clear(N[0],N[1],nv,[ks(...ck)]))continue;
+      v=nv;a=N[0];b=N[1];h=hstep(d,last.p[1]);dir=d;return true;
+    }
+    return false;};
+
+  const order=[];for(let i=0;i<P.nm;i++)order.push(pick(r,P.types.split('')));
+  for(let i=0;i<P.view;i++)order.push('v');
+  shuffle(r,order);if(order[0]==='v'&&order.length>1)order.push(order.shift());
+  if(!grow(ri(r,2,P.seg[1])))return null;
+  tiles[0].start=1;
+  const ctrl=[];
+  for(const c of order){
+    const before=tiles.length,vv=v;let m=null;
+    if(c==='v'){if(!connView())return null;}
+    else{m=c==='r'?connRot(false):c==='R'?connRotLong():connLift(c==='s');if(!m)return null;}
+    if(m&&r()<P.plate)ctrl.push({m,before,vv});
+    if(!grow(segLen()))return null;
+  }
+  last.goal=1;
+  // piastre a pressione: diramazioni cieche prima del connettore che comandano
+  for(const c of ctrl){
+    for(let tr=0;tr<14;tr++){
+      const host=tiles[ri(r,0,c.before-1)];if(host.plate!==undefined||host.goal)continue;
+      const hk=keyP(host.p,c.vv),d=ri(r,0,3),X=[hk[0]+DIRS[d][0],hk[1]+DIRS[d][1]];
+      if(!clear(X[0],X[1],c.vv,[ks(...hk)]))continue;
+      const p=fromKey(X[0],X[1],hstep(d,host.p[1]),c.vv);tiles.push({p,plate:c.m.i});mark(p);c.m.plate=true;break;
+    }
+  }
+  // vicoli ciechi
+  const nd=ri(r,P.dec[0],Math.round(P.dec[0]+(P.dec[1]-P.dec[0])*f));
+  for(let i=0;i<nd;i++){
+    const host=pick(r,tiles.filter(t=>!t.goal&&t.plate===undefined)),hk=keyP(host.p,0);v=0;
+    const d=ri(r,0,3),X=[hk[0]+DIRS[d][0],hk[1]+DIRS[d][1]];
+    if(!clear(X[0],X[1],0,[ks(...hk)]))continue;
+    a=X[0];b=X[1];h=hstep(d,host.p[1]);dir=d;const keep=last;grow(ri(r,1,3));last=keep;
+  }
+  // congegni esca: ponti girevoli che non servono (o portano fuori strada)
+  const ndm=ri(r,P.dm[0],P.dm[1]);
+  for(let i=0;i<ndm;i++){
+    const host=pick(r,tiles.filter(t=>!t.goal&&t.plate===undefined)),hk=keyP(host.p,0);
+    v=0;a=hk[0];b=hk[1];h=host.p[1];const m=connRot(true);if(m)m.decoy=true;
+  }
+  return{tiles,mechs,viewRot:P.view>0};
+}
+
+// Pilastri di sostegno: scendono finché non coprirebbero una piastrella in nessuna configurazione.
+function supports(lv){
+  const views=lv.viewRot?[0,1,2,3]:[0],pos=lv.tiles.map(t=>t.p),cells=[];
+  for(const m of lv.mechs){
+    if(m.type==='rot'){for(const off of m.members)for(let k=0;k<4;k++)pos.push(add(m.pivot,rotQ(off,k)));}
+    else{const lo=Math.min(...m.stops),hi=Math.max(...m.stops),mm2=Object.assign({ax:[0,1,0]},m);
+      for(const off of m.members)for(let s=lo;s<=hi;s++){const c=liftPos(mm2,s,off);cells.push(c);if(m.stops.includes(s))pos.push(c);}}
+  }
+  const used=new Set([...pos,...cells].map(c=>c.join(',')));
+  const S=views.map(v=>{const mp=new Map();for(const p of pos){const c=rotQ(p,v),A=c[0]-c[1],B=c[2]-c[1],d=c[0]+c[1]+c[2];
+    for(const k of [A+','+B,(A-1)+','+(B-1),(A-1)+','+B,A+','+(B-1)]){const e=mp.get(k);if(e===undefined||d<e)mp.set(k,d);}}return mp;});
+  const base=Math.min(...pos.map(p=>p[1]))-2,sup=[];
+  const col=p=>{for(let y=p[1]-1;y>=base;y--){const c=[p[0],y,p[2]],ck=c.join(',');if(used.has(ck))break;
+    let bad=false;views.forEach((v,vi)=>{const q=rotQ(c,v),e=S[vi].get((q[0]-q[1])+','+(q[2]-q[1]));if(e!==undefined&&q[0]+q[1]+q[2]>e)bad=true;});
+    if(bad)break;used.add(ck);sup.push(c);}};
+  lv.tiles.forEach(t=>col(t.p));
+  lv.mechs.forEach(m=>{if(m.type==='rot'&&m.support)col(m.pivot);});
+  return sup;
+}
+
+const FIXED=[
+ {name:'Il ponte girevole',tiles:[{p:[0,0,0],start:1},{p:[1,0,0]},{p:[2,0,0]},{p:[7,3,3]},{p:[7,3,2]},{p:[7,3,1],goal:1}],
+  mechs:[{type:'rot',pivot:[5,2,3],members:[[0,0,0],[0,0,1]],support:true}]},
+ {name:'L’ascensore',tiles:[{p:[0,0,0],start:1},{p:[1,0,0]},{p:[2,3,-1]},{p:[2,3,-2]},{p:[-1,1,-4]},{p:[-2,1,-4]},{p:[-2,1,-5],goal:1}],
+  mechs:[{type:'lift',base:[2,0,0],stops:[0,3],members:[[0,0,0]]}]},
+ {name:'La soglia',tiles:[{p:[0,0,0],start:1},{p:[1,0,0]},{p:[3,2,0]},{p:[4,2,0]},{p:[8,4,2]},{p:[9,4,2],goal:1}],
+  mechs:[{type:'lift',base:[2,0,0],stops:[0,2],members:[[0,0,0]]},{type:'rot',pivot:[6,3,0],members:[[0,0,0],[0,0,-1]]}]}];
+
+const SETS=[
+ {name:'Prologo',desc:'Tre architetture disegnate a mano per apprendere le regole.',fixed:true,n:3,acc:0},
+ {name:'Alba',desc:'Un meccanismo alla volta: ponti, ascensori, carrelli.',n:10,acc:0,
+  P:{nm:1,types:'rls',view:0,seg:[2,4],illu:.25,dec:[0,1],away:.25,plate:0,dm:[0,0],acts:[1,3]}},
+ {name:'Meriggio',desc:'Due meccanismi da coordinare, compaiono i ponti lunghi.',n:10,acc:1,
+  P:{nm:2,types:'rRls',view:0,seg:[2,4],illu:.35,dec:[0,2],away:.3,plate:0,dm:[0,1],acts:[2,6]}},
+ {name:'Congegni',desc:'Piastre a pressione che azionano meccanismi lontani.',n:10,acc:2,
+  P:{nm:2,types:'rRls',view:0,seg:[2,4],illu:.35,dec:[0,2],away:.3,plate:.75,dm:[0,1],acts:[2,7]}},
+ {name:'Vespro',desc:'Tre meccanismi, vicoli ciechi e congegni esca.',n:10,acc:3,
+  P:{nm:3,types:'rRls',view:0,seg:[2,4],illu:.45,dec:[1,3],away:.4,plate:.3,dm:[1,2],acts:[4,10]}},
+ {name:'Notte',desc:'Carrelli e ascensori da chiamare e rimandare, illusioni più fitte.',n:10,acc:4,
+  P:{nm:3,types:'lsls',view:0,seg:[2,4],illu:.55,dec:[1,2],away:.6,plate:.3,dm:[0,1],acts:[4,10]}},
+ {name:'Abisso',desc:'Ponti lunghi, piastre e congegni esca sospesi nel vuoto.',n:10,acc:5,
+  P:{nm:3,types:'rRRs',view:0,seg:[2,4],illu:.5,dec:[1,3],away:.4,plate:.5,dm:[1,2],acts:[5,12]}},
+ {name:'Zenit',desc:'Tutto insieme: la prova finale.',n:10,acc:6,
+  P:{nm:4,types:'rRls',view:0,seg:[2,4],illu:.5,dec:[1,3],away:.45,plate:.4,dm:[1,2],acts:[6,14]}},
+ {name:'Infinito',desc:'Livelli senza fine, sempre più complessi.',endless:true,acc:0}];
+
+function paramsFor(si,li){
+  const S=SETS[si];
+  if(!S.endless){const f=li/(S.n-1);return{P:S.P,f,target:S.P.acts[0]+f*(S.P.acts[1]-S.P.acts[0]),acc:S.acc};}
+  const f=Math.min(1,li/40);
+  const P={nm:Math.min(4,1+Math.floor(li/6)),types:li<3?'rls':'rRls',view:0,seg:[2,4],
+    illu:Math.min(.55,.25+li*.01),dec:[0,Math.min(3,1+Math.floor(li/8))],away:.35,plate:Math.min(.45,li*.03),
+    dm:[0,Math.min(2,Math.floor(li/10))],acts:[Math.max(1,Math.floor(li/4)),Math.max(3,5+li)]};
+  return{P,f,target:Math.min(P.acts[1],1+li*.45),acc:li%ACC.length};
+}
+function genLevel(si,li,series){
+  const pr=paramsFor(si,li),seed=(series*1000003+si*7919+li*104729)>>>0;
+  for(let relax=0;relax<4;relax++){
+    const P=Object.assign({},pr.P,{nm:Math.max(1,pr.P.nm-relax),view:relax>1?Math.min(1,pr.P.view):pr.P.view,
+      acts:[relax?1:pr.P.acts[0],pr.P.acts[1]+relax*2]});
+    let best=null,bs=1e9,valid=0;const t0=performance.now();
+    for(let at=0;at<700&&valid<12;at++){
+      if(performance.now()-t0>(best?1500:2500))break;
+      const r=mulberry32(seed+relax*99991+at*2654435761);
+      const lv=build(r,P,pr.f);if(!lv)continue;
+      lv.sup=supports(lv);
+      const w=makeWorld(lv),sol=solve(w,kkOf(w),0,w.tiles.find(t=>t.start),lv.viewRot);
+      if(!sol||sol.length<Math.max(1,P.acts[0])||sol.length>P.acts[1])continue;
+      const need=w.mechs.filter(m=>!m.decoy).length;
+      const um=new Set(sol.filter(a=>a.type!=='v').map(a=>a.i).filter(i=>!w.mechs[i].decoy)).size;
+      if(at<450&&um<need)continue;
+      if(lv.viewRot&&!sol.some(a=>a.type==='v'))continue;
+      valid++;
+      const sc=Math.abs(sol.length-pr.target)+(um<need?3:0)-(w.mechs.some(m=>m.plate)?P.plate*3:0)-(w.mechs.some(m=>m.decoy)?.5:0);
+      if(sc<bs){bs=sc;best=lv;lv.opt=sol.length;}
+    }
+    if(best){best.acc=pr.acc;return best;}
+  }
+  return null;
+}
+/* =========================================================
+   4. Tema del disegno (kit del sito: orfini_theme)
+   Le tinte dei set e dei meccanismi sono le --t1…--t8 del kit, senza il giallo (--t2) che resta al varco.
+   ========================================================= */
+const radice=document.documentElement;
+let T=null;
+function leggiTema(){
+  const cs=getComputedStyle(radice),v=n=>cs.getPropertyValue(n).trim();
+  const tinte=['--t1','--t4','--t3','--t5','--t6','--t7','--t8'].map(v).map(c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#38bdf8');
+  const chiaro=radice.classList.contains('theme-light');
+  T=chiaro?{chiaro,tinte,cielo:'#f4f5f7',stella:'18,19,26',tile:'#dfe2ea',sup:'#b4b9c7',luce:.55,lontano:.82,sole:'#c98a00',
+      gambe:'#2c2f3a',perno:'#ffffff',centro:'#12131a',ombra:'rgba(15,23,42,.22)',spenta:'rgba(15,23,42,.16)',spigolo:.5,inchiostro:'rgba(18,19,26,.55)',segno:'18,19,26'}
+    :{chiaro,tinte,cielo:'#050507',stella:'255,255,255',tile:'#3d404e',sup:'#17181f',luce:.38,lontano:.6,sole:'#ffd652',
+      gambe:'#14151d',perno:'#0e0f15',centro:'#ffffff',ombra:'rgba(0,0,0,.55)',spenta:'rgba(0,0,0,.45)',spigolo:.22,inchiostro:null,segno:'255,255,255'};
+}
+leggiTema();
+
+/* =========================================================
+   5. Stato di gioco
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const campo=$('campo'),cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,S=40,OX=0,OY=0;
+let cur={si:0,li:0},lv,w,pal,graph,ch,pending=null,moves=0,won=false,marker=null,time=0,hint=null,stars=[],links=[],dRange=[0,1];
+let vk=0,viewAngle=0,viewAnim=null,Rv=I3,C=[0,0,0],hOff=[],storia=[],tastiera=false,avvisoLontano=false;
+const reduced=()=>OK.effettiRidotti();
+const LN=(()=>{const v=[-.4,1,.45],l=Math.hypot(...v);return v.map(x=>x/l);})();
+
+const toV=p=>add(mv(Rv,sub(p,C)),C);
+const projV=p=>[OX+(p[0]-p[2])*S*0.8660254,OY+((p[0]+p[2])*0.5-p[1])*S];
+function poseW(b){
+  const m=b.mech;
+  if(!m)return{c:b.p,R:I3};
+  if(m.type==='rot'){const R=rotM(m.angle);return{c:add(m.pivot,mv(R,b.off)),R};}
+  return{c:liftPos(m,m.y,b.off),R:I3};
+}
+const poseV=b=>{const p=poseW(b);return{c:toV(p.c),R:mm(Rv,p.R)};};
+const depthOf=b=>{const c=poseV(b).c;return c[0]+c[1]+c[2];};
+const topW=t=>{const c=poseW(t).c;return[c[0],c[1]+.5,c[2]];};
+const busy=()=>!!viewAnim||w.mechs.some(m=>m.anim);
+const rebuild=()=>{graph=graphFor(w,kkOf(w),vk);};
+
+/* Archivio: serie, livelli risolti (azioni migliori), record dell'Infinito, guida già letta.
+   Riprende i dati della prima versione (chiave prospettiva3) se ci sono. */
+const CHIAVE='orfini_prospettiva_v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(CHIAVE)||localStorage.getItem('prospettiva3')||'{}')||{};}catch(e){return{};}},
+  set(o){try{localStorage.setItem(CHIAVE,JSON.stringify(o));}catch(e){}}};
+let saved=store.get();if(!saved.series)saved.series=1;if(!saved.done)saved.done={};if(!saved.inf)saved.inf=0;
+const cacheLv=new Map();
+function levelData(si,li){
+  const k=saved.series+'-'+si+'-'+li;
+  if(cacheLv.has(k))return cacheLv.get(k);
+  let d;
+  const fixed=i=>{const x=JSON.parse(JSON.stringify(FIXED[i]));x.sup=supports(x);x.viewRot=false;
+    const w0=makeWorld(x),s=solve(w0,kkOf(w0),0,w0.tiles.find(t=>t.start),false);x.opt=s?s.length:0;x.acc=i;return x;};
+  if(SETS[si].fixed)d=fixed(li);
+  else{d=genLevel(si,li,saved.series);if(!d)d=fixed(2);}
+  cacheLv.set(k,d);return d;
+}
+
+function makePalette(acc){
+  return{acc,tile:mix(T.tile,acc,.07),sup:mix(T.sup,acc,.05),mech:i=>T.tinte[(T.tinte.indexOf(acc)+1+i)%T.tinte.length]};
+}
+function applicaPalette(){
+  pal=makePalette(T.tinte[(lv.acc||0)%T.tinte.length]);
+  w.mechs.forEach(m=>m.col=pal.mech(m.i));
+}
+function load(si,li){
+  clearTimeout(winT);if($('vittoria').open)$('vittoria').close();
+  cur={si,li};lv=levelData(si,li);w=makeWorld(lv);applicaPalette();
+  won=false;moves=0;pending=null;marker=null;hint=null;vk=0;viewAngle=0;viewAnim=null;Rv=I3;storia=[];avvisoLontano=false;
+  const ps=w.tiles.map(t=>t.mech?(t.mech.pivot||t.mech.base):t.p);
+  C=[0,1,2].map(i=>Math.round(ps.reduce((s,p)=>s+p[i],0)/ps.length));
+  ch={tile:w.tiles.find(t=>t.start),step:null,path:[],face:[1,0,0],dir:1,scarf:null,blink:3};
+  const r=mulberry32((saved.series*31+si*977+li*7)>>>0);
+  stars=Array.from({length:170},()=>({x:r(),y:r(),z:.3+r()*.9,b:r(),f:.6+r()*2.4,p:r()*6.3,s:r()<.08?1.6:r()*.9+.35}));
+  links=[];const bright=stars.filter(s=>s.s>1||s.b>.85).slice(0,16);
+  for(let i=0;i<bright.length;i++){let bj=-1,bd=1e9;for(let j=0;j<bright.length;j++)if(j!==i){const d=Math.hypot(bright[i].x-bright[j].x,bright[i].y-bright[j].y);if(d<bd){bd=d;bj=j;}}
+    if(bj>=0&&bd<.22)links.push([bright[i],bright[bj]]);}
+  rebuild();fit();placeHandles();hud();
+}
+
+function walkTo(t){
+  if(won||busy())return;
+  const from=ch.step?ch.step.to:ch.tile,path=pathIn(graph,from,t);
+  marker={p:toV(topW(t)),t:0,ok:!!path};
+  if(!path){
+    if(!avvisoLontano){avvisoLontano=true;say('Da qui non ci si arriva: muovi un meccanismo finché i blocchi sullo schermo non sembrano attaccati.');}
+    return;
+  }
+  ch.path=path;pending=null;
+  if(!ch.step&&ch.path.length)startStep(ch.path.shift());
+}
+// Un passo da tastiera: la casella vicina nella direzione della freccia, se il grafo di ciò che si vede la collega.
+function passo(dir){
+  if(won||busy()||ch.step)return;
+  const k=graph.keyOf.get(ch.tile);if(!k)return;
+  const n=graph.g.get((k[0]+dir[0])+','+(k[1]+dir[1]));
+  if(n)walkTo(n.t);else marker={p:toV(topW(ch.tile)),t:0,ok:false};
+}
+function startStep(next){
+  const A=graph.keyOf.get(ch.tile),B=graph.keyOf.get(next);
+  if(!A||!B||Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])!==1){ch.path=[];return;}
+  const d=[B[0]-A[0],0,B[1]-A[1]];
+  ch.step={from:ch.tile,to:next,d,t:0,a:toV(topW(ch.tile)),b:toV(topW(next))};ch.face=d;
+  const sx=d[0]-d[2];if(sx)ch.dir=Math.sign(sx);
+}
+function feet(){
+  const s=ch.step;
+  if(s)return s.t<.5?add(s.a,[s.d[0]*s.t,0,s.d[2]*s.t]):add(s.b,[-s.d[0]*(1-s.t),0,-s.d[2]*(1-s.t)]);
+  return toV(topW(ch.tile));
+}
+function runMech(i){
+  const m=w.mechs[i];m.used=true;
+  if(m.type==='rot'){m.k++;m.anim={from:m.angle,to:m.k*Math.PI/2,t:0};}
+  else{m.idx=(m.idx+1)%m.stops.length;m.anim={from:m.y,to:m.stops[m.idx],t:0};}
+  OK.suono('gira');
+}
+// Annulla: prima di ogni azione si fotografa lo stato (meccanismi, vista, casella della viandante, azioni contate).
+function istantanea(tile){
+  storia.push({m:w.mechs.map(m=>[m.k,m.angle,m.idx,m.y,m.used]),vk,viewAngle,tile,moves});
+  if(storia.length>300)storia.shift();
+}
+function annulla(){
+  if(won||busy()||ch.step||!storia.length)return;
+  const s=storia.pop();
+  s.m.forEach((v,i)=>{const m=w.mechs[i];[m.k,m.angle,m.idx,m.y,m.used]=v;m.anim=null;});
+  vk=s.vk;viewAngle=s.viewAngle;Rv=rotQmat(vk);ch.tile=s.tile;ch.path=[];ch.scarf=null;
+  pending=null;moves=s.moves;hint=null;marker=null;
+  rebuild();placeHandles();hud();
+}
+function act(a){
+  if(won||busy())return;
+  if(ch.step){pending=a;ch.path=[];return;}
+  istantanea(ch.tile);
+  moves++;hint=null;
+  if(a.type==='m')runMech(a.i);
+  else{vk=((vk+a.dir)%4+4)%4;viewAnim={from:viewAngle,to:viewAngle+a.dir*Math.PI/2,t:0};}
+  hud();
+}
+
+function update(dt){
+  time+=dt;
+  for(const m of w.mechs)if(m.anim){
+    m.anim.t=Math.min(1,m.anim.t+dt/(m.type==='rot'?.75:.9));
+    const v=m.anim.from+(m.anim.to-m.anim.from)*ease(m.anim.t);
+    if(m.type==='rot')m.angle=v;else m.y=v;
+    if(m.anim.t>=1){m.anim=null;if(!busy()){rebuild();placeHandles();}}
+  }
+  if(viewAnim){
+    viewAnim.t=Math.min(1,viewAnim.t+dt/1.0);
+    viewAngle=viewAnim.from+(viewAnim.to-viewAnim.from)*ease(viewAnim.t);Rv=rotM(viewAngle);
+    if(viewAnim.t>=1){viewAngle=viewAnim.to;Rv=rotQmat(vk);viewAnim=null;if(!busy()){rebuild();placeHandles();}}
+  }
+  if(ch.step){
+    ch.step.t+=dt*3.3;
+    if(ch.step.t>=1){
+      const da=ch.step.from;
+      ch.tile=ch.step.to;ch.step=null;
+      if(ch.tile.goal)winLevel();
+      else if(ch.tile.plate!==undefined){istantanea(da);ch.path=[];pending=null;moves++;hint=null;runMech(ch.tile.plate);hud();}
+      else if(pending){const a=pending;pending=null;act(a);}
+      else if(ch.path.length)startStep(ch.path.shift());
+    }
+  }
+  if(marker){marker.t+=dt;if(marker.t>.8)marker=null;}
+  if(hint){hint.t+=dt;if(hint.t>6)hint=null;}
+  ch.blink-=dt;if(ch.blink<-.13)ch.blink=2.5+Math.random()*3;
+  updScarf(dt);
+}
+
+/* =========================================================
+   6. Personaggio: viandante con sciarpa (catena verlet) e lucciola orbitante
+   ========================================================= */
+function bobNow(){const mo=!!ch.step,ph=time*(mo?11:2);return reduced()?0:(mo?Math.abs(Math.sin(ph))*S*.045:Math.sin(ph)*S*.012);}
+function updScarf(dt){
+  const f=projV(feet()),an=[f[0]-ch.dir*S*.03,f[1]-S*.52-bobNow()];
+  const L=S*.085,N=8;
+  if(!ch.scarf||ch.scarf.S!==S){ch.scarf={S,p:Array.from({length:N},(_,i)=>[an[0]-ch.dir*L*i,an[1]+L*i*.3]),q:null};ch.scarf.q=ch.scarf.p.map(p=>p.slice());}
+  const sc=ch.scarf,P=sc.p,Q=sc.q,h=Math.min(dt,1/30);
+  const wind=reduced()?0:(-ch.dir*S*(1.6+Math.sin(time*1.7)*1.1)),g=S*5;
+  for(let i=1;i<N;i++){const p=P[i],q=Q[i],vx=(p[0]-q[0])*.9,vy=(p[1]-q[1])*.9;Q[i]=[p[0],p[1]];
+    p[0]+=vx+wind*h*h*12*(i/N);p[1]+=vy+g*h*h*3+Math.sin(time*5+i)*S*.0015;}
+  P[0]=an;Q[0]=an.slice();
+  for(let it=0;it<4;it++)for(let i=1;i<N;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,k=(d-L)/d;
+    if(i===1){b[0]-=dx*k;b[1]-=dy*k;}else{a[0]+=dx*k*.5;a[1]+=dy*k*.5;b[0]-=dx*k*.5;b[1]-=dy*k*.5;}}
+}
+function drawScarf(){
+  const P=ch.scarf&&ch.scarf.p;if(!P)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=SCARF;ctx.shadowBlur=T.chiaro?0:S*.18;
+  for(let i=1;i<P.length;i++){ctx.strokeStyle=i%2?SCARF:mix(SCARF,'#ffffff',.18);ctx.lineWidth=S*(.075-.006*i);
+    ctx.beginPath();ctx.moveTo(P[i-1][0],P[i-1][1]);ctx.lineTo(P[i][0],P[i][1]);ctx.stroke();}
+  ctx.restore();
+}
+function orbPos(){
+  const f=projV(feet()),oa=time*1.5;
+  return{x:f[0]+Math.cos(oa)*S*.44,y:f[1]-S*.66-bobNow()+Math.sin(oa)*S*.13+Math.sin(time*3.1)*S*.035,behind:Math.sin(oa)<0};
+}
+function drawOrb(o){
+  const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,S*.3);
+  g.addColorStop(0,rgba(pal.acc,.85));g.addColorStop(.35,rgba(pal.acc,.25));g.addColorStop(1,rgba(pal.acc,0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,S*.3,0,7);ctx.fill();
+  ctx.fillStyle=T.chiaro?pal.acc:'#f4feff';ctx.beginPath();ctx.arc(o.x,o.y,S*.05,0,7);ctx.fill();
+}
+// poligono pieno; nel tema chiaro con un filo d'inchiostro, perché il mantello bianco non si perda sulla carta
+const pp=(pts,fill)=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  if(T.inchiostro){ctx.strokeStyle=T.inchiostro;ctx.lineWidth=1;ctx.stroke();}};
+function drawChar(){
+  const f=projV(feet()),mo=!!ch.step,ph=time*(mo?11:2),bob=bobNow(),d=ch.dir,x=f[0],y=f[1],yb=y-bob,o=orbPos(),rid=reduced();
+  ctx.fillStyle=T.ombra;ctx.beginPath();ctx.ellipse(x,y,S*.2,S*.085,0,0,7);ctx.fill();
+  if(o.behind)drawOrb(o);
+  drawScarf();
+  // gambe
+  const lg=mo&&!rid?Math.sin(ph)*S*.065:0;
+  ctx.strokeStyle=T.gambe;ctx.lineWidth=S*.05;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-S*.05,yb-S*.15);ctx.lineTo(x-S*.05+lg,y-S*.015);ctx.moveTo(x+S*.05,yb-S*.15);ctx.lineTo(x+S*.05-lg,y-S*.015);ctx.stroke();
+  // mantello sfaccettato
+  const sw=rid?0:(mo?Math.sin(ph)*S*.03:Math.sin(time*1.3)*S*.01);
+  const hemL=[x-S*.21+sw,yb-S*.13],hemR=[x+S*.21+sw,yb-S*.13],hemM=[x+sw*1.4,yb-S*.08],top=[x,yb-S*.58],shL=[x-S*.13,yb-S*.47],shR=[x+S*.13,yb-S*.47];
+  pp([shL,top,hemM,hemL],'#e6eaf3');pp([top,shR,hemR,hemM],'#9aa3b8');
+  const ink=T.inchiostro;T.inchiostro=null;pp([shL,[x-S*.02,yb-S*.42],hemM,[x-S*.12+sw,yb-S*.13]],'rgba(255,255,255,.35)');T.inchiostro=ink;
+  ctx.strokeStyle=SCARF;ctx.lineWidth=S*.03;ctx.beginPath();ctx.moveTo(hemL[0]+S*.015,hemL[1]-S*.035);ctx.lineTo(hemM[0],hemM[1]-S*.035);ctx.lineTo(hemR[0]-S*.015,hemR[1]-S*.035);ctx.stroke();
+  // cappuccio con punta all'indietro
+  const hx=x,hy=yb-S*.68;
+  pp([[hx-d*S*.1,hy-S*.08],[hx-d*S*.33,hy+S*.02],[hx-d*S*.12,hy+S*.1]],'#c9cfdd');
+  ctx.fillStyle='#eef1f7';ctx.beginPath();ctx.arc(hx,hy,S*.145,0,7);ctx.fill();
+  if(T.inchiostro){ctx.strokeStyle=T.inchiostro;ctx.lineWidth=1;ctx.stroke();}
+  ctx.fillStyle='#aab2c5';ctx.beginPath();ctx.arc(hx,hy,S*.145,-Math.PI/2+(d>0?0:Math.PI),Math.PI/2+(d>0?0:Math.PI));ctx.fill();
+  // volto in ombra e visiera luminosa
+  ctx.fillStyle='#07070c';ctx.beginPath();ctx.ellipse(hx+d*S*.055,hy+S*.01,S*.078,S*.09,0,0,7);ctx.fill();
+  if(ch.blink>0){ctx.save();ctx.strokeStyle=pal.acc;ctx.shadowColor=pal.acc;ctx.shadowBlur=S*.15;ctx.lineWidth=S*.028;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(hx+d*S*.025,hy);ctx.lineTo(hx+d*S*.1,hy-S*.005);ctx.stroke();ctx.restore();}
+  if(!o.behind)drawOrb(o);
+}
+
+/* =========================================================
+   7. Rendering del mondo
+   ========================================================= */
+const FACES=[
+ {n:[1,0,0],v:[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]},
+ {n:[-1,0,0],v:[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]},
+ {n:[0,1,0],v:[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]},
+ {n:[0,-1,0],v:[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]},
+ {n:[0,0,1],v:[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]},
+ {n:[0,0,-1],v:[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]}];
+function facesOf(b){
+  const st=poseV(b),out=[];
+  for(const f of FACES){
+    const n=mv(st.R,f.n);if(n[0]+n[1]+n[2]<0.02)continue;
+    out.push({n,pts:f.v.map(v=>projV(add(st.c,mv(st.R,[v[0]*.5,v[1]*.5,v[2]*.5]))))});
+  }
+  return out;
+}
+function path(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();}
+const hash3=c=>((c[0]*73856093)^(c[1]*19349663)^(c[2]*83492791))>>>0;
+function drawWindow(f,lit,col){
+  const c0=f.pts[0],e1=[f.pts[1][0]-c0[0],f.pts[1][1]-c0[1]],e3=[f.pts[3][0]-c0[0],f.pts[3][1]-c0[1]];
+  const vert=Math.abs(e1[0])<Math.abs(e1[1])?e1:e3,hor=vert===e1?e3:e1;
+  const P=(s,t)=>[c0[0]+hor[0]*s+vert[0]*t,c0[1]+hor[1]*s+vert[1]*t];
+  const pts=[P(.4,.18),P(.6,.18)];for(let k=0;k<=8;k++){const an=k/8*Math.PI;pts.push(P(.5+.1*Math.cos(an),.55+.12*Math.sin(an)));}
+  path(pts);
+  if(lit){ctx.save();ctx.fillStyle=rgba(col,.7);ctx.shadowColor=col;ctx.shadowBlur=S*.25;ctx.fill();ctx.restore();}
+  else{ctx.fillStyle=T.spenta;ctx.fill();}
+}
+function drawBlock(b){
+  const isT=b.kind==='tile',col=hex(b.kind==='sup'?pal.sup:b.mech?mix(b.mech.col,T.chiaro?'#ffffff':'#14141c',.35):pal.tile);
+  const dn=(depthOf(b)-dRange[0])/(dRange[1]-dRange[0]||1),fade=T.lontano+(1-T.lontano)*Math.max(0,Math.min(1,dn));
+  for(const f of facesOf(b)){
+    const br=(T.luce+(1-T.luce)*Math.max(0,f.n[0]*LN[0]+f.n[1]*LN[1]+f.n[2]*LN[2]))*fade;
+    path(f.pts);ctx.fillStyle=rgb(col,br);ctx.fill();ctx.strokeStyle=rgb(col,br);ctx.lineWidth=1;ctx.stroke();
+    const top=f.n[1]>.95;
+    ctx.strokeStyle=top?`rgba(255,255,255,${isT?T.spigolo*fade:.08})`:'rgba(255,255,255,.05)';ctx.stroke();
+    if(top&&isT){
+      const cx=f.pts.reduce((s,p)=>s+p[0],0)/4,cy=f.pts.reduce((s,p)=>s+p[1],0)/4,inner=f.pts.map(p=>[cx+(p[0]-cx)*.62,cy+(p[1]-cy)*.62]);
+      path(inner);
+      if(b.goal){ctx.save();ctx.fillStyle=T.sole;ctx.shadowColor=T.sole;ctx.shadowBlur=S*.4;ctx.fill();ctx.restore();}
+      else{ctx.strokeStyle=b.mech?'rgba(255,255,255,.3)':rgba(pal.acc,(T.chiaro?.5:.28)*fade);ctx.stroke();}
+      if(b.plate!==undefined){const mc=w.mechs[b.plate].col,pu=reduced()?1:.75+.25*Math.sin(time*3);
+        ctx.save();ctx.strokeStyle=mc;ctx.shadowColor=mc;ctx.shadowBlur=S*.3*pu;ctx.lineWidth=S*.04;ctx.beginPath();ctx.ellipse(cx,cy,S*.22,S*.12,0,0,7);ctx.stroke();
+        ctx.fillStyle=rgba(mc,.5*pu);ctx.beginPath();ctx.ellipse(cx,cy,S*.08,S*.045,0,0,7);ctx.fill();ctx.restore();}
+      if(b.mech&&b.mech.type==='rot'&&b.off.every(v=>v===0)){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,cy,S*.15,S*.085,0,0,7);ctx.fill();}
+    }
+    if(b.kind==='sup'&&!top&&Math.abs(f.n[1])<.1){const hs=hash3(b.p)+(f.n[0]>f.n[2]?7:0);
+      if(hs%4===0)drawWindow(f,hs%3===0,pal.acc);}
+  }
+}
+function drawGoal(b){
+  const p=projV(toV(topW(b))),pu=reduced()?0:Math.sin(time*2.2)*.5+.5,SUN=T.sole;
+  const g=ctx.createLinearGradient(0,p[1]-S*3,0,p[1]);
+  g.addColorStop(0,rgba(SUN,0));g.addColorStop(1,rgba(SUN,.3+.2*pu));
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(p[0]-S*.3,p[1]);ctx.lineTo(p[0]-S*.16,p[1]-S*3);ctx.lineTo(p[0]+S*.16,p[1]-S*3);ctx.lineTo(p[0]+S*.3,p[1]);ctx.fill();
+  const y=p[1]-S*(1.1+.08*pu);
+  ctx.save();ctx.shadowColor=SUN;ctx.shadowBlur=S*.5;ctx.fillStyle=SUN;
+  ctx.beginPath();ctx.moveTo(p[0],y-S*.2);ctx.lineTo(p[0]+S*.12,y);ctx.lineTo(p[0],y+S*.2);ctx.lineTo(p[0]-S*.12,y);ctx.fill();ctx.restore();
+  ctx.strokeStyle=rgba(SUN,.5);ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p[0],y,S*.3,S*.09,time*.6,0,7);ctx.stroke();
+}
+const anchorW=m=>m.type==='rot'?m.pivot:liftPos(m,Math.min(...m.stops),[0,0,0]);
+function placeHandles(){
+  const cands=[[0,1.7],[0,-1.9],[1.6,.9],[-1.6,.9],[1.6,-1],[-1.6,-1],[0,2.6],[2.5,0],[-2.5,0],[0,-2.8]];
+  const unit=p=>{const q=toV(p);return[(q[0]-q[2])*.866,(q[0]+q[2])*.5-q[1]];};
+  const pts=[];for(const t of w.tiles){const u=unit(topW(t));pts.push(u,[u[0],u[1]-.7]);}
+  hOff=[];const taken=[];
+  for(const m of w.mechs){
+    if(m.plate)continue;
+    const a=unit(anchorW(m));let best=cands[0],bs=-1;
+    for(const c of cands){const p=[a[0]+c[0],a[1]+c[1]];let d=1e9;for(const q of pts.concat(taken))d=Math.min(d,Math.hypot(p[0]-q[0],p[1]-q[1]));
+      d-=Math.hypot(c[0],c[1])*.08;if(d>bs){bs=d;best=c;}}
+    hOff[m.i]=best;taken.push([a[0]+best[0],a[1]+best[1]]);
+  }
+}
+// manovelle in ordine: il numero è il tasto che le aziona
+const maniglie=()=>w.mechs.filter(m=>!m.plate);
+function handlePos(m){const p=projV(toV(anchorW(m))),o=hOff[m.i]||[0,1.7];return[p[0]+o[0]*S,p[1]+o[1]*S];}
+const raggioManiglia=()=>Math.max(S*.36,15);
+function drawHandle(m,num){
+  const [x,y]=handlePos(m),r=raggioManiglia(),hl=hint&&hint.act.type==='m'&&hint.act.i===m.i;
+  if((!m.used||hl)&&!reduced()){const k=(time*.8)%1;ctx.strokeStyle=hl?rgba(T.sole,1-k):rgba(m.col,.7*(1-k));ctx.lineWidth=hl?4:2;ctx.beginPath();ctx.arc(x,y,r*(1+k*.8),0,7);ctx.stroke();}
+  else if(hl){ctx.strokeStyle=T.sole;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,r*1.35,0,7);ctx.stroke();}
+  const a=projV(toV(anchorW(m)));
+  ctx.strokeStyle=rgba(m.col,.4);ctx.lineWidth=Math.max(1,S*.025);ctx.setLineDash([S*.06,S*.06]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+  ctx.save();ctx.shadowColor=m.col;ctx.shadowBlur=S*.35;ctx.fillStyle=T.perno;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore();
+  ctx.strokeStyle=m.col;ctx.lineWidth=r*.17;ctx.beginPath();ctx.arc(x,y,r*.78,0,7);ctx.stroke();
+  if(m.type==='rot'){
+    ctx.lineWidth=r*.125;
+    for(let i=0;i<4;i++){const an=m.angle+i*Math.PI/2+Math.PI/4,ex=x+Math.cos(an)*r*.78,ey=y+Math.sin(an)*r*.78;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();ctx.fillStyle=m.col;ctx.beginPath();ctx.arc(ex,ey,r*.15,0,7);ctx.fill();}
+    ctx.fillStyle=T.centro;ctx.beginPath();ctx.arc(x,y,r*.14,0,7);ctx.fill();
+  }else{
+    const nx=m.stops[(m.idx+1)%m.stops.length],A=projV(toV(liftPos(m,m.y,[0,0,0]))),B=projV(toV(liftPos(m,nx,[0,0,0])));
+    let dx=B[0]-A[0],dy=B[1]-A[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    ctx.fillStyle=m.col;ctx.beginPath();ctx.moveTo(x+dx*r*.48,y+dy*r*.48);ctx.lineTo(x-dx*r*.25-dy*r*.4,y-dy*r*.25+dx*r*.4);ctx.lineTo(x-dx*r*.25+dy*r*.4,y-dy*r*.25-dx*r*.4);ctx.closePath();ctx.fill();
+  }
+  if(tastiera&&num<=9){
+    const bx=x+r*.95,by=y-r*.95;
+    ctx.fillStyle=T.perno;ctx.strokeStyle=m.col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,10,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle=T.chiaro?'#12131a':'#ffffff';ctx.font='700 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(num),bx,by+.5);
+  }
+}
+function drawSky(){
+  ctx.fillStyle=T.cielo;ctx.fillRect(0,0,W,H);
+  const g1=ctx.createRadialGradient(W*.78,H*.22,0,W*.78,H*.22,Math.max(W,H)*.65);g1.addColorStop(0,rgba(pal.acc,T.chiaro?.08:.11));g1.addColorStop(1,rgba(pal.acc,0));
+  ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+  const g2=ctx.createRadialGradient(W*.15,H*.85,0,W*.15,H*.85,Math.max(W,H)*.55);g2.addColorStop(0,'rgba(191,90,242,.07)');g2.addColorStop(1,'rgba(191,90,242,0)');
+  ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);
+  const sx=s=>(((s.x*W+viewAngle*W*.06*s.z)%W)+W)%W,k=T.chiaro?.55:1;
+  ctx.strokeStyle=rgba(pal.acc,.13);ctx.lineWidth=1;
+  for(const [a,b] of links){const ax=sx(a),bx=sx(b);if(Math.abs(ax-bx)>W*.3)continue;ctx.beginPath();ctx.moveTo(ax,a.y*H);ctx.lineTo(bx,b.y*H);ctx.stroke();}
+  for(const s of stars){const tw=reduced()?.7:.5+.5*Math.sin(time*s.f+s.p);ctx.fillStyle=`rgba(${T.stella},${(.15+.65*tw)*(.4+.6*s.b)*k})`;
+    ctx.beginPath();ctx.arc(sx(s),s.y*H,s.s,0,7);ctx.fill();}
+}
+function render(){
+  drawSky();
+  for(const m of w.mechs)if(m.type==='lift'){
+    const lo=Math.min(...m.stops),hi=Math.max(...m.stops),o=m.ax[1]?[0,-.5,0]:[0,0,0];
+    const a=projV(toV(liftPos(m,lo,o))),b=projV(toV(liftPos(m,hi,o)));
+    ctx.strokeStyle=rgba(m.col,.45);ctx.lineWidth=Math.max(1,S*.03);ctx.setLineDash([S*.08,S*.08]);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
+  }
+  let d0=1e9,d1=-1e9;const items=[];
+  for(const b of w.blocks){const d=depthOf(b);d0=Math.min(d0,d);d1=Math.max(d1,d);items.push({d,f:()=>drawBlock(b)});}
+  dRange=[d0,d1];
+  for(const t of w.tiles)if(t.goal)items.push({d:depthOf(t)+.55,f:()=>drawGoal(t)});
+  const fp=feet();items.push({d:fp[0]+fp[1]+fp[2]+1,f:drawChar});
+  items.sort((a,b)=>a.d-b.d);for(const it of items)it.f();
+  // legami piastra → meccanismo
+  for(const t of w.tiles)if(t.plate!==undefined){const m=w.mechs[t.plate],a=projV(toV(topW(t))),b=projV(toV(anchorW(m)));
+    ctx.strokeStyle=rgba(m.col,T.chiaro?.4:.22);ctx.lineWidth=1;ctx.setLineDash([2,6]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);}
+  // luce della lucciola (sulla carta non si somma: la si lascia al solo bagliore della sfera)
+  if(!T.chiaro){const o=orbPos();ctx.save();ctx.globalCompositeOperation='lighter';
+    const lg=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,S*2.4);lg.addColorStop(0,rgba(pal.acc,.16));lg.addColorStop(1,rgba(pal.acc,0));
+    ctx.fillStyle=lg;ctx.fillRect(o.x-S*2.4,o.y-S*2.4,S*4.8,S*4.8);ctx.restore();}
+  if(marker){const p=projV(marker.p),k=marker.t/.8;
+    ctx.strokeStyle=marker.ok?`rgba(${T.segno},${1-k})`:`rgba(229,86,111,${1-k})`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(p[0],p[1],S*(.2+.25*k),S*(.1+.13*k),0,0,7);ctx.stroke();}
+  if(hint&&hint.act.u&&(hint.act.type==='p'||(hint.act.u!==ch.tile&&hint.act.u.mech))){
+    const p=projV(toV(topW(hint.act.u))),k=reduced()?.3:(time*.9)%1;
+    ctx.strokeStyle=rgba(T.sole,1-k);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p[0],p[1],S*(.25+.2*k),S*(.13+.1*k),0,0,7);ctx.stroke();
+  }
+  maniglie().forEach((m,i)=>drawHandle(m,i+1));
+}
+
+function fit(){
+  const pts=[];
+  for(const b of w.blocks){
+    const m=b.mech;
+    if(m&&m.type==='rot'){for(let k=0;k<4;k++)pts.push(add(m.pivot,rotQ(b.off,k)));}
+    else if(m){for(const s of m.stops)pts.push(liftPos(m,s,b.off));}
+    else pts.push(b.p);
+  }
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const v of (lv.viewRot?[0,1,2,3]:[0]))for(const p0 of pts){
+    const p=add(rotQ(sub(p0,C),v),C),sx=(p[0]-p[2])*.866,sy=(p[0]+p[2])*.5-p[1];
+    x0=Math.min(x0,sx-1.4);x1=Math.max(x1,sx+1.4);y0=Math.min(y0,sy-2);y1=Math.max(y1,sy+1.6);
+  }
+  // spazio per le righe in alto (livello, azioni) e per i comandi in basso
+  const top=W<700?70:76,bot=70;
+  S=Math.min((W-20)/(x1-x0),(H-top-bot)/(y1-y0),70);
+  OX=W/2-(x0+x1)/2*S;OY=top+(H-top-bot)/2-(y0+y1)/2*S;
+  if(ch)ch.scarf=null;
+}
+function resize(){
+  const D=Math.min(2,window.devicePixelRatio||1);W=campo.clientWidth;H=campo.clientHeight;
+  cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);if(w){fit();placeHandles();}
+}
+
+/* =========================================================
+   8. Input e interfaccia
+   ========================================================= */
+const finestraAperta=()=>!!document.querySelector('dialog[open]')||!$('attesa').hidden;
+function inPoly(x,y,pts){let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
+cv.addEventListener('pointerdown',e=>{
+  if(finestraAperta())return;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  // area di tocco delle manovelle: almeno 22 px di raggio, anche sul telefono
+  for(const m of maniglie()){const h=handlePos(m);if(Math.hypot(x-h[0],y-h[1])<Math.max(S*.55,22)){act({type:'m',i:m.i});return;}}
+  const sorted=[...w.blocks].sort((a,b)=>depthOf(b)-depthOf(a));
+  for(const b of sorted)if(facesOf(b).some(f=>inPoly(x,y,f.pts))){if(b.kind==='tile'&&graph.keyOf.has(b))walkTo(b);return;}
+});
+let msgT=null;
+function say(t){$('messaggio').textContent=t;$('messaggio').classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>$('messaggio').classList.remove('on'),3800);}
+const azioniTxt=n=>n===1?'1 azione':`${n} azioni`;
+const lvName=()=>{const st=SETS[cur.si];return st.endless?`Infinito · livello ${cur.li+1}`:`${st.name} · ${cur.li+1}/${st.n}`+(lv.name?` · ${lv.name}`:'');};
+function hud(){
+  $('titolo').textContent=lvName();
+  $('azioni').innerHTML=`Azioni <b>${moves}</b> · minimo ${lv.opt}`;
+  const tags=[];if(w.mechs.some(m=>m.plate))tags.push('piastre a pressione');if(w.mechs.some(m=>m.decoy))tags.push('congegni esca');
+  $('etichette').textContent=tags.join(' · ');
+  $('btn-annulla').disabled=!storia.length||won;
+}
+function suggerisci(){
+  if(won||busy()||finestraAperta())return;
+  const sol=solve(w,kkOf(w),vk,ch.step?ch.step.to:ch.tile,lv.viewRot,60000);
+  if(!sol){say('Da qui il varco non si raggiunge più: usa Annulla o Ricomincia.');return;}
+  if(!sol.length){say('Il varco è già raggiungibile: toccalo.');return;}
+  const a=sol[0];hint={act:a,t:0};
+  const resto=sol.length===1?'Manca 1 azione.':`Mancano ${sol.length} azioni.`;
+  if(a.type==='p')say(`Sali sulla piastra cerchiata. ${resto}`);
+  else say((a.u.mech&&a.u!==ch.tile?'Sali sul blocco cerchiato, poi gira la manovella che lampeggia.':'Gira la manovella che lampeggia.')+` ${resto}`);
+}
+let winT=null;
+function winLevel(){
+  won=true;hud();const st=SETS[cur.si],k=saved.series+'-'+cur.si+'-'+cur.li;
+  if(saved.done[k]===undefined||moves<saved.done[k])saved.done[k]=moves;
+  if(st.endless)saved.inf=Math.max(saved.inf,cur.li+1);
+  store.set(saved);
+  const lastInSet=!st.endless&&cur.li===st.n-1,ottima=moves<=lv.opt;
+  OK.suono(ottima?'vittoria':'si');
+  winT=setTimeout(()=>{
+    $('vittoria-t').textContent=lastInSet?`${st.name} completato`:'Varco raggiunto';
+    $('vittoria-p').textContent=`Hai usato ${azioniTxt(moves)}; il minimo è ${lv.opt}.`+(ottima?' Soluzione ottima.':' Rigiocando si può fare con meno.');
+    $('btn-avanti').textContent=lastInSet&&cur.si<SETS.length-1?`Vai a ${SETS[cur.si+1].name}`:'Livello successivo';
+    $('vittoria').showModal();
+    if(ottima)OK.coriandoli();
+  },700);
+}
+function goTo(si,li){$('attesa').hidden=false;setTimeout(()=>{load(si,li);$('attesa').hidden=true;},40);}
+$('btn-avanti').onclick=()=>{
+  $('vittoria').close();const st=SETS[cur.si];
+  if(st.endless||cur.li<st.n-1)goTo(cur.si,cur.li+1);
+  else goTo(Math.min(cur.si+1,SETS.length-1),0);
+};
+$('btn-rigioca').onclick=()=>{$('vittoria').close();load(cur.si,cur.li);};
+$('btn-ricomincia').onclick=()=>load(cur.si,cur.li);
+$('btn-annulla').onclick=annulla;
+$('btn-aiuto').onclick=suggerisci;
+$('btn-guida').onclick=()=>$('guida').showModal();
+$('btn-chiudi-guida').onclick=()=>$('guida').close();
+$('guida').addEventListener('close',()=>{if(!saved.guida){saved.guida=1;store.set(saved);}});
+function openMenu(){
+  $('serie-n').textContent=saved.series;
+  $('serie-nota').textContent=`«Livelli nuovi» cambia le architetture e lascia la stessa difficoltà. Per far giocare a tutta la classe questa serie, aggiungi ?seme=${saved.series} all'indirizzo.`;
+  $('elenco').innerHTML='';
+  SETS.forEach((st,si)=>{
+    const d=document.createElement('div');d.className='set';d.style.setProperty('--c',T.tinte[st.acc%T.tinte.length]);
+    const h=document.createElement('h3'),dot=document.createElement('i'),cnt=document.createElement('span');
+    dot.setAttribute('aria-hidden','true');h.append(dot,document.createTextNode(st.name));
+    const p=document.createElement('p');p.textContent=st.desc;
+    const g=document.createElement('div');g.className='griglia';
+    const vai=(li)=>()=>{$('livelli').close();goTo(si,li);};
+    if(st.endless){
+      cnt.textContent=saved.inf?`record: livello ${saved.inf}`:'';
+      const b=document.createElement('button');b.className='ok-btn';b.type='button';b.textContent=saved.inf?`Riprendi dal livello ${saved.inf+1}`:'Inizia';
+      b.onclick=vai(saved.inf);g.appendChild(b);
+      if(saved.inf){const b2=document.createElement('button');b2.className='ok-btn';b2.type='button';b2.textContent='Dal livello 1';b2.onclick=vai(0);g.appendChild(b2);}
+    }else{
+      let done=0;
+      for(let li=0;li<st.n;li++){const b=document.createElement('button');b.className='ok-btn';b.type='button';b.textContent=li+1;
+        const fatto=saved.done[saved.series+'-'+si+'-'+li];
+        b.setAttribute('aria-label',`${st.name}, livello ${li+1}`+(fatto!==undefined?`, risolto con ${azioniTxt(fatto)}`:''));
+        if(fatto!==undefined){b.classList.add('fatto');done++;}
+        if(si===cur.si&&li===cur.li)b.setAttribute('aria-current','true');
+        b.onclick=vai(li);g.appendChild(b);}
+      cnt.textContent=`${done}/${st.n}`;
+    }
+    h.appendChild(cnt);d.append(h,p,g);$('elenco').appendChild(d);
+  });
+  if(!$('livelli').open)$('livelli').showModal();
+}
+$('btn-livelli').onclick=openMenu;
+$('btn-nuova-serie').onclick=()=>{saved.series++;store.set(saved);cacheLv.clear();openMenu();};
+$('btn-chiudi-livelli').onclick=()=>$('livelli').close();
+// frecce: le quattro direzioni dello schermo isometrico (chiavi visive ±1)
+const FRECCE={ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1],ArrowLeft:[-1,0]};
+addEventListener('keydown',e=>{
+  if(finestraAperta()||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(FRECCE[k]){e.preventDefault();tastiera=true;passo(FRECCE[k]);}
+  else if(/^[1-9]$/.test(k)){const m=maniglie()[+k-1];tastiera=true;if(m)act({type:'m',i:m.i});}
+  else if(k==='z'||k==='Z'||k==='Backspace')annulla();
+  else if(k==='r'||k==='R')load(cur.si,cur.li);
+  else if(k==='s'||k==='S')suggerisci();
+});
+document.addEventListener('ok:tema',()=>{leggiTema();applicaPalette();});
+// «Spiegami»: la spiegazione animata in una finestra sopra il gioco; data-explain = scena di partenza (vuoto = tutta)
+let apertoDa=null;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-explain]');if(!b)return;
+  apertoDa=b;if($('guida').open)$('guida').close();
+  $('explainFrame').src='prospettiva_geometrie_impossibili_spiegazione.html?embed=1'+(b.dataset.explain?'#'+b.dataset.explain:'');
+  $('explain').showModal();$('explainClose').focus();
+});
+$('explain').addEventListener('close',()=>{$('explainFrame').src='about:blank';if(apertoDa&&apertoDa.isConnected&&apertoDa.offsetParent)apertoDa.focus();});
+$('explainClose').addEventListener('click',()=>$('explain').close());
+addEventListener('message',e=>{
+  if(e.origin===location.origin&&e.data&&e.data.type==='spiegazione-chiudi'&&e.source===$('explainFrame').contentWindow)$('explain').close();
+});
+if(window.ResizeObserver)new ResizeObserver(resize).observe(campo);else addEventListener('resize',resize);
+
+// formule della guida (KaTeX locale)
+try{renderMathInElement($('guida'),{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}
+
+/* Indirizzo per la classe: ?seme=N (serie), ?set=alba|meriggio|…|infinito, ?livello=N */
+const Q=new URLSearchParams(location.search);
+if(/^\d+$/.test(Q.get('seme')||'')&&+Q.get('seme')>0){saved.series=+Q.get('seme');store.set(saved);}
+let si0=0,li0=0;
+if(Q.get('set')){const s=Q.get('set').toLowerCase(),i=SETS.findIndex(x=>x.name.toLowerCase()===s);if(i>=0)si0=i;else if(/^\d+$/.test(s))si0=Math.min(SETS.length-1,+s);}
+if(/^\d+$/.test(Q.get('livello')||'')){li0=Math.max(0,+Q.get('livello')-1);if(!SETS[si0].endless)li0=Math.min(li0,SETS[si0].n-1);}
+
+resize();load(si0,li0);
+const TEST=/[?&]test\b/.test(location.search);
+if(!saved.guida&&!TEST)$('guida').showModal();
+let lastT=performance.now();
+// un'animazione alla volta: con la spiegazione aperta il gioco si ferma
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000)*(window.__speed||1);lastT=now;if(!$('explain').open){update(dt);render();}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+if(TEST)window.__prospettiva={SETS,genLevel,levelData,makeWorld,solve,kkOf,load,act,walkTo,passo,annulla,pathIn,maniglie,
+  get w(){return w},get ch(){return ch},get won(){return won},get lv(){return lv},get graph(){return graph},get vk(){return vk},
+  get busy(){return busy()},get moves(){return moves},get storia(){return storia.length},get tema(){return T}};
+}
+</script>
+</body>
+</html>

@@ -78,6 +78,11 @@ const APPS = {
   curva_di_accelerazione_tecnologica: { v: [1600, 1000] },
   // la vista 3D è scura nei due temi: le due miniature mostrano lo stesso pezzo
   // Esponenziali e scale log: le tre carte con y = 2^x, dritta su Lin-Log
+  // Prospettiva: un livello di Meriggio (due meccanismi, varco in vista), senza righe e comandi sopra la tela
+  prospettiva_geometrie_impossibili: { q: '?test&seme=3&set=meriggio&livello=6', v: [960, 600], el: '#campo', passi: async (p) => {
+    await p.waitForFunction(() => window.__prospettiva);
+    await p.evaluate(() => { document.querySelector('.hud').hidden = true; document.querySelector('.barra').hidden = true; });
+    await attesa(p, 900); } },
   esponenziali_scale_log: { q: '?test&tappa=carte', v: [1400, 900], el: '#scena', rapporto: 0.625, dallAlto: true, passi: async (p) => { await p.waitForFunction(() => window.__esp); await attesa(p, 600); } },
   laboratorio_tpms: { q: '?test', v: [1280, 800], el: '#view', rapporto: 0.625, gpu: true, passi: async (p) => {
     await p.waitForFunction(() => /Pieno/.test(document.getElementById('frac').textContent), null, { timeout: 30000 });

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Perché due cubi lontani si toccano sullo schermo</title>
+<meta name="description" content="Animazione di un minuto su Prospettiva: la proiezione isometrica perde la profondità, la chiave (x − y, z − y) decide quali caselle si toccano, un blocco davanti nasconde il passaggio, il ponte gira di 90° alla volta e una ricerca in ampiezza trova il numero minimo di azioni.">
+<link href="/content/assets/fonts/inter-jetbrainsmono-2e17bd.css" rel="stylesheet">
+<script src="../assets/kit/tema-spiegazione.js"></script>
+<style>
+:root{
+  --bg:#000000; --panel:#0b0b0e; --panel2:#131318; --line:rgba(255,255,255,.12);
+  --fg:#f5f5f4; --muted:#a8a29e; --accent:#cbb1ff; --on-accent:#170b2e;
+  --title:'Inter',system-ui,-apple-system,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100%}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 56px;padding-inline:16px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.back{align-self:flex-start;font-family:var(--mono);font-size:13px;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--fg)}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+h1 span{color:var(--accent)}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+.screen{border-radius:20px;padding:8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--bg);cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.btn{font-family:var(--body);font-weight:700;font-size:16px;border:1px solid var(--line);border-radius:999px;padding:9px 18px;background:var(--panel2);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.play{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:118px}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chaps{display:flex;flex-wrap:wrap;gap:8px}
+.chap{font-family:var(--body);font-weight:600;font-size:14px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chap::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chap[aria-current="true"]{border-color:var(--c);background:rgba(255,255,255,.06)}
+.caption{margin:0;min-height:3.2em;font-size:clamp(17px,2.2vw,20px);line-height:1.45;font-weight:500;max-width:72ch}
+.caption b{color:var(--accent);font-weight:700}
+section.tx{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:14px}
+section.tx h2{font-family:var(--title);font-weight:700;font-size:24px;margin:0}
+.txlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px}
+.txlist li{display:flex;flex-direction:column;gap:4px}
+.ts{align-self:flex-start;font-family:var(--mono);font-size:13px;color:#06060a;background:var(--c);border:0;border-radius:8px;padding:2px 8px;cursor:pointer}
+.txlist strong{font-family:var(--title);font-size:18px}
+.txlist p{margin:0;color:var(--muted)}
+.cta{display:inline-block;align-self:flex-start;text-decoration:none;background:var(--accent);color:var(--on-accent);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.embed header,.embed section.tx,.embed .hint,.embed .cta{display:none}
+.embed .wrap{padding-block:12px;gap:12px}
+.embed .caption{min-height:0;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="https://federicodb.github.io/index.html">← Orfini Math Lab</a>
+    <h1>Vale ciò che <span>si vede</span></h1>
+    <p class="lead">Perché in Prospettiva due cubi lontani si toccano: la proiezione isometrica perde la profondità, e il gioco collega le caselle come le vede lo schermo.</p>
+  </header>
+
+  <div class="screen">
+    <canvas id="stage" width="1280" height="720" role="img" aria-label="Animazione: cubi in assonometria isometrica, la linea di vista, le chiavi delle caselle, un ponte girevole e l'albero della ricerca in ampiezza"></canvas>
+  </div>
+
+  <div class="bar">
+    <button class="btn play" id="play" type="button">▶ Play</button>
+    <button class="btn" id="speed" type="button">1×</button>
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="70" step="0.1" value="5" aria-label="Posizione nell'animazione">
+      <span class="time" id="time">0:05 / 1:10</span>
+    </div>
+  </div>
+  <div class="chaps" id="chaps"></div>
+  <p class="caption" id="cap" aria-live="polite"></p>
+  <p class="hint">Barra spaziatrice: play/pausa · frecce: ±5 secondi · clic sullo schermo per fermare.</p>
+  <a class="btn cta" href="https://federicodb.github.io/content/apps/prospettiva_geometrie_impossibili.html">Gioca a Prospettiva</a>
+
+  <section class="tx">
+    <h2>Il testo dell'animazione</h2>
+    <ol class="txlist" id="tx"></ol>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DUR = 70;
+  const SC = [
+    { id: 'intro', label: '1. Vale ciò che si vede', t0: 0, t1: 7, c: '#cbb1ff', cap: 'La viandante cammina su quattro cubi che sembrano una fila. Nello spazio la seconda coppia sta <b>più in alto e più lontano</b>: nel gioco conta ciò che mostra lo schermo.' },
+    { id: 'proiezione', label: '2. La proiezione', t0: 7, t1: 20, c: '#38bdf8', cap: 'Lo schermo mette il punto (x; y; z) in <b>X = (x − z)·cos 30°</b>, <b>Y = (x + z)·sin 30° − y</b>. Se il cubo avanza di (1; 1; 1) X e Y non cambiano: sullo schermo resta fermo, di fianco si vede che sale.' },
+    { id: 'chiave', label: '3. La chiave', t0: 20, t1: 33, c: '#34d399', cap: 'Ogni casella ha una <b>chiave (x − y; z − y)</b>, uguale per tutti i cubi sulla stessa linea di vista. Due caselle sono collegate quando le chiavi differiscono di 1: (1; 0) e (2; 0) si toccano.' },
+    { id: 'coperto', label: '4. Chi copre, chiude', t0: 33, t1: 42, c: '#fb7185', cap: 'Un pilastro <b>davanti</b> copre due caselle: le loro facce di sopra non si vedono più intere e il passaggio sparisce. Il cammino si interrompe anche se le caselle sono ancora lì.' },
+    { id: 'ponte', label: '5. Il ponte girevole', t0: 42, t1: 53, c: '#fb923c', cap: 'Ogni giro di manovella è una <b>rotazione di 90°</b>: (x; y; z) → (z; y; −x). Il braccio passa da (1; 0; 0) a (0; 0; −1), a (−1; 0; 0), a (0; 0; 1): tre azioni e il ponte si chiude.' },
+    { id: 'risolutore', label: '6. Il minimo', t0: 53, t1: 63, c: '#ffd652', cap: 'Il risolutore fa una <b>ricerca in ampiezza</b>: prova tutti gli stati a 1 azione, poi a 2, e salta quelli già visti. Il primo livello in cui il varco si raggiunge dà il <b>numero minimo di azioni</b>.' },
+    { id: 'end', label: '7. Riepilogo', t0: 63, t1: DUR, c: '#cbb1ff', cap: 'Profondità persa, chiave delle caselle, rotazioni di 90°, ricerca in ampiezza. Le stesse illusioni stanno nelle stampe di <b>Escher</b> e nel <b>triangolo di Penrose</b>.' }
+  ];
+
+  const qs = new URLSearchParams(location.search);
+  const embed = qs.has('embed');
+  if (embed) document.documentElement.classList.add('embed');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const playBtn = document.getElementById('play');
+  const speedBtn = document.getElementById('speed');
+  const seek = document.getElementById('seek');
+  const timeEl = document.getElementById('time');
+  const chapsEl = document.getElementById('chaps');
+  const capEl = document.getElementById('cap');
+  const txEl = document.getElementById('tx');
+
+  let t = 5, playing = false, rate = 1, lastTs = 0, stopAt = null;
+
+  const vai = (s) => { t = s.t0 + 0.2; stopAt = null; draw(); };
+  SC.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chap'; b.textContent = s.label;
+    b.style.setProperty('--c', s.c);
+    b.addEventListener('click', () => vai(s));
+    chapsEl.appendChild(b);
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" class="ts" style="--c:${s.c}">${fmtTime(s.t0)}</button><strong>${s.label}</strong><p>${s.cap}</p>`;
+    li.querySelector('.ts').addEventListener('click', () => vai(s));
+    txEl.appendChild(li);
+  });
+
+  function fmtTime(s) { const m = Math.floor(s / 60), sec = Math.floor(s % 60); return `${m}:${String(sec).padStart(2, '0')}`; }
+  const currentScene = () => SC.find((s) => t >= s.t0 && t < s.t1) || SC[SC.length - 1];
+
+  /* ---------- aiuti di disegno ---------- */
+  const FG = '#eef1f6', MUTED = '#9aa3b2', SUN = '#ffd652', SCARF = '#ff5d73';
+  const BLU = '#38bdf8', ARANCIO = '#fb923c', GRIGIO = '#6b7080', ROSSO = '#fb7185', VERDE = '#34d399';
+  const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+  const fase = (p, a, b) => ease((p - a) / (b - a));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const testo = (s, x, y, o = {}) => {
+    ctx.save();
+    ctx.fillStyle = o.col || FG; ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    ctx.font = `${o.w || 600} ${o.size || 24}px ${o.mono ? '"JetBrains Mono", monospace' : 'Inter, sans-serif'}`;
+    ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
+    ctx.fillText(s, x, y); ctx.restore();
+  };
+  const num = (v) => String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');
+  const terna = (c) => `(${c.map(num).join('; ')})`;
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const tinta = (h, k) => `rgb(${hex(h).map((v) => Math.round(Math.min(255, v * k))).join(',')})`;
+
+  /* Assonometria isometrica, la stessa del gioco: y verso l'alto, X = (x − z)·cos30°, Y = (x + z)·sin30° − y */
+  const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+  const mv = (M, v) => M.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+  const vista = (o) => (p) => [o.x + (p[0] - p[2]) * 0.8660254 * o.s, o.y + ((p[0] + p[2]) * 0.5 - p[1]) * o.s];
+  const LN = (() => { const v = [-0.4, 1, 0.45], l = Math.hypot(...v); return v.map((x) => x / l); })();
+  const FACCE = [
+    { n: [1, 0, 0], v: [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]] },
+    { n: [-1, 0, 0], v: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]] },
+    { n: [0, 1, 0], v: [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]] },
+    { n: [0, 0, 1], v: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+    { n: [0, 0, -1], v: [[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]] }];
+  // un cubo di lato 1 centrato in c, ruotato di R; si vedono le facce rivolte verso (1; 1; 1)
+  function cubo(P, c, col, o = {}) {
+    const R = o.R || I3;
+    ctx.save(); ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
+    for (const f of FACCE) {
+      const n = mv(R, f.n); if (n[0] + n[1] + n[2] < 0.02) continue;
+      const pts = f.v.map((v) => { const q = mv(R, v.map((x) => x * 0.5)); return P([c[0] + q[0], c[1] + q[1], c[2] + q[2]]); });
+      const br = 0.42 + 0.58 * Math.max(0, n[0] * LN[0] + n[1] * LN[1] + n[2] * LN[2]);
+      ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+      ctx.fillStyle = tinta(col, br); ctx.fill();
+      ctx.strokeStyle = n[1] > 0.95 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (n[1] > 0.95 && o.segno) { // faccia di sopra: quadrato interno (casella calpestabile) o varco
+        const cx = pts.reduce((s, p) => s + p[0], 0) / 4, cy = pts.reduce((s, p) => s + p[1], 0) / 4;
+        ctx.beginPath(); pts.forEach((p, i) => { const x = cx + (p[0] - cx) * 0.6, y = cy + (p[1] - cy) * 0.6; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+        if (o.segno === 'varco') { ctx.fillStyle = SUN; ctx.shadowColor = SUN; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0; }
+        else { ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      }
+    }
+    ctx.restore();
+  }
+  // disegna più cubi dal fondo al davanti (profondità x + y + z)
+  function scena(P, cubi) { [...cubi].sort((a, b) => a.c[0] + a.c[1] + a.c[2] - (b.c[0] + b.c[1] + b.c[2])).forEach((k) => cubo(P, k.c, k.col, k)); }
+  const sopra = (c) => [c[0], c[1] + 0.5, c[2]];
+  // la viandante, piedi nel punto dello schermo (x, y)
+  function viandante(x, y, s, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(x, y, s * 0.2, s * 0.08, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = SCARF; ctx.lineWidth = s * 0.06; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y - s * 0.52); ctx.quadraticCurveTo(x - s * 0.25, y - s * 0.5, x - s * 0.42, y - s * 0.36); ctx.stroke();
+    ctx.fillStyle = '#e6eaf3'; ctx.beginPath(); ctx.moveTo(x - s * 0.13, y - s * 0.47); ctx.lineTo(x, y - s * 0.58); ctx.lineTo(x + s * 0.02, y - s * 0.08); ctx.lineTo(x - s * 0.21, y - s * 0.13); ctx.fill();
+    ctx.fillStyle = '#9aa3b8'; ctx.beginPath(); ctx.moveTo(x, y - s * 0.58); ctx.lineTo(x + s * 0.13, y - s * 0.47); ctx.lineTo(x + s * 0.21, y - s * 0.13); ctx.lineTo(x + s * 0.02, y - s * 0.08); ctx.fill();
+    ctx.fillStyle = '#eef1f7'; ctx.beginPath(); ctx.arc(x, y - s * 0.68, s * 0.145, 0, 7); ctx.fill();
+    ctx.fillStyle = '#07070c'; ctx.beginPath(); ctx.ellipse(x + s * 0.055, y - s * 0.67, s * 0.078, s * 0.09, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // vista di fianco: x in orizzontale, y in verticale (la z non si vede)
+  function fianco(F, cubi, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.strokeStyle = MUTED; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(F.x, F.y); ctx.lineTo(F.x + F.w, F.y); ctx.moveTo(F.x, F.y); ctx.lineTo(F.x, F.y - F.h); ctx.stroke();
+    ctx.restore();
+    testo('x', F.x + F.w, F.y + 30, { size: 22, col: MUTED, align: 'end', mono: true, alpha });
+    testo('y', F.x - 14, F.y - F.h + 8, { size: 22, col: MUTED, align: 'end', mono: true, alpha });
+    for (const k of cubi) {
+      const x = F.x + 12 + (k.c[0] - 0.5) * F.k, y = F.y - (k.c[1] + 0.5) * F.k;
+      ctx.save(); ctx.globalAlpha = alpha * (k.alpha == null ? 1 : k.alpha);
+      ctx.fillStyle = tinta(k.col, 0.45); ctx.strokeStyle = k.col; ctx.lineWidth = 3;
+      ctx.fillRect(x, y, F.k, F.k); ctx.strokeRect(x, y, F.k, F.k); ctx.restore();
+    }
+  }
+  function cornice(x, y, w, h, titolo, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#0b0b0e'; ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 16); ctx.fill(); ctx.stroke(); ctx.restore();
+    testo(titolo, x + 20, y + 38, { size: 22, w: 700, col: MUTED, alpha });
+  }
+
+  /* ---------- scene ---------- */
+  // quattro caselle: due a quota 0, due a quota 1 e un passo più in là (sulla stessa linea di vista di (2; 0; 0))
+  const FILA = [[0, 0, 0], [1, 0, 0], [3, 1, 1], [4, 1, 1]];
+  const colFila = (c) => (c[1] === 0 ? BLU : ARANCIO);
+
+  function camminata(P, p, a, b) {
+    const tops = FILA.map((c) => P(sopra(c)));
+    const k = fase(p, a, b) * (tops.length - 1), i = Math.min(tops.length - 2, Math.floor(k)), f = k - i;
+    return [lerp(tops[i][0], tops[i + 1][0], f), lerp(tops[i][1], tops[i + 1][1], f)];
+  }
+
+  function sIntro(p) {
+    testo('Due coppie di cubi lontane sembrano una sola fila', 640, 92, { size: 34, w: 800, align: 'center' });
+    const P = vista({ x: 470, y: 330, s: 110 });
+    scena(P, FILA.map((c, i) => ({ c, col: colFila(c), segno: i === 3 ? 'varco' : 'casella' })));
+    const [x, y] = camminata(P, p, 0.15, 0.8);
+    viandante(x, y, 110);
+    testo('sullo schermo si passa', 640, 640, { size: 28, w: 700, align: 'center', col: SUN, alpha: fase(p, 0.75, 0.9) });
+  }
+
+  function sProiezione(p) {
+    const col = BLU;
+    testo('Proiezione isometrica: la profondità si perde', 640, 82, { size: 32, w: 800, align: 'center' });
+    cornice(60, 120, 560, 420, 'sullo schermo');
+    cornice(660, 120, 560, 420, 'di fianco');
+    const k = fase(p, 0.25, 0.7), c = [1 + k, k, k];
+    // sullo schermo: assi e cubo che scivola lungo (1; 1; 1)
+    const P = vista({ x: 300, y: 330, s: 95 });
+    ctx.save(); ctx.strokeStyle = MUTED; ctx.lineWidth = 2;
+    for (const [d, nome] of [[[2.4, 0, 0], 'x'], [[0, 1.8, 0], 'y'], [[0, 0, 2.2], 'z']]) {
+      const a = P([0, 0, 0]), b = P(d); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      testo(nome, b[0] + (nome === 'z' ? -16 : 10), b[1] + (nome === 'y' ? -6 : 18), { size: 24, col: MUTED, mono: true });
+    }
+    ctx.restore();
+    cubo(P, [1, 0, 0], GRIGIO, { alpha: 0.35 });
+    cubo(P, c, col);
+    testo(`centro ${terna(c)}`, 90, 515, { size: 22, mono: true, col });
+    // di fianco: il quadrato sale in diagonale
+    const F = { x: 720, y: 470, w: 460, h: 300, k: 80 };
+    fianco(F, [{ c: [1, 0, 0], col: GRIGIO, alpha: 0.35 }, { c, col }]);
+    ctx.save(); ctx.setLineDash([8, 7]); ctx.strokeStyle = MUTED; ctx.lineWidth = 2;
+    const sx = (x) => F.x + 12 + x * F.k, sy = (y) => F.y - y * F.k;
+    ctx.beginPath(); ctx.moveTo(sx(1.2), sy(-0.3)); ctx.lineTo(sx(3.9), sy(2.4)); ctx.stroke(); ctx.restore();
+    testo('linea di vista', sx(3.9) - 10, sy(2.4) - 12, { size: 20, col: MUTED, align: 'end' });
+    // i conti
+    const X = (c[0] - c[2]) * 0.866, Y = (c[0] + c[2]) * 0.5 - c[1];
+    const a = fase(p, 0.05, 0.18);
+    testo('X = (x − z)·cos 30°', 90, 600, { size: 26, w: 700, mono: true, alpha: a });
+    testo('Y = (x + z)·sin 30° − y', 90, 642, { size: 26, w: 700, mono: true, alpha: a });
+    testo(`X ≈ ${num(X)}   Y = ${num(Y)}`, 700, 600, { size: 28, w: 800, mono: true, col, alpha: a });
+    testo('restano uguali', 700, 642, { size: 24, w: 700, col: FG, alpha: fase(p, 0.5, 0.62) });
+  }
+
+  function sChiave(p) {
+    const col = VERDE;
+    testo('La chiave di una casella: (x − y; z − y)', 640, 82, { size: 32, w: 800, align: 'center' });
+    const P = vista({ x: 330, y: 330, s: 100 });
+    scena(P, FILA.map((c, i) => ({ c, col: colFila(c), segno: i === 3 ? 'varco' : 'casella' })));
+    FILA.forEach((c, i) => {
+      const a = fase(p, 0.08 + i * 0.08, 0.16 + i * 0.08); if (a <= 0) return;
+      const q = P(sopra(c)), key = [c[0] - c[1], c[2] - c[1]];
+      testo(`(${key.join('; ')})`, q[0], q[1] - 112, { size: 20, w: 800, mono: true, align: 'center', col: colFila(c), alpha: a });
+    });
+    // le due caselle «vicine» sullo schermo
+    const a2 = fase(p, 0.46, 0.58);
+    if (a2 > 0) {
+      testo('(1; 0) e (2; 0)', 820, 230, { size: 30, w: 800, mono: true, col, alpha: a2 });
+      testo('differiscono di 1:', 820, 274, { size: 26, alpha: a2 });
+      testo('collegate', 820, 314, { size: 30, w: 800, col, alpha: a2 });
+    }
+    const a3 = fase(p, 0.62, 0.74);
+    if (a3 > 0) {
+      fianco({ x: 820, y: 560, w: 360, h: 190, k: 60 }, FILA.map((c) => ({ c, col: colFila(c) })), a3);
+      testo('di fianco: quota 0 e quota 1', 820, 620, { size: 22, col: MUTED, alpha: a3 });
+    }
+    const [x, y] = camminata(P, p, 0.78, 0.98);
+    viandante(x, y, 100);
+  }
+
+  // stessa regola del gioco (graphFor): una casella è nascosta se un blocco con chiave (A; B), (A−1; B−1), (A−1; B), (A; B−1) le sta davanti
+  const chiave = (c) => [c[0] - c[1], c[2] - c[1]];
+  function nascosta(t, blocchi) {
+    const [A, B] = chiave(t), d = t[0] + t[1] + t[2];
+    return blocchi.some((b) => { const [a, bb] = chiave(b), e = b[0] + b[1] + b[2];
+      return e > d && [[0, 0], [-1, -1], [-1, 0], [0, -1]].some(([dx, dy]) => a === A + dx && bb === B + dy); });
+  }
+  function sCoperto(p) {
+    const col = ROSSO;
+    testo('Se una faccia ne copre un’altra, di lì non si passa', 640, 82, { size: 32, w: 800, align: 'center' });
+    const P = vista({ x: 430, y: 300, s: 105 });
+    const strada = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0]], pilastro = [[2, 0, 1], [2, 1, 1]];
+    const a = fase(p, 0.2, 0.45);
+    const cubi = strada.map((c, i) => ({ c, col: BLU, segno: i === 3 ? 'varco' : 'casella' }));
+    if (a > 0) pilastro.forEach((c) => cubi.push({ c: [c[0], c[1] + (1 - a) * 4, c[2]], col: GRIGIO, alpha: a }));
+    scena(P, cubi);
+    const a2 = fase(p, 0.5, 0.62);
+    if (a2 > 0) {
+      strada.forEach((c) => {
+        if (!nascosta(c, pilastro)) return;
+        const q = P(sopra(c));
+        testo('✕', q[0], q[1], { size: 40, w: 800, col, align: 'center', base: 'middle', alpha: a2 });
+      });
+      testo('caselle (1; 0; 0) e (2; 0; 0) coperte', 820, 520, { size: 26, w: 700, col, alpha: a2 });
+      testo('il cammino si interrompe', 820, 562, { size: 26, alpha: a2 });
+    }
+    viandante(...P(sopra(strada[0])), 105);
+  }
+
+  function sPonte(p) {
+    const col = ARANCIO;
+    testo('Il ponte girevole: rotazioni di 90°', 640, 82, { size: 32, w: 800, align: 'center' });
+    const P = vista({ x: 470, y: 330, s: 100 });
+    // tre giri: ogni giro occupa un terzo della scena (con una pausa)
+    const giri = [0, 1, 2].map((i) => fase(p, 0.1 + i * 0.22, 0.24 + i * 0.22)).reduce((s, v) => s + v, 0);
+    const R = rotY(giri * Math.PI / 2), braccio = mv(R, [1, 0, 0]);
+    const cubi = [{ c: [0, 0, 0], col: GRIGIO, segno: 'casella' }, { c: braccio, col, R, segno: 'casella' },
+      { c: [0, 0, 2], col: BLU, segno: 'casella' }, { c: [0, 0, 3], col: BLU, segno: 'varco' }];
+    scena(P, cubi);
+    const posizioni = [[1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 0, 1]];
+    const fatti = Math.floor(giri + 1e-6);
+    posizioni.forEach((q, i) => {
+      if (i > fatti) return;
+      testo(`${i === 0 ? 'inizio' : i + '° giro'}  ${terna(q)}`, 880, 200 + i * 52, { size: 26, w: i === fatti ? 800 : 600, mono: true, col: i === fatti ? col : MUTED });
+    });
+    testo('(x; y; z) → (z; y; −x)', 880, 450, { size: 26, w: 700, mono: true, alpha: fase(p, 0.05, 0.15) });
+    if (fatti >= 3) {
+      const a = fase(p, 0.78, 0.86);
+      testo('ponte chiuso: 3 azioni', 880, 510, { size: 28, w: 800, col: SUN, alpha: a });
+      testo('4 giri = 360°: si torna all’inizio', 880, 552, { size: 22, col: MUTED, alpha: a });
+    }
+    // la viandante attraversa a ponte chiuso
+    const w = fase(p, 0.86, 0.99), tappe = [[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3]].map((c) => P(sopra(c)));
+    const k = w * 3, i = Math.min(2, Math.floor(k)), f = k - i;
+    viandante(lerp(tappe[i][0], tappe[i + 1][0], f), lerp(tappe[i][1], tappe[i + 1][1], f), 100);
+  }
+
+  function sRisolutore(p) {
+    const col = SUN;
+    testo('Ricerca in ampiezza: il minimo di azioni', 640, 82, { size: 32, w: 800, align: 'center' });
+    // albero: livello 0 (inizio), 1 (tre azioni), 2 (gli stati nuovi)
+    const L0 = [640, 170], L1 = [[340, 340], [640, 340], [940, 340]];
+    const L2 = [[220, 520, 'nuovo'], [340, 520, 'visto'], [460, 520, 'nuovo'], [580, 520, 'nuovo'], [700, 520, 'varco'], [820, 520, 'visto'], [940, 520, 'nuovo'], [1060, 520, 'nuovo']];
+    const padre = [0, 0, 0, 1, 1, 1, 2, 2];
+    const a1 = fase(p, 0.08, 0.25), a2 = fase(p, 0.32, 0.55), a3 = fase(p, 0.6, 0.72);
+    const nodo = (x, y, c, alpha, lab) => {
+      ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#131318'; ctx.strokeStyle = c; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(x, y, 30, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (lab) testo(lab, x, y + 1, { size: 22, w: 800, col: c, align: 'center', base: 'middle', alpha });
+    };
+    const arco = (a, b, alpha) => { ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1] + 30); ctx.lineTo(b[0], b[1] - 30); ctx.stroke(); ctx.restore(); };
+    nodo(L0[0], L0[1], FG, 1, '0');
+    testo('inizio', L0[0] + 46, L0[1] + 8, { size: 22, col: MUTED });
+    L1.forEach((q) => { arco(L0, q, a1); nodo(q[0], q[1], BLU, a1, '1'); });
+    if (a1 > 0) { testo('1 azione:', 40, 334, { size: 20, col: MUTED, alpha: a1 }); testo('niente varco', 40, 360, { size: 20, col: MUTED, alpha: a1 }); }
+    L2.forEach((q, i) => {
+      arco(L1[padre[i]], q, a2);
+      const c = q[2] === 'varco' ? col : q[2] === 'visto' ? GRIGIO : BLU;
+      nodo(q[0], q[1], c, a2, q[2] === 'visto' ? '✕' : '2');
+    });
+    if (a2 > 0) testo('✕ = stato già visto: si salta', 220, 600, { size: 22, col: MUTED, alpha: a2 });
+    if (a3 > 0) {
+      ctx.save(); ctx.globalAlpha = a3; ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.shadowColor = col; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(700, 520, 40, 0, 7); ctx.stroke(); ctx.restore();
+      testo('il varco al livello 2: minimo = 2 azioni', 640, 668, { size: 28, w: 800, col, align: 'center', alpha: a3 });
+    }
+    testo('camminare non conta: costano manovelle e piastre', 640, 124, { size: 22, col: MUTED, align: 'center', alpha: fase(p, 0.0, 0.1) });
+  }
+
+  function sEnd(p) {
+    testo('Quattro idee dietro un gioco', 640, 92, { size: 34, w: 800, align: 'center' });
+    const righe = [
+      ['proiezione', 'X = (x − z)·cos 30°, Y = (x + z)·sin 30° − y', BLU],
+      ['chiave', '(x − y; z − y): vicine se differiscono di 1', VERDE],
+      ['rotazione', '(x; y; z) → (z; y; −x), 4 giri = 360°', ARANCIO],
+      ['minimo', 'ricerca in ampiezza, livello per livello', SUN]
+    ];
+    righe.forEach(([nome, f, col], i) => {
+      const a = fase(p, 0.05 + i * 0.14, 0.2 + i * 0.14);
+      if (a <= 0) return;
+      const y = 140 + i * 112;
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#0b0b0e'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(110, y, 1060, 92, 18); ctx.fill(); ctx.stroke(); ctx.restore();
+      testo(nome, 150, y + 58, { size: 30, w: 800, col, alpha: a });
+      testo(f, 420, y + 57, { size: 25, w: 600, mono: true, alpha: a });
+    });
+    testo('Escher (Belvedere, Cascata) e il triangolo di Penrose usano la stessa profondità perduta.', 640, 640, { size: 23, w: 600, align: 'center', col: MUTED, alpha: fase(p, 0.7, 0.85) });
+  }
+
+  const FN = { intro: sIntro, proiezione: sProiezione, chiave: sChiave, coperto: sCoperto, ponte: sPonte, risolutore: sRisolutore, end: sEnd };
+
+  function draw() {
+    const sc = currentScene();
+    const p = Math.max(0, Math.min(1, (t - sc.t0) / (sc.t1 - sc.t0)));
+    ctx.clearRect(0, 0, 1280, 720);
+    testo(sc.label.toUpperCase(), 64, 44, { size: 20, w: 800, col: sc.c, mono: true });
+    FN[sc.id](p);
+    capEl.innerHTML = sc.cap;
+    seek.value = t.toFixed(1);
+    timeEl.textContent = `${fmtTime(t)} / ${fmtTime(DUR)}`;
+    chapsEl.querySelectorAll('.chap').forEach((el, i) => el.setAttribute('aria-current', String(SC[i].id === sc.id)));
+  }
+
+  const finito = () => { if (embed && window.parent !== window) window.parent.postMessage({ type: 'spiegazione-finita' }, location.origin); };
+  const ferma = () => { playing = false; playBtn.textContent = '▶ Play'; };
+  function step(ts) {
+    if (playing) {
+      if (lastTs) t += ((ts - lastTs) / 1000) * rate;
+      if (stopAt != null && t >= stopAt) { t = stopAt - 0.05; stopAt = null; ferma(); finito(); }
+      else if (t >= DUR) { t = DUR; ferma(); finito(); }
+      draw();
+    }
+    lastTs = ts;
+    requestAnimationFrame(step);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (t >= DUR) t = 0;
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Pausa' : '▶ Play';
+  });
+  speedBtn.addEventListener('click', () => {
+    rate = rate === 1 ? 0.75 : (rate === 0.75 ? 0.5 : 1);
+    speedBtn.textContent = `${String(rate).replace('.', ',')}×`;
+  });
+  seek.addEventListener('input', () => { t = Number(seek.value); stopAt = null; draw(); });
+  canvas.addEventListener('click', () => playBtn.click());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && embed) parent.postMessage({ type: 'spiegazione-chiudi' }, location.origin);
+    if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
+    if (e.key === 'ArrowRight') { t = Math.min(DUR, t + 5); draw(); }
+    if (e.key === 'ArrowLeft') { t = Math.max(0, t - 5); draw(); }
+  });
+
+  const daHash = SC.find((s) => s.id === location.hash.slice(1));
+  if (daHash) { t = daHash.t0 + 0.2; if (embed) stopAt = daHash.t1; }
+  else if (embed) t = 0;
+  if (embed && !reduce) { playing = true; playBtn.textContent = '⏸ Pausa'; }
+  if (qs.has('test')) window.__spiegazione = { SC, vai: (x) => { t = x; draw(); }, nascosta };
+
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
