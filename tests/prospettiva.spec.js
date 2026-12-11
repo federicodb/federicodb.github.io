@@ -162,3 +162,15 @@ test('spiegazione: il pilastro copre proprio le due caselle dette nel testo (ste
   const coperte = await page.evaluate(() => [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0]].filter((c) => window.__spiegazione.nascosta(c, [[2, 0, 1], [2, 1, 1]])).map((c) => c.join()));
   expect(coperte).toEqual(['1,0,0', '2,0,0']);
 });
+
+test('al tocco il browser non fa lampeggiare la tela né i pulsanti (sicurezza per chi soffre di epilessia fotosensibile)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(`${URL}?test`);
+  await page.waitForFunction(() => window.__prospettiva);
+  const colori = await page.evaluate(() => ['#c', '#btn-aiuto', '#btn-livelli', 'body'].map((s) => getComputedStyle(document.querySelector(s)).webkitTapHighlightColor));
+  for (const c of colori) expect(c).toBe('rgba(0, 0, 0, 0)');
+  await page.goto('/content/apps/prospettiva_geometrie_impossibili_spiegazione.html');
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('stage')).webkitTapHighlightColor)).toBe('rgba(0, 0, 0, 0)');
+  await ctx.close();
+});
