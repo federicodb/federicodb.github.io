@@ -4,6 +4,36 @@
 
 const db = [
     {
+        "title": "Caos: navigazione nei frattali",
+        "excerpt": "Esploratore di frattali in tempo reale ispirato a XaoS: zoom continuo tenendo premuto, Mandelbrot, Julia, Newton, Barnsley, Phoenix e Tricorno, palette con ciclo dei colori e autopilota.",
+        "tags": [
+            "CAOS",
+            "FRATTALI",
+            "IND_C2:CODING",
+            "JULIA",
+            "MANDELBROT",
+            "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
+            "MAT_K2:FUNZIONI ELEMENTARI",
+            "NEWTON",
+            "NUMERI COMPLESSI",
+            "SIMULAZIONE"
+        ],
+        "date": "2026-12-12",
+        "url": "content/apps/caos_frattali.html",
+        "type": "app",
+        "icon": "🌀",
+        "game_type": "sim",
+        "thumbnail": "content/assets/thumbnails/caos_frattali.webp",
+        "scheda": "schede/caos_frattali.html",
+        "journal": [
+            {
+                "titolo": "Caos frattali: una regola sola, un bordo senza fine",
+                "url": "journal/2026-12-12-caos-frattali-una-regola-un-bordo-infinito/",
+                "data": "2026-12-12"
+            }
+        ]
+    },
+    {
         "title": "Prospettiva: geometrie impossibili",
         "excerpt": "Gioco di geometrie impossibili in proiezione isometrica: una viandante attraversa architetture sospese in cui due blocchi che sullo schermo sembrano attaccati sono davvero collegati, e un blocco coperto non si raggiunge. Ponti girevoli, ascensori, carrelli e piastre a pressione; ogni livello è generato da un algoritmo e verificato da un risolutore che conta il numero minimo di azioni. Nove set a difficoltà crescente e una modalità infinita.",
         "tags": [

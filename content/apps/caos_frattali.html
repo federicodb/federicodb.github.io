@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="it" data-tipo="laboratorio">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Caos: navigazione nei frattali</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Esploratore di frattali in tempo reale ispirato a XaoS: zoom continuo tenendo premuto, Mandelbrot, Julia, Newton, Barnsley, Phoenix e Tricorno, palette con ciclo dei colori e autopilota.">
+  <meta name="keywords" content="Frattali, Caos, Numeri complessi, Mandelbrot, Julia, Newton, Simulazione, MAT_K1:Insiemi numerici e calcolo letterale, MAT_K2:Funzioni elementari, IND_C2:Coding">
+  <meta name="allenamento" content="nessuno">
+  <meta name="parole" content="caos, frattali">
+  <meta name="date" content="2026-12-12">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script src="../assets/kit/app-kit.js"></script>
+  <link rel="stylesheet" href="../assets/kit/app-kit.css">
+  <link rel="stylesheet" href="/content/assets/vendor/katex/katex.min.css">
+  <script src="/content/assets/vendor/katex/katex.min.js"></script>
+  <script src="/content/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; min-height: 100dvh; }
+    main {
+      flex: 1; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 16px 20px;
+      display: grid; gap: 14px; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    }
+    .comandi { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+    .scena { grid-column: 2; grid-row: 1; position: relative; padding: 0; overflow: hidden; min-height: 0; background: #000; }
+    #tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
+    #tela:focus-visible { box-shadow: inset 0 0 0 2px var(--accento); }
+    .info {
+      position: absolute; left: 10px; bottom: 10px; pointer-events: none; font-size: .8rem; font-variant-numeric: tabular-nums;
+      color: #ececf1; background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 4px 12px;
+    }
+    .riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .riga + .riga { margin-top: 10px; }
+    select, input[type="range"] { width: 100%; }
+    select { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--raggio-s); padding: 8px 10px; min-height: 40px; }
+    label.spunta { display: flex; gap: 8px; align-items: center; font-size: .92rem; }
+    .nota { color: var(--muted); font-size: .86rem; margin: 6px 0 0; }
+    .tasti { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .88rem; margin: 6px 0 0; }
+    .tasti kbd { font-family: inherit; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; }
+    .ok-pannello p { margin: 6px 0 0; }
+    .info sup { font-size: .72em; }
+    .info { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; padding: 6px 12px; }
+    .info-centro {
+      pointer-events: auto; cursor: copy; background: none; border: 0; padding: 0; margin: 0; text-align: left;
+      color: inherit; font: inherit; font-variant-numeric: tabular-nums; opacity: .85;
+    }
+    .info-centro:hover, .info-centro:focus-visible { opacity: 1; text-decoration: underline; outline: 2px solid var(--accento); outline-offset: 2px; border-radius: 4px; }
+    #risol { width: auto; min-height: 40px; }
+    .luoghi { display: grid; gap: 6px; margin-top: 8px; }
+    .luoghi .ok-btn { justify-content: flex-start; text-align: left; }
+    output#itVal { display: block; margin-top: 6px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+    .mappa {
+      position: absolute; right: 10px; top: 10px; width: 180px; height: 120px; cursor: pointer;
+      background: rgba(0, 0, 0, .66); border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px;
+    }
+    .mappa[hidden] { display: none; }
+    .suggerimento {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; text-align: center;
+      color: #ececf1; background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px;
+      padding: 10px 16px; font-size: .92rem; max-width: 80%;
+    }
+    .suggerimento[hidden] { display: none; }
+    @media (max-width: 699px) {
+      html, body { height: auto; }
+      main { flex: none; display: flex; flex-direction: column; padding: 8px 10px 20px; }
+      .scena.ok-scena { position: sticky; top: calc(var(--ok-testata-h, 0px) + 4px); height: clamp(300px, 52svh, 480px); flex: none; }
+      .comandi { overflow: visible; }
+      .mappa { width: 112px; height: 75px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="ok-testata">
+    <div class="ok-testata-in">
+      <a class="ok-indietro" href="../../index.html">← Laboratori</a>
+      <div class="ok-logo">
+        <small>Frattali e numeri complessi</small>
+        <h1>Ca<span>os</span></h1>
+      </div>
+      <div class="ok-azioni"><button data-ok-tema></button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="ok-scena ok-pannello scena" id="scena">
+      <canvas id="tela" tabindex="0" aria-label="Frattale: tieni premuto per avvicinarti, trascina per spostarti"></canvas>
+      <div class="info" id="info" aria-live="off">
+        <span id="infoZoom"></span>
+        <button type="button" class="info-centro" id="infoCentro" title="Copia le coordinate"></button>
+      </div>
+      <canvas id="mappa" class="mappa" width="180" height="120" role="button" tabindex="-1" aria-label="Mini-mappa: clicca un punto per vederne l'insieme di Julia" hidden></canvas>
+      <div class="suggerimento" id="suggerimento" aria-hidden="true">Tieni premuto per avvicinarti, trascina per spostarti</div>
+    </section>
+
+    <aside class="comandi">
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Formula</p>
+        <select id="formula" aria-label="Formula">
+          <option value="0">Mandelbrot: z² + c</option>
+          <option value="1">Mandelbrot cubico: z³ + c</option>
+          <option value="2">Tricorno: z̄² + c</option>
+          <option value="3">Newton: z³ − 1 = 0</option>
+          <option value="4">Barnsley</option>
+          <option value="5">Phoenix</option>
+        </select>
+        <div class="riga">
+          <div class="ok-segmenti" role="group" aria-label="Insieme">
+            <button id="modoM" aria-pressed="true">Mandelbrot</button>
+            <button id="modoJ" aria-pressed="false">Julia</button>
+          </div>
+        </div>
+        <p class="nota" id="notaJulia">Con <b>J</b> (o il pulsante Julia) passi all'insieme di Julia del punto sotto il puntatore.</p>
+      </section>
+
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Navigazione</p>
+        <div class="riga">
+          <button class="ok-btn ok-btn--primario" id="auto" aria-pressed="false">Autopilota</button>
+          <button class="ok-btn" id="ricomincia">Ricomincia</button>
+          <button class="ok-btn" id="png">Immagine</button>
+          <select id="risol" aria-label="Risoluzione dell'immagine">
+            <option value="schermo">Come a schermo</option>
+            <option value="1280x720">1280 × 720</option>
+            <option value="1920x1080">1920 × 1080 (LIM)</option>
+          </select>
+        </div>
+        <div class="riga">
+          <button class="ok-btn" id="link">Copia link della vista</button>
+        </div>
+        <div class="riga">
+          <button class="ok-btn" id="piu" aria-label="Tieni premuto per avvicinarti">Zoom +</button>
+          <button class="ok-btn" id="meno" aria-label="Tieni premuto per allontanarti">Zoom −</button>
+        </div>
+      </section>
+
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Luoghi</p>
+        <p class="nota">Viste già pronte da raggiungere con un clic.</p>
+        <div class="luoghi" id="luoghi" role="group" aria-label="Luoghi interessanti"></div>
+      </section>
+
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Colori</p>
+        <select id="palette" aria-label="Tavolozza">
+          <option value="0">Brace</option>
+          <option value="1">Oceano</option>
+          <option value="2">Arcobaleno</option>
+          <option value="3">Bianco e nero</option>
+        </select>
+        <div class="riga">
+          <button class="ok-btn" id="cicla" aria-pressed="false">Cicla i colori</button>
+        </div>
+      </section>
+
+      <section class="ok-pannello">
+        <p class="ok-etichetta">Iterazioni</p>
+        <label class="spunta"><input type="checkbox" id="itAuto" checked> Aumentano con lo zoom</label>
+        <input type="range" id="it" min="50" max="10000" step="10" value="200" aria-label="Iterazioni massime">
+        <output id="itVal" for="it"></output>
+        <p class="nota">Più iterazioni = bordi più precisi nei dettagli profondi, ma calcolo più lento.</p>
+      </section>
+
+      <section class="ok-pannello">
+        <details class="ok-piega" open>
+          <summary>Come si naviga</summary>
+          <div class="tasti">
+            <b>Tieni premuto</b><span>ti avvicini al punto (tasto destro: ti allontani)</span>
+            <b>Trascina</b><span>sposti la vista (con il mouse: tasto centrale o Maiusc)</span>
+            <b>Due dita</b><span>pizzica per lo zoom</span>
+            <b>Rotellina</b><span>zoom a scatti</span>
+            <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>sposti</span>
+            <span><kbd>+</kbd> <kbd>−</kbd></span><span>zoom</span>
+            <span><kbd>J</kbd> <kbd>A</kbd> <kbd>C</kbd> <kbd>P</kbd> <kbd>R</kbd></span><span>Julia, autopilota, cicla, tavolozza, ricomincia</span>
+          </div>
+        </details>
+      </section>
+
+      <section class="ok-pannello">
+        <details class="ok-piega" open>
+          <summary>Che cosa stai guardando</summary>
+          <p>Ogni pixel è un numero complesso $c$. Partendo da $z = 0$ si ripete $z \to z^2 + c$: se $|z|$ resta piccolo per sempre il punto è nero (dentro l'insieme), altrimenti il colore dice dopo quanti passi è scappato.</p>
+          <p>Nell'insieme di Julia si fa il contrario: $c$ è fisso e il pixel è il punto di partenza $z$. Ogni punto di Mandelbrot ha la sua Julia.</p>
+          <p>Newton colora ogni punto secondo la radice di $z^3 = 1$ a cui arriva il metodo delle tangenti: i confini fra i tre bacini sono frattali.</p>
+          <p class="nota">Con Mandelbrot, Mandelbrot cubico e Tricorno lo zoom arriva a circa ×$10^{30}$: il centro è tenuto con tutte le cifre che servono e la scheda grafica calcola solo lo scostamento di ogni pixel da un'orbita di riferimento (metodo delle perturbazioni). Le altre formule e gli insiemi di Julia si fermano intorno a ×$100\,000$.</p>
+        </details>
+      </section>
+    </aside>
+
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var $ = function (id) { return document.getElementById(id); };
+    var tela = $('tela');
+    var opzioni = { preserveDrawingBuffer: true, antialias: false };
+    var gl = tela.getContext('webgl2', opzioni);
+    var gl2 = !!gl; // senza WebGL2 niente zoom profondo
+    if (!gl) gl = tela.getContext('webgl', opzioni);
+    if (!gl) {
+      $('info').textContent = 'Questo browser non supporta WebGL: il frattale non si può disegnare.';
+      return;
+    }
+
+    // ---------- Shader ----------
+    var TAVOLOZZA = [
+      'vec3 tavolozza(float t){',
+      '  if (uPal == 0) return 0.5 + 0.5*cos(6.2832*(vec3(1.0)*t + vec3(0.0, 0.15, 0.25)));',
+      '  if (uPal == 1) return 0.5 + 0.5*cos(6.2832*(vec3(1.0)*t + vec3(0.55, 0.45, 0.35)));',
+      '  if (uPal == 2) return 0.5 + 0.5*cos(6.2832*(vec3(1.0)*t + vec3(0.0, 0.33, 0.67)));',
+      '  return vec3(0.5 + 0.5*cos(6.2832*t));',
+      '}',
+      'vec2 mul(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }'
+    ].join('\n');
+
+    // Piano: tutte le formule, coordinate in float (fino a circa ×10^5)
+    var VS1 = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+    var FS1 = [
+      'precision highp float;',
+      'uniform vec2 uRes, uCen, uC; uniform float uScala, uShift; uniform int uForm, uJulia, uIt, uPal, uSonda;',
+      TAVOLOZZA,
+      'vec2 dvd(vec2 a, vec2 b){ return vec2(a.x*b.x + a.y*b.y, a.y*b.x - a.x*b.y) / dot(b, b); }',
+      'void main(){',
+      '  vec2 q = (gl_FragCoord.xy - 0.5*uRes) / (0.5*uRes.y);',
+      '  vec2 p = uCen + q*uScala;',
+      '  vec2 z = (uJulia == 1) ? p : (uForm == 4 ? p : vec2(0.0));',
+      '  vec2 c = (uJulia == 1) ? uC : p;',
+      '  vec2 zp = vec2(0.0);',
+      '  if (uForm == 3) z = p;',
+      '  float n = 0.0; bool fuori = false; int radice = -1;',
+      '  for (int i = 0; i < 2000; i++) {',
+      '    if (i >= uIt) break;',
+      '    if (uForm == 0) z = mul(z, z) + c;',
+      '    else if (uForm == 1) z = mul(mul(z, z), z) + c;',
+      '    else if (uForm == 2) z = mul(vec2(z.x, -z.y), vec2(z.x, -z.y)) + c;',
+      '    else if (uForm == 3) {',
+      '      vec2 z2 = mul(z, z);',
+      '      z -= dvd(mul(z2, z) - vec2(1.0, 0.0), 3.0*z2);',
+      '      if (distance(z, vec2(1.0, 0.0)) < 1e-3) { radice = 0; }',
+      '      else if (distance(z, vec2(-0.5, 0.8660254)) < 1e-3) { radice = 1; }',
+      '      else if (distance(z, vec2(-0.5, -0.8660254)) < 1e-3) { radice = 2; }',
+      '      if (radice >= 0) { n = float(i); break; }',
+      '      continue;',
+      '    }',
+      '    else if (uForm == 4) z = (z.x >= 0.0) ? mul(z - vec2(1.0, 0.0), c) : mul(z + vec2(1.0, 0.0), c);',
+      '    else { vec2 zn = mul(z, z) + vec2(c.x, 0.0) + c.y*zp; zp = z; z = zn; }',
+      '    if (dot(z, z) > 256.0) {',
+      '      float g = (uForm == 1) ? 3.0 : 2.0;',
+      '      n = float(i) + 1.0 - log(log(length(z))/log(16.0))/log(g);',
+      '      fuori = true; break;',
+      '    }',
+      '  }',
+      '  if (uSonda == 1) {',
+      '    float v = fuori ? clamp(n/float(uIt), 0.0, 1.0) : 0.0;',
+      '    gl_FragColor = vec4(v, fuori ? 1.0 : 0.0, 0.0, 1.0); return;',
+      '  }',
+      '  if (uForm == 3) {',
+      '    if (radice < 0) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }',
+      '    vec3 col = tavolozza(float(radice)/3.0 + uShift);',
+      '    gl_FragColor = vec4(col * (1.0 - min(n/40.0, 0.85)), 1.0); return;',
+      '  }',
+      '  if (!fuori) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }',
+      '  gl_FragColor = vec4(tavolozza(sqrt(max(n, 0.0))*0.18 + uShift), 1.0);',
+      '}'
+    ].join('\n');
+
+    // Profondo: perturbazione attorno a un'orbita di riferimento Z (texture), con rebasing.
+    // Ogni pixel itera solo lo scostamento dz = z − Z, che resta piccolo e sta in un float.
+    var VS2 = '#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+    var FS2 = [
+      '#version 300 es',
+      'precision highp float; precision highp int;',
+      'uniform vec2 uRes, uOff; uniform float uScala, uShift; uniform int uForm, uIt, uLen, uPal, uSonda;',
+      'uniform highp sampler2D uOrb;',
+      'out vec4 colore;',
+      TAVOLOZZA,
+      'vec2 orb(int m){ return texelFetch(uOrb, ivec2(m & 1023, m >> 10), 0).xy; }',
+      'void main(){',
+      '  vec2 q = (gl_FragCoord.xy - 0.5*uRes) / (0.5*uRes.y);',
+      '  vec2 dc = (uOff + q) * uScala;',
+      '  vec2 dz = vec2(0.0), z = vec2(0.0);',
+      '  int m = 0; float n = 0.0; bool fuori = false;',
+      '  for (int i = 0; i < 20000; i++) {',
+      '    if (i >= uIt) break;',
+      '    vec2 Z = orb(m);',
+      '    if (uForm == 0) dz = mul(2.0*Z + dz, dz) + dc;',
+      '    else if (uForm == 1) dz = mul(mul(3.0*Z, Z) + mul(3.0*Z + dz, dz), dz) + dc;',
+      '    else { vec2 t = mul(2.0*Z + dz, dz); dz = vec2(t.x, -t.y) + dc; }',
+      '    m++;',
+      '    z = orb(m) + dz;',
+      '    float r2 = dot(z, z);',
+      '    if (r2 > 256.0) {',
+      '      float g = (uForm == 1) ? 3.0 : 2.0;',
+      '      n = float(i) + 1.0 - log(log(sqrt(r2))/log(16.0))/log(g);',
+      '      fuori = true; break;',
+      '    }',
+      '    if (r2 < dot(dz, dz) || m >= uLen - 1) { dz = z; m = 0; }',
+      '  }',
+      '  if (uSonda == 1) {',
+      '    float v = fuori ? clamp(n/float(uIt), 0.0, 1.0) : 0.0;',
+      '    colore = vec4(v, fuori ? 1.0 : 0.0, 0.0, 1.0); return;',
+      '  }',
+      '  if (!fuori) { colore = vec4(0.0, 0.0, 0.0, 1.0); return; }',
+      '  colore = vec4(tavolozza(sqrt(max(n, 0.0))*0.18 + uShift), 1.0);',
+      '}'
+    ].join('\n');
+
+    function compila(tipo, src) {
+      var s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    function programma(vs, fs, nomi) {
+      var pr = gl.createProgram();
+      gl.attachShader(pr, compila(gl.VERTEX_SHADER, vs));
+      gl.attachShader(pr, compila(gl.FRAGMENT_SHADER, fs));
+      gl.bindAttribLocation(pr, 0, 'p');
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var u = {};
+      nomi.forEach(function (k) { u[k] = gl.getUniformLocation(pr, k); });
+      return { pr: pr, u: u };
+    }
+    var piano = programma(VS1, FS1, ['uRes', 'uCen', 'uC', 'uScala', 'uShift', 'uForm', 'uJulia', 'uIt', 'uPal', 'uSonda']);
+    var profondo = null;
+    if (gl2) {
+      try { profondo = programma(VS2, FS2, ['uRes', 'uOff', 'uScala', 'uShift', 'uForm', 'uIt', 'uLen', 'uPal', 'uSonda', 'uOrb']); }
+      catch (e) { profondo = null; }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    // ---------- Stato ----------
+    // Il centro è in virgola fissa: cx / 2^P, con P che cresce con lo zoom (precisione arbitraria).
+    var VISTE = [ // vista iniziale per formula: [cx, cy, scala]
+      [-0.6, 0, 1.25], [0, 0, 1.3], [-0.3, 0, 1.5], [0, 0, 1.6], [0, 0, 2.2], [0, 0, 1.4]
+    ];
+    var JULIA_C = [[-0.8, 0.156], [0.4, 0.1], [-0.1, 0.65], [0, 0], [0.6, 1.1], [0.5667, -0.5]];
+    var MIN_PIANO = 1.5e-5, MIN_PROFONDO = 1e-30;
+    var st = { form: 0, julia: false, c: [0, 0], cx: 0n, cy: 0n, P: 64, scala: 1.25, pal: 0, shift: 0, cicla: false, auto: false, itAuto: true, it: 200 };
+    var vistaMandel = null;
+    var sporco = true, avvisatoLimite = false;
+    var ultimoMovimento = -1e9; // ultimo istante in cui la vista si è mossa (zoom o spostamento)
+    var zoomDir = 0, zoomPunto = null; // zoom continuo: +1 dentro, −1 fuori; zoomPunto() = scostamento in unità di scala
+    var ultimoPuntatore = null;
+
+    var effettiRidotti = function () { return window.OK && OK.effettiRidotti ? OK.effettiRidotti() : false; };
+    var avviso = function (t) { if (window.OK && OK.avviso) OK.avviso(t); };
+
+    function inProfondita() { return !!profondo && !st.julia && st.form <= 2; }
+    function minScala() { return inProfondita() ? MIN_PROFONDO : MIN_PIANO; }
+    function iterazioni() {
+      if (!st.itAuto) return st.it;
+      return Math.min(inProfondita() ? 20000 : 2000, Math.round(150 + 110 * Math.max(0, Math.log10(2 / st.scala))));
+    }
+
+    // ---------- Centro a precisione arbitraria ----------
+    function bitServiti() { return Math.max(64, Math.ceil(-Math.log2(st.scala)) + 48); }
+    function centroNum() { var s = Math.pow(2, -st.P); return [Number(st.cx) * s, Number(st.cy) * s]; }
+    function impostaCentro(x, y) {
+      st.P = bitServiti();
+      var k = Math.pow(2, st.P);
+      st.cx = BigInt(Math.round(x * k)); st.cy = BigInt(Math.round(y * k));
+      sporco = true;
+    }
+    function adeguaBit() {
+      var p = bitServiti();
+      if (p > st.P) { var d = BigInt(p - st.P); st.cx <<= d; st.cy <<= d; st.P = p; }
+    }
+    function muovi(du, dv) { // spostamento in unità di scala
+      var k = st.scala * Math.pow(2, st.P);
+      st.cx += BigInt(Math.round(du * k)); st.cy += BigInt(Math.round(dv * k));
+      sporco = true;
+    }
+    function decimale(b, cifre) {
+      var P = BigInt(st.P), neg = b < 0n, a = neg ? -b : b;
+      var dieci = 10n ** BigInt(cifre);
+      var ip = a >> P, fr = ((a & ((1n << P) - 1n)) * dieci + (1n << (P - 1n))) >> P; // arrotonda
+      if (fr >= dieci) { ip += 1n; fr -= dieci; }
+      return (neg ? '−' : '') + ip + '.' + fr.toString().padStart(cifre, '0');
+    }
+
+    // ---------- Orbita di riferimento (BigInt) ----------
+    var LARGO = 1024, tex = null, rif = null, rifSporco = true;
+    function calcolaOrbita() {
+      var cap = Math.ceil(iterazioni() * 1.5 / 512) * 512 + 2;
+      var righe = Math.ceil(cap / LARGO), dati = new Float32Array(LARGO * righe * 2);
+      var Pb = BigInt(st.P), s = Math.pow(2, -st.P), cx = st.cx, cy = st.cy;
+      var x = 0n, y = 0n, k = 1, f = st.form;
+      for (; k < cap; k++) {
+        var xn, yn;
+        if (f === 0) { xn = ((x * x - y * y) >> Pb) + cx; yn = ((2n * x * y) >> Pb) + cy; }
+        else if (f === 2) { xn = ((x * x - y * y) >> Pb) + cx; yn = cy - ((2n * x * y) >> Pb); }
+        else {
+          var x2 = (x * x) >> Pb, y2 = (y * y) >> Pb;
+          xn = ((x * (x2 - 3n * y2)) >> Pb) + cx; yn = ((y * (3n * x2 - y2)) >> Pb) + cy;
+        }
+        x = xn; y = yn;
+        var fx = Number(x) * s, fy = Number(y) * s;
+        dati[2 * k] = fx; dati[2 * k + 1] = fy;
+        if (fx * fx + fy * fy > 4) { k++; break; }
+      }
+      if (!tex) tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, LARGO, righe, 0, gl.RG, gl.FLOAT, dati);
+      rif = { cx: cx, cy: cy, P: st.P, form: f, cap: cap, len: k };
+      rifSporco = false;
+    }
+    function scostamentoRif() { // (centro − riferimento) in unità di scala
+      var s = Math.pow(2, -st.P) / st.scala;
+      return [Number(st.cx - rif.cx) * s, Number(st.cy - rif.cy) * s];
+    }
+    function preparaRiferimento() {
+      if (!rifSporco && rif && rif.P === st.P && rif.form === st.form && iterazioni() <= rif.cap - 2) {
+        var o = scostamentoRif();
+        if (Math.abs(o[0]) < 1 && Math.abs(o[1]) < 1) return o;
+      }
+      calcolaOrbita();
+      return [0, 0];
+    }
+
+    // ---------- Disegno ----------
+    function dimensiona() {
+      var r = tela.getBoundingClientRect();
+      // mentre la vista si muove la scheda disegna a risoluzione 1 (su schermi ad alta densità costa 4 volte meno);
+      // quando si ferma torna piena, con il prossimo fotogramma
+      var movendo = performance.now() - ultimoMovimento < 350;
+      var dpr = Math.min(window.devicePixelRatio || 1, movendo ? 1 : 2);
+      var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+      if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; sporco = true; }
+    }
+
+    function disegna(w, h, sonda) {
+      var prog, U;
+      if (inProfondita()) {
+        var off = preparaRiferimento();
+        prog = profondo; U = prog.u;
+        gl.useProgram(prog.pr);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(U.uOrb, 0);
+        gl.uniform2f(U.uOff, off[0], off[1]);
+        gl.uniform1i(U.uLen, rif.len);
+      } else {
+        prog = piano; U = prog.u;
+        gl.useProgram(prog.pr);
+        var c = centroNum();
+        gl.uniform2f(U.uCen, c[0], c[1]);
+        gl.uniform2f(U.uC, st.c[0], st.c[1]);
+        gl.uniform1i(U.uJulia, st.julia ? 1 : 0);
+      }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(U.uRes, w, h);
+      gl.uniform1f(U.uScala, st.scala);
+      gl.uniform1f(U.uShift, st.shift);
+      gl.uniform1i(U.uForm, st.form);
+      gl.uniform1i(U.uIt, iterazioni());
+      gl.uniform1i(U.uPal, st.pal);
+      gl.uniform1i(U.uSonda, sonda ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function aggiornaInfo() {
+      var ingr = (st.julia ? 1.6 : VISTE[st.form][2]) / st.scala;
+      var esp = Math.floor(Math.log10(ingr));
+      var testoIngr = ingr < 1000 ? ingr.toFixed(1) : (ingr / Math.pow(10, esp)).toFixed(1) + '·10<sup>' + esp + '</sup>';
+      var cifre = Math.min(40, Math.max(6, Math.ceil(Math.log10(1 / st.scala)) + 3));
+      // due righe: zoom e iterazioni sopra, il centro (o c in Julia) sotto, copiabile con un clic
+      $('infoZoom').innerHTML = '×' + testoIngr + '  ·  ' + iterazioni() + ' iter.'; // solo cifre e <sup>
+      var riga, copia;
+      if (st.julia) {
+        riga = 'c = ' + st.c[0].toFixed(6) + (st.c[1] < 0 ? ' − ' : ' + ') + Math.abs(st.c[1]).toFixed(6) + 'i';
+        copia = st.c[0].toFixed(6) + (st.c[1] < 0 ? ' - ' : ' + ') + Math.abs(st.c[1]).toFixed(6) + 'i';
+      } else {
+        riga = 'centro ' + decimale(st.cx, cifre) + (st.cy < 0n ? ' − ' : ' + ') + decimale(st.cy < 0n ? -st.cy : st.cy, cifre) + 'i';
+        copia = numero(st.cx) + (st.cy < 0n ? ' - ' : ' + ') + numero(st.cy < 0n ? -st.cy : st.cy) + 'i';
+      }
+      $('infoCentro').textContent = riga;
+      $('infoCentro').dataset.copia = copia;
+      $('itVal').textContent = (st.itAuto ? 'automatiche: ' : '') + iterazioni() + ' iterazioni';
+      var descrizione = 'Frattale ' + $('formula').selectedOptions[0].textContent + (st.julia ? ', insieme di Julia' : '')
+        + ', ingrandimento ×' + testoIngr.replace(/<[^>]+>/g, '') + '. Tieni premuto per avvicinarti, trascina per spostarti.';
+      if (descrizione !== tela.getAttribute('aria-label')) tela.setAttribute('aria-label', descrizione);
+      disegnaMinimappa();
+    }
+
+    // ---------- Coordinate ----------
+    function scostamento(px, py) { // punto dello schermo → scostamento dal centro in unità di scala
+      var r = tela.getBoundingClientRect();
+      return [(px - r.left - r.width / 2) / (r.height / 2), -(py - r.top - r.height / 2) / (r.height / 2)];
+    }
+    function inComplesso(px, py) {
+      var o = scostamento(px, py), c = centroNum();
+      return [c[0] + o[0] * st.scala, c[1] + o[1] * st.scala];
+    }
+
+    function zoomVerso(o, f) { // o: scostamento del punto fisso; f < 1 avvicina
+      ultimoMovimento = performance.now();
+      var nuova = st.scala * f, min = minScala();
+      if (nuova < min) {
+        if (!avvisatoLimite) {
+          avviso(inProfondita() ? 'Limite di questa versione (circa ×10^30): allontanati o cambia zona.'
+            : 'Limite di precisione per questa formula: allontanati o cambia zona.');
+          avvisatoLimite = true;
+        }
+        nuova = min; f = nuova / st.scala;
+      } else avvisatoLimite = false;
+      if (nuova > 6) { f = 6 / st.scala; nuova = 6; }
+      muovi((1 - f) * o[0], (1 - f) * o[1]);
+      st.scala = nuova;
+      adeguaBit();
+      sporco = true;
+    }
+
+    function sposta(dxPx, dyPx) {
+      ultimoMovimento = performance.now();
+      var r = tela.getBoundingClientRect();
+      muovi(-dxPx / (r.height / 2), dyPx / (r.height / 2));
+    }
+
+    // ---------- Autopilota ----------
+    // Disegna una miniatura in cui il rosso è la frazione di iterazioni prima della fuga,
+    // poi punta il pixel di bordo più "lento" a scappare: lì c'è dettaglio.
+    // Il bersaglio è uno scostamento in unità di scala: avvicinandosi resta lo stesso.
+    // ?seme=N fissa il percorso dell'autopilota (la classe vede lo stesso itinerario)
+    var semeUrl = new URLSearchParams(location.search).get('seme');
+    var semeImposto = semeUrl !== null && /^\d+$/.test(semeUrl);
+    var seme = semeImposto ? +semeUrl : Math.floor(Math.random() * 2147483647);
+    var rng = OK.mulberry32(seme);
+    var SW = 48, sonda = new Uint8Array(SW * SW * 4), bersaglio = null, passiBersaglio = 0;
+    function scegliBersaglio() {
+      var sh = Math.max(8, Math.round(SW * tela.height / tela.width));
+      disegna(SW, sh, true);
+      gl.readPixels(0, 0, SW, sh, gl.RGBA, gl.UNSIGNED_BYTE, sonda);
+      var migliori = [];
+      for (var y = 2; y < sh - 2; y++) for (var x = 2; x < SW - 2; x++) {
+        var k = (y * SW + x) * 4;
+        if (sonda[k + 1] > 127 && sonda[k] > 8) migliori.push([sonda[k] + rng() * 25, x, y]);
+      }
+      sporco = true;
+      if (!migliori.length || st.scala <= minScala() * 1.5) return null;
+      migliori.sort(function (a, b) { return b[0] - a[0]; });
+      var m = migliori[Math.floor(rng() * Math.min(6, migliori.length))];
+      return [(m[1] + 0.5 - SW / 2) / (sh / 2), (m[2] + 0.5 - sh / 2) / (sh / 2)];
+    }
+
+    // ---------- Link della vista ----------
+    // Il centro è decimale esatto (BigInt), così il link riporta la stessa zona anche molto ingrandita.
+    function parseDec(s, P) { // "−0.7453" → intero scalato 2^P, senza passare dai float
+      var m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s);
+      if (!m) return null;
+      var fr = m[3] || '', den = 10n ** BigInt(fr.length);
+      var v = ((BigInt(m[2]) * den + (fr ? BigInt(fr) : 0n)) << BigInt(P)) / den;
+      return m[1] ? -v : v;
+    }
+    function numero(b) { // coordinata come testo con il segno normale (per il link)
+      var cifre = Math.min(40, Math.max(6, Math.ceil(Math.log10(1 / st.scala)) + 3));
+      return (b < 0n ? '-' : '') + decimale(b < 0n ? -b : b, cifre);
+    }
+    function coppia(s) {
+      var p = s ? s.split(',') : null;
+      return p && p.length === 2 && p.every(function (t) { return /^-?\d+(\.\d+)?$/.test(t); }) ? p : null;
+    }
+    function applicaVista(v) { // v: formula, julia, c, centro (testi), scala, pal, it (null = automatiche)
+      st.form = v.formula;
+      st.julia = !!v.julia && st.form !== 3;
+      st.c = v.c ? v.c.slice() : JULIA_C[st.form].slice();
+      st.pal = v.pal;
+      st.scala = Math.min(6, Math.max(minScala(), v.scala));
+      st.P = bitServiti();
+      var c = v.centro || ['0', '0'];
+      var x = parseDec(c[0], st.P), y = parseDec(c[1], st.P);
+      st.cx = x === null ? 0n : x; st.cy = y === null ? 0n : y;
+      st.itAuto = v.it === null;
+      if (!st.itAuto) st.it = v.it;
+      vistaMandel = null;
+      $('formula').value = String(st.form);
+      $('palette').value = String(st.pal);
+      $('itAuto').checked = st.itAuto;
+      $('it').disabled = st.itAuto;
+      $('it').value = String(st.it);
+      aggiornaModo();
+      sporco = true;
+    }
+    function codificaVista() {
+      var p = new URLSearchParams();
+      p.set('formula', String(st.form));
+      if (st.julia) { p.set('modo', 'julia'); p.set('c', st.c[0].toFixed(8) + ',' + st.c[1].toFixed(8)); }
+      p.set('centro', numero(st.cx) + ',' + numero(st.cy));
+      p.set('scala', String(st.scala));
+      p.set('pal', String(st.pal));
+      if (!st.itAuto) p.set('it', String(st.it));
+      if (semeImposto) p.set('seme', String(seme));
+      return location.origin + location.pathname + '?' + p.toString();
+    }
+    function applicaDaUrl() {
+      var q = new URLSearchParams(location.search);
+      if (!q.has('formula') && !q.has('centro') && !q.has('scala')) return false;
+      var f = parseInt(q.get('formula'), 10), form = f >= 0 && f <= 5 ? f : 0;
+      var julia = q.get('modo') === 'julia', c = coppia(q.get('c'));
+      var sc = Number(q.get('scala')), pal = parseInt(q.get('pal'), 10), it = parseInt(q.get('it'), 10);
+      applicaVista({
+        formula: form, julia: julia,
+        c: c ? [Number(c[0]), Number(c[1])] : null,
+        centro: coppia(q.get('centro')),
+        scala: sc > 0 && isFinite(sc) ? sc : (julia ? 1.6 : VISTE[form][2]),
+        pal: pal >= 0 && pal <= 3 ? pal : 0,
+        it: it >= 50 && it <= 10000 ? it : null
+      });
+      return true;
+    }
+    function copiaLink() {
+      var url = codificaVista();
+      var mostra = function () { avviso('Link della vista copiato: incollalo dove serve.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(mostra, function () { avviso(url.replace(/&/g, '&amp;')); });
+      } else avviso(url.replace(/&/g, '&amp;'));
+    }
+
+    // ---------- Luoghi interessanti ----------
+    var LUOGHI = [
+      { nome: 'Figura intera', formula: 0, centro: ['-0.6', '0'], scala: 1.25 },
+      { nome: 'Valle del cavalluccio', formula: 0, centro: ['-0.7453', '0.1127'], scala: 0.006 },
+      { nome: 'Spirale', formula: 0, centro: ['-0.743643887037151', '0.131825904205330'], scala: 0.0002 },
+      { nome: 'Bulbo di periodo 3', formula: 0, centro: ['-1.7549', '0'], scala: 0.02 },
+      { nome: 'Julia del coniglio', formula: 0, julia: true, c: [-0.123, 0.745], scala: 1.6 },
+      { nome: 'Julia dendrite', formula: 0, julia: true, c: [0, 1], scala: 1.6 },
+      { nome: 'Mandelbrot cubico', formula: 1, centro: ['0', '0'], scala: 1.4 },
+      { nome: 'Newton: i tre bacini', formula: 3, centro: ['0', '0'], scala: 0.4 }
+    ];
+    function costruisciLuoghi() {
+      var box = $('luoghi');
+      LUOGHI.forEach(function (l) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'ok-btn'; b.textContent = l.nome;
+        b.addEventListener('click', function () {
+          fermaAuto();
+          applicaVista({ formula: l.formula, julia: !!l.julia, c: l.c || null, centro: l.centro || null,
+            scala: l.scala, pal: st.pal, it: st.itAuto ? null : st.it });
+        });
+        box.appendChild(b);
+      });
+    }
+
+    // ---------- Mini-mappa: l'insieme intero, con la vista corrente; un clic sceglie c ----------
+    var MAPPA = { W: 180, H: 120, limiti: { 0: [-2.1, 0.8, -1.25, 1.25], 1: [-1.8, 1.8, -1.5, 1.5], 2: [-2.3, 1.1, -1.5, 1.5] } };
+    var miniCache = {}, mappaEl = $('mappa'), mctx = mappaEl.getContext('2d');
+    function immagineMappa(f) { // calcolata una volta per formula, su CPU, a bassa risoluzione
+      if (miniCache[f]) return miniCache[f];
+      var L = MAPPA.limiti[f], W = MAPPA.W, H = MAPPA.H, IT = 60;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var cc = c.getContext('2d'), im = cc.createImageData(W, H), d = im.data;
+      for (var py = 0; py < H; py++) for (var px = 0; px < W; px++) {
+        var a = L[0] + (px + 0.5) / W * (L[1] - L[0]), b = L[3] - (py + 0.5) / H * (L[3] - L[2]);
+        var x = 0, y = 0, n = 0;
+        while (n < IT && x * x + y * y <= 4) {
+          var nx, ny;
+          if (f === 0) { nx = x * x - y * y + a; ny = 2 * x * y + b; }
+          else if (f === 1) { var x2 = x * x - y * y, y2 = 2 * x * y; nx = x2 * x - y2 * y + a; ny = x2 * y + y2 * x + b; }
+          else { nx = x * x - y * y + a; ny = -2 * x * y + b; }
+          x = nx; y = ny; n++;
+        }
+        if (n < IT) { var k = (py * W + px) * 4; d[k] = 250; d[k + 1] = 204; d[k + 2] = 21; d[k + 3] = Math.round(70 + 185 * n / IT); }
+      }
+      cc.putImageData(im, 0, 0);
+      return (miniCache[f] = c);
+    }
+    function disegnaMinimappa() {
+      var L = MAPPA.limiti[st.form];
+      mappaEl.hidden = !L;
+      if (!L) return;
+      var W = MAPPA.W, H = MAPPA.H;
+      var px = function (x) { return (x - L[0]) / (L[1] - L[0]) * W; };
+      var py = function (y) { return (L[3] - y) / (L[3] - L[2]) * H; };
+      mctx.clearRect(0, 0, W, H);
+      mctx.drawImage(immagineMappa(st.form), 0, 0);
+      if (st.julia) { // in Julia: il punto c scelto
+        mctx.fillStyle = '#ffffff';
+        mctx.beginPath(); mctx.arc(px(st.c[0]), py(st.c[1]), 3.5, 0, 2 * Math.PI); mctx.fill();
+      } else { // in Mandelbrot: il rettangolo della vista
+        var c = centroNum(), asp = tela.width / tela.height;
+        var x0 = px(c[0] - st.scala * asp), x1 = px(c[0] + st.scala * asp), y0 = py(c[1] + st.scala), y1 = py(c[1] - st.scala);
+        mctx.strokeStyle = '#ffffff'; mctx.lineWidth = 1.5;
+        mctx.strokeRect(x0, y0, Math.max(3, x1 - x0), Math.max(3, y1 - y0));
+      }
+    }
+    mappaEl.addEventListener('click', function (e) {
+      var L = MAPPA.limiti[st.form];
+      if (!L) return;
+      var r = mappaEl.getBoundingClientRect();
+      var x = L[0] + (e.clientX - r.left) / r.width * (L[1] - L[0]);
+      var y = L[3] - (e.clientY - r.top) / r.height * (L[3] - L[2]);
+      fermaAuto();
+      if (!st.julia) salvaVista();
+      st.julia = true; st.c = [x, y]; st.scala = 1.6; impostaCentro(0, 0);
+      aggiornaModo();
+    });
+
+    // ---------- Copia del centro (o di c in Julia) ----------
+    function copiaCentro() {
+      var t = $('infoCentro').dataset.copia || '';
+      if (!t) return;
+      var mostra = function (ok) { avviso((ok ? 'Copiato: ' : '') + t); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { mostra(true); }, function () { mostra(false); });
+      } else mostra(false);
+    }
+    $('infoCentro').addEventListener('click', copiaCentro);
+
+    // ---------- Immagine a risoluzione scelta ----------
+    function esporta() {
+      var v = $('risol').value, w = tela.width, h = tela.height;
+      if (v !== 'schermo') { var m = v.split('x'); w = +m[0]; h = +m[1]; }
+      tela.width = w; tela.height = h;
+      disegna(w, h, false);
+      var a = document.createElement('a');
+      a.download = 'frattale.png'; a.href = tela.toDataURL('image/png'); a.click();
+      dimensiona(); // torna alla dimensione dello schermo al prossimo fotogramma
+      sporco = true;
+    }
+
+    // ---------- Suggerimento del primo ingresso ----------
+    var suggerimento = $('suggerimento');
+    var timerSugg = setTimeout(nascondiSuggerimento, 8000);
+    function nascondiSuggerimento() { suggerimento.hidden = true; clearTimeout(timerSugg); }
+
+    // ---------- Ciclo ----------
+    var tPrima = performance.now();
+    function ciclo(t) {
+      var dt = Math.min(0.05, (t - tPrima) / 1000); tPrima = t;
+      dimensiona();
+      if (zoomDir !== 0 && zoomPunto) zoomVerso(zoomPunto(), Math.exp(-zoomDir * 1.3 * dt));
+      if (st.cicla && !effettiRidotti()) { st.shift = (st.shift + dt * 0.12) % 1; sporco = true; }
+      if (st.auto && effettiRidotti()) fermaAuto(); // con «Riduci effetti» niente zoom automatico
+      if (st.auto) {
+        if (!bersaglio || passiBersaglio <= 0) {
+          bersaglio = scegliBersaglio(); passiBersaglio = 90;
+          if (!bersaglio) vistaIniziale(); // niente dettaglio o limite: si ricomincia
+        }
+        if (bersaglio) { zoomVerso(bersaglio, Math.exp(-0.9 * dt)); passiBersaglio--; }
+      }
+      if (sporco) { disegna(tela.width, tela.height, false); aggiornaInfo(); sporco = false; }
+      requestAnimationFrame(ciclo);
+    }
+
+    // ---------- Puntatore ----------
+    var punti = new Map(), trascina = false, pizzico = null, timerTieni = null;
+    var sottoPuntatore = function () { return scostamento(ultimoPuntatore[0], ultimoPuntatore[1]); };
+    tela.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    tela.addEventListener('pointerdown', function (e) {
+      tela.focus({ preventScroll: true });
+      nascondiSuggerimento();
+      tela.setPointerCapture(e.pointerId);
+      punti.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+      ultimoPuntatore = [e.clientX, e.clientY];
+      fermaAuto();
+      if (punti.size === 2) { // pizzico
+        clearTimeout(timerTieni); zoomDir = 0; trascina = false;
+        var a = Array.from(punti.values());
+        pizzico = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) };
+        return;
+      }
+      if (e.pointerType === 'mouse') {
+        if (e.button === 1 || e.shiftKey) { trascina = true; return; }
+        zoomDir = e.button === 2 ? -1 : 1;
+        zoomPunto = sottoPuntatore;
+      } else {
+        // tocco: se il dito resta fermo si avvicina, se si muove si trascina
+        timerTieni = setTimeout(function () {
+          if (!trascina && punti.size === 1) { zoomDir = 1; zoomPunto = sottoPuntatore; }
+        }, 220);
+      }
+    });
+    tela.addEventListener('pointermove', function (e) {
+      ultimoPuntatore = [e.clientX, e.clientY];
+      var p = punti.get(e.pointerId);
+      if (!p) return;
+      var dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (pizzico && punti.size === 2) {
+        var a = Array.from(punti.values());
+        var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+        var mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+        sposta(dx / 2, dy / 2);
+        if (d > 0 && pizzico.d > 0) zoomVerso(scostamento(mx, my), pizzico.d / d);
+        pizzico.d = d;
+        return;
+      }
+      if (e.pointerType !== 'mouse' && !trascina && zoomDir === 0 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8) {
+        trascina = true; clearTimeout(timerTieni);
+      }
+      if (trascina) sposta(dx, dy);
+    });
+    function rilascia(e) {
+      punti.delete(e.pointerId);
+      clearTimeout(timerTieni);
+      if (punti.size < 2) pizzico = null;
+      if (punti.size === 0) { zoomDir = 0; trascina = false; }
+    }
+    tela.addEventListener('pointerup', rilascia);
+    tela.addEventListener('pointercancel', rilascia);
+    tela.addEventListener('wheel', function (e) {
+      e.preventDefault(); fermaAuto(); nascondiSuggerimento();
+      ultimoPuntatore = [e.clientX, e.clientY];
+      zoomVerso(scostamento(e.clientX, e.clientY), Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.0015))));
+    }, { passive: false });
+
+    // pulsanti Zoom +/− da tenere premuti (verso il centro)
+    var alCentro = function () { return [0, 0]; };
+    [['piu', 1], ['meno', -1]].forEach(function (b) {
+      var el = $(b[0]);
+      el.addEventListener('pointerdown', function () { fermaAuto(); zoomDir = b[1]; zoomPunto = alCentro; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { zoomDir = 0; }); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomVerso([0, 0], b[1] > 0 ? 0.8 : 1.25); } });
+    });
+
+    // ---------- Comandi ----------
+    function vistaIniziale() {
+      var v = st.julia ? [0, 0, 1.6] : VISTE[st.form];
+      st.scala = v[2]; impostaCentro(v[0], v[1]); rifSporco = true;
+    }
+    function aggiornaModo() {
+      $('modoM').setAttribute('aria-pressed', String(!st.julia));
+      $('modoJ').setAttribute('aria-pressed', String(st.julia));
+      var newton = st.form === 3;
+      $('modoJ').disabled = newton;
+      $('notaJulia').textContent = newton ? 'Newton non ha una versione Julia: qui il pixel è già il punto di partenza.'
+        : 'Con J (o il pulsante Julia) passi all\'insieme di Julia del punto sotto il puntatore.';
+      rifSporco = true; sporco = true;
+    }
+    function salvaVista() { vistaMandel = { cx: st.cx, cy: st.cy, P: st.P, scala: st.scala }; }
+    function impostaJulia(si) {
+      if (st.form === 3) si = false;
+      if (si === st.julia) return;
+      if (si) {
+        salvaVista();
+        var r = tela.getBoundingClientRect();
+        var dentro = ultimoPuntatore && ultimoPuntatore[0] >= r.left && ultimoPuntatore[0] <= r.right && ultimoPuntatore[1] >= r.top && ultimoPuntatore[1] <= r.bottom;
+        st.c = dentro ? inComplesso(ultimoPuntatore[0], ultimoPuntatore[1]) : centroNum();
+        st.julia = true; st.scala = 1.6; impostaCentro(0, 0);
+      } else {
+        st.julia = false;
+        if (vistaMandel) { st.cx = vistaMandel.cx; st.cy = vistaMandel.cy; st.P = vistaMandel.P; st.scala = vistaMandel.scala; } else vistaIniziale();
+      }
+      aggiornaModo();
+    }
+    function fermaAuto() { if (st.auto) { st.auto = false; $('auto').setAttribute('aria-pressed', 'false'); } }
+    function alternaAuto() {
+      if (!st.auto && effettiRidotti()) { avviso('L\'autopilota non parte con «Riduci effetti» attivo.'); return; }
+      st.auto = !st.auto; bersaglio = null;
+      $('auto').setAttribute('aria-pressed', String(st.auto));
+    }
+    function alternaCicla() {
+      st.cicla = !st.cicla;
+      $('cicla').setAttribute('aria-pressed', String(st.cicla));
+      if (st.cicla && effettiRidotti()) avviso('Gli effetti sono ridotti: i colori restano fermi.');
+    }
+    function prossimaTavolozza() { st.pal = (st.pal + 1) % 4; $('palette').value = String(st.pal); sporco = true; }
+
+    $('formula').addEventListener('change', function () {
+      st.form = +this.value; vistaMandel = null;
+      if (st.form === 3) st.julia = false;
+      if (st.julia) st.c = JULIA_C[st.form].slice();
+      vistaIniziale(); aggiornaModo();
+    });
+    $('modoM').addEventListener('click', function () { impostaJulia(false); });
+    $('modoJ').addEventListener('click', function () {
+      if (!st.julia) { salvaVista(); st.c = JULIA_C[st.form].slice(); st.julia = true; vistaIniziale(); aggiornaModo(); }
+    });
+    $('auto').addEventListener('click', alternaAuto);
+    $('ricomincia').addEventListener('click', function () { fermaAuto(); vistaIniziale(); });
+    $('png').addEventListener('click', esporta);
+    $('link').addEventListener('click', copiaLink);
+    $('palette').addEventListener('change', function () { st.pal = +this.value; sporco = true; });
+    $('cicla').addEventListener('click', alternaCicla);
+    $('itAuto').addEventListener('change', function () { st.itAuto = this.checked; $('it').disabled = this.checked; sporco = true; });
+    $('it').addEventListener('input', function () { st.it = +this.value; sporco = true; });
+    $('it').disabled = true;
+
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT') && t !== tela) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      nascondiSuggerimento();
+      var r = tela.getBoundingClientRect(), passo = r.height * 0.1;
+      switch (e.key) {
+        case 'ArrowLeft': sposta(passo, 0); break;
+        case 'ArrowRight': sposta(-passo, 0); break;
+        case 'ArrowUp': sposta(0, passo); break;
+        case 'ArrowDown': sposta(0, -passo); break;
+        case '+': case '=': zoomVerso([0, 0], 0.8); break;
+        case '-': case '_': zoomVerso([0, 0], 1.25); break;
+        case 'j': case 'J': impostaJulia(!st.julia); break;
+        case 'a': case 'A': alternaAuto(); break;
+        case 'c': case 'C': alternaCicla(); break;
+        case 'p': case 'P': prossimaTavolozza(); break;
+        case 'r': case 'R': fermaAuto(); vistaIniziale(); break;
+        default: return;
+      }
+      e.preventDefault();
+    });
+
+    costruisciLuoghi();
+    if (!applicaDaUrl()) { vistaIniziale(); aggiornaModo(); }
+    if (effettiRidotti()) $('auto').disabled = true;
+    if (window.matchMedia('(max-width: 699px)').matches) { // sul telefono le spiegazioni restano chiuse
+      document.querySelectorAll('details.ok-piega').forEach(function (d) { d.open = false; });
+    }
+    if (/[?&]test\b/.test(location.search)) window.__caos = {
+      stato: function () { return { form: st.form, julia: st.julia, scala: st.scala, centro: [numero(st.cx), numero(st.cy)], itAuto: st.itAuto, it: st.it, pal: st.pal, auto: st.auto }; },
+      applicaVista: applicaVista, codificaVista: codificaVista, applicaDaUrl: applicaDaUrl, luoghi: LUOGHI,
+      bersaglio: function () { return scegliBersaglio(); }, minimappaVisibile: function () { return !mappaEl.hidden; },
+      suggerimentoVisibile: function () { return !suggerimento.hidden; }, seme: seme,
+      dimensiona: dimensiona, segnaMovimento: function () { ultimoMovimento = performance.now(); },
+      fermaMovimento: function () { ultimoMovimento = -1e9; }, larghezzaTela: function () { return tela.width; }
+    };
+    requestAnimationFrame(ciclo);
+    // Formule della guida: disegnate con KaTeX locale (come nelle altre app del kit).
+    if (window.renderMathInElement) {
+      window.renderMathInElement(document.querySelector('.comandi'), { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+    }
+  })();
+  </script>
+</body>
+
+</html>

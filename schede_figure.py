@@ -1067,5 +1067,32 @@ def tre_carte():
     out.append(_t(300, 222, "a ogni +1 di x, y raddoppia: sull'asse log ogni ×2 prende lo stesso tratto", 12, color=ACC))
     return _svg(600, 232, "".join(out), "La funzione y = 2 alla x disegnata su carta Lin-Lin, dove è una curva, e su carta Lin-Log, dove i punti stanno in fila")
 
-FIGURE = {name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
+
+def orbita_complessa():
+    """ Orbita di z → z² + i partendo da 0 nel piano complesso: 0, i, −1+i, −i, −1+i, … resta in un ciclo, quindi i sta nell'insieme """
+    pl = _Assi(40, 20, 260, 260, (-2.5, 2.5), (-2.5, 2.5))
+    orb = [(0, 0)]
+    z = complex(0, 0)
+    c = complex(0, 1)
+    for _ in range(6):
+        z = z * z + c
+        orb.append((z.real, z.imag))
+    out = [pl.griglia(1, True)]
+    out.append(_path([pl.p(x, y) for x, y in orb], ACC, 1.6))
+    for k, (x, y) in enumerate(orb):
+        out.append(_dot(*pl.p(x, y), 4.5, ACC2 if k < 2 else ACC))
+    out.append(_t(pl.p(0, 0)[0] + 6, pl.p(0, 0)[1] + 14, "0", 12, "start", color=INK))
+    out.append(_t(pl.p(0, 1)[0] + 8, pl.p(0, 1)[1] - 6, "z₁ = i", 12, "start", ACC2))
+    out.append(_t(pl.p(-1, 1)[0] - 6, pl.p(-1, 1)[1] - 8, "z₂ = −1 + i", 12, "end", ACC))
+    out.append(_t(pl.p(0, -1)[0] + 8, pl.p(0, -1)[1] + 14, "z₃ = −i", 12, "start", ACC))
+    txt = [_t(330, 60, "z → z² + i, con z₀ = 0", 13, "start"),
+           _t(330, 84, "0 → i → −1 + i → −i → −1 + i → …", 12, "start", ACC),
+           _t(330, 110, "dopo due passi il valore torna a", 12, "start"),
+           _t(330, 126, "saltare fra −1 + i e −i: non esce", 12, "start"),
+           _t(330, 142, "mai dal cerchio di raggio 2.", 12, "start"),
+           _t(330, 176, "i è nell'insieme di Mandelbrot", 12, "start", ACC2, 700)]
+    return _svg(600, 300, "".join(out + txt), "Piano complesso con i primi punti dell'orbita di z → z² + i: dopo due passi la successione salta fra due valori e resta limitata")
+
+
+FIGURE ={name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}
