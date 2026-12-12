@@ -1094,5 +1094,25 @@ def orbita_complessa():
     return _svg(600, 300, "".join(out + txt), "Piano complesso con i primi punti dell'orbita di z → z² + i: dopo due passi la successione salta fra due valori e resta limitata")
 
 
+def sierpinski_triangolo():
+    """ Triangolo di Sierpiński al livello 3: 27 triangoli di lato 1/8; ogni livello toglie il triangolo di mezzo """
+    lato = 240.0
+    h = lato * math.sqrt(3) / 2
+    x0, y0 = 20.0, 20.0 + h
+    tri = [(x0, y0, lato)]
+    for _ in range(3):
+        nuovi = []
+        for x, y, l in tri:
+            m = l / 2
+            nuovi += [(x, y, m), (x + m, y, m), (x + m / 2, y - m * math.sqrt(3) / 2, m)]
+        tri = nuovi
+    out = []
+    for x, y, l in tri:
+        hh = l * math.sqrt(3) / 2
+        out.append(_path([(x, y), (x + l, y), (x + l / 2, y - hh)], ACC, 0.8, fill=FILL, close=True))
+    out.append(_t(260, 24, "livello 3: 27 triangoli, lato 1/8", 12, "end"))
+    return _svg(280, 280, "".join(out), "Triangolo di Sierpiński al livello 3: un triangolo pieno privato, a ogni passo, del triangolo di mezzo")
+
+
 FIGURE ={name: fn for name, fn in globals().items() if callable(fn) and not name.startswith("_") and name.islower()
           and name not in ("FIGURE",)}

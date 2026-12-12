@@ -34,6 +34,30 @@ const db = [
         ]
     },
     {
+        "title": "Frattali classici: Sierpiński, Koch, Peano e altri",
+        "excerpt": "Frattali classici in 2D navigabili: triangolo e tappeto di Sierpiński (il tappeto è il Menger nel piano), polvere di Cantor, curva e fiocco di Koch, curve di Peano, Hilbert e del drago. Livello automatico con lo zoom, scala di grigi o colori del sito, immagine esportabile.",
+        "tags": [
+            "CANTOR",
+            "DIMENSIONE FRATTALE",
+            "DRAGO",
+            "FRATTALI",
+            "HILBERT",
+            "IND_C2:CODING",
+            "KOCH",
+            "MAT_K3:GEOMETRIA",
+            "MENGER",
+            "PEANO",
+            "SIERPIŃSKI"
+        ],
+        "date": "2026-12-12",
+        "url": "content/apps/frattali_classici.html",
+        "type": "app",
+        "icon": "🧩",
+        "game_type": "standard",
+        "thumbnail": "content/assets/thumbnails/frattali_classici.webp",
+        "scheda": "schede/frattali_classici.html"
+    },
+    {
         "title": "Prospettiva: geometrie impossibili",
         "excerpt": "Gioco di geometrie impossibili in proiezione isometrica: una viandante attraversa architetture sospese in cui due blocchi che sullo schermo sembrano attaccati sono davvero collegati, e un blocco coperto non si raggiunge. Ponti girevoli, ascensori, carrelli e piastre a pressione; ogni livello è generato da un algoritmo e verificato da un risolutore che conta il numero minimo di azioni. Nove set a difficoltà crescente e una modalità infinita.",
         "tags": [
