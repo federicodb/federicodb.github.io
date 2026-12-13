@@ -4,18 +4,27 @@
 
 const db = [
     {
-        "title": "Caos: navigazione nei frattali",
-        "excerpt": "Esploratore di frattali in tempo reale ispirato a XaoS: zoom continuo tenendo premuto, Mandelbrot, Julia, Newton, Barnsley, Phoenix e Tricorno, palette con ciclo dei colori e autopilota.",
+        "title": "Frattali: esploratore e figure classiche",
+        "excerpt": "Frattali in 2D navigabili con zoom illimitato: esploratore in tempo reale (Mandelbrot, Julia, Newton, Barnsley, Phoenix, Tricorno) e figure classiche (Sierpiński, tappeto di Menger, Cantor, Koch, Peano, Hilbert, drago), con livello automatico, colori predefiniti e immagine esportabile.",
         "tags": [
+            "CANTOR",
             "CAOS",
+            "DIMENSIONE FRATTALE",
+            "DRAGO",
             "FRATTALI",
+            "HILBERT",
             "IND_C2:CODING",
             "JULIA",
+            "KOCH",
             "MANDELBROT",
             "MAT_K1:INSIEMI NUMERICI E CALCOLO LETTERALE",
             "MAT_K2:FUNZIONI ELEMENTARI",
+            "MAT_K3:GEOMETRIA",
+            "MENGER",
             "NEWTON",
             "NUMERI COMPLESSI",
+            "PEANO",
+            "SIERPIŃSKI",
             "SIMULAZIONE"
         ],
         "date": "2026-12-12",
@@ -32,30 +41,6 @@ const db = [
                 "data": "2026-12-12"
             }
         ]
-    },
-    {
-        "title": "Frattali classici: Sierpiński, Koch, Peano e altri",
-        "excerpt": "Frattali classici in 2D navigabili: triangolo e tappeto di Sierpiński (il tappeto è il Menger nel piano), polvere di Cantor, curva e fiocco di Koch, curve di Peano, Hilbert e del drago. Livello automatico con lo zoom, scala di grigi o colori del sito, immagine esportabile.",
-        "tags": [
-            "CANTOR",
-            "DIMENSIONE FRATTALE",
-            "DRAGO",
-            "FRATTALI",
-            "HILBERT",
-            "IND_C2:CODING",
-            "KOCH",
-            "MAT_K3:GEOMETRIA",
-            "MENGER",
-            "PEANO",
-            "SIERPIŃSKI"
-        ],
-        "date": "2026-12-12",
-        "url": "content/apps/frattali_classici.html",
-        "type": "app",
-        "icon": "🧩",
-        "game_type": "standard",
-        "thumbnail": "content/assets/thumbnails/frattali_classici.webp",
-        "scheda": "schede/frattali_classici.html"
     },
     {
         "title": "Prospettiva: geometrie impossibili",

@@ -48,6 +48,8 @@ const APPS = {
   phi_is_irrational_01: { q: '?test', v: [1100, 760], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__phi); await p.evaluate(() => window.__phi.updateSystemToTime(2 * Math.PI * 13.3)); await attesa(p, 800); await p.evaluate(() => { const a = document.querySelector('.aiuto'); if (a) a.hidden = true; }); } },
   fibonacci_anim: { v: [1100, 760], el: '.scena', passi: async (p) => { await p.locator('#n-spirale').fill('8'); await attesa(p, 2500); } },
   esaustione_01: { q: '?test', v: [1100, 700], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__esaustione); await p.locator('#n-slider').fill('7'); await attesa(p, 400); } },
+  // Caos: la vista è quella del link (niente autopilota), così la miniatura corrisponde sempre al frattale mostrato
+  caos_frattali: { q: '?formula=0&centro=-0.74364388,0.13182590&scala=0.02&pal=1&it=400', gl: true, el: '#tela', passi: async (p) => { await p.evaluate(() => { document.getElementById('suggerimento').hidden = true; }); await attesa(p, 300); } },
   operazioni_polinomi_graph: { q: '?op=div&p=x^2%2Bx-2&q=x^2-1', v: [1400, 900], el: '#piano', rapporto: 0.625 },
   voto_cosapevole: null, // nome con il punto: vedi sotto
   sketch_to_pattern_gemini_005: { v: [1200, 800], el: '#pattern', passi: async (p) => { await p.click('#esempio'); await attesa(p, 500); } },

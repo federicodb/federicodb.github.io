@@ -734,6 +734,10 @@ def main():
                     if filename.endswith("_spiegazione.html"):
                         continue
 
+                    # Pagine di reindirizzamento (vecchi indirizzi): tengono il link, non sono voci del catalogo
+                    if filename.endswith(".html") and 'name="reindirizzamento"' in open(file_path, encoding="utf-8").read(3000):
+                        continue
+
                     # Strategia di estrazione in base al tipo
                     if content_type == "app" and filename.endswith(".html"):
                         meta = extract_html_meta(file_path)
