@@ -534,11 +534,14 @@ test.describe('quale vista si apre senza una scelta', () => {
     await expect(page.locator('#avviso-lento')).toBeVisible();
   });
 
-  test('meno di 20 fotogrammi nel primo secondo: si passa all\'elenco con l\'avviso', async ({ page }) => {
+  test('sotto i 20 fotogrammi al secondo: prima la grafica leggera, poi l\'elenco con l\'avviso', async ({ page }) => {
     // il browser di prova consegna un fotogramma ogni 100 ms
     await page.addInitScript(() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 100); });
     await page.goto('/index.html');
     await expect(page.locator('html')).toHaveAttribute('data-vista', 'costellazione');
+    await page.waitForTimeout(1500); // durante l'avvio della pagina non si misura
+    await expect(page.locator('html')).toHaveAttribute('data-vista', 'costellazione');
+    await expect(page.locator('html')).toHaveAttribute('data-grafica', 'leggera', { timeout: 5000 });
     await expect(page.locator('html')).toHaveAttribute('data-vista', 'elenco', { timeout: 5000 });
     await expect(page.locator('#avviso-lento')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('orfini_vista'))).toBeNull(); // non è una scelta dell'utente
@@ -547,7 +550,7 @@ test.describe('quale vista si apre senza una scelta', () => {
   test('dispositivo normale: costellazione, e resta', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('html')).toHaveAttribute('data-vista', 'costellazione');
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(4500); // oltre la fine della prova di fluidità
     await expect(page.locator('html')).toHaveAttribute('data-vista', 'costellazione');
     await expect(page.locator('#avviso-lento')).toBeHidden();
   });
