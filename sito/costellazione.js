@@ -109,6 +109,8 @@ function avviaTutto() {
     let avviata = false, mosso = false, fuocoDentro = false;
     let scelto = null, sopra = null, trovati = null;
     let colori = {};
+    // grafica leggera: senza le stelle di fondo più deboli, i dischi sfumati e le nubi; la sceglie la prova di fluidità (?leggera per provarla)
+    let leggera = new URLSearchParams(location.search).has('leggera');
     let inCorso = false, volo = null, fisicaAttiva = false, ultimo = 0, ultimoRaf = 0, emaVsync = 16.7;
     let tornaA = null;
     let preso = null, gesto = null, ricentrando = false;
@@ -357,7 +359,7 @@ function avviaTutto() {
         // sulla carta niente «multiply»: con segni piccoli e tenui il risultato è quasi identico, ma molte GPU dei telefoni
         // lo eseguono ricopiando il fondo a ogni stella (centinaia di copie per fotogramma) e la nebulosa scatta
         ctx.globalCompositeOperation = carta ? 'source-over' : 'lighter';
-        for (const b of cupola.bande) { // Via Lattea: nubi appena percettibili
+        if (!leggera) for (const b of cupola.bande) { // Via Lattea: nubi appena percettibili
             const L = lay[1], x1 = b.dx * L.ci + b.dz * L.si, z1 = -b.dx * L.si + b.dz * L.ci, y2 = b.dy * L.cb - z1 * L.sb, z2 = b.dy * L.sb + z1 * L.cb;
             if (z2 > 0.6) continue;
             const f = S / (1 - z2), R = (120 + 100 * b.r) * Math.sqrt(1 / (1 - z2)) * (Math.max(W, H) / 900);
@@ -366,6 +368,7 @@ function avviaTutto() {
         for (let g = 0; g < 4; g++) {
             ctx.fillStyle = tinte[g]; ctx.strokeStyle = tinte[g];
             for (const s of cupola.gruppi[g]) {
+                if (leggera && s.m < 0.15) continue;
                 const L = lay[s.strato], x1 = s.dx * L.ci + s.dz * L.si, z1 = -s.dx * L.si + s.dz * L.ci, y2 = s.dy * L.cb - z1 * L.sb, z2 = s.dy * L.sb + z1 * L.cb;
                 if (z2 > 0.6) continue;
                 const f = S / (1 - z2), px = cx + x1 * f, py = cy + y2 * f;
@@ -378,7 +381,7 @@ function avviaTutto() {
                 if (coda) { // rotazione veloce: ogni stella lascia una scia
                     const C = coda[s.strato], cx1 = s.dx * C.ci + s.dz * C.si, cz1 = -s.dx * C.si + s.dz * C.ci, cy2 = s.dy * C.cb - cz1 * C.sb, cz2 = s.dy * C.sb + cz1 * C.cb, cf = S / (1 - cz2);
                     ctx.globalAlpha = a * 0.75; ctx.lineWidth = Math.max(0.7, sz * (1 + 0.3 * sfoca)); ctx.beginPath(); ctx.moveTo(cx + cx1 * cf, cy + cy2 * cf); ctx.lineTo(px, py); ctx.stroke();
-                } else if (sfoca < 0.5) { ctx.globalAlpha = a; ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz); } // nitida
+                } else if (sfoca < 0.5 || leggera) { ctx.globalAlpha = a; ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz); } // nitida
                 else { const R = sz * (1.5 + 2 * sfoca); ctx.globalAlpha = Math.min(1, a / (1 + 0.9 * sfoca)); ctx.drawImage(dischi[g], px - R, py - R, R * 2, R * 2); } // fuori fuoco: disco morbido
             }
         }
@@ -1075,21 +1078,27 @@ function avviaTutto() {
         ridimensiona();
     }
 
-    /** Prova di un secondo all'avvio: sotto i 20 fotogrammi al secondo si passa all'elenco, con un avviso.
+    /** Prova all'avvio: dopo due secondi di assestamento (caratteri, prime misure, primo disegno) si contano i fotogrammi
+        per 1,5 secondi. Sotto i 20 al secondo la nebulosa passa alla grafica leggera e si misura di nuovo; solo se anche
+        così resta sotto i 20 si passa all'elenco, con un avviso.
         Vale solo se nessuno ha scelto la vista a mano e se la pagina è rimasta in primo piano per tutta la prova. */
-    function provaFluidita() {
-        let fotogrammi = 0, valida = document.visibilityState === 'visible';
+    const ATTESA_PROVA = 2000, DURATA_PROVA = 1500, FPS_MINIMI = 20;
+    function provaFluidita(attesa = ATTESA_PROVA) {
+        let fotogrammi = 0, valida = document.visibilityState === 'visible', misura = null;
         const inizio = performance.now();
         const nascosta = () => { valida = false; };
         document.addEventListener('visibilitychange', nascosta);
         const giroProva = (ora) => {
+            if (ora - inizio < attesa) { requestAnimationFrame(giroProva); return; } // l'avvio della pagina non conta
+            if (misura === null) misura = ora;
             fotogrammi++;
-            if (ora - inizio < 1000) { requestAnimationFrame(giroProva); return; } // il ciclo normale della nebulosa sta già disegnando: qui si contano solo i fotogrammi
+            if (ora - misura < DURATA_PROVA) { requestAnimationFrame(giroProva); return; }
             document.removeEventListener('visibilitychange', nascosta);
-            if (valida && html.dataset.vistaAuto === 'si' && html.dataset.vista === 'costellazione' && fotogrammi < 20) {
-                html.dataset.vistaAuto = 'lento';
-                imposta('elenco', false);
-            }
+            const fps = (fotogrammi * 1000) / (ora - misura);
+            if (!valida || html.dataset.vistaAuto !== 'si' || html.dataset.vista !== 'costellazione' || fps >= FPS_MINIMI) return;
+            if (!leggera) { leggera = true; html.dataset.grafica = 'leggera'; disegna(); provaFluidita(300); return; }
+            html.dataset.vistaAuto = 'lento';
+            imposta('elenco', false);
         };
         requestAnimationFrame(giroProva);
     }

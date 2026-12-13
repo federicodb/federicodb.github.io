@@ -147,3 +147,37 @@ test('con WebGPU: anteprima, poi STL scaricato con le misure scritte e base a qu
   expect(mx[0] - mn[0]).toBeCloseTo(60, 0);
   expect((mn[0] + mx[0]) / 2).toBeCloseTo(0, 1);
 });
+
+test('senza WebGPU dentro un\'altra app Android: invito ad aprire in Chrome', async ({ browser }) => {
+  const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9a; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36' });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { delete Navigator.prototype.gpu; });
+  await page.goto(URL);
+  await expect(page.locator('#msg')).toHaveClass(/on/);
+  await expect(page.locator('#msgT')).toHaveText('Aprire la pagina in Chrome');
+  await expect(page.locator('#msgA a')).toHaveAttribute('href', /^intent:\/\/.*laboratorio_tpms\.html.*package=com\.android\.chrome;end$/);
+  await ctx.close();
+});
+
+test('GPU disconnessa: si riparte con la grafica leggera e si torna a quella piena', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => {
+    const o = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = async function (...a) { const d = await o.apply(this, a); window.__dev = d; return d; };
+    if (!sessionStorage.getItem('giro')) { sessionStorage.setItem('giro', '1'); localStorage.removeItem('orfini_tpms_gpu_leggera'); }
+  });
+  await apri(page);
+  const gpu = await page.waitForFunction(() => window.__tpms.pronta() || document.getElementById('msg').classList.contains('on'), null, { timeout: 20000 }).then(() => page.evaluate(() => window.__tpms.pronta()));
+  test.skip(!gpu, 'WebGPU non disponibile in questo Chromium');
+  await page.evaluate(() => window.__dev.destroy());
+  await expect(page.locator('#msgT')).toHaveText('La GPU si è disconnessa');
+  await page.locator('#msgA button').click();
+  await page.waitForFunction(() => window.__tpms && window.__tpms.pronta(), null, { timeout: 20000 });
+  await expect(page.locator('#gpuMsg')).toContainText('grafica leggera');
+  expect(await page.locator('#N').inputValue()).toBe('64');
+  await expect(page.locator('#msg')).not.toHaveClass(/on/);
+  await page.locator('#gpuMsg button.link').click();
+  await page.waitForFunction(() => window.__tpms && window.__tpms.pronta(), null, { timeout: 20000 });
+  await expect(page.locator('#gpuMsg')).not.toContainText('grafica leggera');
+  expect(await page.evaluate(() => localStorage.getItem('orfini_tpms_gpu_leggera'))).toBeNull();
+});

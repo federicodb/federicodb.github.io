@@ -41,3 +41,9 @@ Coste frastagliate, rami degli alberi, felci, bronchi, cavolfiori romanesco: son
 Lo zoom dell'app arriva a circa $10^{30}$. A quel livello il calcolo ordinario in virgola mobile non basta: il centro viene tenuto con più cifre, e la scheda grafica lavora solo sullo scarto di ogni pixel da un'orbita di riferimento. È il metodo delle perturbazioni, usato anche dagli esploratori di frattali più seri. Il risultato è che il disegno resta fedele anche quando un ingrandimento ordinario lo farebbe diventare un rettangolo di colore uniforme.
 
 Chi vuole provarlo può tenere premuto sul bordo per avvicinarsi, poi provare l'autopilota: scegliendo il pixel che scappa più lentamente, trova da solo dove c'è più dettaglio. I luoghi già pronti nel pannello portano direttamente alla spirale, alla valle del cavalluccio o al bulbo di periodo 3. La mini-mappa in alto mostra dove si è e, con un clic, sceglie un punto $c$ e apre la sua Julia.
+
+## Le figure classiche, nella stessa pagina
+
+Il selettore in alto apre anche le figure classiche: il triangolo e il tappeto di Sierpiński, la polvere di Cantor, le curve di Koch, Peano e Hilbert, la curva del drago. Qui non c'è una formula da iterare. Ogni pezzo viene sostituito da una copia più piccola dell'intera figura, e il numero di pezzi cresce mentre la loro dimensione scende. Ogni figura ha una dimensione, cioè un numero che dice quanto riempie il piano: il triangolo di Sierpiński ne ha circa 1,585, più di una linea e meno di una superficie.
+
+Anche queste figure non hanno un tetto allo zoom: il disegno calcola solo i pezzi abbastanza grandi da vedersi, e salta quelli più piccoli di pochi pixel. La palette predefinita è la stessa dell'esploratore, con i colori del sito, e il grigio uniforme è a una voce di distanza.
