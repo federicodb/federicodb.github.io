@@ -3,7 +3,7 @@ titolo: Caos frattali: una regola sola, un bordo senza fine
 data: 2026-12-12
 descrizione: Perché il frattale di Mandelbrot è così ricco pur nascendo da un'operazione quasi banale, e che cosa si vede quando si fa zoom.
 attivita: caos_frattali
-copertina: media/caos_frattali_julia.jpg
+copertina: media/caos_frattali_due_motori.jpg
 parole: caos, frattali
 ---
 
@@ -40,10 +40,12 @@ Coste frastagliate, rami degli alberi, felci, bronchi, cavolfiori romanesco: son
 
 Lo zoom dell'app arriva a circa $10^{30}$. A quel livello il calcolo ordinario in virgola mobile non basta: il centro viene tenuto con più cifre, e la scheda grafica lavora solo sullo scarto di ogni pixel da un'orbita di riferimento. È il metodo delle perturbazioni, usato anche dagli esploratori di frattali più seri. Il risultato è che il disegno resta fedele anche quando un ingrandimento ordinario lo farebbe diventare un rettangolo di colore uniforme.
 
-Chi vuole provarlo può tenere premuto sul bordo per avvicinarsi, poi provare l'autopilota: scegliendo il pixel che scappa più lentamente, trova da solo dove c'è più dettaglio. I luoghi già pronti nel pannello portano direttamente alla spirale, alla valle del cavalluccio o al bulbo di periodo 3. La mini-mappa in alto mostra dove si è e, con un clic, sceglie un punto $c$ e apre la sua Julia.
+Chi vuole provarlo può tenere premuto sul bordo per avvicinarsi, poi provare l'autopilota: scegliendo il pixel che scappa più lentamente, trova da solo dove c'è più dettaglio. La mini-mappa in alto mostra dove si è e, con un clic, sceglie un punto $c$ e apre la sua Julia.
 
 ## Le figure classiche, nella stessa pagina
 
 Il selettore in alto apre anche le figure classiche: il triangolo e il tappeto di Sierpiński, la polvere di Cantor, le curve di Koch, Peano e Hilbert, la curva del drago. Qui non c'è una formula da iterare. Ogni pezzo viene sostituito da una copia più piccola dell'intera figura, e il numero di pezzi cresce mentre la loro dimensione scende. Ogni figura ha una dimensione, cioè un numero che dice quanto riempie il piano: il triangolo di Sierpiński ne ha circa 1,585, più di una linea e meno di una superficie.
 
-Anche queste figure non hanno un tetto allo zoom: il disegno calcola solo i pezzi abbastanza grandi da vedersi, e salta quelli più piccoli di pochi pixel. La palette predefinita è la stessa dell'esploratore, con i colori del sito, e il grigio uniforme è a una voce di distanza.
+Si naviga come nell'esploratore: si tiene premuto per avvicinarsi e la figura si costruisce mentre ci si entra, perché il disegno divide solo i pezzi abbastanza grandi da vedersi e salta quelli fuori dallo schermo. Anche qui c'è l'autopilota, che sceglie un pezzo vicino al centro e ci vola dentro. Lo zoom arriva a $10^{24}$: il centro della vista è tenuto con il doppio delle cifre di un numero ordinario, altrimenti verso $10^{15}$ i pezzi vicini si confonderebbero.
+
+Nelle figure piene ogni buco ha il colore del livello in cui è stato tolto, come negli esploratori di frattali storici: entrando si attraversano strati di colori che si ripetono, e si vede a occhio a che profondità si è. Nelle curve i colori scorrono lungo il tratto e ricominciano a ogni pezzo grande come lo schermo. La palette predefinita è la stessa dell'esploratore, e il grigio uniforme è a una voce di distanza.

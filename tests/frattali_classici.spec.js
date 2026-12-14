@@ -29,7 +29,7 @@ test('ogni frattale ha il numero di pezzi atteso al livello dato', async ({ page
     ['sierpinski', 3, 27], ['tappeto', 2, 64], ['cantor', 2, 16],
   ];
   for (const [id, n, atteso] of attesi) {
-    const n2 = await page.evaluate(([i, l]) => { const G = window.FrattaliGeometria; let c = 0; G.percorri(i, l, null, () => { c++; }); return c; }, [id, n]);
+    const n2 = await page.evaluate(([i, l]) => { const G = window.FrattaliGeometria; let c = 0; G.percorri(i, l, null, (t) => { if (t !== 'h' && t !== 'q') c++; }); return c; }, [id, n]);
     expect(n2, id).toBe(atteso);
   }
   expect(errori).toEqual([]);
@@ -177,4 +177,60 @@ test('due motori nella stessa pagina: il selettore mostra l\'uno o l\'altro; la 
   await page.locator('[data-motore="caos"]').click();
   await expect(page.locator('#motore-caos')).toBeVisible();
   expect(errori).toEqual([]);
+});
+
+test('autopilota: vola dentro ogni figura senza perderla, e si ferma al primo tocco', async ({ page }) => {
+  test.setTimeout(90000);
+  await apri(page, 'seme=3');
+  // niente curve dense qui: con il disegno software della prova un volo sulla Hilbert occupa il browser per secondi
+  for (const id of ['sierpinski', 'koch']) {
+    await page.evaluate((i) => window.__frattali.imposta(i, 3, true), id);
+    await page.locator('#cl-pilota').click();
+    await expect(page.locator('#cl-pilota')).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(3000);
+    const s = await page.evaluate(() => window.__frattali.stato());
+    expect(s.zoom, id).toBeGreaterThan(1.5); // in prova il browser è lento: basta che salga
+    expect(await page.evaluate(() => window.__frattali.pezziVisibili()), id).toBeGreaterThan(20);
+    await page.locator('#cl-tela').dispatchEvent('pointerdown', { pointerId: 1, pointerType: 'mouse', button: 0, clientX: 600, clientY: 400 });
+    await page.locator('#cl-tela').dispatchEvent('pointerup', { pointerId: 1, pointerType: 'mouse', button: 0 });
+    await expect(page.locator('#cl-pilota')).toHaveAttribute('aria-pressed', 'false');
+  }
+  await page.goto('about:blank');
+});
+
+test('zoom profondo oltre ×10^20: si scende nella figura e pezzi e buchi coprono ancora la vista', async ({ page }) => {
+  test.setTimeout(90000);
+  await apri(page);
+  for (const id of ['tappeto', 'sierpinski']) {
+    const esito = await page.evaluate((i) => {
+      const G = window.FrattaliGeometria, F = window.__frattali;
+      F.imposta(i, 3, true);
+      // si scende come l'autopilota: si sceglie il pezzo pieno più vicino al centro e lo si ingrandisce
+      const pezzi = () => {
+        const v = F.vista(), h = v.w / 2 / v.s, k = v.h / 2 / v.s, out = [];
+        G.percorri(i, G.livelloAuto(i, v.s), { x0: -h, x1: h, y0: -k, y1: k, s: v.s, minPx: 3, ox: v.cx, oxl: v.cxl, oy: v.cy, oyl: v.cyl }, (t, a, b, c, d, e, f) => {
+          if (t === 'Q') out.push([a + c / 2, b + c / 2]); else if (t === 'T') out.push([(a + c + e) / 3, (b + d + f) / 3]);
+        });
+        return { v, out };
+      };
+      while (F.stato().zoom < 1e21) {
+        const { v, out } = pezzi();
+        if (!out.length) return { vuoto: F.stato().zoom };
+        out.sort((p, q) => Math.hypot(p[0], p[1]) - Math.hypot(q[0], q[1]));
+        F.zoomPunto(v.w / 2 + out[0][0] * v.s, v.h / 2 - out[0][1] * v.s, 50);
+      }
+      const v = F.vista(), h = v.w / 2 / v.s, k = v.h / 2 / v.s;
+      let area = 0, n = 0;
+      const clip = (a, b, l) => Math.max(0, Math.min(a + l, h) - Math.max(a, -h)) * Math.max(0, Math.min(b + l, k) - Math.max(b, -k));
+      G.percorri(i, G.livelloAuto(i, v.s), { x0: -h, x1: h, y0: -k, y1: k, s: v.s, minPx: 3, ox: v.cx, oxl: v.cxl, oy: v.cy, oyl: v.cyl }, (t, a, b, c) => {
+        if (t === 'Q' || t === 'T') n++;
+        if (t === 'Q' || t === 'q') area += clip(a, b, c);
+      });
+      return { zoom: F.stato().zoom, pezzi: n, copertura: i === 'tappeto' ? area / (4 * h * k) : 1 };
+    }, id);
+    expect(esito.vuoto, id).toBeUndefined();
+    expect(esito.zoom, id).toBeGreaterThan(1e21);
+    expect(esito.pezzi, id).toBeGreaterThan(50);
+    expect(esito.copertura, id).toBeCloseTo(1, 6);
+  }
 });

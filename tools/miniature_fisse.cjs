@@ -29,6 +29,29 @@ const CARTE = (n) => async (p) => {
   for (let i = 0; i < n; i++) { await p.$eval(`#tavolo .carta:nth-child(${i + 1})`, (e) => e.click()); await attesa(p, 150); await p.$eval(`#tavolo .carta:nth-child(${i + 3})`, (e) => e.click()); await attesa(p, 1300); }
 };
 
+// Frattali (caos_frattali): compone nella pagina le due tele in un'immagine sola, larga w e alta h
+// (la stessa composizione, a 1200×630, è la copertina della nota del Journal)
+const COMPONI_FRATTALI = async ([w, h]) => {
+  document.getElementById('suggerimento').hidden = true;
+  const caos = document.getElementById('tela');
+  const a = new Image(); a.src = caos.toDataURL('image/png'); await a.decode();
+  document.querySelector('[data-motore="classici"]').click();
+  await new Promise((r) => setTimeout(r, 200));
+  const F = window.__frattali; F.imposta('sierpinski', 3, true);
+  F.adatta(); F.disegna();
+  const cl = document.getElementById('cl-tela');
+  const b = new Image(); b.src = cl.toDataURL('image/png'); await b.decode();
+  const c = document.createElement('canvas'); c.id = 'miniatura-composta'; c.width = w; c.height = h;
+  c.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:99999`;
+  const x = c.getContext('2d');
+  const copri = (im, dx = 0) => { const k = Math.max(w / im.width, h / im.height); x.drawImage(im, (w - im.width * k) / 2 + dx, (h - im.height * k) / 2, im.width * k, im.height * k); };
+  copri(a);
+  x.save(); x.beginPath(); x.moveTo(w * 0.58, 0); x.lineTo(w, 0); x.lineTo(w, h); x.lineTo(w * 0.42, h); x.closePath(); x.clip();
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h); copri(b, w * 0.22); x.restore();
+  x.strokeStyle = 'rgba(236,236,241,.85)'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * 0.58, 0); x.lineTo(w * 0.42, h); x.stroke();
+  document.body.appendChild(c);
+};
+
 // app: { q: query, v: [larghezza, altezza], passi, el: selettore da fotografare (assente = schermata), gl: WebGL vero, gpu: WebGPU (Vulkan), rapporto: ritaglio }
 const APPS = {
   cards_polinomi_memory004: { q: '?test&seme=9', passi: COPPIE('__memory', 'g', 2) },
@@ -48,8 +71,10 @@ const APPS = {
   phi_is_irrational_01: { q: '?test', v: [1100, 760], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__phi); await p.evaluate(() => window.__phi.updateSystemToTime(2 * Math.PI * 13.3)); await attesa(p, 800); await p.evaluate(() => { const a = document.querySelector('.aiuto'); if (a) a.hidden = true; }); } },
   fibonacci_anim: { v: [1100, 760], el: '.scena', passi: async (p) => { await p.locator('#n-spirale').fill('8'); await attesa(p, 2500); } },
   esaustione_01: { q: '?test', v: [1100, 700], el: '.scena', passi: async (p) => { await p.waitForFunction(() => window.__esaustione); await p.locator('#n-slider').fill('7'); await attesa(p, 400); } },
-  // Caos: la vista è quella del link (niente autopilota), così la miniatura corrisponde sempre al frattale mostrato
-  caos_frattali: { q: '?formula=0&centro=-0.74364388,0.13182590&scala=0.02&pal=1&it=400', gl: true, el: '#tela', passi: async (p) => { await p.evaluate(() => { document.getElementById('suggerimento').hidden = true; }); await attesa(p, 300); } },
+  // Frattali: i due motori in un'immagine, l'esploratore (Mandelbrot) a sinistra e le figure classiche (Sierpiński con i
+  // buchi colorati per livello) a destra, divisi in diagonale. Viste fisse, niente autopilota.
+  caos_frattali: { q: '?test&formula=0&centro=-0.74364388,0.13182590&scala=0.02&pal=1&it=400', v: [1366, 900], gl: true, el: '#miniatura-composta',
+    passi: async (p) => { await attesa(p, 500); await p.evaluate(COMPONI_FRATTALI, [1200, 800]); await attesa(p, 300); } },
   operazioni_polinomi_graph: { q: '?op=div&p=x^2%2Bx-2&q=x^2-1', v: [1400, 900], el: '#piano', rapporto: 0.625 },
   voto_cosapevole: null, // nome con il punto: vedi sotto
   sketch_to_pattern_gemini_005: { v: [1200, 800], el: '#pattern', passi: async (p) => { await p.click('#esempio'); await attesa(p, 500); } },
