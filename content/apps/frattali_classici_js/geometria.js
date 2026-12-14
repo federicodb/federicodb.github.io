@@ -2,8 +2,13 @@
 // Il livello n è la profondità della costruzione; la figura è normalizzata in modo che ogni livello occupi
 // la stessa area (il pezzo di livello n ha lato ρ⁻ⁿ). Con una vista (x0,y0,x1,y1, s, minPx) la ricorsione
 // si ferma appena un sottoalbero è più piccolo di minPx pixel (lo si disegna come corda o come figura piena)
-// e non scende nei sottoalberi fuori dallo schermo: così lo zoom è illimitato, come la precisione dei numeri
-// permette. Senza vista (v = null) la ricorsione arriva fino al livello n esatto, come prima.
+// e non scende nei sottoalberi fuori dallo schermo. Senza vista (v = null) la ricorsione arriva fino al livello n esatto.
+//
+// Zoom profondo: la vista porta un'origine (ox + oxl, oy + oyl) in doppia-doppia precisione e le posizioni dei pezzi
+// si sommano anche loro in doppia-doppia; i punti escono già relativi all'origine, piccoli numeri ordinari.
+// Così il centro della vista non si confonde con i pezzi vicini anche oltre ×10¹⁵, dove un numero solo non basta più.
+// Colori: le curve ricominciano il giro dei colori sul pezzo di livello v.m (grande come lo schermo), con v.kRel giri
+// per pezzo; le figure piene mandano anche i buchi di ogni livello ('h' triangolo, 'q' quadrato, t = profondità).
 //
 // Tre famiglie:
 //  - tartaruga (koch, fiocco, Hilbert, drago): sistema di Lindenmayer con F, + e − a passo ρ⁻ⁿ;
@@ -13,7 +18,7 @@
   'use strict';
 
   var R3 = Math.sqrt(3) / 2;
-  var KMAX = 120; // profondità precalcolate: oltre, i numeri non distinguono più i pezzi
+  var KMAX = 240; // profondità massima: il drago (ρ = √2) arriva a 2⁻¹²⁰
   var MIN_LATO = 4; // pixel: il lato di livello automatico
 
   // ---------- Affini: [a, b, c, d, e, f] → (x, y) ↦ (a x + c y + e, b x + d y + f)
@@ -24,6 +29,39 @@
   }
   function applica(A, x, y) { return [A[0] * x + A[2] * y + A[4], A[1] * x + A[3] * y + A[5]]; }
   function norma(A) { return Math.sqrt(A[0] * A[0] + A[1] * A[1] + A[2] * A[2] + A[3] * A[3]); }
+
+  // ---------- Doppia-doppia: un numero come somma hi + lo (somma esatta di Knuth)
+  var DD = [0, 0];
+  function piu(hi, lo, b) { // (hi + lo) + b → DD
+    var s = hi + b, bb = s - hi, err = (hi - (s - bb)) + (b - bb) + lo, h = s + err;
+    DD[0] = h; DD[1] = err - (h - s);
+    return DD;
+  }
+  // Origine della vista (zero senza vista: coordinate assolute)
+  var O = { x: 0, xl: 0, y: 0, yl: 0 };
+  function origine(v) {
+    O.x = v && v.ox || 0; O.xl = v && v.oxl || 0; O.y = v && v.oy || 0; O.yl = v && v.oyl || 0;
+  }
+  // affine con traslazione in doppia-doppia: [a, b, c, d, e, f, el, fl]
+  function prodottoDD(A, M) {
+    var ox = A[0] * M[4] + A[2] * M[5], oy = A[1] * M[4] + A[3] * M[5];
+    var e = piu(A[4], A[6], ox), e0 = e[0], e1 = e[1];
+    var f = piu(A[5], A[7], oy);
+    return [A[0] * M[0] + A[2] * M[1], A[1] * M[0] + A[3] * M[1], A[0] * M[2] + A[2] * M[3], A[1] * M[2] + A[3] * M[3], e0, f[0], e1, f[1]];
+  }
+  var P = [0, 0];
+  function applicaRel(A, x, y) { // punto relativo all'origine
+    P[0] = ((A[4] - O.x) + (A[6] - O.xl)) + (A[0] * x + A[2] * y);
+    P[1] = ((A[5] - O.y) + (A[7] - O.yl)) + (A[1] * x + A[3] * y);
+    return P;
+  }
+  var IDENTITA = [1, 0, 0, 1, 0, 0, 0, 0];
+  // giro dei colori delle curve: si ricomincia sul pezzo di profondità v.m
+  function giro(v, d, t0, span) {
+    if (v && v.m === d) { GIRO[0] = 0; GIRO[1] = v.kRel || 1; } else { GIRO[0] = t0; GIRO[1] = span; }
+    return GIRO;
+  }
+  var GIRO = [0, 1];
 
   // ---------- Tartaruga
   // Per ogni simbolo c e profondità k: spostamento (dx, dy) in unità di passo, variazione dell'angolo, raggio che contiene
@@ -38,8 +76,8 @@
     }
     function nodo(c, k) {
       if (k === 0 || !regole.hasOwnProperty(c)) return base(c);
-      var chiave = c + ':' + k;
-      if (memo[chiave]) return memo[chiave];
+      var tab = memo[c] || (memo[c] = []); // una tabella per simbolo, indicizzata dal livello (niente stringhe a ogni passo)
+      if (tab[k]) return tab[k];
       var x = 0, y = 0, a = 0, r = 0, f = 0, i, q, cs, sn;
       for (i = 0; i < regole[c].length; i++) {
         q = nodo(regole[c].charAt(i), k - 1);
@@ -48,38 +86,43 @@
         x += cs * q.dx - sn * q.dy; y += sn * q.dx + cs * q.dy;
         a += q.da; f += q.f;
       }
-      return (memo[chiave] = { dx: x, dy: y, da: a, r: r, f: f });
+      return (tab[k] = { dx: x, dy: y, da: a, r: r, f: f });
     }
 
     // Disegna il livello n: emit('L', x0, y0, x1, y1, t). v = null: esatto, altrimenti con potatura.
     function percorri(n, v, emit) {
       var sigma = Math.pow(rho, -n);
-      var st = { x: 0, y: 0, a: -n * phi }; // la rotazione φ per livello tiene fermo l'orientamento (drago)
+      origine(v);
+      var st = { x: 0, xl: 0, y: 0, yl: 0, a: -n * phi }; // la rotazione φ per livello tiene fermo l'orientamento (drago)
       var fTot = 0, i, c;
       for (i = 0; i < assioma.length; i++) fTot += nodo(assioma.charAt(i), n).f;
       var cum = 0;
+      function rx() { return (st.x - O.x) + (st.xl - O.xl); }
+      function ry() { return (st.y - O.y) + (st.yl - O.yl); }
+      function muovi(dx, dy) { var p = piu(st.x, st.xl, dx); st.x = p[0]; st.xl = p[1]; p = piu(st.y, st.yl, dy); st.y = p[0]; st.yl = p[1]; }
       function terminale(c, t) {
         if (c === 'F') {
-          var nx = st.x + sigma * Math.cos(st.a), ny = st.y + sigma * Math.sin(st.a);
-          emit('L', st.x, st.y, nx, ny, 0, 0, t);
-          st.x = nx; st.y = ny;
+          var dx = sigma * Math.cos(st.a), dy = sigma * Math.sin(st.a), x = rx(), y = ry();
+          emit('L', x, y, x + dx, y + dy, 0, 0, t);
+          muovi(dx, dy);
         } else if (c === '+') st.a += angolo;
         else if (c === '-') st.a -= angolo;
       }
       function avanza(q) {
         var cs = Math.cos(st.a), sn = Math.sin(st.a);
-        st.x += sigma * (cs * q.dx - sn * q.dy); st.y += sigma * (sn * q.dx + cs * q.dy);
+        muovi(sigma * (cs * q.dx - sn * q.dy), sigma * (sn * q.dx + cs * q.dy));
         st.a += q.da;
       }
       function visita(c, k, t0, span) {
         if (k === 0 || !regole.hasOwnProperty(c)) { terminale(c, t0 + span / 2); return; }
         var q = nodo(c, k), r = q.r * sigma;
+        var g = giro(v, n - k, t0, span); t0 = g[0]; span = g[1];
         if (v) {
-          if (st.x + r < v.x0 || st.x - r > v.x1 || st.y + r < v.y0 || st.y - r > v.y1) { avanza(q); return; }
+          var x = rx(), y = ry();
+          if (x + r < v.x0 || x - r > v.x1 || y + r < v.y0 || y - r > v.y1) { avanza(q); return; }
           if (r * v.s < v.minPx) { // troppo piccolo: una corda che va dal punto d'entrata a quello d'uscita
             var cs = Math.cos(st.a), sn = Math.sin(st.a);
-            var ex = st.x + sigma * (cs * q.dx - sn * q.dy), ey = st.y + sigma * (sn * q.dx + cs * q.dy);
-            emit('L', st.x, st.y, ex, ey, 0, 0, t0 + span / 2);
+            emit('L', x, y, x + sigma * (cs * q.dx - sn * q.dy), y + sigma * (sn * q.dx + cs * q.dy), 0, 0, t0 + span / 2);
             avanza(q);
             return;
           }
@@ -129,57 +172,78 @@
   }
   function Peano() {
     function percorri(n, v, emit) {
-      var identita = [1, 0, 0, 1, 0, 0];
+      origine(v);
       (function visita(A, k, t0, span) {
         if (k === 0) return; // un solo centro di cella: niente da tracciare
-        var cen = applica(A, 0.5, 0.5), r = 0.7072 * norma(A), i;
+        var g = giro(v, n - k, t0, span), i, p, q; t0 = g[0]; span = g[1];
+        var cen = applicaRel(A, 0.5, 0.5), cx = cen[0], cy = cen[1], r = 0.7072 * norma(A);
         if (v) {
-          if (cen[0] + r < v.x0 || cen[0] - r > v.x1 || cen[1] + r < v.y0 || cen[1] - r > v.y1) return;
+          if (cx + r < v.x0 || cx - r > v.x1 || cy + r < v.y0 || cy - r > v.y1) return;
           if (r * v.s < v.minPx) {
-            var p = applica(A, PEANO_IN[k][0], PEANO_IN[k][1]), q = applica(A, PEANO_OUT[k][0], PEANO_OUT[k][1]);
-            emit('L', p[0], p[1], q[0], q[1], 0, 0, t0 + span / 2);
+            p = applicaRel(A, PEANO_IN[k][0], PEANO_IN[k][1]); var px = p[0], py = p[1];
+            q = applicaRel(A, PEANO_OUT[k][0], PEANO_OUT[k][1]);
+            emit('L', px, py, q[0], q[1], 0, 0, t0 + span / 2);
             return;
           }
         }
         var figli = [];
-        for (i = 0; i < 9; i++) figli.push(prodotto(A, PEANO_C[i]));
+        for (i = 0; i < 9; i++) figli.push(prodottoDD(A, PEANO_C[i]));
         for (i = 0; i < 9; i++) {
           visita(figli[i], k - 1, t0 + span * i / 9, span / 9);
           if (i < 8) { // il collegamento tra l'uscita di una sottocurva e l'entrata della successiva
-            var u = applica(figli[i], PEANO_OUT[k - 1][0], PEANO_OUT[k - 1][1]);
-            var w = applica(figli[i + 1], PEANO_IN[k - 1][0], PEANO_IN[k - 1][1]);
-            emit('L', u[0], u[1], w[0], w[1], 0, 0, t0 + span * (i + 0.5) / 9);
+            p = applicaRel(figli[i], PEANO_OUT[k - 1][0], PEANO_OUT[k - 1][1]); var ux = p[0], uy = p[1];
+            q = applicaRel(figli[i + 1], PEANO_IN[k - 1][0], PEANO_IN[k - 1][1]);
+            emit('L', ux, uy, q[0], q[1], 0, 0, t0 + span * (i + 0.5) / 9);
           }
         }
-      })(identita, n, 0, 1);
+      })(IDENTITA, n, 0, 1);
     }
     return { percorri: percorri, livello: function (n) { return Math.pow(3, -n); } };
   }
 
   // ---------- Figure piene
-  // Ogni figura: il pezzo base (triangolo o quadrato unitario), i figli come affini di ratio 1/ρ.
-  function Figura(base, figli, rho, somma) {
+  // Ogni figura: il pezzo base (triangolo o quadrato unitario), i figli come affini di ratio 1/ρ, i buchi del livello
+  // (in coordinate del pezzo: triangoli [x1,y1,x2,y2,x3,y3] o quadrati [x, y, lato]).
+  function Figura(base, figli, rho, somma, buchi) {
     var cu = 0.5, cv = base === 'tri' ? R3 / 3 : 0.5;
     var raggio = base === 'tri' ? 0.6 : 0.7072;
     function percorri(n, v, emit) {
-      (function visita(A, k, t0, span) {
-        var cen = applica(A, cu, cv), r = raggio * norma(A);
+      origine(v);
+      (function visita(A, k) {
+        var cen = applicaRel(A, cu, cv), cx = cen[0], cy = cen[1], r = raggio * norma(A), a, b, c;
         if (v) {
-          if (cen[0] + r < v.x0 || cen[0] - r > v.x1 || cen[1] + r < v.y0 || cen[1] - r > v.y1) return;
+          if (cx + r < v.x0 || cx - r > v.x1 || cy + r < v.y0 || cy - r > v.y1) return;
         }
+        var t = v ? (cx + cy + O.x + O.y) / somma : (cx + cy) / somma; // posizione nella figura, per il colore
+        // v.soloBuchi: chi disegna ha già dipinto la figura intera e vuole solo i buchi, quindi i pezzi più piccoli
+        // (la grande maggioranza) non si visitano nemmeno
+        if (v && v.soloBuchi && (k === 0 || r * v.s < v.minPx)) return;
         if (k === 0 || (v && r * v.s < v.minPx)) { // pezzo pieno, anche quando è troppo piccolo per vedere i buchi
           if (base === 'tri') {
-            var a = applica(A, 0, 0), b = applica(A, 1, 0), c = applica(A, 0.5, R3);
-            emit('T', a[0], a[1], b[0], b[1], c[0], c[1], (cen[0] + cen[1]) / somma);
+            a = applicaRel(A, 0, 0).slice(); b = applicaRel(A, 1, 0).slice(); c = applicaRel(A, 0.5, R3);
+            emit('T', a[0], a[1], b[0], b[1], c[0], c[1], t);
           } else {
-            emit('Q', A[4], A[5], A[0], 0, 0, 0, (A[4] + A[0] / 2 + A[5] + A[0] / 2) / somma);
+            a = applicaRel(A, 0, 0);
+            emit('Q', a[0], a[1], A[0], 0, 0, 0, t);
           }
           return;
         }
-        for (var i = 0; i < figli.length; i++) visita(prodotto(A, figli[i]), k - 1, t0, span);
-      })([1, 0, 0, 1, 0, 0], n, 0, 1);
+        var d = n - k; // profondità del pezzo: colora i suoi buchi
+        for (var j = 0; j < buchi.length; j++) {
+          var h = buchi[j];
+          if (h.length === 6) {
+            a = applicaRel(A, h[0], h[1]).slice(); b = applicaRel(A, h[2], h[3]).slice(); c = applicaRel(A, h[4], h[5]);
+            emit('h', a[0], a[1], b[0], b[1], c[0], c[1], d);
+          } else {
+            a = applicaRel(A, h[0], h[1]);
+            emit('q', a[0], a[1], A[0] * h[2], 0, 0, 0, d);
+          }
+        }
+        if (v && v.soloBuchi && k === 1) { if (v.pezzo) v.pezzo(cx, cy); return; } // i figli sarebbero solo pezzi pieni
+        for (var i = 0; i < figli.length; i++) visita(prodottoDD(A, figli[i]), k - 1);
+      })(IDENTITA, n);
     }
-    return { percorri: percorri, livello: function (n) { return Math.pow(rho, -n); } };
+    return { percorri: percorri, base: base, livello: function (n) { return Math.pow(rho, -n); } };
   }
   function sc(s, x, y) { return [s, 0, 0, s, x, y]; }
   var TAPPETO = [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
@@ -187,37 +251,39 @@
 
   // Ogni voce: nome, dimensione di Hausdorff (per la lezione), livello massimo della scheda (cursore) e motore.
   // rho è il rapporto di scala tra un livello e il successivo.
+  // giri: quanti pezzi nuovi nascono da uno a ogni livello (per far scorrere i colori delle curve con lo zoom)
   var FRATTALI = {
     sierpinski: {
       figura: true,
       nome: 'Triangolo di Sierpiński', dimensione: Math.log(3) / Math.log(2), nmax: 10, rho: 2,
-      motore: Figura('tri', [sc(0.5, 0, 0), sc(0.5, 0.5, 0), sc(0.5, 0.25, R3 / 2)], 2, 1 + R3)
+      motore: Figura('tri', [sc(0.5, 0, 0), sc(0.5, 0.5, 0), sc(0.5, 0.25, R3 / 2)], 2, 1 + R3, [[0.5, 0, 0.75, R3 / 2, 0.25, R3 / 2]])
     },
     tappeto: {
       figura: true,
       nome: 'Tappeto di Sierpiński (Menger in 2D)', dimensione: Math.log(8) / Math.log(3), nmax: 6, rho: 3,
-      motore: Figura('quad', TAPPETO.map(function (c) { return sc(1 / 3, c[0] / 3, c[1] / 3); }), 3, 2)
+      motore: Figura('quad', TAPPETO.map(function (c) { return sc(1 / 3, c[0] / 3, c[1] / 3); }), 3, 2, [[1 / 3, 1 / 3, 1 / 3]])
     },
     cantor: {
       figura: true,
       nome: 'Polvere di Cantor (2D)', dimensione: Math.log(4) / Math.log(3), nmax: 8, rho: 3,
-      motore: Figura('quad', CANTOR.map(function (c) { return sc(1 / 3, c[0] / 3, c[1] / 3); }), 3, 2)
+      motore: Figura('quad', CANTOR.map(function (c) { return sc(1 / 3, c[0] / 3, c[1] / 3); }), 3, 2,
+        [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]].map(function (c) { return [c[0] / 3, c[1] / 3, 1 / 3]; }))
     },
     koch: {
-      nome: 'Curva di Koch', dimensione: Math.log(4) / Math.log(3), nmax: 8, rho: 3,
+      rami: 4, nome: 'Curva di Koch', dimensione: Math.log(4) / Math.log(3), nmax: 8, rho: 3,
       motore: Tartaruga('F', { F: 'F+F--F+F' }, Math.PI / 3, 3, 0)
     },
     fiocco: {
-      nome: 'Fiocco di Koch', dimensione: Math.log(4) / Math.log(3), nmax: 7, rho: 3,
+      rami: 4, nome: 'Fiocco di Koch', dimensione: Math.log(4) / Math.log(3), nmax: 7, rho: 3,
       motore: Tartaruga('F--F--F', { F: 'F+F--F+F' }, Math.PI / 3, 3, 0)
     },
-    peano: { nome: 'Curva di Peano', dimensione: 2, nmax: 5, rho: 3, motore: Peano() },
+    peano: { rami: 9, nome: 'Curva di Peano', dimensione: 2, nmax: 5, rho: 3, motore: Peano() },
     hilbert: {
-      nome: 'Curva di Hilbert', dimensione: 2, nmax: 9, rho: 2,
+      rami: 4, nome: 'Curva di Hilbert', dimensione: 2, nmax: 9, rho: 2,
       motore: Tartaruga('A', { A: '+BF-AFA-FB+', B: '-AF+BFB+FA-' }, Math.PI / 2, 2, 0)
     },
     drago: {
-      nome: 'Curva del drago', dimensione: 2, nmax: 17, rho: Math.SQRT2,
+      rami: 2, nome: 'Curva del drago', dimensione: 2, nmax: 17, rho: Math.SQRT2,
       motore: Tartaruga('FX', { X: 'X+YF+', Y: '-FX-Y' }, Math.PI / 2, Math.SQRT2, Math.PI / 4)
     }
   };
@@ -247,7 +313,7 @@
     percorri(id, Math.min(4, FRATTALI[id].nmax), null, function (tipo, a, bb, c, d, e, g) {
       if (tipo === 'L') { ampli(a, bb); ampli(c, d); }
       else if (tipo === 'T') { ampli(a, bb); ampli(c, d); ampli(e, g); }
-      else { ampli(a, bb); ampli(a + c, bb + c); }
+      else if (tipo === 'Q') { ampli(a, bb); ampli(a + c, bb + c); }
     });
     return (riquadri[id] = b);
   }

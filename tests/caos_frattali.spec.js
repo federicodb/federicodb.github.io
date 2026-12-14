@@ -1,6 +1,6 @@
 // @ts-check
 // Caos: navigazione nei frattali (content/apps/caos_frattali.html): link della vista che riporta la stessa zona,
-// luoghi interessanti, seme dell'autopilota, «Riduci effetti», mini-mappa con scelta di c, immagine a risoluzione
+// comandi sulla tela, seme dell'autopilota, «Riduci effetti», mini-mappa con scelta di c, immagine a risoluzione
 // scelta, suggerimento del primo ingresso. Gancio ?test → window.__caos.
 const { test, expect } = require('@playwright/test');
 
@@ -60,14 +60,17 @@ test('con «Riduci effetti» l\'autopilota non parte', async ({ page }) => {
   await expect(page.locator('.ok-avviso')).toContainText('Riduci effetti');
 });
 
-test('un luogo porta alla vista prevista', async ({ page }) => {
+test('comandi sulla tela: autopilota, zoom da tenere premuto, ricomincia; niente viste già pronte', async ({ page }) => {
   await apri(page);
-  await page.locator('#luoghi button', { hasText: 'Bulbo di periodo 3' }).click();
-  const s = await page.evaluate(() => window.__caos.stato());
-  expect(s.form).toBe(0);
-  expect(s.julia).toBe(false);
-  expect(s.scala).toBe(0.02);
-  await expect(page.locator('#formula')).toHaveValue('0');
+  await expect(page.locator('#luoghi')).toHaveCount(0);
+  const prima = (await page.evaluate(() => window.__caos.stato())).scala;
+  await page.locator('#piu').dispatchEvent('pointerdown');
+  await page.waitForTimeout(600);
+  await page.locator('#piu').dispatchEvent('pointerup');
+  expect((await page.evaluate(() => window.__caos.stato())).scala).toBeLessThan(prima * 0.8);
+  await page.locator('#ricomincia').click();
+  expect((await page.evaluate(() => window.__caos.stato())).scala).toBeCloseTo(prima, 6);
+  await page.goto('about:blank'); // con il disegno software della prova lo zoom continuo occupa il browser per un po'
 });
 
 test('la mini-mappa compare solo nelle formule di Mandelbrot e un clic sceglie c', async ({ page }) => {

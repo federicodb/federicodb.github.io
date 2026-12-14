@@ -37,7 +37,7 @@
     #tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
     #tela:focus-visible { box-shadow: inset 0 0 0 2px var(--accento); }
     .info {
-      position: absolute; left: 10px; bottom: 10px; pointer-events: none; font-size: .8rem; font-variant-numeric: tabular-nums;
+      position: absolute; left: 10px; top: 10px; max-width: calc(100% - 210px); pointer-events: none; font-size: .8rem; font-variant-numeric: tabular-nums;
       color: #ececf1; background: rgba(0, 0, 0, .62); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 4px 12px;
     }
     .riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -61,11 +61,27 @@
     }
     .info-centro:hover, .info-centro:focus-visible { opacity: 1; text-decoration: underline; outline: 2px solid var(--accento); outline-offset: 2px; border-radius: 4px; }
     #risol { width: auto; min-height: 40px; }
-    .luoghi { display: grid; gap: 6px; margin-top: 8px; }
-    .luoghi .ok-btn { justify-content: flex-start; text-align: left; }
+    .riga--campo { flex-wrap: nowrap; }
+    .riga--campo select { flex: 1; min-width: 0; }
+    /* comandi sulla tela: gli stessi nei due motori, grandi abbastanza per il dito e per la LIM */
+    .barra { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+    .tondo {
+      width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer;
+      color: #ececf1; background: rgba(0, 0, 0, .66); border: 1px solid rgba(255, 255, 255, .22);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      transition: background-color .15s ease, transform .1s ease;
+    }
+    .tondo:hover:not(:disabled) { background: rgba(28, 28, 34, .9); }
+    .tondo:active:not(:disabled) { transform: scale(.94); }
+    .tondo:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+    .tondo:disabled { opacity: .4; cursor: default; }
+    .tondo svg { width: 22px; height: 22px; }
+    .tondo[aria-pressed="true"], .tondo[aria-pressed="true"]:hover:not(:disabled) { background: var(--accento); color: var(--on-accento); border-color: transparent; }
+    .tondo .se-attivo, .tondo[aria-pressed="true"] .se-fermo { display: none; }
+    .tondo[aria-pressed="true"] .se-attivo { display: block; }
     output#itVal { display: block; margin-top: 6px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
     .mappa {
-      position: absolute; right: 10px; top: 10px; width: 180px; height: 120px; cursor: pointer;
+      position: absolute; right: 12px; top: 10px; width: 180px; height: 120px; cursor: pointer;
       background: rgba(0, 0, 0, .66); border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px;
     }
     .mappa[hidden] { display: none; }
@@ -82,6 +98,9 @@
       .scena.ok-scena { position: sticky; top: calc(var(--ok-testata-h, 0px) + 4px); height: clamp(300px, 52svh, 480px); flex: none; }
       .comandi { overflow: visible; }
       .mappa { width: 112px; height: 75px; }
+      .info { max-width: calc(100% - 140px); font-size: .74rem; padding: 4px 10px; }
+      .barra { right: 8px; bottom: 8px; gap: 6px; }
+      .tondo { width: 44px; height: 44px; }
     }
   </style>
 </head>
@@ -105,86 +124,79 @@
     </div>
 
     <div class="motore" id="motore-caos">
-    <section class="ok-scena ok-pannello scena" id="scena">
-      <canvas id="tela" tabindex="0" aria-label="Frattale: tieni premuto per avvicinarti, trascina per spostarti"></canvas>
-      <div class="info" id="info" aria-live="off">
-        <span id="infoZoom"></span>
-        <button type="button" class="info-centro" id="infoCentro" title="Copia le coordinate"></button>
-      </div>
-      <canvas id="mappa" class="mappa" width="180" height="120" role="button" tabindex="-1" aria-label="Mini-mappa: clicca un punto per vederne l'insieme di Julia" hidden></canvas>
-      <div class="suggerimento" id="suggerimento" aria-hidden="true">Tieni premuto per avvicinarti, trascina per spostarti</div>
-    </section>
-
-    <aside class="comandi">
-      <section class="ok-pannello">
-        <p class="ok-etichetta">Formula</p>
-        <select id="formula" aria-label="Formula">
-          <option value="0">Mandelbrot: z² + c</option>
-          <option value="1">Mandelbrot cubico: z³ + c</option>
-          <option value="2">Tricorno: z̄² + c</option>
-          <option value="3">Newton: z³ − 1 = 0</option>
-          <option value="4">Barnsley</option>
-          <option value="5">Phoenix</option>
-        </select>
-        <div class="riga">
-          <div class="ok-segmenti" role="group" aria-label="Insieme">
-            <button id="modoM" aria-pressed="true">Mandelbrot</button>
-            <button id="modoJ" aria-pressed="false">Julia</button>
-          </div>
+      <section class="ok-scena ok-pannello scena" id="scena">
+        <canvas id="tela" tabindex="0" aria-label="Frattale: tieni premuto per avvicinarti, trascina per spostarti"></canvas>
+        <div class="info" id="info" aria-live="off">
+          <span id="infoZoom"></span>
+          <button type="button" class="info-centro" id="infoCentro" title="Copia le coordinate"></button>
         </div>
-        <p class="nota" id="notaJulia">Con <b>J</b> (o il pulsante Julia) passi all'insieme di Julia del punto sotto il puntatore.</p>
+        <canvas id="mappa" class="mappa" width="180" height="120" role="button" tabindex="-1" aria-label="Mini-mappa: clicca un punto per vederne l'insieme di Julia" hidden></canvas>
+        <div class="suggerimento" id="suggerimento" aria-hidden="true">Tieni premuto per avvicinarti, trascina per spostarti</div>
+        <div class="barra" role="toolbar" aria-label="Navigazione">
+          <button type="button" class="tondo" id="auto" aria-pressed="false" aria-label="Autopilota" title="Autopilota: vola da solo dentro il frattale (A)"><svg class="se-fermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="se-attivo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+          <button type="button" class="tondo" id="piu" aria-label="Avvicinati" title="Tieni premuto per avvicinarti (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+          <button type="button" class="tondo" id="meno" aria-label="Allontanati" title="Tieni premuto per allontanarti (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+          <button type="button" class="tondo" id="ricomincia" aria-label="Ricomincia" title="Ricomincia dalla figura intera (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V4.5M5 9h4.5M5.6 8.6A7.5 7.5 0 1 1 4.5 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
       </section>
 
-      <section class="ok-pannello">
-        <p class="ok-etichetta">Navigazione</p>
-        <div class="riga">
-          <button class="ok-btn ok-btn--primario" id="auto" aria-pressed="false">Autopilota</button>
-          <button class="ok-btn" id="ricomincia">Ricomincia</button>
-          <button class="ok-btn" id="png">Immagine</button>
-          <select id="risol" aria-label="Risoluzione dell'immagine">
-            <option value="schermo">Come a schermo</option>
-            <option value="1280x720">1280 × 720</option>
-            <option value="1920x1080">1920 × 1080 (LIM)</option>
+      <aside class="comandi">
+        <section class="ok-pannello">
+          <p class="ok-etichetta">Formula</p>
+          <select id="formula" aria-label="Formula">
+            <option value="0">Mandelbrot: z² + c</option>
+            <option value="1">Mandelbrot cubico: z³ + c</option>
+            <option value="2">Tricorno: z̄² + c</option>
+            <option value="3">Newton: z³ − 1 = 0</option>
+            <option value="4">Barnsley</option>
+            <option value="5">Phoenix</option>
           </select>
-        </div>
-        <div class="riga">
-          <button class="ok-btn" id="link">Copia link della vista</button>
-        </div>
-        <div class="riga">
-          <button class="ok-btn" id="piu" aria-label="Tieni premuto per avvicinarti">Zoom +</button>
-          <button class="ok-btn" id="meno" aria-label="Tieni premuto per allontanarti">Zoom −</button>
-        </div>
-      </section>
+          <div class="riga">
+            <div class="ok-segmenti" role="group" aria-label="Insieme">
+              <button id="modoM" aria-pressed="true">Mandelbrot</button>
+              <button id="modoJ" aria-pressed="false">Julia</button>
+            </div>
+          </div>
+          <p class="nota" id="notaJulia">Con <b>J</b> (o il pulsante Julia) passi all'insieme di Julia del punto sotto il puntatore.</p>
+        </section>
 
-      <section class="ok-pannello">
-        <p class="ok-etichetta">Luoghi</p>
-        <p class="nota">Viste già pronte da raggiungere con un clic.</p>
-        <div class="luoghi" id="luoghi" role="group" aria-label="Luoghi interessanti"></div>
-      </section>
+        <section class="ok-pannello">
+          <p class="ok-etichetta">Colori</p>
+          <div class="riga riga--campo">
+            <select id="palette" aria-label="Tavolozza">
+              <option value="0">Predefinita</option>
+              <option value="1">Oceano</option>
+              <option value="2">Arcobaleno</option>
+              <option value="3">Bianco e nero</option>
+            </select>
+            <button class="ok-btn" id="cicla" aria-pressed="false">Cicla</button>
+          </div>
+        </section>
 
-      <section class="ok-pannello">
-        <p class="ok-etichetta">Colori</p>
-        <select id="palette" aria-label="Tavolozza">
-          <option value="0">Predefinita</option>
-          <option value="1">Oceano</option>
-          <option value="2">Arcobaleno</option>
-          <option value="3">Bianco e nero</option>
-        </select>
-        <div class="riga">
-          <button class="ok-btn" id="cicla" aria-pressed="false">Cicla i colori</button>
-        </div>
-      </section>
+        <section class="ok-pannello">
+          <p class="ok-etichetta">Iterazioni</p>
+          <label class="spunta"><input type="checkbox" id="itAuto" checked> Aumentano con lo zoom</label>
+          <input type="range" id="it" min="50" max="10000" step="10" value="200" aria-label="Iterazioni massime">
+          <output id="itVal" for="it"></output>
+          <p class="nota">Più iterazioni = bordi più precisi nei dettagli profondi, ma calcolo più lento.</p>
+        </section>
 
-      <section class="ok-pannello">
-        <p class="ok-etichetta">Iterazioni</p>
-        <label class="spunta"><input type="checkbox" id="itAuto" checked> Aumentano con lo zoom</label>
-        <input type="range" id="it" min="50" max="10000" step="10" value="200" aria-label="Iterazioni massime">
-        <output id="itVal" for="it"></output>
-        <p class="nota">Più iterazioni = bordi più precisi nei dettagli profondi, ma calcolo più lento.</p>
-      </section>
+        <section class="ok-pannello">
+          <p class="ok-etichetta">Salva e condividi</p>
+          <div class="riga riga--campo">
+            <button class="ok-btn" id="png">Immagine</button>
+            <select id="risol" aria-label="Risoluzione dell'immagine">
+              <option value="schermo">Come a schermo</option>
+              <option value="1280x720">1280 × 720</option>
+              <option value="1920x1080">1920 × 1080 (LIM)</option>
+            </select>
+          </div>
+          <div class="riga">
+            <button class="ok-btn" id="link">Copia il link di questa vista</button>
+          </div>
+        </section>
 
-      <section class="ok-pannello">
-        <details class="ok-piega" open>
+        <details class="ok-pannello ok-piega guida" open>
           <summary>Come si naviga</summary>
           <div class="tasti">
             <b>Tieni premuto</b><span>ti avvicini al punto (tasto destro: ti allontani)</span>
@@ -196,24 +208,28 @@
             <span><kbd>J</kbd> <kbd>A</kbd> <kbd>C</kbd> <kbd>P</kbd> <kbd>R</kbd></span><span>Julia, autopilota, cicla, tavolozza, ricomincia</span>
           </div>
         </details>
-      </section>
 
-      <section class="ok-pannello">
-        <details class="ok-piega" open>
+        <details class="ok-pannello ok-piega guida" open>
           <summary>Che cosa stai guardando</summary>
           <p>Ogni pixel è un numero complesso $c$. Partendo da $z = 0$ si ripete $z \to z^2 + c$: se $|z|$ resta piccolo per sempre il punto è nero (dentro l'insieme), altrimenti il colore dice dopo quanti passi è scappato.</p>
           <p>Nell'insieme di Julia si fa il contrario: $c$ è fisso e il pixel è il punto di partenza $z$. Ogni punto di Mandelbrot ha la sua Julia.</p>
           <p>Newton colora ogni punto secondo la radice di $z^3 = 1$ a cui arriva il metodo delle tangenti: i confini fra i tre bacini sono frattali.</p>
           <p class="nota">Con Mandelbrot, Mandelbrot cubico e Tricorno lo zoom arriva a circa ×$10^{30}$: il centro è tenuto con tutte le cifre che servono e la scheda grafica calcola solo lo scostamento di ogni pixel da un'orbita di riferimento (metodo delle perturbazioni). Le altre formule e gli insiemi di Julia si fermano intorno a ×$100\,000$.</p>
         </details>
-      </section>
-    </aside>
+      </aside>
     </div>
 
     <div class="motore" id="motore-classici" hidden>
       <section class="ok-scena ok-pannello scena" id="cl-scena">
-        <canvas id="cl-tela" tabindex="0" aria-label="Frattale: trascina per spostarti, rotella o pizzico per ingrandire"></canvas>
+        <canvas id="cl-tela" tabindex="0" aria-label="Frattale: tieni premuto per avvicinarti, trascina per spostarti"></canvas>
         <div class="info" id="cl-info" aria-live="off"></div>
+        <div class="suggerimento" id="cl-suggerimento" aria-hidden="true" hidden>Tieni premuto per avvicinarti, trascina per spostarti</div>
+        <div class="barra" role="toolbar" aria-label="Navigazione">
+          <button type="button" class="tondo" id="cl-pilota" aria-pressed="false" aria-label="Autopilota" title="Autopilota: vola da solo dentro il frattale (A)"><svg class="se-fermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><svg class="se-attivo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+          <button type="button" class="tondo" id="cl-piu" aria-label="Avvicinati" title="Tieni premuto per avvicinarti (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+          <button type="button" class="tondo" id="cl-meno" aria-label="Allontanati" title="Tieni premuto per allontanarti (−)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+          <button type="button" class="tondo" id="cl-adatta" aria-label="Adatta alla vista" title="Torna alla figura intera (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V4.5M5 9h4.5M5.6 8.6A7.5 7.5 0 1 1 4.5 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
       </section>
 
       <aside class="comandi">
@@ -225,26 +241,6 @@
         </section>
 
         <section class="ok-pannello">
-          <p class="ok-etichetta">Livello</p>
-          <label class="spunta"><input type="checkbox" id="cl-auto" checked> Automatico: dettaglio con lo zoom</label>
-          <input type="range" id="cl-livello" min="0" max="8" step="1" value="3" aria-label="Livello di costruzione">
-          <output id="cl-livelloVal" for="cl-livello"></output>
-          <p class="nota">Ogni livello sostituisce i pezzi con una copia più piccola. Il livello massimo è quello che il browser calcola senza rallentare.</p>
-        </section>
-
-        <section class="ok-pannello">
-          <p class="ok-etichetta">Navigazione</p>
-          <div class="riga">
-            <button class="ok-btn ok-btn--primario" id="cl-adatta">Adatta alla vista</button>
-            <button class="ok-btn" id="cl-piu" aria-label="Ingrandisci">Zoom +</button>
-            <button class="ok-btn" id="cl-meno" aria-label="Rimpicciolisci">Zoom −</button>
-          </div>
-          <div class="riga">
-            <button class="ok-btn" id="cl-png">Immagine</button>
-          </div>
-        </section>
-
-        <section class="ok-pannello">
           <p class="ok-etichetta">Colori</p>
           <select id="cl-palette" aria-label="Colori">
             <option value="predefinita">Predefinita</option>
@@ -253,27 +249,40 @@
         </section>
 
         <section class="ok-pannello">
-          <details class="ok-piega" open>
-            <summary>Come si naviga</summary>
-            <div class="tasti">
-              <b>Trascina</b><span>sposti la figura</span>
-              <b>Rotella</b><span>ingrandisci o rimpicciolisci nel punto del puntatore</span>
-              <b>Due dita</b><span>pizzica per lo zoom</span>
-              <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>sposti</span>
-              <span><kbd>+</kbd> <kbd>−</kbd></span><span>zoom</span>
-              <span><kbd>R</kbd> <kbd>A</kbd></span><span>adatta alla vista, automatico</span>
-            </div>
-          </details>
+          <p class="ok-etichetta">Costruzione</p>
+          <label class="spunta"><input type="checkbox" id="cl-auto" checked> Dettaglio automatico con lo zoom</label>
+          <input type="range" id="cl-livello" min="0" max="8" step="1" value="3" aria-label="Livello di costruzione">
+          <output id="cl-livelloVal" for="cl-livello"></output>
+          <p class="nota">Togli la spunta per vedere la costruzione un livello alla volta: ogni livello sostituisce i pezzi con copie più piccole della figura.</p>
         </section>
 
         <section class="ok-pannello">
-          <details class="ok-piega" open>
-            <summary>Che cosa stai guardando</summary>
-            <p>Un frattale si costruisce per livelli. Al livello 0 c'è una figura semplice; a ogni livello ogni pezzo viene sostituito da una copia più piccola della figura intera. Il numero dei pezzi cresce, la loro dimensione scende, e la figura non finisce mai di dettagliarsi.</p>
-            <p>La <b>dimensione</b> dice quanto il frattale riempie il piano: non è un numero intero perché la figura è più di una linea e meno di una superficie piena.</p>
-            <p class="nota">Il tappeto di Sierpiński è la spugna di Menger in due dimensioni: la spugna in tre dimensioni sostituisce i quadrati con cubi, e la regola è la stessa.</p>
-          </details>
+          <p class="ok-etichetta">Salva</p>
+          <div class="riga">
+            <button class="ok-btn" id="cl-png">Immagine</button>
+          </div>
         </section>
+
+        <details class="ok-pannello ok-piega guida" open>
+          <summary>Come si naviga</summary>
+          <div class="tasti">
+            <b>Tieni premuto</b><span>ti avvicini al punto (tasto destro: ti allontani)</span>
+            <b>Trascina</b><span>sposti la figura (con il mouse: tasto centrale o Maiusc)</span>
+            <b>Due dita</b><span>pizzica per lo zoom</span>
+            <b>Rotellina</b><span>zoom a scatti</span>
+            <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>sposti</span>
+            <span><kbd>+</kbd> <kbd>−</kbd></span><span>zoom</span>
+            <span><kbd>A</kbd> <kbd>R</kbd> <kbd>L</kbd></span><span>autopilota, figura intera, dettaglio automatico</span>
+          </div>
+        </details>
+
+        <details class="ok-pannello ok-piega guida" open>
+          <summary>Che cosa stai guardando</summary>
+          <p>Un frattale si costruisce per livelli. Al livello 0 c'è una figura semplice; a ogni livello ogni pezzo viene sostituito da una copia più piccola della figura intera. Il numero dei pezzi cresce, la loro dimensione scende, e la figura non finisce mai di dettagliarsi.</p>
+          <p>Mentre ti avvicini la figura si costruisce da sola: i pezzi che diventano grandi sullo schermo si dividono, quelli fuori dallo schermo non si calcolano. Per questo lo zoom non trova mai un fondo. Nelle figure piene ogni buco ha il colore del livello in cui è stato tolto; nelle curve i colori scorrono lungo il tratto.</p>
+          <p>La <b>dimensione</b> dice quanto il frattale riempie il piano: non è un numero intero perché la figura è più di una linea e meno di una superficie piena.</p>
+          <p class="nota">Il tappeto di Sierpiński è la spugna di Menger in due dimensioni: la spugna in tre dimensioni sostituisce i quadrati con cubi, e la regola è la stessa.</p>
+        </details>
       </aside>
     </div>
   </main>
@@ -739,31 +748,6 @@
       } else avviso(url.replace(/&/g, '&amp;'));
     }
 
-    // ---------- Luoghi interessanti ----------
-    var LUOGHI = [
-      { nome: 'Figura intera', formula: 0, centro: ['-0.6', '0'], scala: 1.25 },
-      { nome: 'Valle del cavalluccio', formula: 0, centro: ['-0.7453', '0.1127'], scala: 0.006 },
-      { nome: 'Spirale', formula: 0, centro: ['-0.743643887037151', '0.131825904205330'], scala: 0.0002 },
-      { nome: 'Bulbo di periodo 3', formula: 0, centro: ['-1.7549', '0'], scala: 0.02 },
-      { nome: 'Julia del coniglio', formula: 0, julia: true, c: [-0.123, 0.745], scala: 1.6 },
-      { nome: 'Julia dendrite', formula: 0, julia: true, c: [0, 1], scala: 1.6 },
-      { nome: 'Mandelbrot cubico', formula: 1, centro: ['0', '0'], scala: 1.4 },
-      { nome: 'Newton: i tre bacini', formula: 3, centro: ['0', '0'], scala: 0.4 }
-    ];
-    function costruisciLuoghi() {
-      var box = $('luoghi');
-      LUOGHI.forEach(function (l) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'ok-btn'; b.textContent = l.nome;
-        b.addEventListener('click', function () {
-          fermaAuto();
-          applicaVista({ formula: l.formula, julia: !!l.julia, c: l.c || null, centro: l.centro || null,
-            scala: l.scala, pal: st.pal, it: st.itAuto ? null : st.it });
-        });
-        box.appendChild(b);
-      });
-    }
-
     // ---------- Mini-mappa: l'insieme intero, con la vista corrente; un clic sceglie c ----------
     // limiti della mappa del piano c per formula (Newton non ha Julia, quindi nessuna mappa)
     var MAPPA = { W: 180, H: 120, limiti: { 0: [-2.1, 0.8, -1.25, 1.25], 1: [-1.8, 1.8, -1.5, 1.5], 2: [-2.3, 1.1, -1.5, 1.5], 4: [-2.4, 2.4, -1.6, 1.6], 5: [-1.8, 1.8, -1.2, 1.2] } };
@@ -1028,7 +1012,6 @@
       e.preventDefault();
     });
 
-    costruisciLuoghi();
     if (!applicaDaUrl()) { vistaIniziale(); aggiornaModo(); }
     if (effettiRidotti()) $('auto').disabled = true;
     if (window.matchMedia('(max-width: 699px)').matches) { // sul telefono le spiegazioni restano chiuse
@@ -1036,7 +1019,7 @@
     }
     if (/[?&]test\b/.test(location.search)) window.__caos = {
       stato: function () { return { form: st.form, julia: st.julia, scala: st.scala, centro: [numero(st.cx), numero(st.cy)], itAuto: st.itAuto, it: st.it, pal: st.pal, auto: st.auto }; },
-      applicaVista: applicaVista, codificaVista: codificaVista, applicaDaUrl: applicaDaUrl, luoghi: LUOGHI,
+      applicaVista: applicaVista, codificaVista: codificaVista, applicaDaUrl: applicaDaUrl,
       bersaglio: function () { return scegliBersaglio(); }, minimappaVisibile: function () { return !mappaEl.hidden; },
       suggerimentoVisibile: function () { return !suggerimento.hidden; }, seme: seme,
       dimensiona: dimensiona, segnaMovimento: function () { ultimoMovimento = performance.now(); },
@@ -1054,14 +1037,18 @@
     'use strict';
     var $ = function (id) { return document.getElementById('cl-' + id); };
     var attivo = function () { return !document.getElementById('motore-classici').hidden; };
+    var effettiRidotti = function () { return window.OK && OK.effettiRidotti ? OK.effettiRidotti() : false; };
+    var avviso = function (t) { if (window.OK && OK.avviso) OK.avviso(t); };
     var G = window.FrattaliGeometria;
     var tela = $('tela'), ctx = tela.getContext('2d');
     var B = 24; // gradini di colore
+    var LIMITE = 1e24; // ingrandimento massimo: la vista in doppia-doppia distingue ancora i pezzi
 
     // ---------- Stato ----------
-    var st = { id: 'sierpinski', livello: 3, auto: true, pal: 'predefinita' };
-    var vista = { cx: 0.5, cy: 0.5, s: 100 };
-    var cssW = 1, cssH = 1, dpr = 1, sporco = true, ultimoMovimento = -1e9, ultimiVisibili = 0;
+    var st = { id: 'sierpinski', livello: 3, auto: true, pal: 'predefinita', pilota: false };
+    // centro in doppia-doppia (cx + cxl, cy + cyl): oltre ×10¹⁵ un numero solo non basta a distinguere i pezzi vicini
+    var vista = { cx: 0.5, cxl: 0, cy: 0.5, cyl: 0, s: 100 };
+    var cssW = 1, cssH = 1, dpr = 1, sporco = true, ultimoMovimento = -1e9, ultimiVisibili = 0, fondoS = 100;
     var TESTI = {
       sierpinski: { tex: '\\frac{\\log 3}{\\log 2}', d: 1.585, testo: 'Si parte da un triangolo pieno. Si toglie il triangolo di mezzo e si ripete su ciascuno dei tre rimasti: ogni livello ha tre volte i pezzi, ciascuno a metà lato.' },
       tappeto: { tex: '\\frac{\\log 8}{\\log 3}', d: 1.893, testo: 'Un quadrato diviso in 3×3: si toglie il centro e si ripete sugli otto rimasti. È il frattale di Menger nel piano: la spugna di Menger in tre dimensioni fa lo stesso con i cubi.' },
@@ -1073,25 +1060,50 @@
       drago: { tex: '2', d: 2, testo: 'È il contorno di una striscia di carta piegata a metà più volte. Non si incrocia mai, ma tocca sé stessa nei vertici. Dimensione 2.' }
     };
 
+    // ---------- Doppia-doppia ----------
+    function somma(hi, lo, b) { // (hi + lo) + b, senza perdere le cifre basse
+      var s = hi + b, bb = s - hi, err = (hi - (s - bb)) + (b - bb) + lo, h = s + err;
+      return [h, err - (h - s)];
+    }
+    function spostaCentro(dx, dy) {
+      var x = somma(vista.cx, vista.cxl, dx), y = somma(vista.cy, vista.cyl, dy);
+      vista.cx = x[0]; vista.cxl = x[1]; vista.cy = y[0]; vista.cyl = y[1];
+    }
+
     // ---------- Colori ----------
     // rampa predefinita: le tinte delle sezioni del sito, in cerchio (stesse della palette dell'esploratore)
     var RAMPA = ['#4CD5F0', '#38DC8F', '#FABD42', '#F584C0'];
+    var GRIGIO = 'rgb(232,232,238)';
     function rgbDi(c) { return [0, 2, 4].map(function (i) { return parseInt(c.substr(1 + i, 2), 16); }); }
-    function colori() {
-      if (st.pal === 'grigio') return new Array(B).fill('rgb(232,232,238)'); // grigio uniforme
+    function rampa(luce) {
       var out = [];
       for (var k = 0; k < B; k++) {
         var x = k / B * RAMPA.length, i = Math.floor(x), f = x - i;
         var a = rgbDi(RAMPA[i % RAMPA.length]), b = rgbDi(RAMPA[(i + 1) % RAMPA.length]);
-        out.push('rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * f); }).join(',') + ')');
+        out.push('rgb(' + [0, 1, 2].map(function (j) { return Math.round((a[j] + (b[j] - a[j]) * f) * luce); }).join(',') + ')');
       }
       return out;
     }
+    var RAMPA_PIENA = rampa(1), RAMPA_BUCHI = rampa(0.5); // i buchi sono lo sfondo: più scuri della figura
+    function colori() { return st.pal === 'grigio' ? new Array(B).fill(GRIGIO) : RAMPA_PIENA; }
+    var gradino = function (t) { var f = t - Math.floor(t); return Math.min(B - 1, Math.floor(f * B)); };
+    // figure piene: un livello, una delle quattro tinte pure (le mezze tinte fra due colori lontani vengono smorte)
+    var tintaLivello = function (d) { return (((d % 4) + 4) % 4) * B / 4; };
+    // Passaggio di livello senza scatti: i pezzi più piccoli sfumano dalla tinta del livello prima a quella nuova, e i buchi
+    // appena nati partono dal colore del pezzo che li contiene e arrivano al loro mentre lo zoom cresce di un fattore ρ.
+    function tinta(d, luce) { return rgbDi(RAMPA[((d % 4) + 4) % 4]).map(function (c) { return c * luce; }); }
+    function mescola(a, b, f) { return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * f); }).join(',') + ')'; }
+    var NERO = [0, 0, 0], GRIGIO_RGB = [232, 232, 238];
 
     // ---------- Livello ----------
+    // lato minimo di un pezzo, in pixel: le curve che riempiono il piano (dimensione 2) hanno tratti più lunghi,
+    // altrimenti su una LIM sarebbero decine di migliaia per fotogramma
+    function passoPx() { var f = G.FRATTALI[st.id]; return f.figura ? 4 : st.id === 'drago' ? 10 : f.dimensione >= 1.9 ? 8 : 6; }
     function livelloAttuale() {
       if (!st.auto) return Math.min(G.FRATTALI[st.id].nmax, st.livello);
-      return G.livelloAuto(st.id, vista.s); // il più alto in cui un pezzo resta almeno di 4 pixel: nessun limite
+      // il più alto in cui un pezzo resta almeno di 4 pixel; le curve riempiono lo schermo di tratti e ne vogliono di più
+      // lunghi (6 pixel, 9 il drago, che a parità di zoom ne ha il doppio): nessun limite
+      return G.livelloAuto(st.id, vista.s * 4 / passoPx());
     }
 
     // ---------- Vista ----------
@@ -1106,24 +1118,77 @@
     function adatta() {
       dimensiona(); // la tela può essere appena stata mostrata: si misura adesso
       var b = G.inquadratura(st.id);
-      vista.cx = (b[0] + b[2]) / 2; vista.cy = (b[1] + b[3]) / 2;
+      vista.cx = (b[0] + b[2]) / 2; vista.cy = (b[1] + b[3]) / 2; vista.cxl = 0; vista.cyl = 0;
       vista.s = Math.min(cssW, cssH) * 0.9 / Math.max(b[2] - b[0], b[3] - b[1]);
       fondoS = vista.s;
+      bersaglio = null;
       sporco = true;
     }
-    var fondoS = 100;
+    var avvisatoLimite = false;
     function zoomIn(sx, sy, f) { // ingrandisce (f > 1) tenendo fermo il punto dello schermo (sx, sy)
       ultimoMovimento = performance.now();
-      var wx = vista.cx + (sx - cssW / 2) / vista.s, wy = vista.cy - (sy - cssH / 2) / vista.s;
-      vista.s = Math.max(fondoS * 0.5, Math.min(1e14, vista.s * f)); // oltre, i numeri in virgola mobile non distinguono più i pezzi
-      vista.cx = wx - (sx - cssW / 2) / vista.s;
-      vista.cy = wy + (sy - cssH / 2) / vista.s;
+      var nuova = Math.max(fondoS * 0.5, Math.min(fondoS * LIMITE, vista.s * f));
+      if (nuova >= fondoS * LIMITE && f > 1) {
+        if (!avvisatoLimite && !st.pilota) { avviso('Sei a ×10^24: il limite di questa versione. Allontanati o cambia zona.'); avvisatoLimite = true; }
+      } else avvisatoLimite = false;
+      var ox = (sx - cssW / 2) / vista.s, oy = -(sy - cssH / 2) / vista.s, k = 1 - vista.s / nuova;
+      spostaCentro(ox * k, oy * k);
+      vista.s = nuova;
       sporco = true;
     }
     function sposta(dx, dy) { // dx, dy in pixel dello schermo
       ultimoMovimento = performance.now();
-      vista.cx -= dx / vista.s; vista.cy += dy / vista.s;
+      spostaCentro(-dx / vista.s, dy / vista.s);
       sporco = true;
+    }
+
+    // ---------- Autopilota ----------
+    // Sceglie un pezzo della figura vicino al centro dello schermo e ci vola dentro; quando il pezzo è diventato
+    // grande ne sceglie un altro. ?seme=N fissa il percorso.
+    var semeUrl = new URLSearchParams(location.search).get('seme');
+    var rng = OK.mulberry32(semeUrl !== null && /^\d+$/.test(semeUrl) ? +semeUrl : Math.floor(Math.random() * 2147483647));
+    var bersaglio = null, passiBersaglio = 0, cerca = false, candidati = 0, scelto = null, senzaBersaglio = 0;
+    function candidato(x, y) { // punto della figura (in pixel): lo si tiene con probabilità 1/n (campione uniforme)
+      if (x < cssW * 0.2 || x > cssW * 0.8 || y < cssH * 0.2 || y > cssH * 0.8) return;
+      candidati++;
+      if (rng() * candidati < 1) scelto = [x, y];
+    }
+    function fermaPilota() { if (st.pilota) { st.pilota = false; $('pilota').setAttribute('aria-pressed', 'false'); } }
+    function alternaPilota() {
+      if (!st.pilota && effettiRidotti()) { avviso('L\'autopilota non parte con «Riduci effetti» attivo.'); return; }
+      st.pilota = !st.pilota; bersaglio = null;
+      $('pilota').setAttribute('aria-pressed', String(st.pilota));
+      if (st.pilota && !st.auto) { st.auto = true; $('auto').checked = true; $('livello').disabled = true; }
+    }
+
+    // ---------- Ritaglio ----------
+    // In profondità un buco o un tratto può essere miliardi di volte più grande dello schermo: il browser non disegna
+    // coordinate così grandi, quindi ogni forma si taglia prima sul riquadro della vista (coordinate relative al centro).
+    var R = { x0: 0, x1: 0, y0: 0, y1: 0 };
+    function taglia(poli) { // Sutherland–Hodgman sui quattro lati; poli = [x, y, x, y, ...]
+      var lati = [[0, R.x0, 1], [0, R.x1, -1], [1, R.y0, 1], [1, R.y1, -1]];
+      for (var l = 0; l < 4 && poli.length; l++) {
+        var asse = lati[l][0], lim = lati[l][1], verso = lati[l][2], out = [], n = poli.length / 2;
+        for (var i = 0; i < n; i++) {
+          var ax = poli[2 * i], ay = poli[2 * i + 1], j = (i + 1) % n, bx = poli[2 * j], by = poli[2 * j + 1];
+          var da = ((asse ? ay : ax) - lim) * verso, db = ((asse ? by : bx) - lim) * verso;
+          if (da >= 0) out.push(ax, ay);
+          if ((da >= 0) !== (db >= 0)) { var t = da / (da - db); out.push(ax + (bx - ax) * t, ay + (by - ay) * t); }
+        }
+        poli = out;
+      }
+      return poli;
+    }
+    function dentro(x, y) { return x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1; }
+    function segmento(a, b, c, d) { // Liang–Barsky: il tratto dentro la vista, o null
+      var t0 = 0, t1 = 1, dx = c - a, dy = d - b, pq = [[-dx, a - R.x0], [dx, R.x1 - a], [-dy, b - R.y0], [dy, R.y1 - b]];
+      for (var i = 0; i < 4; i++) {
+        var pp = pq[i][0], qq = pq[i][1];
+        if (pp === 0) { if (qq < 0) return null; continue; }
+        var r = qq / pp;
+        if (pp < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+      }
+      return [a + dx * t0, b + dy * t0, a + dx * t1, b + dy * t1];
     }
 
     // ---------- Disegno ----------
@@ -1132,75 +1197,224 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, cssW, cssH);
-      var n = livelloAttuale();
-      var s = vista.s, cx = vista.cx, cy = vista.cy;
-      var px = function (x) { return cssW / 2 + (x - cx) * s; };
-      var py = function (y) { return cssH / 2 - (y - cy) * s; };
+      var n = livelloAttuale(), f = G.FRATTALI[st.id];
+      var s = vista.s, grigio = st.pal === 'grigio';
+      var px = function (x) { return cssW / 2 + x * s; };
+      var py = function (y) { return cssH / 2 - y * s; };
       var margine = 40 / s; // un margine di 40 pixel oltre lo schermo, per non vedere i bordi dei pezzi
-      var x0 = cx - cssW / 2 / s - margine, x1 = cx + cssW / 2 / s + margine;
-      var y0 = cy - cssH / 2 / s - margine, y1 = cy + cssH / 2 / s + margine;
-      var cs = colori(), gruppi = [], visibili = 0, figura = false, k;
-      for (k = 0; k < B; k++) gruppi.push(new Path2D());
-      // automatico: la ricorsione si ferma sui pezzi sotto 3 pixel e fuori dallo schermo; esatto: fino al livello scelto
-      var vistaMotore = st.auto ? { x0: x0, x1: x1, y0: y0, y1: y1, s: s, minPx: 3 } : null;
-      G.percorri(st.id, n, vistaMotore, function (tipo, a, b, c, d, e, f, t) {
-        k = Math.min(B - 1, Math.max(0, Math.floor(t * B)));
+      var cs = colori(), gruppi = [], vecchi = [], buchi = [], pieni = new Path2D(), nuovi = new Path2D(), visibili = 0, disegnati = 0, k;
+      for (k = 0; k < B; k++) { gruppi.push(new Path2D()); vecchi.push(new Path2D()); buchi.push(new Path2D()); }
+      // quanto è avanzato il livello n: 0 appena comparso, verso 1 quando sta per arrivare il successivo (solo in automatico).
+      // Figure: i buchi nuovi virano dal colore del pezzo al loro. Curve: il livello prima sfuma mentre il nuovo compare.
+      var fase = st.auto ? Math.min(1, Math.max(0, Math.log(Math.pow(f.rho, -n) * s / passoPx()) / Math.log(f.rho))) : 1;
+      var dissolvi = !f.figura && fase < 1 && n > 0;
+      // giro dei colori delle curve: un giro completo su un pezzo grande come lo schermo, che scorre con lo zoom
+      var lz = Math.log(s / fondoS) / Math.log(f.rho), m = lz > 0 ? Math.floor(lz) : 0, kRel = lz > 0 ? Math.pow(f.rami || 1, lz - m) : 1;
+      // automatico: la ricorsione si ferma sui pezzi sotto 3 pixel (4 per le curve, che riempiono lo schermo di tratti)
+      // e fuori dallo schermo; esatto: fino al livello scelto.
+      // Con la vista i punti arrivano già relativi al centro; senza, sono assoluti e il centro si toglie qui.
+      var vv = st.auto ? { x0: -cssW / 2 / s - margine, x1: cssW / 2 / s + margine, y0: -cssH / 2 / s - margine, y1: cssH / 2 / s + margine,
+        s: s, minPx: f.figura ? 3 : 4, ox: vista.cx, oxl: vista.cxl, oy: vista.cy, oyl: vista.cyl, m: m, kRel: kRel } : null;
+      var v = vv;
+      // figure piene: si dipinge la figura intera una volta e sopra solo i buchi (i pezzi pieni sono il resto).
+      // Il tappeto a schermo pieno ha decine di migliaia di pezzi e qualche migliaio di buchi.
+      if (v && f.figura) {
+        v.soloBuchi = true;
+        v.pezzo = function (cx, cy) { visibili++; if (cerca) candidato(px(cx), py(cy)); };
+      }
+      var dx = v ? 0 : vista.cx, dy = v ? 0 : vista.cy;
+      var x0 = -cssW / 2 / s - margine, x1 = cssW / 2 / s + margine, y0 = -cssH / 2 / s - margine, y1 = cssH / 2 / s + margine;
+      R.x0 = x0; R.x1 = x1; R.y0 = y0; R.y1 = y1;
+      var poligono = function (path, pts) { // pts relativi al centro, già ritagliati se serve
+        if (!(dentro(pts[0], pts[1]) && dentro(pts[2], pts[3]) && dentro(pts[4], pts[5]))) pts = taglia(pts);
+        if (pts.length < 6) return false;
+        path.moveTo(px(pts[0]), py(pts[1]));
+        // niente closePath: fill chiude da solo ogni contorno, e in Chrome closePath su un Path2D con migliaia di
+        // figure costa sempre di più (era il 90 % del tempo di un fotogramma)
+        for (var i = 2; i < pts.length; i += 2) path.lineTo(px(pts[i]), py(pts[i + 1]));
+        return true;
+      };
+      var quadrato = function (path, a, b, c) {
+        var qa = Math.max(a, x0), qb = Math.max(b, y0), qc = Math.min(a + c, x1), qd = Math.min(b + c, y1);
+        if (qc > qa && qd > qb) path.rect(px(qa), py(qd), (qc - qa) * s, (qd - qb) * s);
+      };
+      cerca = st.pilota && (!bersaglio || passiBersaglio <= 0); candidati = 0; scelto = null;
+      // il livello prima, per la dissolvenza delle curve (solo i tratti: niente conteggi né bersagli)
+      if (dissolvi) G.percorri(st.id, n - 1, v, function (tipo, a, b, c, d, e, g, t) {
+        if (tipo !== 'L' || Math.max(a, c) < x0 || Math.min(a, c) > x1 || Math.max(b, d) < y0 || Math.min(b, d) > y1) return;
+        var sg = dentro(a, b) && dentro(c, d) ? [a, b, c, d] : segmento(a, b, c, d);
+        if (sg) { k = gradino(t); vecchi[k].moveTo(px(sg[0]), py(sg[1])); vecchi[k].lineTo(px(sg[2]), py(sg[3])); }
+      });
+      G.percorri(st.id, n, v, function (tipo, a, b, c, d, e, g, t) {
+        a -= dx; b -= dy;
         if (tipo === 'L') {
+          c -= dx; d -= dy;
           if (Math.max(a, c) < x0 || Math.min(a, c) > x1 || Math.max(b, d) < y0 || Math.min(b, d) > y1) return;
-          gruppi[k].moveTo(px(a), py(b)); gruppi[k].lineTo(px(c), py(d));
-        } else if (tipo === 'T') {
-          if (Math.max(a, c, e) < x0 || Math.min(a, c, e) > x1 || Math.max(b, d, f) < y0 || Math.min(b, d, f) > y1) return;
-          figura = true;
-          gruppi[k].moveTo(px(a), py(b)); gruppi[k].lineTo(px(c), py(d)); gruppi[k].lineTo(px(e), py(f)); gruppi[k].closePath();
+          var sg = dentro(a, b) && dentro(c, d) ? [a, b, c, d] : segmento(a, b, c, d);
+          if (!sg) return;
+          k = gradino(t);
+          gruppi[k].moveTo(px(sg[0]), py(sg[1])); gruppi[k].lineTo(px(sg[2]), py(sg[3]));
+          if (cerca) candidato(px((a + c) / 2), py((b + d) / 2));
+        } else if (tipo === 'T' || tipo === 'h') {
+          c -= dx; d -= dy; e -= dx; g -= dy;
+          if (Math.max(a, c, e) < x0 || Math.min(a, c, e) > x1 || Math.max(b, d, g) < y0 || Math.min(b, d, g) > y1) return;
+          disegnati++;
+          if (tipo === 'h' && grigio && t < n - 1) return;
+          if (!poligono(tipo === 'T' ? pieni : t >= n - 1 ? nuovi : buchi[tintaLivello(t)], [a, b, c, d, e, g])) return;
+          if (tipo === 'h') return;
+          if (cerca) candidato(px((a + c + e) / 3), py((b + d + g) / 3));
         } else { // quadrato: (a, b) angolo in basso a sinistra, c lato
           if (a + c < x0 || a > x1 || b + c < y0 || b > y1) return;
-          figura = true;
-          gruppi[k].rect(px(a), py(b + c), c * s, c * s);
+          disegnati++;
+          if (tipo === 'q') { if (t >= n - 1) quadrato(nuovi, a, b, c); else if (!grigio) quadrato(buchi[tintaLivello(t)], a, b, c); return; }
+          quadrato(pieni, a, b, c);
+          if (cerca) candidato(px(a + c / 2), py(b + c / 2));
         }
         visibili++;
       });
-      if (figura) for (k = 0; k < B; k++) { ctx.fillStyle = cs[k]; ctx.fill(gruppi[k]); }
-      else { ctx.lineWidth = 1; ctx.lineCap = 'round'; for (k = 0; k < B; k++) { ctx.strokeStyle = cs[k]; ctx.stroke(gruppi[k]); } }
+      if (f.figura) {
+        // ogni buco ha la tinta del livello in cui è stato tolto; i pezzi più piccoli, la tinta piena del loro livello
+        var prima = grigio ? GRIGIO_RGB : tinta(n - 1, 1), ora = grigio ? GRIGIO_RGB : tinta(n, 1);
+        if (v) { // la figura intera, sotto i buchi
+          var ox = -vista.cx - vista.cxl, oy = -vista.cy - vista.cyl;
+          var radice = f.motore.base === 'tri' ? poligono(pieni, [ox, oy, ox + 1, oy, ox + 0.5, oy + Math.sqrt(3) / 2])
+            : ox + 1 > x0 && ox < x1 && oy + 1 > y0 && oy < y1;
+          if (f.motore.base !== 'tri') quadrato(pieni, ox, oy, 1);
+          if (radice) disegnati++; // c'è figura sullo schermo: niente bussola
+        }
+        ctx.fillStyle = mescola(prima, ora, fase); ctx.fill(pieni);
+        for (k = 0; k < B; k++) if (!grigio) { ctx.fillStyle = RAMPA_BUCHI[k]; ctx.fill(buchi[k]); }
+        ctx.fillStyle = mescola(prima, grigio ? NERO : tinta(n - 1, 0.5), fase); ctx.fill(nuovi);
+      } else {
+        // curve: una fascia di luce larga lungo il tratto (non ci si perde nel nero), poi il tratto; i colori si sommano,
+        // così dove il livello prima e quello nuovo coincidono la luce resta piena
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter';
+        // la fascia serve dove la curva lascia spazi neri (Koch, fiocco); le curve che riempiono il piano non ne hanno bisogno
+        var strati = f.dimensione < 1.9 ? [[18, 0.07], [7, 0.16], [1.4, 1]] : [[1.4, 1]];
+        var passate = dissolvi ? [[vecchi, 1 - fase], [gruppi, fase]] : [[gruppi, 1]];
+        strati.forEach(function (sl) {
+          ctx.lineWidth = sl[0];
+          passate.forEach(function (pa) {
+            ctx.globalAlpha = sl[1] * pa[1];
+            for (k = 0; k < B; k++) { ctx.strokeStyle = cs[k]; ctx.stroke(pa[0][k]); }
+          });
+        });
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        disegnati = visibili;
+      }
+      if (st.auto && disegnati === 0) bussola(n, v);
+      if (cerca) { bersaglio = scelto; passiBersaglio = 70; }
       var zoom = s / fondoS;
       ultimiVisibili = visibili;
-      $('info').textContent = G.FRATTALI[st.id].nome + '  ·  livello ' + n + (st.auto ? ' (automatico)' : '')
-        + '  ·  ' + visibili.toLocaleString('it-IT') + (G.FRATTALI[st.id].figura ? ' pezzi' : ' segmenti')
-        + '  ·  ×' + (zoom < 10 ? zoom.toFixed(1) : Math.round(zoom).toLocaleString('it-IT'));
-      $('livelloVal').textContent = (st.auto ? 'automatico: livello ' + n : 'livello ' + n + ' di ' + G.FRATTALI[st.id].nmax) + ' (' + visibili.toLocaleString('it-IT') + ' visibili)';
+      $('info').textContent = f.nome + '  ·  livello ' + n + '  ·  ' + testoZoom(zoom);
+      $('livelloVal').textContent = (st.auto ? 'automatico: livello ' + n : 'livello ' + n + ' di ' + f.nmax) + ' (' + visibili.toLocaleString('it-IT') + (f.figura ? ' pezzi' : ' segmenti') + ' visibili)';
       sporco = false;
     }
+    // ---------- Bussola: se sullo schermo non c'è più niente, una freccia indica dove riprendere la figura ----------
+    function bussola(n, v) {
+      // si cerca il punto della figura più vicino al centro guardando sempre più lontano (×60 a ogni giro, a grana grossa),
+      // fino alla figura intera: così la freccia c'è sempre
+      var migliore = null, dmin = Infinity, rho = G.FRATTALI[st.id].rho;
+      var prova = function (x, y) { var d = x * x + y * y; if (d < dmin) { dmin = d; migliore = [x, y]; } };
+      for (var largo = 60; !migliore && vista.s / largo > fondoS * 0.02; largo *= 60) {
+        var s2 = vista.s / largo, h = cssW / 2 / s2, k2 = cssH / 2 / s2;
+        G.percorri(st.id, Math.max(0, livelloAttuale() - Math.floor(Math.log(largo) / Math.log(rho))),
+          { x0: -h, x1: h, y0: -k2, y1: k2, s: s2, minPx: 3, ox: v.ox, oxl: v.oxl, oy: v.oy, oyl: v.oyl }, function (tipo, a, b, c, d, e, g) {
+            if (tipo === 'L') { prova(a, b); prova(c, d); prova((a + c) / 2, (b + d) / 2); }
+            else if (tipo === 'T' || tipo === 'h') { prova(a, b); prova(c, d); prova(e, g); }
+            else { prova(a, b); prova(a + c, b + c); prova(a + c / 2, b + c / 2); }
+          });
+      }
+      ctx.save();
+      ctx.fillStyle = 'rgba(236,236,241,.92)'; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (!migliore) { ctx.fillText('Sei lontano dalla figura: il pulsante Ricomincia ti riporta a vederla intera', cssW / 2, cssH / 2); ctx.restore(); return; }
+      var ang = Math.atan2(-migliore[1], migliore[0]); // sullo schermo l'asse y scende
+      var rx = cssW / 2 - 46, ry = cssH / 2 - 46, t = Math.min(rx / Math.abs(Math.cos(ang) || 1e-9), ry / Math.abs(Math.sin(ang) || 1e-9));
+      var ax = cssW / 2 + Math.cos(ang) * t, ay = cssH / 2 + Math.sin(ang) * t;
+      ctx.translate(ax, ay); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = 'rgba(236,236,241,.85)'; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var scritta = 'La figura è da questa parte', mezza = ctx.measureText(scritta).width / 2 + 12;
+      var lx = Math.min(cssW - mezza, Math.max(mezza, cssW / 2 + Math.cos(ang) * (t - 60)));
+      var ly = Math.min(cssH - 70, Math.max(70, cssH / 2 + Math.sin(ang) * (t - 60))); // sopra i pulsanti e sotto le scritte
+      ctx.fillText(scritta, lx, ly);
+      ctx.restore();
+    }
+    function testoZoom(z) {
+      if (z < 1000) return '×' + (z < 10 ? z.toFixed(1).replace('.', ',') : Math.round(z));
+      var e = Math.floor(Math.log10(z));
+      return '×' + (z / Math.pow(10, e)).toFixed(1).replace('.', ',') + '·10' + String(e).split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+c); }).join('');
+    }
 
-    // ---------- Puntatore ----------
-    var punti = new Map(), pizzico = null;
+    // ---------- Puntatore: come nell'esploratore ----------
+    // mouse: tieni premuto per avvicinarti (destro: allontanarti), trascina con il tasto centrale o Maiusc;
+    // dito: fermo si avvicina, in movimento trascina; due dita: pizzico.
+    var punti = new Map(), trascina = false, pizzico = null, timerTieni = null, zoomDir = 0, zoomPunto = null;
+    var suggerimento = $('suggerimento'), timerSugg = null;
+    function nascondiSuggerimento() { suggerimento.hidden = true; clearTimeout(timerSugg); }
+    function punto(e) { var r = tela.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    tela.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     tela.addEventListener('pointerdown', function (e) {
       tela.focus({ preventScroll: true });
+      nascondiSuggerimento();
       tela.setPointerCapture(e.pointerId);
-      punti.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (punti.size === 2) { var a = Array.from(punti.values()); pizzico = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; }
+      punti.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+      fermaPilota();
+      if (punti.size === 2) {
+        clearTimeout(timerTieni); zoomDir = 0; trascina = false;
+        var a = Array.from(punti.values());
+        pizzico = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) };
+        return;
+      }
+      zoomPunto = punto(e);
+      if (e.pointerType === 'mouse') {
+        if (e.button === 1 || e.shiftKey) { trascina = true; return; }
+        zoomDir = e.button === 2 ? -1 : 1;
+      } else {
+        timerTieni = setTimeout(function () { if (!trascina && punti.size === 1) zoomDir = 1; }, 220);
+      }
     });
     tela.addEventListener('pointermove', function (e) {
       var p = punti.get(e.pointerId);
       if (!p) return;
       var dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX; p.y = e.clientY;
-      if (punti.size === 1) sposta(dx, dy);
-      else if (punti.size === 2 && pizzico) {
-        var a = Array.from(punti.values());
+      zoomPunto = punto(e);
+      if (pizzico && punti.size === 2) {
+        var a = Array.from(punti.values()), r = tela.getBoundingClientRect();
         var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
-        var r = tela.getBoundingClientRect();
-        var mx = (a[0].x + a[1].x) / 2 - r.left, my = (a[0].y + a[1].y) / 2 - r.top;
-        if (pizzico.d > 0 && d > 0) zoomIn(mx, my, d / pizzico.d);
+        sposta(dx / 2, dy / 2);
+        if (pizzico.d > 0 && d > 0) zoomIn((a[0].x + a[1].x) / 2 - r.left, (a[0].y + a[1].y) / 2 - r.top, d / pizzico.d);
         pizzico.d = d;
+        return;
       }
+      if (e.pointerType !== 'mouse' && !trascina && zoomDir === 0 && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8) {
+        trascina = true; clearTimeout(timerTieni);
+      }
+      if (trascina) sposta(dx, dy);
     });
-    function rilascia(e) { punti.delete(e.pointerId); if (punti.size < 2) pizzico = null; }
+    function rilascia(e) {
+      punti.delete(e.pointerId);
+      clearTimeout(timerTieni);
+      if (punti.size < 2) pizzico = null;
+      if (punti.size === 0) { zoomDir = 0; trascina = false; }
+    }
     tela.addEventListener('pointerup', rilascia);
     tela.addEventListener('pointercancel', rilascia);
     tela.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      var r = tela.getBoundingClientRect();
-      zoomIn(e.clientX - r.left, e.clientY - r.top, Math.exp(-Math.max(-1, Math.min(1, e.deltaY * 0.0015))));
+      e.preventDefault(); fermaPilota(); nascondiSuggerimento();
+      var p = punto(e);
+      zoomIn(p[0], p[1], Math.exp(-Math.max(-1, Math.min(1, e.deltaY * 0.0015))));
     }, { passive: false });
+    // pulsanti + e − da tenere premuti (verso il centro); con la tastiera uno scatto
+    [['piu', 1], ['meno', -1]].forEach(function (b) {
+      var el = $(b[0]);
+      el.addEventListener('pointerdown', function () { fermaPilota(); zoomDir = b[1]; zoomPunto = null; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { zoomDir = 0; }); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomIn(cssW / 2, cssH / 2, b[1] > 0 ? 1.25 : 0.8); } });
+    });
 
     // ---------- Comandi ----------
     function descrivi() {
@@ -1225,10 +1439,13 @@
     });
     select.addEventListener('change', function () { st.id = this.value; descrivi(); adatta(); });
     $('livello').addEventListener('input', function () { st.livello = +this.value; sporco = true; });
-    $('auto').addEventListener('change', function () { st.auto = this.checked; $('livello').disabled = st.auto; sporco = true; });
-    $('adatta').addEventListener('click', adatta);
-    $('piu').addEventListener('click', function () { zoomIn(cssW / 2, cssH / 2, 1.25); });
-    $('meno').addEventListener('click', function () { zoomIn(cssW / 2, cssH / 2, 0.8); });
+    $('auto').addEventListener('change', function () {
+      st.auto = this.checked; $('livello').disabled = st.auto;
+      if (!st.auto) { fermaPilota(); adatta(); } // il livello esatto si guarda sulla figura intera
+      sporco = true;
+    });
+    $('adatta').addEventListener('click', function () { fermaPilota(); adatta(); });
+    $('pilota').addEventListener('click', alternaPilota);
     $('palette').addEventListener('change', function () { st.pal = this.value; sporco = true; });
     $('png').addEventListener('click', function () {
       disegna();
@@ -1248,8 +1465,9 @@
         case 'ArrowDown': sposta(0, -passo); break;
         case '+': case '=': zoomIn(cssW / 2, cssH / 2, 1.25); break;
         case '-': case '_': zoomIn(cssW / 2, cssH / 2, 0.8); break;
-        case 'r': case 'R': adatta(); break;
-        case 'a': case 'A': $('auto').click(); break;
+        case 'r': case 'R': fermaPilota(); adatta(); break;
+        case 'a': case 'A': alternaPilota(); break;
+        case 'l': case 'L': $('auto').click(); break;
         default: return;
       }
       e.preventDefault();
@@ -1263,21 +1481,44 @@
     select.value = st.id;
     $('auto').checked = st.auto;
     $('palette').value = st.pal;
+    if (effettiRidotti()) $('pilota').disabled = true;
     dimensiona();
     descrivi();
     adatta();
     if (/[?&]test\b/.test(location.search)) window.__frattali = {
-      stato: function () { return { id: st.id, livello: livelloAttuale(), auto: st.auto, pal: st.pal, scala: vista.s, cx: vista.cx, cy: vista.cy }; },
+      stato: function () { return { id: st.id, livello: livelloAttuale(), auto: st.auto, pal: st.pal, scala: vista.s, cx: vista.cx, cy: vista.cy, zoom: vista.s / fondoS, pilota: st.pilota }; },
       imposta: function (id, livello, auto) { st.id = id; st.livello = livello; st.auto = !!auto; select.value = id; $('auto').checked = !!auto; descrivi(); adatta(); },
       zoomPunto: function (sx, sy, f) { zoomIn(sx, sy, f); },
-      centra: function (x, y, s) { vista.cx = x; vista.cy = y; vista.s = s; sporco = true; },
-      punto: function (x, y) { return [cssW / 2 + (x - vista.cx) * vista.s, cssH / 2 - (y - vista.cy) * vista.s]; },
-      adatta: adatta, disegna: disegna,
+      centra: function (x, y, s) { vista.cx = x; vista.cxl = 0; vista.cy = y; vista.cyl = 0; vista.s = s; sporco = true; },
+      punto: function (x, y) { return [cssW / 2 + ((x - vista.cx) - vista.cxl) * vista.s, cssH / 2 - ((y - vista.cy) - vista.cyl) * vista.s]; },
+      vista: function () { return { cx: vista.cx, cxl: vista.cxl, cy: vista.cy, cyl: vista.cyl, s: vista.s, w: cssW, h: cssH }; },
+      adatta: adatta, disegna: disegna, limite: LIMITE,
       pezziVisibili: function () { return ultimiVisibili; }, colori: function () { return colori(); }
     };
-    function ciclo() {
+    var tPrima = performance.now(), primaVolta = true;
+    function ciclo(t) {
+      var dt = Math.min(0.05, Math.max(0, (t - tPrima) / 1000)); tPrima = t;
+      if (!attivo()) { fermaPilota(); requestAnimationFrame(ciclo); return; }
+      if (primaVolta) { primaVolta = false; suggerimento.hidden = false; timerSugg = setTimeout(nascondiSuggerimento, 8000); }
+      if (zoomDir !== 0) {
+        var c = zoomPunto || [cssW / 2, cssH / 2];
+        zoomIn(c[0], c[1], Math.exp(zoomDir * 1.3 * dt));
+      }
+      if (st.pilota && effettiRidotti()) fermaPilota();
+      if (st.pilota) {
+        if (vista.s >= fondoS * LIMITE * 0.5) adatta(); // in fondo alla precisione si ricomincia dalla figura intera
+        else if (bersaglio) {
+          zoomIn(bersaglio[0], bersaglio[1], Math.exp(0.9 * dt));
+          // il bersaglio scivola piano verso il centro: si vola dentro, non di lato
+          var mx = (cssW / 2 - bersaglio[0]) * Math.min(1, dt * 0.7), my = (cssH / 2 - bersaglio[1]) * Math.min(1, dt * 0.7);
+          sposta(mx, my); bersaglio[0] += mx; bersaglio[1] += my;
+          passiBersaglio--;
+        } else if (++senzaBersaglio > 40) { senzaBersaglio = 0; adatta(); } // niente figura vicino al centro: si ricomincia
+        else sporco = true; // al prossimo disegno si cerca un bersaglio
+        if (bersaglio) senzaBersaglio = 0;
+      }
       // si ridisegna se qualcosa è cambiato, e per i 400 ms dopo un movimento: così la scena torna a piena risoluzione
-      if (attivo() && (sporco || performance.now() - ultimoMovimento < 400)) disegna();
+      if (sporco || performance.now() - ultimoMovimento < 400) disegna();
       requestAnimationFrame(ciclo);
     }
     window.addEventListener('resize', function () { sporco = true; }); // al cambio di finestra la tela si ricalcola
