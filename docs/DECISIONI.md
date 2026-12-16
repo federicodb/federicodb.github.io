@@ -404,3 +404,8 @@ Prompt del docente in sette fasi (Arcade «Scomposizioni II — Ruffini, MCD & m
 - **Mesh TPMS stampabile**: prima usciva una cella sola, in unità astratte, come superficie aperta di spessore zero. Ora gyroid, diamond, Schwarz P e Neovius in foglio (parete in mm, il campo diviso per il gradiente approssima la distanza) o rete, dentro un cubo di lato e celle scelti, chiusa (ogni spigolo in due facce, controllato in numpy), con volume e massa in PLA. Marching cubes a strati in parallelo (memoria limitata, cuciture esatte in indici di griglia); STL binario scritto da numpy. Su CPU: il lavoro vero non è della GPU.
 - **Senza reinstallazioni**: `pip()` installa solo ciò che manca (su Colab torch e cupy ci sono già, con la CUDA giusta). Addestramento con i dati in GPU, senza `.item()` a ogni passo; tempi della simulazione con la sincronizzazione della GPU. Zip senza ricomprimere video e immagini.
 
+
+## 2026-12-16 — Temi e grafica uniformi: chi resta scuro, chi passa al kit
+
+- **Restano solo scure, per scelta del docente** (16/12, «hanno senso così come sono»): Il filo di Dedalo, La bicicletta poligonale e la catenaria, Le fasi della Luna. Si aggiungono ad AstroMath, Tetracubi 3D e Pen Plotter (4/12). Non aggiungere il tema chiaro a queste app.
+- **Le altre app ancora fuori dal kit** passano a `app-kit.css`/`app-kit.js` con tema chiaro e nero AMOLED, a una a una, senza toccare calcoli, regole di gioco, chiavi salvate e URL. Obiettivo: esperienza, interfaccia e coerenza visiva uguali in tutto il sito.
