@@ -165,11 +165,14 @@ ${listaRadici}
     </nav>
     <p id="suggerimento" hidden></p>
 </div>
+<script>/* tema chiaro: ogni miniatura diventa chiara appena il parser la inserisce, prima che il browser scarichi la scura */
+if (document.documentElement.classList.contains('theme-light') && window.MutationObserver) window.omMiniChiare = new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType !== 1) return; (n.matches('img[data-chiara]') ? [n] : n.querySelectorAll('img[data-chiara]')).forEach(function (i) { i.src = i.dataset.chiara; }); }); }); }), window.omMiniChiare.observe(document.documentElement, { childList: true, subtree: true });</script>
 <div id="main-grid" class="elenco">
 ${sezioni}
     <p id="vuoto" class="vuoto" hidden>Nessun risultato. Prova con una delle parole chiave qui sopra, oppure <a href="./">azzera i filtri</a>.</p>
 </div>
-<script>/* tema chiaro: miniature chiare prima che il browser scarichi le scure (elenco.js arriva dopo) */
+<script>/* fine della griglia: l'osservatore non serve più; senza osservatore lo scambio avviene qui */
+if (window.omMiniChiare) window.omMiniChiare.disconnect();
 if (document.documentElement.classList.contains('theme-light')) document.querySelectorAll('#main-grid img[data-chiara]').forEach(function (i) { i.src = i.dataset.chiara; });</script>`;
 }
 
