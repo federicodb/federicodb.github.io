@@ -68,7 +68,9 @@ test.describe('Kit delle app: contrasto nei due temi', () => {
         page.on('pageerror', (e) => errori.push(e.message));
         await page.addInitScript((t) => localStorage.setItem('orfini_theme', t), tema);
         await page.goto(`/content/apps/${app}`);
-        await page.waitForLoadState('networkidle');
+        // networkidle sotto carico a volte non arriva mai (pagine WebGL su SwiftShader): un tetto, poi i font caricati
+        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
         expect(await page.evaluate(() => document.documentElement.classList.contains('theme-light'))).toBe(tema === 'light');
         expect(await page.evaluate(contrasti)).toEqual([]);

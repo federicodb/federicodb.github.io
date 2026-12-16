@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-tipo="laboratorio">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,15 +13,9 @@
     <meta name="miniatura" content="fissa">
     <meta name="color-scheme" content="dark light">
 
-    <script>
-        (function () {
-            try {
-                if (localStorage.getItem('orfini_theme') === 'light') {
-                    document.documentElement.classList.add('theme-light');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <!-- tema (nero AMOLED / chiaro), font e colori dal kit del sito -->
+    <script src="../assets/kit/app-kit.js"></script>
+    <link rel="stylesheet" href="../assets/kit/app-kit.css">
 
     <link rel="stylesheet" href="../assets/fonts/inter-jetbrainsmono-2e17bd.css">
 
@@ -39,37 +33,20 @@
     </script>
 
     <style>
+        /* superfici, testo e accento dal kit; il pannello è velato sopra la scena */
         :root {
-            --bg: #0b1120;
-            --panel: rgba(15, 23, 42, 0.84);
-            --panel-border: rgba(255, 255, 255, 0.12);
-            --text: #f1f5f9;
-            --text-2: #94a3b8;
-            --accent: #38bdf8;
-            --accent-soft: rgba(56, 189, 248, 0.18);
+            --panel: color-mix(in srgb, var(--surface) 88%, transparent);
+            --panel-border: var(--border);
+            --accent: var(--accento);
+            --accent-soft: var(--accento-soft);
             --warn: #fbbf24;
-            --ok: #34d399;
-            --btn-bg: rgba(30, 41, 59, 0.85);
-            --btn-hover: rgba(51, 65, 85, 0.95);
-            --sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --ok: var(--si);
+            --btn-bg: var(--surface-2);
+            --btn-hover: var(--surface-3);
             --mono: 'JetBrains Mono', ui-monospace, monospace;
-            color-scheme: dark;
         }
 
-        html.theme-light {
-            --bg: #f1f5f9;
-            --panel: rgba(255, 255, 255, 0.9);
-            --panel-border: rgba(15, 23, 42, 0.12);
-            --text: #0f172a;
-            --text-2: #475569;
-            --accent: #0284c7;
-            --accent-soft: rgba(2, 132, 199, 0.12);
-            --warn: #b45309;
-            --ok: #059669;
-            --btn-bg: #e2e8f0;
-            --btn-hover: #cbd5e1;
-            color-scheme: light;
-        }
+        html.theme-light { --warn: #b45309; }
 
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
@@ -209,6 +186,9 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
         }
+
+        .riga-vista { display: flex; gap: 8px; align-items: center; }
+        .riga-vista .btn { flex: 1; }
 
         .seg-2 {
             display: grid;
@@ -492,9 +472,9 @@
             </label>
         </div>
 
-        <div class="seg-2">
+        <div class="riga-vista">
             <button type="button" id="reset-camera-btn" class="btn">Ripristina vista</button>
-            <button type="button" id="toggle-page-theme" class="btn">Tema chiaro/scuro</button>
+            <button type="button" data-ok-tema></button>
         </div>
         <button type="button" class="btn spiega" data-explain="">▶ Spiegami come funziona</button>
         <a class="btn link-app" href="tartaglia_3d.html">Il triangolo di Tartaglia in 3D →</a>
@@ -605,7 +585,7 @@
         const riduciMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
         function getBgHex() {
-            return document.documentElement.classList.contains('theme-light') ? 0xf1f5f9 : 0x0b1120;
+            return document.documentElement.classList.contains('theme-light') ? 0xf4f5f7 : 0x000000;   // fondi del kit
         }
 
         function initThreeJS() {
@@ -1387,9 +1367,8 @@
             centraFuoriPannello();
             toggle.addEventListener('click', () => { setPanel(panel.classList.contains('compatto')); centraFuoriPannello(); });
 
-            document.getElementById('toggle-page-theme').addEventListener('click', () => {
-                const isLight = document.documentElement.classList.toggle('theme-light');
-                try { localStorage.setItem('orfini_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+            // il tema lo cambia il pulsante del kit: scena, nebbia e sagome seguono
+            document.addEventListener('ok:tema', () => {
                 const bg = getBgHex();
                 scene.background.setHex(bg);
                 scene.fog.color.setHex(bg);

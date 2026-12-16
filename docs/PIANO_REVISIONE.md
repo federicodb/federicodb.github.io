@@ -66,3 +66,9 @@ Gioco a domande sì/no: tra 12, 16 o 24 polinomi uno è il colpevole. File `cont
 ## Ordine proposto
 
 1. ~~A (kit) e prima app migrata: il Memory dei polinomi.~~ 2. ~~B (costellazione chiara).~~ 3. Lotti C1 → C6, uno per volta. 4. Fasi 3-6 del Polinomio Ignoto intercalate ai lotti. Il punto 5 della nota è vuoto: da completare.
+
+## Traccia F: le ultime app fuori dal kit (16/12/2026)
+
+- Restano solo scure per scelta del docente: Il filo di Dedalo, La bicicletta poligonale e la catenaria, Le fasi della Luna (con AstroMath, Tetracubi, Pen Plotter).
+- ~~`soglie_particelle_automa_cellulare`~~ (kit, tavolozza della tela per tema: `pal` per lo scuro, `palChiaro` da «Carta»; test `tests/soglie.spec.js`), ~~`ruota_quadrata_cinematismi`~~ (via `orfini-shared.js`, scena, tracce e grafico in inchiostro nel chiaro, miniatura fissa della vista 3D), ~~`sistemi_lineari_interattivi`~~ (tema del kit al posto della classe `dark`, tinte di r, s e soluzione proprie), ~~`tavola_pitagorica_3d`~~ (scena nera AMOLED).
+- Da fare: `dimostrazione_geometrica_prodotti_notevoli` e `math_bubble_equazione_della_retta` (Tailwind da togliere; Math Bubble ha i test con screenshot tracciati), `disequazioni_frazionarie_vs_sistemi` e la parabola di maggio (tema chiaro proprio funzionante, ma `orfini-shared.js` aggiunge il pulsante «casa»), `curva_di_accelerazione_tecnologica`, `pi_is_irrational`, `proporzionalita_diretta_inversa`, `snake_conway_self` (temi propri, non sul kit). La serie Arcade tiene il suo tema.

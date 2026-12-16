@@ -84,23 +84,29 @@ test('si apre la nebulosa: tela disegnata, un pulsante per ogni sezione e parola
 });
 
 test('rotazione lenta e inerziale: gira da sola, segue il trascinamento, si ferma con la pausa e mentre si legge', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/index.html');
   await page.waitForFunction(() => window.omCielo && window.omCielo.vista().W > 0);
   const angolo = async () => (await vista(page)).imbardata;
-  // da sola: lenta (meno di 0,1 radianti al secondo), ma non ferma
-  await page.waitForTimeout(1200);
-  const a0 = await angolo(); await page.waitForTimeout(1000); const a1 = await angolo();
-  expect(a1 - a0).toBeGreaterThan(0.005);
-  expect(a1 - a0).toBeLessThan(0.1);
-  // trascinando lo sfondo verso sinistra la nebulosa gira in quel verso, e dopo il rilascio continua (inerzia)
+  // da sola: lenta (meno di 0,1 radianti al secondo), ma non ferma. Si misura la velocità, non l'angolo percorso:
+  // con fotogrammi lenti (macchina carica) il passo di tempo è limitato e l'angolo avanza meno, la velocità no
+  await expect.poll(async () => (await vista(page)).giro, { timeout: 8000 }).toBeGreaterThan(0.005);
+  expect((await vista(page)).giro).toBeLessThan(0.1);
+  const a1 = await angolo();
+  // trascinando lo sfondo verso sinistra la nebulosa gira in quel verso, e dopo il rilascio continua (inerzia).
+  // Un rilascio arrivato più di 120 ms dopo l'ultimo movimento non dà spinta (è voluto): sotto carico si ripete il gesto
   const libero = await page.evaluate(() => { const r = document.getElementById('cielo').getBoundingClientRect(); for (let y = r.bottom - 120; y > r.top + 120; y -= 20) for (let x = r.left + 200; x < r.right - 200; x += 20) if (document.elementFromPoint(x, y)?.id === 'cielo-nodi') return { x, y }; return null; });
-  await page.mouse.move(libero.x, libero.y); await page.mouse.down();
-  for (let i = 1; i <= 8; i++) await page.mouse.move(libero.x - i * 22, libero.y, { steps: 1 });
-  const durante = await angolo();
+  let durante = 0;
+  await expect(async () => {
+    const prima = await angolo();
+    await page.mouse.move(libero.x, libero.y); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(libero.x - i * 22, libero.y, { steps: 1 });
+    await page.mouse.up();                                   // subito: nessuna lettura fra l'ultimo movimento e il rilascio
+    durante = await angolo();                                // dopo il rilascio l'inerzia può solo farlo scendere ancora
+    expect(durante).toBeLessThan(prima - 0.5);
+    expect((await vista(page)).giro).toBeLessThan(-0.05);   // ha preso velocità nel verso del gesto
+  }).toPass({ timeout: 20000 });
   expect(durante).toBeLessThan(a1 - 0.5);
-  await page.mouse.up();
-  const v = await vista(page);
-  expect(v.giro).toBeLessThan(-0.05);                       // ha preso velocità nel verso del gesto
   await page.waitForTimeout(700);
   expect(await angolo()).toBeLessThan(durante - 0.02);       // e continua a girare
   // il verso resta quello dato: quando l'inerzia si esaurisce la crociera è lenta, all'indietro
