@@ -75,6 +75,8 @@ const APPS = {
   // buchi colorati per livello) a destra, divisi in diagonale. Viste fisse, niente autopilota.
   caos_frattali: { q: '?test&formula=0&centro=-0.74364388,0.13182590&scala=0.02&pal=1&it=400', v: [1366, 900], gl: true, el: '#miniatura-composta',
     passi: async (p) => { await attesa(p, 500); await p.evaluate(COMPONI_FRATTALI, [1200, 800]); await attesa(p, 300); } },
+  // Cinematismi: solo la vista 3D del meccanismo (la pagina intera, alta, in miniatura non si legge)
+  ruota_quadrata_cinematismi: { v: [1280, 860], el: '#view', gl: true, passi: async (p) => { await attesa(p, 2500); } },
   operazioni_polinomi_graph: { q: '?op=div&p=x^2%2Bx-2&q=x^2-1', v: [1400, 900], el: '#piano', rapporto: 0.625 },
   voto_cosapevole: null, // nome con il punto: vedi sotto
   sketch_to_pattern_gemini_005: { v: [1200, 800], el: '#pattern', passi: async (p) => { await p.click('#esempio'); await attesa(p, 500); } },
